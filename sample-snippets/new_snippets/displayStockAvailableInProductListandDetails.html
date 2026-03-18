@@ -1,0 +1,155 @@
+<script data-zs-snippet="Show Stock in List and Details">
+    let cachedProductDetails = [];
+    let cachedProductIds = new Set();
+    let isProductFetchInProgress = false;
+    let debounceTimer;
+
+    function debounceFetchProductIds() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(fetchProductIds, 200);
+    }
+
+    function fetchProductIds(container = document) {
+        if (isProductFetchInProgress) return;
+
+        const productElements = Array.from(container.querySelectorAll("[data-zs-product-id]"));
+        if (productElements.length === 0) return;
+
+        const productIds = productElements.map(el => el.getAttribute("data-zs-product-id"));
+        fetchProductDetails(productIds);
+    }
+
+    function fetchProductDetails(productIds) {
+        const idsToFetch = productIds.filter(id => !cachedProductIds.has(id));
+        const idsAlreadyFetched = productIds.filter(id => cachedProductIds.has(id));
+
+        cachedProductDetails.forEach(product => {
+            if (idsAlreadyFetched.includes(product.product_id)) {
+                renderStockBadge(product);
+            }
+        });
+
+        if (idsToFetch.length === 0) return;
+
+        isProductFetchInProgress = true;
+
+        const batchedGroups = [];
+        while (idsToFetch.length > 0) {
+            batchedGroups.push(idsToFetch.splice(0, 15));
+        }
+
+        const fetchNextGroup = () => {
+            if (batchedGroups.length === 0) {
+                isProductFetchInProgress = false;
+                return;
+            }
+
+            const idGroup = batchedGroups.shift();
+            $X.get({
+                url: `${window.origin}/zos-api/products?product_ids=${idGroup.join(",")}`,
+                handler: function () {
+                    try {
+                        const res = JSON.parse(this.responseText);
+
+                        if (res.products && Array.isArray(res.products)) {
+                            cachedProductDetails = cachedProductDetails.concat(res.products);
+                            res.products.forEach(renderStockBadge);
+                        }
+
+                        idGroup.forEach(id => cachedProductIds.add(id));
+                    } catch (error) {
+                        console.warn("Error parsing response", error);
+                    } finally {
+                        fetchNextGroup();
+                    }
+                }
+            });
+        };
+
+        fetchNextGroup();
+    }
+
+    function renderStockBadge(product) {
+        product.variants.forEach(variant => {
+            const variantId = variant.variant_id;
+            const availableStock = variant.available_sale_stock;
+            if (!variantId || availableStock == null) return;
+
+            const variantPricingElements = document.querySelectorAll(
+                `[data-zs-pricings][data-zs-variant-id="${variantId}"], 
+                 [data-zs-pricings][data-zs-product-variant-id="${variantId}"]`
+            );
+
+            if (variantPricingElements.length > 0) {
+                variantPricingElements.forEach(el => {
+                    if (el.querySelector(".stock-badge")) return;
+                    if (availableStock !== "") {
+                        const stockBadge = document.createElement("div");
+                        stockBadge.classList.add("stock-badge");
+                        stockBadge.textContent = `${availableStock} in stock`;
+                        el.appendChild(stockBadge);
+                    }
+                });
+            } else {
+                const productContainers = document.querySelectorAll(`[data-zs-product-id="${product.product_id}"]`);
+                productContainers.forEach(container => {
+                    const pricingContainer = container.querySelector("[data-zs-pricing-container]");
+                    if (pricingContainer && !container.querySelector(".stock-badge")) {
+                        const stockBadge = document.createElement("div");
+                        stockBadge.classList.add("stock-badge");
+                        stockBadge.textContent = `${availableStock} in stock`;
+                        pricingContainer.insertAdjacentElement("afterend", stockBadge);
+                    }
+                });
+            }
+        });
+    }
+
+    function handleProductListReload() {
+        debounceFetchProductIds();
+    }
+
+    const productListEvents = [
+        "zs-event-get-products-list-success",
+        "zp-event-search-success",
+        "zp-event-add-to-cart-success",
+        "zp-event-attribute-group-invalid",
+        "pricelist:afterLoad",
+        "zp-event-recommended-products-loaded",
+        "zp-event-attribute-selected"
+    ];
+
+    productListEvents.forEach(evt => {
+        document.addEventListener(evt, handleProductListReload, false);
+    });
+
+    document.addEventListener("quickview:opened", function () {
+        const quickViewContainer = document.querySelector("#product_quick_look");
+        if (quickViewContainer) {
+            fetchProductIds(quickViewContainer);
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        fetchProductIds();
+        handleProductListReload();
+        const sortBySelect = document.querySelector("[data-sort-by-products]");
+        if (sortBySelect) {
+            sortBySelect.addEventListener("change", debounceFetchProductIds);
+        }
+    });
+
+
+</script>
+<style>
+    .stock-badge {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        margin-top: 6px;
+        display: inline-block;
+    }
+</style>

@@ -1,0 +1,50 @@
+const counterValues = [
+  { duration: 2000, toValue: 31841, fromValue: 0 },
+  { duration: 3000, toValue: 71, fromValue: 0 },
+  { duration: 1500, toValue: 200, fromValue: 0 }
+];
+
+function animateCounter(counterElement, { duration, toValue, fromValue }) {
+  let increment = (toValue - fromValue) / duration; // Increment value per millisecond
+  let startTime = null;
+
+  function updateCounter(currentValue) {
+    counterElement.textContent = Math.round(currentValue) + "+";
+  }
+
+  function animate(currentTime) {
+    if (!startTime) startTime = currentTime;
+    let elapsedTime = currentTime - startTime;
+    let currentValue = fromValue + increment * elapsedTime;
+
+    if (elapsedTime < duration) {
+      updateCounter(currentValue);
+      requestAnimationFrame(animate);
+    } else {
+      updateCounter(toValue);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function animateCounters(entries, observer) {
+  entries.forEach(entry => { 
+    if (entry.isIntersecting) {
+      let counterElement = entry.target;
+      let counterIndex = parseInt(counterElement.getAttribute('data-counter-index'), 10);
+      let counterConfig = counterValues[counterIndex];
+      animateCounter(counterElement, counterConfig);
+      observer.unobserve(counterElement); // Stop observing once animated
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  let observer = new IntersectionObserver(animateCounters, { threshold: 0.1 });
+  document.querySelectorAll('.counter').forEach((counterElement, index) => {
+    counterElement.setAttribute('data-counter-index', index);
+    observer.observe(counterElement);
+  });
+});
+

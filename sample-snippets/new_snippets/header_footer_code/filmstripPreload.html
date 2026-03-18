@@ -1,0 +1,20 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.innerWidth <= 768) { 
+        setTimeout(() => {
+            let imageContainers = document.querySelectorAll(".zpfilmstrip [data-zs-product-image]");
+            imageContainers.forEach((container, index) => {
+                let img = container.querySelector("img");
+                if (img && img.hasAttribute("src")) {  
+                    let nextContainer = imageContainers[index + 1];
+                    let nextImg = nextContainer?.querySelector("img");
+                    if (nextImg) {
+                        nextImg.style.display = "block"; 
+                        return; 
+                    }
+                }
+            });
+        }, 300); 
+    }
+});
+</script>

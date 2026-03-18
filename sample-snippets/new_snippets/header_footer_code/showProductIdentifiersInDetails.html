@@ -1,0 +1,68 @@
+<script type="application/javascript">
+    function showProductIdentifiers(product) {
+        var product_container = document.querySelector('[data-zs-product-id="' + window.zs_product.product_id + '"]');
+        var price_container_array = product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        for (var i = 0; i < price_container_array.length; i++) {
+            var variants = product.variants;
+            var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+            if (!window.zs_product.has_variants) {
+                price_container_array[i].style.display = "block";
+            }
+            for (var j = 0; j < variants.length; j++) {
+                if (variants[j].variant_id == variant_id) {
+                    addProductIdentifiers(variants[j], price_container_array[i]);
+                }
+            }
+        }
+
+    }
+
+    function addProductIdentifiers(variant, main_container) {
+        let identifiers = [
+            { label: "ISBN", value: variant.isbn },
+            { label: "UPC", value: variant.upc_formatted },
+            { label: "EAN", value: variant.ean_formatted },
+            { label: "MPN", value: variant.part_number }
+        ];
+
+        identifiers.forEach(identifier => {
+            if (identifier.value) {
+                addParagraphElement(identifier.label, identifier.value, main_container);
+            }
+        });
+    }
+
+    function addParagraphElement(title, content, main_container) {
+        var paragraphElem = document.createElement("p");
+        paragraphElem.style = "font-size:14px;margin-bottom:10px;margin-top:10px";
+        let titleElem = document.createElement('b');
+        titleElem.textContent = title + ' :';
+        titleElem.style.marginRight = "10px";
+        let contentElem = document.createTextNode(content);
+        paragraphElem.appendChild(titleElem);
+        paragraphElem.appendChild(contentElem);
+
+        main_container.appendChild(paragraphElem);
+    }
+
+    function getProductDetails(product_id) {
+        $X.get({
+            url: window.origin + "/zos-api/products/" + product_id,
+            handler: function (args) {
+                var response = JSON.parse(this.responseText);
+                if (response.code == 0) {
+                    showProductIdentifiers(response.product);
+                }
+            }
+        });
+    }
+
+    function productPageOnLoad() {
+        if (window.zs_view == "product") {
+            getProductDetails(zs_product.product_id);
+        }
+    }
+
+    window.addEventListener("load", productPageOnLoad);
+
+</script>

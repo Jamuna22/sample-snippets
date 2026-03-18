@@ -1,0 +1,12 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+    var containerToHide = "[data-element-type='storecollection'] .theme-section-heading";
+    var currentPath = window.location.pathname;
+        if (currentPath.includes("amber-ancient-beauty-collection")) {
+            let categoryNameContainer = document.querySelector(containerToHide);
+            if(categoryNameContainer){
+                categoryNameContainer.style.display = "none";
+            }
+        }
+    })
+</script>

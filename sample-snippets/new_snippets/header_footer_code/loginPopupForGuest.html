@@ -1,0 +1,106 @@
+<style>
+  .zcs_guest_signin_popup_overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+  }
+
+  .zcs_guest_signin_popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    width: min(90vw, 420px);
+    background: #fff;
+    border-radius: 12px;
+    box-sizing: border-box;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .zcs_guest_signin_popup h3 {
+    margin: 0 0 14px 0;
+  }
+
+  .zcs_guest_signin_popup button {
+    cursor: pointer;
+  }
+
+  .zcs_guest_signin_popup_close {
+    position: absolute;
+    right: 25px;
+    border: 0;
+    background: transparent;
+    color: #000;
+    padding: 0;
+  }
+
+  .zcs_guest_signin_popup_cta {
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    background: #111;
+    color: #fff;
+    font-weight: 600;
+  }
+</style>
+
+<script data-zs-snippet="Guest sign in popup by URL">
+  const popupConfig = { 
+  heading: 'Please sign in to check extra discounts', 
+  buttonText: 'Sign In', 
+  redirectLink: 'https://www.samruddhiretail.com/signin', 
+  matchUrl: 'https://www.samruddhiretail.com/' 
+  };
+  const popupClosedKey = 'zcs_guest_signin_popup_closed';
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.location.href !== popupConfig.matchUrl || sessionStorage.getItem(popupClosedKey) === '1') {
+      return;
+    }
+
+    $X.get({
+      url: '/portaluser/getCurrentPortalUser',
+      handler: function () {
+        const { user } = JSON.parse(this.responseText).current_user || {};
+        if (!user || user === 'null') {
+          const overlay = document.createElement('div');
+          overlay.className = 'zcs_guest_signin_popup_overlay';
+
+          const popup = document.createElement('div');
+          popup.className = 'zcs_guest_signin_popup';
+          popup.innerHTML = `
+            <button class="zcs_guest_signin_popup_close" type="button" aria-label="Close">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+            <h3>${popupConfig.heading}</h3>
+            <button class="zcs_guest_signin_popup_cta" type="button">${popupConfig.buttonText}</button>
+          `;
+
+          document.body.appendChild(overlay);
+          document.body.appendChild(popup);
+
+          overlay.style.display = 'block';
+          popup.style.display = 'block';
+
+          popup.querySelector('.zcs_guest_signin_popup_close').addEventListener('click', function () {
+            sessionStorage.setItem(popupClosedKey, '1');
+            overlay.style.display = 'none';
+            popup.style.display = 'none';
+          });
+
+          popup.querySelector('.zcs_guest_signin_popup_cta').addEventListener('click', function () {
+            window.location.href = popupConfig.redirectLink;
+          });
+        }
+      }
+    });
+  });
+</script>
+

@@ -1,0 +1,6 @@
+ @media (max-width: 768px), (max-width: 992px){
+        .theme-navigation-and-icons .theme-menu-area .theme-menu ul li a {
+            background: #394395;
+            color:  #ffffff !important;
+        }
+    }

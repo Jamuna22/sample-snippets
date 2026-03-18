@@ -1,0 +1,7 @@
+.zpmo-order-list-table-cell > .zpbutton-outline  {
+	display:none!important;
+}
+
+[data-request-cancel]{
+	display:none!important;
+}

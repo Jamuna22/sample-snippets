@@ -1,0 +1,13 @@
+<script data-zs-snippet="Redirect view cart button to checkout">
+    document.addEventListener("DOMContentLoaded", function () {
+    const redirectUrl = "";
+    const ViewCartbtn = document.querySelector("[data-cart-add-success] [data-zs-view-cart]");
+    if (ViewCartbtn) {
+    ViewCartbtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.href = redirectUrl;
+        });
+    }
+    });
+</script>

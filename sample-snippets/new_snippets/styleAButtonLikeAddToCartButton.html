@@ -1,0 +1,16 @@
+<script data-zs-snippet="snippet to make a button look like add to cart button"
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.zs_view === 'product') {
+    document.querySelectorAll('.theme-custom-field-value-display-file[data-zs-attachment-name]')
+      .forEach(el => {
+        el.classList.add(
+          'theme-cart-button',
+          'zpbutton',
+          'zpbutton-type-primary',
+          'zpbutton-size-lg',
+          'zpbutton-full-width'
+        );
+      });
+  }
+});
+</script>

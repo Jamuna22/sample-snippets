@@ -1,0 +1,12 @@
+<script>
+    let urlChangeCount = 0;
+    function handleStateChange(event) {
+        urlChangeCount++;
+    }
+    
+    document.addEventListener('zp-event-selected-variant',handleStateChange())
+    
+	window.addEventListener("popstate", (event) => {
+		history.go(-urlChangeCount);
+	});
+</script>

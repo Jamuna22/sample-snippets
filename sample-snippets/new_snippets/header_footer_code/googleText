@@ -1,0 +1,9 @@
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+    let googleSpan = document.createElement("span");
+	googleSpan.textContent = "Google";
+	let zcsSignUp = document.querySelector(".theme-noaccount-signup");
+	zcsSignUp.parentElement.insertBefore(googleSpan, zcsSignUp);
+        })
+
+</script>

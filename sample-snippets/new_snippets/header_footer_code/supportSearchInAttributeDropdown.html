@@ -1,0 +1,130 @@
+<script data-zs-snippet="support search in attribute dropdown">
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (window.zs_view !== "product") return;
+
+    enableAccessibleSearchableAttributes();
+
+    function enableAccessibleSearchableAttributes() {
+        const dropdowns = document.querySelectorAll("[data-zs-product-details-primary-section] .theme-attribute-select-inner");
+        dropdowns.forEach(dropdown => setupAttributeDropdown(dropdown));
+    }
+
+    function setupAttributeDropdown(dropdown) {
+        const optionList = dropdown.querySelector("[data-custom-select-option-container]");
+        if (!optionList) return;
+        if (dropdown.querySelector(".attribute-search-input")) return;
+
+        const summary = dropdown.querySelector("summary");
+        const optionItems = optionList.querySelectorAll(".theme-custom-select-option");
+
+        applyAccessibility(dropdown, optionList, optionItems, summary);
+
+        const searchInput = createSearchInput();
+        optionList.prepend(searchInput);
+
+        enableFiltering(searchInput, optionItems);
+        enableSearchKeyboardNavigation(searchInput, optionItems, dropdown, summary);
+        enableOptionKeyboardNavigation(optionItems, searchInput, dropdown, summary);
+    }
+
+    function applyAccessibility(dropdown, listbox, options, summary) {
+        dropdown.setAttribute("role", "combobox");
+        dropdown.setAttribute("aria-expanded", "false");
+        dropdown.setAttribute("aria-haspopup", "listbox");
+        listbox.setAttribute("role", "listbox");
+        options.forEach(option => {
+            option.setAttribute("role", "option");
+            option.setAttribute("tabindex", "-1");
+        });
+        summary.addEventListener("click", () => {
+            const expanded = dropdown.getAttribute("aria-expanded") === "true";
+            dropdown.setAttribute("aria-expanded", String(!expanded));
+        });
+    }
+
+    function createSearchInput() {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Search options…";
+        input.className = "attribute-search-input";
+        input.setAttribute("aria-label", "Search attribute options");
+        input.setAttribute("role", "searchbox");
+        input.style.cssText = `
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        `;
+        return input;
+    }
+
+    function enableFiltering(searchInput, optionItems) {
+        searchInput.addEventListener("input", () => {
+            const query = searchInput.value.toLowerCase().trim();
+            optionItems.forEach(option => {
+                const text = option.getAttribute("data-value").toLowerCase();
+                const show = text.includes(query);
+                option.style.display = show ? "" : "none";
+                option.setAttribute("aria-hidden", show ? "false" : "true");
+            });
+        });
+    }
+
+    function enableSearchKeyboardNavigation(searchInput, optionItems, dropdown, summary) {
+        searchInput.addEventListener("keydown", function (e) {
+            const visible = getVisibleOptions(optionItems);
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (visible.length > 0) visible[0].focus();
+            }
+            if (e.key === "ArrowUp") {
+                e.preventDefault();
+                if (visible.length > 0) visible[visible.length - 1].focus();
+            }
+            if (e.key === "Escape") {
+                dropdown.setAttribute("aria-expanded", "false");
+                summary.focus();
+            }
+        });
+    }
+
+    function enableOptionKeyboardNavigation(optionItems, searchInput, dropdown, summary) {
+        optionItems.forEach(option => {
+            option.addEventListener("keydown", function (e) {
+                const visible = getVisibleOptions(optionItems);
+                const index = visible.indexOf(option);
+
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    option.click();
+                }
+
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (index < visible.length - 1) visible[index + 1].focus();
+                }
+
+                if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (index > 0) visible[index - 1].focus();
+                    else searchInput.focus();
+                }
+
+                if (e.key === "Escape") {
+                    dropdown.setAttribute("aria-expanded", "false");
+                    summary.focus();
+                }
+            });
+        });
+    }
+
+    function getVisibleOptions(options) {
+        return [...options].filter(option => option.style.display !== "none");
+    }
+
+});
+</script>

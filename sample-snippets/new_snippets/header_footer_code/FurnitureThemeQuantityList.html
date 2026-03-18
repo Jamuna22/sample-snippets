@@ -1,0 +1,79 @@
+<script data-zs-snippet="Quantity in List">
+  document.addEventListener("DOMContentLoaded", () => {
+  function insertQuantitySpinners() {
+    const quantitySpinnerHTML = `
+      <div class="theme-product-quantity-spinner" data-zs-quantity-container="">
+        <input aria-label="Decrease Quantity" 
+               class="theme-quantity-decrease" 
+               onclick="decreaseCount(this)" 
+               type="button" value="-">
+               
+        <input name="qty" 
+               aria-label="Quantity" 
+               type="text" 
+               maxlength="999" 
+               onkeypress="return productQuantity(event);" 
+               value="1" 
+               data-theme-quantity 
+               data-zs-quantity>
+               
+        <input aria-label="Increase Quantity" 
+               class="theme-quantity-increase" 
+               onclick="increaseCount(this)" 
+               type="button" value="+">
+      </div>
+    `;
+
+    document.querySelectorAll(".theme-prod-box .theme-product-list-addcart").forEach(addCartEl => {
+      if (!addCartEl.previousElementSibling?.classList.contains("theme-product-quantity-spinner")) {
+        addCartEl.insertAdjacentHTML("beforebegin", quantitySpinnerHTML);
+      }
+    });
+  }
+
+  insertQuantitySpinners();
+
+  const sortBySelect = document.querySelector("[data-sort-by-products]");
+  if (sortBySelect) {
+    sortBySelect.addEventListener("change", insertQuantitySpinners);
+  }
+
+  const events = [
+    "zs-event-get-products-list-success",
+    "zp-event-search-success",
+    "zp-event-add-to-cart-success",
+    "zp-event-attribute-group-invalid",
+    "pricelist:afterLoad",
+    "zp-event-recommended-products-loaded",
+    "zp-event-attribute-selected"
+  ];
+
+  events.forEach(evt =>
+    document.addEventListener(evt, insertQuantitySpinners)
+  );
+});
+</script>
+<style>
+.theme-prod-box  [data-zs-quantity-container] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #000;
+}
+
+.theme-prod-box  [data-zs-quantity-container] input {
+    width: 40px;
+    height: 40px;
+}
+
+.theme-prod-box [data-zs-quantity] {
+    text-align: center;
+     border-color: #000
+}
+
+.theme-prod-box [onclick="increaseCount(this)"],.theme-prod-box [onclick="decreaseCount(this)"] {
+    background:transparent;
+    color: #000;
+    border: 1px solid;
+}
+</style>

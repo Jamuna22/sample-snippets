@@ -1,0 +1,35 @@
+<style>
+#enquireNowBtn {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  background-color: #1e87f0;
+  color: #fff;
+  padding: 15px 20px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+#enquireNowBtn:hover {
+  background-color: #156cc1;
+}
+</style>
+
+
+<script data-zs-snippet=“snippet to add quote button in the product page”>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.zs_view === 'product') {
+      let btn = document.createElement('a');
+      btn.id = 'enquireNowBtn';
+      btn.href = '/get-quotation';
+      btn.textContent = 'ENQUIRE NOW';
+      btn.target = '_self';
+
+      let accordionContent = document.querySelector('[data-custom-field-main-container]');
+      if (accordionContent) {
+        accordionContent.appendChild(btn);
+      }
+    }
+  });
+</script>

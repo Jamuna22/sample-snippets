@@ -1,0 +1,32 @@
+<style>
+    .hide-tax{
+        display: none !important;
+    }
+</style>
+<script type="application/javascript">
+    
+/* Snippet to hide tax details in checkout order summary if tax percentage is zero */ 
+
+    var custom_tax_total = 0;
+    
+    function hideTaxDetailsInOrderSummary() {
+        var zs_tax_details_container = document.getElementById("zs-tax-container");
+        if(zs_tax_details_container){
+            if(zs_checkout && zs_checkout.tax_total == custom_tax_total){
+                zs_tax_details_container.classList.add("hide-tax");
+            }else{
+                zs_tax_details_container.classList.remove("hide-tax"); 
+            }
+        }
+    }
+
+    function checkoutSuccessEvent(e) {
+        setTimeout(hideTaxDetailsInOrderSummary, 300);
+    }
+
+    document.addEventListener("zs-event-shipping-method-success", checkoutSuccessEvent, false);
+    document.addEventListener("zs-event-address-success", checkoutSuccessEvent, false);
+    document.addEventListener("zs-event-coupon-success", checkoutSuccessEvent, false);
+    document.addEventListener("zs-event-checkout-onload", checkoutSuccessEvent, false);
+
+</script>

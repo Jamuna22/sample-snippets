@@ -1,0 +1,42 @@
+<script data-zs-snippet="marquee with link in top bar">
+  const textToRepeat = "New collections arriving soon!"; // CHANGE THE TEXT TO YOUR DESIRED MESSAGE
+  const linkText = "Shop Now"; // CHANGE THE LINK TEXT
+  const linkHref = "/collections/all"; // CHANGE THIS TO YOUR ACTUAL COLLECTION URL
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const topBarElement = document.querySelector("[data-theme-topbar]");
+    if (!topBarElement) return;
+
+    const marquee = document.createElement("div");
+    marquee.className = "marquee";
+
+    const track = document.createElement("div");
+    track.className = "marquee-track";
+    
+    const span = document.createElement("span");
+    span.className = "marquee-text";
+    span.textContent = textToRepeat;
+    track.appendChild(span);
+
+    const a = document.createElement("a");
+    a.href = linkHref;
+    a.textContent = linkText;
+
+    span.appendChild(a);
+    track.appendChild(span);
+    marquee.appendChild(track);
+    topBarElement.insertAdjacentElement("afterend", marquee);
+  });
+
+  <style>
+    .marquee-text a {
+      text-decoration: underline !important;
+      color: inherit !important;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+  </style>
+</script>
+
+
+

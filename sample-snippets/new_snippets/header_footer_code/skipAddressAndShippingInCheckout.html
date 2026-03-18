@@ -1,0 +1,27 @@
+<style>
+#zs-order-summary-content,#zs-checkout-shipping-method{display: none !important}
+</style>
+<script>
+function skipDispatchSection() {
+  setTimeout( () => {
+    let shippingMethodButton = document.getElementById('zs-submit-shipping-method');
+    if(shippingMethodButton){
+      shippingMethodButton.click();
+    }
+  },100)
+}
+function skipAddressSection() {
+  let isGuestUser = document.querySelector(".signed-in-as-guest");
+  if(!isGuestUser){
+    setTimeout( () => {
+    let addressForm = document.getElementById('zs-address-form');
+    if(addressForm){
+      let continueButton = addressForm.querySelector("[data-zs-checkout-continue-address]");
+      continueButton.click();
+    }
+  },100)
+  }
+}
+document.addEventListener('zs-event-checkout-onload',skipDispatchSection);
+document.addEventListener('zs-event-address-success',skipDispatchSection);
+</script>

@@ -1,0 +1,35 @@
+<script>
+    function hideOnlinePaymentsIfPickUp(){
+        let ifPickUpSelected = window.zs_checkout.pickup_location_details;
+        let paymentMethods = window.zs_checkout.payment_methods;
+        let completeOrderBtn = document.querySelectorAll("[data-complete-order]");
+        paymentMethods.forEach(paymentMethod => {
+            if(ifPickUpSelected && Object.keys(ifPickUpSelected).length !== 0 && paymentMethod.is_offline_payment_method === false){
+                let onlinePayment = document.querySelector(`[data-zs-checkout-pg-option="${paymentMethod.name_formatted}"]`);
+                if(onlinePayment){
+                    onlinePayment.style.display = "none";
+                    if(onlinePayment.querySelector("input").checked){
+                        completeOrderBtn.forEach(button => {
+                            button.disabled = true;
+                        });
+                    } else {
+                        completeOrderBtn.forEach(button => {
+                            button.disabled = false;
+                        });
+                    }
+                }
+            } else {
+                let onlinePayment = document.querySelector(`[data-zs-checkout-pg-option="${paymentMethod.name_formatted}"]`);
+                if(onlinePayment){
+                    onlinePayment.style.display = "block";
+                }
+            }
+        });
+    }
+      function lazyload(){
+        setTimeout(hideOnlinePaymentsIfPickUp,400);
+      }
+      document.addEventListener("zs-event-shipping-method-success", lazyload);
+      document.addEventListener("zs-event-checkout-onload", hideOnlinePaymentsIfPickUp);
+      document.addEventListener("zs-event-toggle-online-offline-payment",hideOnlinePaymentsIfPickUp);
+</script>

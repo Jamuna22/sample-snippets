@@ -1,0 +1,54 @@
+<script data-zs-snippet="swipeable-mobile-hero-slider" title="Mobile Swipe Hero Slider">
+document.addEventListener("DOMContentLoaded", function () {
+  const sliderContainer = document.querySelector(".zphero-slides");
+  const slidesList = sliderContainer.querySelectorAll(".zphero-slide");
+  let activeSlideIndex = 0;
+  let touchStartX = 0;
+  let touchEndX = 0;
+  const swipeThreshold = 50; 
+
+  function switchSlide(newIndex, swipeDirection = "left") {
+    if (newIndex < 0 || newIndex >= slidesList.length || newIndex === activeSlideIndex) return;
+
+    const currentSlide = slidesList[activeSlideIndex];
+    const nextSlide = slidesList[newIndex];
+    slidesList.forEach(slide => {
+      slide.classList.remove(
+        "curslide",
+        "slideInRight",
+        "slideInLeft",
+        "slideOutLeft",
+        "slideOutRight"
+      );
+      slide.style.visibility = "hidden";
+    });
+
+    currentSlide.style.visibility = "visible";
+    void currentSlide.offsetWidth; 
+    currentSlide.classList.add(swipeDirection === "left" ? "slideOutLeft" : "slideOutRight");
+
+    nextSlide.style.visibility = "visible";
+    void nextSlide.offsetWidth; 
+    nextSlide.classList.add("curslide", swipeDirection === "left" ? "slideInRight" : "slideInLeft");
+
+    activeSlideIndex = newIndex;
+  }
+
+  sliderContainer.addEventListener("touchstart", event => {
+    touchStartX = event.touches[0].clientX;
+  });
+
+  sliderContainer.addEventListener("touchend", event => {
+    touchEndX = event.changedTouches[0].clientX;
+    const swipeDistance = touchStartX - touchEndX;
+
+    if (Math.abs(swipeDistance) > swipeThreshold) {
+      if (swipeDistance > 0) {
+        switchSlide(activeSlideIndex + 1, "left");
+      } else {
+        switchSlide(activeSlideIndex - 1, "right");
+      }
+    }
+  });
+});
+</script>

@@ -1,0 +1,30 @@
+@media(max-width:767px){
+	.theme-product-image-and-ribbon-container {
+			height:180px !important;
+	}
+	.theme-product-image {
+    height: 170px !important;
+	}
+    .theme-product-image picture {
+	height: 160% !important;
+	}
+    .zphero {
+		min-height: 270px !important;
+	}
+	.zphero h2{
+		font-size: 0.3em !important;
+	}
+	.zphero h3{
+		font-size: 0.3em !important
+	}
+     .zphero h2 span, .zphero .zpelem-text,.zphero h3 span {
+		 font-size: 12px !important;
+		}
+	.zptext li span {
+		font-size: 10px !important;
+	}
+	.zphero h3 span br {
+    display: none;
+   }
+	
+}

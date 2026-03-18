@@ -1,0 +1,28 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (zs_view === "product") {
+        let productIdsToCheck = ["2064485000000228438", "67890"]; // Replace with actual product IDs
+        
+        let productNameElement = document.querySelector("[data-zs-product-details-section-container] .theme-product-name");
+        if (productNameElement) {
+            let productId = zs_product.product_id;
+            
+            if (productIdsToCheck.includes(productId)) {
+                let razorpayDiv = document.createElement("div");
+                razorpayDiv.className = "razorpay-embed-btn";
+                razorpayDiv.setAttribute("data-url", "https://pages.razorpay.com/pl_PxzMTx1nSt8eru/view");
+                razorpayDiv.setAttribute("data-text", "Enroll Now");
+                razorpayDiv.setAttribute("data-color", "#000");
+                razorpayDiv.setAttribute("data-size", "large");
+
+                productNameElement.insertAdjacentElement("afterend", razorpayDiv);
+                let script = document.createElement("script");
+                script.defer = true;
+                script.id = "razorpay-embed-btn-js";
+                script.src = "https://cdn.razorpay.com/static/embed_btn/bundle.js";
+                document.body.appendChild(script);
+            }
+        }
+    }
+});
+</script>

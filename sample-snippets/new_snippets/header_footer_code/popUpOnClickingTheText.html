@@ -1,0 +1,98 @@
+<script>
+    function showPopup() {
+        let popupHeading = "Need Help?" 
+        let popUpContentText = "SERVICE: 1800-121-6808<br> PURCHASE ASSISTANCE: 1800-120-332222";
+
+        let popUpContainer = document.createElement("div");
+        let popUpHeadingElement = document.createElement("div");
+        let popUpContentElement = document.createElement("div");
+        let closeIcon = document.createElement("span");
+
+        closeIcon.innerHTML = "&times;";
+
+        popUpContainer.id = "pop-up-container";
+        popUpContainer.classList.add("pop-up-container"); 
+
+        popUpHeadingElement.classList.add("pop-up-heading");
+        popUpHeadingElement.innerHTML = popupHeading; 
+
+        popUpContentElement.classList.add("pop-up-content");
+        popUpContentElement.innerHTML = popUpContentText; 
+
+        closeIcon.classList.add("pop-up-close");
+
+        popUpContainer.appendChild(popUpHeadingElement);
+        popUpContainer.appendChild(popUpContentElement);
+        popUpContainer.appendChild(closeIcon);
+        document.body.appendChild(popUpContainer);
+
+        closeIcon.addEventListener("click", function () {
+            popUpContainer.style.display = 'none';
+        });
+    }
+</script>
+
+<style>
+    #pop-up-container {
+        position: fixed;
+        top: 20%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 20px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        border-radius: 5px;
+        text-align: center;
+    }
+    .pop-up-heading {
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    .pop-up-content {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    .pop-up-close {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        cursor: pointer;
+        font-size: 20px;
+    }
+</style>
+
+<script>
+function showForm() {
+    let formElement = document.querySelector(".zs-form");
+    formElement.style.display = "block";
+    var closeButton = document.createElement('span');
+    closeButton.classList.add('zs-close');
+    closeButton.innerHTML = '&times;'; 
+   
+    formElement.appendChild(closeButton);
+    closeButton.addEventListener('click', function() {
+      formElement.style.display="none";
+    });
+
+}
+</script>
+<style>
+     .zs-form {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #000;
+    padding: 20px;
+    border: 1px solid #ccc;
+    z-index: 999999999999;
+  }
+.zs-close {
+     position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 25px;
+}
+</style>

@@ -1,0 +1,3 @@
+[data-zs-label-price],[data-zs-selling-price],[data-cart-item] .item-price,.theme-cart-price-label,.theme-cart-summary-details, #zs-order-summary-content,.theme-cart-view-product-price,.theme-cart-view-product-subtotal,.theme-cart-view-head-subtotal{
+    display: none !important
+}

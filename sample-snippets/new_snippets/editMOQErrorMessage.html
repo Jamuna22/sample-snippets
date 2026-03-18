@@ -1,0 +1,59 @@
+<script data-zs-snippet="Edit MOQ error message">
+document.addEventListener("DOMContentLoaded", function () {
+
+  const addToCartMessage = "custom add-to-cart message";
+  const updateToCartMessage = "custom update-to-cart message";
+
+  function getOrCreateWrapper(parentElement) {
+    const originalMessageBlock = parentElement.querySelector(".theme-cart-add-failure-message-inner");
+    if (originalMessageBlock) return originalMessageBlock;
+
+    let originalMessageBlockWrapper = parentElement.querySelector(".custom-update-wrapper");
+
+    if (!originalMessageBlockWrapper) {
+      originalMessageBlockWrapper = document.createElement("div");
+      originalMessageBlockWrapper.classList.add("custom-update-wrapper");
+
+      while (parentElement.firstChild) originalMessageBlockWrapper.appendChild(parentElement.firstChild);
+      parentElement.appendChild(originalMessageBlockWrapper);
+    }
+
+    return originalMessageBlockWrapper;
+  }
+
+  function handleCartFailure(eventName, selector, customCartMessage) {
+    document.addEventListener(eventName, (e) => {
+      const errorCode = e?.detail?.response?.error?.code;
+      const parentElement = document.querySelector(selector);
+      if (!parentElement) return;
+
+      const originalMessageBlockWrapper = getOrCreateWrapper(parentElement);
+      let customMessageContainer = parentElement.querySelector(".custom-error-message");
+
+      const isMOQError = errorCode === 2129;
+
+      if (!isMOQError) {
+        if (originalMessageBlockWrapper) originalMessageBlockWrapper.style.display = "block";
+        if (customMessageContainer) customMessageContainer.style.display = "none";
+        return;
+      }
+
+      if (originalMessageBlockWrapper) originalMessageBlockWrapper.style.display = "none";
+
+      if (!customMessageContainer) {
+        customMessageContainer = document.createElement("div");
+        customMessageContainer.classList.add("custom-error-message");
+        customMessageContainer.textContent = customCartMessage;
+        parentElement.prepend(customMessageContainer);
+      }
+
+      customMessageContainer.style.display = "block";
+    });
+  }
+
+  handleCartFailure("zp-event-add-to-cart-failure",'[data-cart-add-failure="theme-cart-add-failure"]',addToCartMessage);
+  handleCartFailure("zp-event-update-to-cart-failure",'[data-cart-update-failure="theme-cart-update-failure"]',updateToCartMessage);
+
+});
+</script>
+

@@ -1,0 +1,47 @@
+<script data-zs-snippet="Custom Button next to add to cart btn based on tag name">
+var config = {
+  tagName: "cheese", // Replace with your tag name
+  customBtnText: "Contact Us", // Button text
+  customBtnLink: "" // Redirection URL
+};
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.zs_view === "product" && window.zs_product && window.zs_product.tags?.length) {
+    let hasTag = window.zs_product.tags.some(tag => tag.name === config.tagName);
+    if (hasTag) {
+      let addToCartElem = document.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+      if (addToCartElem && !document.querySelector(".zs-custom-btn")) {
+        addCustomBtn(addToCartElem);
+      }
+    }
+  }
+});
+
+function addCustomBtn(addToCartElem) {
+  let customBtn = document.createElement("div");
+  addToCartElem.className.split(' ').forEach(cls => {
+    if (cls && !customBtn.classList.contains(cls)) {
+      customBtn.classList.add(cls);
+    }
+  });
+  customBtn.classList.add("zs-custom-btn");
+  customBtn.textContent = config.customBtnText;
+  customBtn.addEventListener("click", function () {
+    window.location.href = config.customBtnLink;
+  });
+  let container = addToCartElem.closest("[data-zs-product-primary-details] .theme-product-options-and-cart-button-container");
+  if (container) {
+    container.appendChild(customBtn); 
+  } else {
+    addToCartElem.insertAdjacentElement("afterend", customBtn);
+  }
+}
+</script>
+
+<style>
+.zs-custom-btn {
+  margin-top: 3px;
+}
+</style>
+

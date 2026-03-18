@@ -1,0 +1,86 @@
+<style>
+    .hide-element-for-guest{
+        display:none;
+    }
+    [hide_tag_element] {
+        display: none !important;
+    }
+    [show_tag_element] {
+        display: block !important;
+    }
+</style>
+<script type="application/javascript">
+      var current_user = "null", user_data_fetched = false, api_call_initiated = false, is_signed_user = false;
+
+
+    function checkUserStatus() {
+        showOrHideItemData();
+        if (window.is_portal_site && !user_data_fetched) {
+            if (!api_call_initiated) {
+                api_call_initiated = true;
+                $X.get({
+                    url: '/portaluser/getCurrentPortalUser',//NO I18N
+                    handler: getCurrentUserData
+                });
+            }
+        } else if (current_user == "null") {
+            showOrHideItemData();
+        }
+    }
+
+    function getCurrentUserData() {
+        let { user } = JSON.parse(this.responseText).current_user || {};
+        current_user = user || "null";
+        user_data_fetched = true;
+        if (current_user == "null") {
+            setTimeout(showOrHideItemData, 1000);
+        } else {
+            setTimeout(showOrHideItemData, 1000);
+            is_signed_user = true;
+        }
+    }
+
+    function showOrHideItemData() {
+        showHidePrices("hide-element-for-guest");
+    }
+
+    function showHidePrices(attributeName) {
+        let elementsForProcessing = document.querySelectorAll(`.${attributeName}`);
+        let canHideElement = getCanShowOrHideElement();
+            if (canHideElement) {
+                elementsForProcessing.forEach((element)=>{
+                    element.setAttribute("hide_tag_element", "");
+                    element.removeAttribute("show_tag_element")
+                })
+            } else {
+                elementsForProcessing.forEach((element)=>{
+                    element.removeAttribute("hide_tag_element");
+                    element.setAttribute("show_tag_element","")
+                })
+            }
+    }
+
+    function getCanShowOrHideElement() {
+        if (is_signed_user) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    window.addEventListener("load", checkUserStatus);
+
+
+    function getCurrentUserData() {
+        let { user } = JSON.parse(this.responseText).current_user || {};
+        current_user = user || "null";
+        user_data_fetched = true;
+        if (current_user == "null") {
+            setTimeout(showOrHideItemData, 1000);
+        } else {
+            setTimeout(showOrHideItemData, 1000);
+            is_signed_user = true;
+        }
+    }
+
+</script>

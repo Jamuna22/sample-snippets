@@ -1,0 +1,7 @@
+.theme-responsive-menu-area.theme-navigation-and-icons .theme-menu-area .theme-menu.theme-toggle-animate {
+    max-height: max-content !important;
+}
+
+.theme-navigation-and-icons .theme-menu-area .theme-menu {
+    top: auto !important;
+}

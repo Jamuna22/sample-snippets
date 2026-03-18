@@ -1,0 +1,66 @@
+<script type="application/javascript">
+    function showEANForProductVariants(product) {
+        const productContainer = document.querySelector('[data-zs-product-id="' + window.zs_product.product_id + '"]');
+        const pricingContainers = productContainer.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        
+        for (let i = 0; i < pricingContainers.length; i++) {
+            const variantId = pricingContainers[i].getAttribute("data-zs-variant-id");
+            const variants = product.variants;
+
+            if (!window.zs_product.has_variants) {
+                pricingContainers[i].style.display = "block";
+            }
+
+            for (let j = 0; j < variants.length; j++) {
+                if (variants[j].variant_id == variantId) {
+                    addEANToContainerIfMissing(variants[j], pricingContainers[i]);
+                }
+            }
+        }
+    }
+
+    function addEANToContainerIfMissing(variant, container) {
+        if (variant.ean_formatted && !container.querySelector(".product-ean")) {
+            createAndAppendParagraph("EAN", variant.ean_formatted, container, "product-ean");
+        }
+    }
+
+    function createAndAppendParagraph(label, value, container, className = "") {
+        const paragraph = document.createElement("p");
+        paragraph.style = "font-size:14px;margin-bottom:10px;margin-top:10px";
+        if (className) {
+            paragraph.classList.add(className);
+        }
+
+        const boldLabel = document.createElement("b");
+        boldLabel.textContent = label + " :";
+        boldLabel.style.marginRight = "10px";
+
+        const textNode = document.createTextNode(value);
+
+        paragraph.appendChild(boldLabel);
+        paragraph.appendChild(textNode);
+        container.appendChild(paragraph);
+    }
+
+    function fetchProductDetails(productId) {
+        $X.get({
+            url: window.origin + "/zos-api/products/" + productId,
+            handler: function () {
+                const response = JSON.parse(this.responseText);
+                if (response.code === 0) {
+                    showEANForProductVariants(response.product);
+                }
+            }
+        });
+    }
+
+    function handleProductPageLoad() {
+        if (window.zs_view === "product") {
+            fetchProductDetails(window.zs_product.product_id);
+        }
+    }
+
+    window.addEventListener("load", handleProductPageLoad);
+</script>
+

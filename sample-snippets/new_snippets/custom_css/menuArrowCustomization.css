@@ -1,0 +1,8 @@
+@media (min-width: 992px) {
+    .theme-navigation-and-icons .theme-menu-area .theme-menu .theme-sub-li-menu.theme-submenu-down-arrow{
+        height: 8px;
+        width: 8px;
+        border-inline-end: 2px solid;
+        border-block-start: 2px solid;
+    }
+}

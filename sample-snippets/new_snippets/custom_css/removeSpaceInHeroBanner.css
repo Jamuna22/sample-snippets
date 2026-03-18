@@ -1,0 +1,14 @@
+@media (max-width: 768px) {
+    .zphero-full-screen .zphero{
+        height:fit-content !important;
+    }
+    .zphero>ul li.zphero-slide{
+        position: relative;
+    }
+    .zphero>ul li.zphero-slide .zpslider-img{
+        position: absolute;
+    }
+    .zphero>ul li.zphero-slide .zphero-slider-container{
+        position: relative;
+    }
+}

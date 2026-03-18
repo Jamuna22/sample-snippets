@@ -1,0 +1,22 @@
+<script>
+  function specificationGroupName() {
+    if (window.zs_view === 'product') {
+      const specificationContainer = document.querySelector('details[name="specification"] .theme-prod-content-details');
+      const specifications = [...specificationContainer.querySelectorAll('ul')];
+      for (let i = 0; i < specifications.length; i++) {
+        const groupName = document.createElement('div');
+        groupName.className = 'spec-group-name';
+        groupName.textContent = `${window.zs_product.specification_group[i].name} :`;
+        specificationContainer.insertBefore(groupName, specifications[i]);
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', specificationGroupName);
+</script>
+<style>
+  .spec-group-name {
+    font-weight: 600;
+    margin-block-start: 20px;
+  }
+</style>

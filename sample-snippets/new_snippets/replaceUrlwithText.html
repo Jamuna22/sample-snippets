@@ -1,0 +1,17 @@
+<script>
+function replaceUrlwithText() {
+  let customFieldUrlContainers = document.querySelectorAll("[data-zs-customfield-container='url-display']");
+  customFieldUrlContainers.forEach(container => {
+    let customFieldLabel = container.querySelector("[data-zs-customfield-label]").textContent.trim(); 
+    let link = container.querySelector("a");
+    if (link) {
+        link.innerText = customFieldLabel; 
+    }
+  });
+}
+document.addEventListener("DOMContentLoaded", function() {
+    if(window.zs_view == "product") {
+        replaceUrlwithText();
+    }
+});
+</script>

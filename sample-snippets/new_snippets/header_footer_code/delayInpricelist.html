@@ -1,0 +1,20 @@
+<style>
+    [data-zs-selling-price],[data-zs-label-price]{
+        display : none;
+    }
+</style>
+<script>
+function displayPrice(price) {
+    price.forEach(customPrice => {
+        customPrice.style.display = "flex"; 
+    });
+}
+ document.addEventListener('pricelist:afterLoad', () => {
+    let displaySellingPrice = document.querySelectorAll('[data-zs-selling-price]');
+    let displayLabelPrice = document.querySelectorAll('[data-zs-label-price]');
+    if (displaySellingPrice || displayLabelPrice) {
+       displayPrice(displaySellingPrice);
+       displayPrice(displayLabelPrice);
+    }
+});
+</script>

@@ -1,0 +1,29 @@
+<script>
+    function isFixedFooterRequired(){
+        if(window.zs_view === "cart" && document.querySelectorAll('[data-cart-item]')){
+            let cartItems = document.querySelectorAll('[data-cart-item]').length;
+            if(cartItems === 1 || cartItems === 0){
+                setFooterAtBottom();
+            }
+        } else if(window.zs_view === "search-products" && document.querySelectorAll("[data-zs-product-id]")){
+            let products = document.querySelectorAll("[data-zs-product-id]").length;
+            if(products === 0){
+                setFooterAtBottom();
+            }
+        }
+    }
+    function setFooterAtBottom(){
+        let footerArea = document.querySelector(".theme-footer-area");
+            if (footerArea) {
+               footerArea.classList.add("zs-fixed-footer");
+            }
+    }
+    document.addEventListener("DOMContentLoaded", isFixedFooterRequired);
+</script>
+<style>
+    .zs-fixed-footer{
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+    }
+</style>

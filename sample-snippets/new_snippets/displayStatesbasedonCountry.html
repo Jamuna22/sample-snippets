@@ -1,0 +1,29 @@
+<script>
+let counties = [
+    { name: 'Mombosa', code: '254' },
+    { name: 'Kwala', code: '91' },
+    { name: 'Kilifi', code: '003' },
+    { name: 'Tana River', code: '004' },
+    { name: 'Lamu', code: '005' }
+];
+
+let countryCode = "KE";
+
+function updateStates() {
+    let kenyOptions = document.querySelectorAll(`option[value="${countryCode}"]`);
+
+    if (!kenyOptions.length) {
+        return;
+    }
+
+    kenyOptions.forEach(option => {
+        option.setAttribute('data-zs-states', JSON.stringify(counties));
+    });
+}
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.zs_view === "checkout") {
+        updateStates();
+    }
+});
+
+</script>

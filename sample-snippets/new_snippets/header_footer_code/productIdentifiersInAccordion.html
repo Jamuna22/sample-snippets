@@ -1,0 +1,49 @@
+<script data-zs-snippet="Show product identifiers below the accordion">
+  function updateProductIdentifiers() {
+    if (window.zs_view !== "product" || !window.zs_product || !window.zs_variant) return;
+
+    const container = document.querySelector("[data-custom-field-main-container]");
+    if (!container) return;
+
+    const existingBlock = container.querySelector(".product-identifiers");
+    if (existingBlock) existingBlock.remove();
+
+    const identifiers = {
+      "SKU": zs_variant.sku,
+      "Brand": zs_product.brand,
+      "MPN": zs_variant.mpn,
+      "UPC": zs_variant.upc
+    };
+
+    const identifierItems = Object.entries(identifiers)
+      .filter(([, value]) => Boolean(value))
+      .map(([label, value]) => {
+        return `<div class="identifier-item"><strong>${label}:</strong> ${value}</div>`;
+      })
+      .join("");
+
+    const identifiersBlock = document.createElement("div");
+    identifiersBlock.className = "product-identifiers";
+    identifiersBlock.style.margin = "20px 0";
+    identifiersBlock.innerHTML = identifierItems;
+
+    container.appendChild(identifiersBlock);
+  }
+
+  document.addEventListener("DOMContentLoaded", updateProductIdentifiers);
+
+  document.addEventListener("zp-event-attribute-selected", () => {
+    setTimeout(updateProductIdentifiers, 300);
+  });
+</script>
+
+<style>
+  .product-identifiers .identifier-item {
+    margin-bottom: 6px;
+    font-family: inherit;
+  }
+  .product-identifiers .identifier-item:last-child {
+    margin-bottom: 0; 
+  }
+</style>
+

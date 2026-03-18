@@ -1,0 +1,72 @@
+<script>
+    var minOrderValue = 2000;
+    var productVariantId = ""; 
+
+    function initCheckoutObserver() {
+        let orderReviewElement = document.querySelector('[data-zs-checkout-nav-order-review]');
+        if (!orderReviewElement) return;
+
+        let observer = new MutationObserver(mutations => {
+            if (mutations.some(mutation => mutation.type === 'attributes' && orderReviewElement.classList.contains('active'))) {
+                handleMinOrderCheck();
+            }
+        });
+
+        observer.observe(orderReviewElement, { attributes: true });
+    }
+
+    function handleMinOrderCheck() {
+        if (window.zs_view !== "checkout" || !window.zs_checkout) return;
+
+        let totalAmount = zs_checkout.bcy_total;
+        let cartItems = zs_checkout.line_items || [];
+        let productAlreadyInCart = cartItems.some(item => item.item_id === productVariantId);
+        
+        let customFieldsSection = document.querySelector('[data-zs-checkout-order-summary-custom-fields-sections]');
+
+        if (productAlreadyInCart) {
+            if (customFieldsSection) customFieldsSection.style.display = "block"; 
+            return;
+        } else {
+            if (customFieldsSection) customFieldsSection.style.display = "none"; 
+        }
+
+        if (totalAmount >= minOrderValue) return;
+
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: {
+                product_variant_id: productVariantId,
+                quantity: 1,
+                custom_fields: []
+            },
+            headers: zsUtils.getCSRFHeader(),
+            handler: () => {
+                sessionStorage.setItem("minOrderProductAdded", "true");
+                window.location.reload();
+            }
+        });
+    }
+
+    function checkCustomFieldsVisibility() {
+        let customFieldsSection = document.querySelector('[data-zs-checkout-order-summary-custom-fields-sections]');
+        if (sessionStorage.getItem("minOrderProductAdded") === "true") {
+            if (customFieldsSection) customFieldsSection.style.display = "block";
+            sessionStorage.removeItem("minOrderProductAdded");
+        } else {
+            if (customFieldsSection) customFieldsSection.style.display = "none";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initCheckoutObserver();
+        checkCustomFieldsVisibility();
+    });
+
+    document.addEventListener("zs-event-checkout-onload", initCheckoutObserver);
+</script>
+<style>
+    [data-zs-checkout-order-summary-custom-fields-sections]{
+        display: none;
+    }
+</style>

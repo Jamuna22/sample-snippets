@@ -1,0 +1,5 @@
+@media(max-width: 991px){
+    .theme-rating-review-container, .wishlist-selection-container, .theme-mobile-header-icon-wrapper .theme-wishlist-icon{
+        display: none !important;
+    }
+}

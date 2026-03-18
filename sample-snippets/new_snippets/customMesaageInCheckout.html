@@ -1,0 +1,32 @@
+<script data-zs-snippet="Snippet to display custom text in checkout for specific payment methods">
+document.addEventListener("DOMContentLoaded", function () {
+    
+    if (window.zs_view !== "payment-status") {
+        return;
+    }
+    
+    var paymentMessages = {
+        "COD": "You have Opted for Partial Payment and we will Verify and Confirm your order.",
+        "Credit Card": "Thank you for paying instantly! Your order will be processed right away.",
+        "Bank Transfer": "Please complete your bank transfer within 24 hours to confirm your order."
+    };
+
+    let infoItems = document.querySelectorAll(".theme-payment-info-list");
+    infoItems.forEach(item => {
+        let text = item.textContent.trim();
+        if (text.includes("Payment Method")) {
+            let paymentMethodEl = item.querySelector("span");
+            let currentPaymentMethod = paymentMethodEl ? paymentMethodEl.textContent.trim() : "";
+
+            if (paymentMessages[currentPaymentMethod]) {
+                let successMessage = document.querySelector(".theme-payment-success-message h3");
+                if (successMessage) {
+                    successMessage.textContent = paymentMessages[currentPaymentMethod];
+                }
+            }
+        }
+    });
+
+});
+</script>
+

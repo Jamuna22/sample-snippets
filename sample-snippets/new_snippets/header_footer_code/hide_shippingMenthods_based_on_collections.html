@@ -1,0 +1,47 @@
+<script>
+    var collectionId = "";//Replace with your collection Id here
+    document.addEventListener("zs-event-address-success", getCollections);
+    function getCollections() {
+        if (zs_view === "checkout" && collectionId) {
+            $X.get({
+                url: `/storefront/api/v1/collections/${collectionId}`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    var Collectionproducts = res.payload.collection.products;
+                    if (Collectionproducts) {
+                        restrictShipping(Collectionproducts);
+                    }
+                }
+            });
+        }
+    }
+    function restrictShipping(Collectionproducts) {
+        let productNames = [];
+        let errorMessage = document.createElement("p");
+        Collectionproducts.forEach(Collectionproduct => {
+            let collection_prod_id = Collectionproduct.product_id;
+            let allProducts = zs_checkout.line_items;
+            if (collection_prod_id && allProducts) {
+                allProducts.forEach(product => {
+                    let productName = product.name;
+                    if (collection_prod_id === product.product_id && productName) {
+                        productNames.push(productName);
+                        let shippingMethods = document.querySelector('#shipping-methods');
+                        let shippingMethodsList = document.querySelector('[data-zs-container-shipping-list]');
+                        if (shippingMethods && shippingMethodsList && errorMessage) {
+                            shippingMethodsList.style.display = "none";
+                            errorMessage.classList.add("theme-error", "space", "active");
+                            errorMessage.innerHTML = "Due to non-shippable items in your cart; shipping is not available for this order. Please choose the Pick Up In Store option to complete your order.<br>";
+                            shippingMethods.appendChild(errorMessage);
+                        }
+
+                    }
+                })
+            }
+        })
+        errorMessage.innerHTML += "PRODUCT NAME:<br>";
+        productNames.forEach(function (name) {
+            errorMessage.innerHTML += "-  " + name + "<br>";
+        });
+    }
+</script>

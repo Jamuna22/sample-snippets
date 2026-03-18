@@ -1,0 +1,54 @@
+<script data-zs-snippet="Checkout: fill Company Name from userProfile">
+  var CUSTOM_FIELD_LABEL = "Nom de la société";
+
+  function getCompanyNameFieldInput() {
+    var addressSection = document.getElementById("zs-checkout-address");
+    if (!addressSection) return null;
+
+    var labels = addressSection.querySelectorAll("label");
+    for (var i = 0; i < labels.length; i++) {
+      var labelText = labels[i].textContent.replace(/\s+/g, " ").trim();
+      if (labelText === CUSTOM_FIELD_LABEL) {
+        var container = labels[i].parentElement;
+        if (container) {
+          var input = container.querySelector("input");
+          if (input) return input;
+        }
+      }
+    }
+    return null;
+  }
+
+  function getCompanyNameFromResponse(response) {
+    if (!response || response.status_code !== "0" || !response.payload) return null;
+    var p = response.payload;
+    if (p.contacts_zos_response && p.contacts_zos_response.contact && p.contacts_zos_response.contact.company_name)
+      return p.contacts_zos_response.contact.company_name;
+    return null;
+  }
+
+  function setCompanyNameInCheckout() {
+    if (window.zs_view !== "checkout") return;
+
+    var companyNameInput = getCompanyNameFieldInput();
+    if (!companyNameInput) return;
+
+    $x.get({
+      url: "/portaluser/userProfile",
+      handler: function() {
+        var companyName = getCompanyNameFromResponse(JSON.parse(this.responseText));
+        if (companyName) {
+          companyNameInput.value = companyName;
+        }
+      }
+    })
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setCompanyNameInCheckout);
+  } else {
+    setCompanyNameInCheckout();
+  }
+
+  document.addEventListener("zs-event-checkout-onload", setCompanyNameInCheckout);
+</script>

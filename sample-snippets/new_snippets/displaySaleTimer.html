@@ -1,0 +1,111 @@
+<script data-zs-snippet="snippet to display timer">
+document.addEventListener("DOMContentLoaded", function(){
+    let saleName = "🌧️ Monsoon Sale !!!"; 
+    let saleEndDate = "2025-09-12 11:00:00";
+    let pageUrl = "https://solemate.localzohostorefront.com/index"; 
+
+    if (window.location.href !== pageUrl) return;
+
+    let [datePart, timePart] = saleEndDate.split(" ");
+    let [saleYear, saleMonth, saleDay] = datePart.split("-").map(Number);
+    let [saleHour, saleMinute, saleSecond] = timePart.split(":").map(Number);
+
+    let saleEnd = new Date(saleYear, saleMonth - 1, saleDay, saleHour, saleMinute, saleSecond).getTime();
+
+    let headerContainer = document.querySelector("[data-headercontainer]");
+    if(!headerContainer)
+      return;
+    let customHeader = document.querySelector(".zs-custom-header");
+
+    if(!customHeader){
+        customHeader = document.createElement("div");
+        customHeader.className = "zs-custom-header";
+        customHeader.innerHTML = `
+            <div class="zs-sale-banner">
+                <span class="zs-sale-text">${saleName}</span>
+                <div id="zs-sale-timer" class="zs-timer">Loading...</div>
+            </div>
+        `;
+         headerContainer.insertAdjacentElement("beforebegin", customHeader);
+    }
+
+    function updateTimer(){
+        let now = new Date().getTime();
+        let timeLeft = saleEnd - now;
+
+        if(timeLeft <= 0){
+            document.getElementById("zs-sale-timer").textContent = "Sale Ended!";
+            clearInterval(timerInterval);
+            return;
+        }
+
+        let msPerSecond = 1000;
+        let msPerMinute = msPerSecond * 60;
+        let msPerHour   = msPerMinute * 60;
+        let msPerDay    = msPerHour * 24;
+
+        let days    = Math.floor(timeLeft / msPerDay);
+        let hours   = Math.floor((timeLeft % msPerDay) / msPerHour);
+        let minutes = Math.floor((timeLeft % msPerHour) / msPerMinute);
+        let seconds = Math.floor((timeLeft % msPerMinute) / msPerSecond);
+
+        document.getElementById("zs-sale-timer").innerHTML = `
+            <span class="zs-time-box">${String(days).padStart(2,"0")}<span class="zs-label">DAY</span></span>
+            <span class="zs-time-box">${String(hours).padStart(2,"0")}<span class="zs-label">HRS</span></span>
+            <span class="zs-time-box">${String(minutes).padStart(2,"0")}<span class="zs-label">MIN</span></span>
+            <span class="zs-time-box">${String(seconds).padStart(2,"0")}<span class="zs-label">SEC</span></span>
+        `;
+    }
+
+    updateTimer();
+    let timerInterval = setInterval(updateTimer, 1000);
+});
+</script>
+
+<style>
+.zs-custom-header {
+    position: sticky;
+    top: 0;
+    z-index: 10000;
+    background: #d32f2f;
+    color: #fff;
+}
+
+.zs-sale-banner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 15px;
+}
+
+.zs-sale-text {
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.zs-timer {
+    display: flex;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.zs-time-box {
+    background: #fff;
+    color: #d32f2f;
+    padding: 6px 8px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 50px;
+}
+
+.zs-time-box .zs-label {
+    font-size: 10px;
+    font-weight: normal;
+    color: #333;
+}
+</style>

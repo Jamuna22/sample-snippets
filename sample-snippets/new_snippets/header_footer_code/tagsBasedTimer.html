@@ -1,0 +1,68 @@
+<script data-zs-snippet type="application/javascript">
+document.addEventListener("DOMContentLoaded", function () {
+ // Tag and dates for the offer
+    let tagName = "Limited Offer"; // Tag to check on the product
+    let startDate = "2025-04-24";  // Start date (YYYY-MM-DD)
+    let startTime = "17:06:00";    // Start time (HH:MM:SS)
+    let endDate = "2025-04-25";    // End date
+    let endTime = "23:59:59";      // End time
+    let customText = " Hurry! Offer ends in: "; // Text to display when the offer is live
+
+
+    if (window.zs_view === "product" && window.zs_product) {
+        let productTags = zs_product.tags || [];
+        let tagMatched = false;
+
+        productTags.forEach(function(tag) {
+            if (tag.name === tagName) {
+                tagMatched = true;
+            }
+        });
+
+        if (tagMatched) {
+            let now = new Date();
+            let offerStart = new Date(startDate + "T" + startTime);
+            let offerEnd = new Date(endDate + "T" + endTime);
+
+            if (now >= offerStart && now <= offerEnd) {
+                let timeRemaining = offerEnd - now;
+                let timerText = customText + formatTime(timeRemaining);
+
+                let pricingContainer = document.querySelector("[data-zs-pricing-container]");
+                if (pricingContainer) {
+                    let timerElement = document.createElement("div");
+                    timerElement.className = "offer-timer";
+                    timerElement.innerHTML = timerText;
+                    pricingContainer.appendChild(timerElement);
+                    
+                    setInterval(function() {
+                        let timeRemaining = offerEnd - new Date();
+                        if (timeRemaining <= 0) {
+                            timerElement.innerHTML = "⏳ This offer has ended.";
+                        } else {
+                            timerElement.innerHTML = customText + formatTime(timeRemaining);
+                        }
+                    }, 1000);
+                }
+            }
+        }
+    }
+
+    function formatTime(ms) {
+        let hours = Math.floor(ms / (1000 * 60 * 60));
+        let minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+        let seconds = Math.floor((ms % (1000 * 60)) / 1000);
+        return hours + "h " + minutes + "m " + seconds + "s";
+    }
+});
+</script>
+
+<style>
+    .offer-timer {
+        font-size: 16px;
+        font-weight: bold;
+        color: #ff5722;
+        margin-top: 10px;
+    }
+</style>
+

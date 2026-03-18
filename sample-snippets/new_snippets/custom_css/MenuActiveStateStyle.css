@@ -1,0 +1,14 @@
+@media (min-width: 992px) {
+    .theme-menu-area [data-zs-menu-container] li.theme-menu-selected a, .theme-menu-area [data-zs-menu-container] li:hover > a{
+        background: #00A651 !important;
+        border-radius: 9999px !important;
+        color: white !important;
+    }
+    .theme-menu-area [data-zs-menu-container] li a{
+        padding-inline: 16px !important;
+        padding-block: 8px !important;
+    }
+    [data-zs-menu-container] .theme-menu-selected a span:after{
+        all: initial;
+    }
+}

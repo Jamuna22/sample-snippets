@@ -1,0 +1,151 @@
+
+<script data-zs-snippet="Show Sku in List and Details">
+    let fetchedProductDetails = [];
+    let fetchedProductIds = new Set();
+    let isFetching = false;
+    let debounceTimer;
+
+    function debounceGetProductIds() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(getProductIds, 200);
+    }
+
+    function getProductIds() {
+        if (isFetching) return;
+
+        let allDisplayedProducts = Array.from(document.querySelectorAll("[data-zs-product-id]"));
+        if (allDisplayedProducts.length === 0) return;
+
+        let productIds = allDisplayedProducts.map(product => product.getAttribute('data-zs-product-id'));
+        getProductDetails(productIds);
+    }
+
+    function getProductDetails(productIds) {
+        let idsToFetch = productIds.filter(id => !fetchedProductIds.has(id));
+        let idsAlreadyFetched = productIds.filter(id => fetchedProductIds.has(id));
+
+        fetchedProductDetails.forEach(product => {
+            if (idsAlreadyFetched.includes(product.product_id)) {
+                appendSKU(product);
+            }
+        });
+
+        if (idsToFetch.length === 0) return;
+
+        isFetching = true;
+
+        const groups = [];
+        while (idsToFetch.length > 0) {
+            groups.push(idsToFetch.splice(0, 15));
+        }
+
+        const fetchNextGroup = () => {
+            if (groups.length === 0) {
+                isFetching = false;
+                return;
+            }
+
+            const idGroup = groups.shift();
+            $X.get({
+                url: `${window.origin}/zos-api/products?product_ids=${idGroup.join(',')}`,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+
+                        if (res.products && Array.isArray(res.products)) {
+                            fetchedProductDetails = fetchedProductDetails.concat(res.products);
+                            res.products.forEach(appendSKU);
+                        }
+
+                        idGroup.forEach(id => fetchedProductIds.add(id));
+                    } catch (error) {
+                        console.warn("Error parsing response", error);
+                    } finally {
+                        fetchNextGroup(); 
+                    }
+                }
+            });
+        };
+
+        fetchNextGroup();
+    }
+
+    function appendSKU(product) {
+    product.variants.forEach(variant => {
+        let variantId = variant.variant_id;
+        let sku = variant.sku;
+        if (!variantId || sku == null) return;
+
+        let matchingElements = document.querySelectorAll(
+            `[data-zs-pricings][data-zs-variant-id="${variantId}"], [data-zs-pricings][data-zs-product-variant-id="${variantId}"]`
+        );
+
+        if (matchingElements.length > 0) {
+            matchingElements.forEach(el => {
+                if (el.querySelector(".sku")) return;
+                if (sku !== "") {
+                    let skuDiv = document.createElement("div");
+                    skuDiv.classList.add("sku");
+                    skuDiv.textContent = `SKU: ${sku}`;
+                    el.appendChild(skuDiv);
+                }
+            });
+        } else {
+           
+            const productContainers = document.querySelectorAll(`[data-zs-product-id="${product.product_id}"]`);
+            productContainers.forEach(container => {
+                const pricingContainer = container.querySelector('[data-zs-pricing-container]');
+                if (pricingContainer && !container.querySelector(".sku")) {
+                    let skuDiv = document.createElement("div");
+                    skuDiv.classList.add("sku");
+                    skuDiv.textContent = `SKU: ${sku}`;
+                    pricingContainer.insertAdjacentElement("afterend", skuDiv);
+                }
+            });
+        }
+    });
+}
+
+    function lazyloadproductlistsuccess() {
+        debounceGetProductIds();
+    }
+
+    const events = [
+        "zs-event-get-products-list-success",
+        "zp-event-search-success",
+        "zp-event-add-to-cart-success",
+        "zp-event-attribute-group-invalid",
+        "pricelist:afterLoad",
+        "zp-event-recommended-products-loaded",
+        "zp-event-attribute-selected"
+    ];
+
+    events.forEach(evt => {
+        document.addEventListener(evt, lazyloadproductlistsuccess, false);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        getProductIds();
+        lazyloadproductlistsuccess();
+        const sortBySelect = document.querySelector("[data-sort-by-products]");
+        if (sortBySelect) {
+            sortBySelect.addEventListener("change", debounceGetProductIds);
+        }
+        function getProductIds(container = document) {
+    if (isFetching) return;
+
+    let allDisplayedProducts = Array.from(container.querySelectorAll("[data-zs-product-id]"));
+    if (allDisplayedProducts.length === 0) return;
+
+    let productIds = allDisplayedProducts.map(product => product.getAttribute('data-zs-product-id'));
+    getProductDetails(productIds);
+}
+
+document.addEventListener("quickview:opened", function () {
+    const quickViewContainer = document.querySelector("#product_quick_look");
+    if (quickViewContainer) {
+        getProductIds(quickViewContainer);
+    }
+});
+    });
+</script>

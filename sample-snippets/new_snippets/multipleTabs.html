@@ -1,0 +1,41 @@
+<script>
+
+
+function addTab () {
+    const tabsContainer = document.querySelector('[data-zs-detail-tabs-container]');
+    const tabContentContainer = document.querySelector('[data-zs-detail-tabs-content-container]');
+    let shortDescription = document.querySelector('[data-zs-product-short-description]');
+    let ratingsContainer = document.querySelector('[data-zs-product-details-commentbox-section]');
+
+    function createTab(container, className, detailTab, onClickFunction, textContent) {
+        const tab = document.createElement("div");
+        tab.className = className;
+        tab.setAttribute("data-detail-tab", detailTab);
+        tab.setAttribute("onclick", onClickFunction);
+        tab.innerText = textContent;
+        container.appendChild(tab);
+    }
+
+    function createTabContent(container, className, detailTabContent,productContent) {
+        const content = document.createElement("div");
+        content.className = className;
+        content.setAttribute("data-detail-tab-content", detailTabContent);
+        content.appendChild(productContent);
+        container.appendChild(content);
+    }
+
+    if(shortDescription) {
+        createTab(tabsContainer, "theme-product-tab", "theme-product-description", "detailtab(this)", "Product Description");
+        createTabContent(tabContentContainer, "theme-product-tab-content", "theme-product-description-content",shortDescription);
+    }
+    if(ratingsContainer) {
+        createTab(tabsContainer, "theme-product-tab", "theme-product-ratings", "detailtab(this)", "Ratings");
+        createTabContent(tabContentContainer, "theme-product-tab-content", "theme-product-ratings-content",ratingsContainer);   
+    }
+}
+document.addEventListener('DOMContentLoaded', () => {
+    if(window.zs_view == "product") {
+      addTab();
+    }
+});
+</script>

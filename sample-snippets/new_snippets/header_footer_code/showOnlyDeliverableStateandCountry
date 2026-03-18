@@ -1,0 +1,47 @@
+<script data-zs-snippet="hides the undeliverable state and country">
+document.addEventListener('DOMContentLoaded', function() {
+  function showDeliveryAvailabilityPopup() {
+    // Wait until dropdowns are loaded after API success
+    let tries = 0;
+    const maxTries = 50;
+    const intervalId = setInterval(() => {
+      tries++;
+
+      const countrySelect = document.getElementById('zs-shipping-address-country');
+      const stateSelect = document.getElementById('zs-shipping-address-states');
+
+      // If both dropdowns are found, apply filtering and stop checking
+      if (countrySelect && stateSelect) {
+        clearInterval(intervalId);
+
+        Array.from(countrySelect.options).forEach(option => {
+          option.style.display = (option.value === '' || option.value === 'IN') ? '' : 'none';
+        });
+
+        const allowedStates = ['DL', 'HR', 'RJ', 'UP'];
+        Array.from(stateSelect.options).forEach(option => {
+          option.style.display = (option.value === '' || allowedStates.includes(option.value)) ? '' : 'none';
+        });
+      }
+
+      // Stop checking after maxTries (to avoid infinite loop)
+      if (tries >= maxTries) {
+        clearInterval(intervalId);
+        console.warn('Dropdowns not found within expected time.');
+      }
+
+    }, 300); // Check every 300ms
+  }
+
+  
+  var delivery_location_availability_elms = document.querySelectorAll("[data-zs-checkout-availablity]");
+  for (var i = 0; i < delivery_location_availability_elms.length; i++) {
+    delivery_location_availability_elms[i].addEventListener('click', showDeliveryAvailabilityPopup, false);
+  }
+
+  var product_details_delivery_availability_elems = document.querySelectorAll("[data-zs-product-details-delivery-availablity]");
+  for (var i = 0; i < product_details_delivery_availability_elems.length; i++) {
+    product_details_delivery_availability_elems[i].addEventListener('click', showDeliveryAvailabilityPopup, false);
+  }
+});
+</script>

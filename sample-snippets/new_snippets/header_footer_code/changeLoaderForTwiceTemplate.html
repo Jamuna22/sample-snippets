@@ -1,0 +1,123 @@
+<script data-zs-snippet="snippet to customize loader">
+ 
+  const loadingMessages = [
+    'weaving quality...',
+    'crafting comfort...',
+    'handcrafted excellence...',
+    'stitching perfection...',
+    'preparing your experience...',
+    'knitting luxury...',
+    'threading elegance...',
+    'looping sophistication...',
+    'creating warmth...',
+    'tailoring perfection...'
+  ];
+
+  function injectYarnLoader(loader) {
+      loader.innerHTML = `
+      <div class="loader-section">
+          <span class="loader-label">Design 1: Threading</span>
+          <div class="loader1">
+              <div class="logo-letters">
+                  <span class="letter">U</span>
+                  <span class="letter">L</span>
+                  <span class="letter">U</span>
+                  <span class="letter">P</span>
+                  <span class="letter">Z</span>
+                  <div class="yarn-thread"></div>
+              </div>
+              <div class="loading-text" id="text1">weaving quality...</div>
+          </div>
+          <div class="progress-line"></div>
+      </div>
+      `;
+
+      const textEl = document.getElementById('text1');
+      if(textEl) {
+          const msg = loadingMessages[Math.floor(Math.random() * loadingMessages.length)];
+          textEl.textContent = msg;
+      }
+  }
+
+  function waitForBodyAndObserve() {
+      const attachObserver = () => {
+          const existingLoader = document.getElementById('page-loader');
+          if(existingLoader) {
+              injectYarnLoader(existingLoader);
+          } else {
+              const observer = new MutationObserver((mutations, obs) => {
+                  const loader = document.getElementById('page-loader');
+                  if(loader) {
+                      injectYarnLoader(loader);
+                      obs.disconnect(); 
+                  }
+              });
+
+              observer.observe(document.body, { childList: true, subtree: true });
+          }
+      };
+
+      if(document.body) {
+          attachObserver();
+      } else {
+          document.addEventListener('readystatechange', () => {
+              if(document.body) attachObserver();
+          });
+      }
+  }
+
+  waitForBodyAndObserve();
+</script>
+<style>
+        .loader1 {
+            text-align: center;
+        }
+
+        .logo-letters {
+            display: flex;
+            gap: 8px;
+            font-size: 48px;
+            letter-spacing: 4px;
+            color: #1a1a1a;
+            font-weight: 300;
+            position: relative;
+        }
+
+        .letter {
+            position: relative;
+            opacity: 0;
+            animation: letterReveal 3s ease-in-out infinite;
+        }
+
+        .letter:nth-child(1) { animation-delay: 0s; }
+        .letter:nth-child(2) { animation-delay: 0.3s; }
+        .letter:nth-child(3) { animation-delay: 0.6s; }
+        .letter:nth-child(4) { animation-delay: 0.9s; }
+        .letter:nth-child(5) { animation-delay: 1.2s; }
+
+        .yarn-thread {
+            position: absolute;
+            top: 50%;
+            left: -10%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #8b6f47, #a0826d, #8b6f47);
+            animation: threadGrow 3s ease-in-out infinite;
+        }
+
+        @keyframes letterReveal {
+            0%, 100% { opacity: 0.3; transform: translateY(5px); }
+            20%, 80% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes threadGrow {
+            0% { width: 0; }
+            100% { width: 120%; }
+        }
+#page-loader {
+    display:flex;
+    background-color: white; 
+    align-items: center; 
+    padding: 50px; 
+}
+  </style>

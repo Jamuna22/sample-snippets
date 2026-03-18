@@ -1,0 +1,4 @@
+.zpmo-order-list-table-content .zpmo-order-list-table-cell:nth-child(2) a:nth-child(2), [data-request-cancel]{
+    display: none !important;
+}
+

@@ -1,0 +1,39 @@
+<script>
+    var restrictionsConfig = {
+        "customFieldIds": ["custom_field_1", "custom_field_2", "custom_field_3"],
+        "isSymbolRestricted": true,
+        "isNumberRestricted": true,
+        "isAlphabetRestricted": true,
+        "charactersAllowed": 9
+    };
+
+    function restrictCharacters() {
+        if (window.zs_view === "product") {
+            let allCustomFields = document.querySelectorAll("[data-custom-field-id]");
+            allCustomFields.forEach(customField => {
+                if (restrictionsConfig.customFieldIds.includes(customField.getAttribute("data-custom-field-id"))&& customField.getAttribute("data-field-type") === "string") {
+                    customField.addEventListener("input", function (e) {
+                        let value = e.target.value;
+                        let regexParts = [];
+                        if (!restrictionsConfig.isAlphabetRestricted) regexParts.push("a-zA-Z");
+                        if (!restrictionsConfig.isNumberRestricted) regexParts.push("0-9");
+                        if (!restrictionsConfig.isSymbolRestricted) regexParts.push(`!@#$%^&*()_+={}\[\]:;"'<>,.?/|\\\`~`);
+                        let regexPattern = regexParts.length > 0 ? `^[${regexParts.join("")}]*$` : "^$";
+                        let regex = new RegExp(regexPattern);
+                        if (!regex.test(value)) {
+                            e.target.value = value.slice(0, -1);
+                        }
+                        if (e.target.value.length > restrictionsConfig.charactersAllowed) {
+                            e.target.value = e.target.value.slice(0, restrictionsConfig.charactersAllowed);
+                        }
+                    });
+                }
+            });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", restrictCharacters);
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(restrictCharacters, 100);
+    });
+</script>

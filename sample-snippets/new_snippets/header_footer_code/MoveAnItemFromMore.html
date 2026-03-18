@@ -1,0 +1,24 @@
+<script>
+    var itemToGet = "blogs";
+    document.addEventListener("DOMContentLoaded", function(){
+        setTimeout(function() {
+        let moreMenu = document.querySelector("[data-zp-more-menu]");
+        let listItems =moreMenu.querySelectorAll("li");
+            listItems.forEach(function(item) {
+                if (item.textContent.trim().toLowerCase() === `${itemToGet}`) {
+                    moreMenu.insertAdjacentElement("beforebegin", item); 
+                }
+            });
+        }, 3000);
+    })
+</script>
+
+<style>
+    		
+@media (max-width: 992px){
+.theme-header .zpcontainer {
+    width: 97%!important;
+}
+
+}
+</style>

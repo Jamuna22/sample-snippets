@@ -1,0 +1,73 @@
+<script>
+    var sitename = ""; // site url
+    var popupHeading = ""; // popup heading
+    var popupContent = ""; // popup content
+
+    document.addEventListener("DOMContentLoaded", function() {
+        if ((!sessionStorage.getItem("popupShown")) && window.location.href === sitename) {
+            let popUpElement = document.createElement("div");
+            let popUpContentElement = document.createElement("div");
+            let popUpHeadingElement = document.createElement("h2");
+            let popUpTextContentElement = document.createElement("p");
+            let popUpCloseElement = document.createElement("button");
+
+            popUpHeadingElement.innerHTML = popupHeading;
+            popUpTextContentElement.innerHTML = popupContent;
+            popUpCloseElement.textContent = "close"; // close button
+
+            popUpElement.id = "pop-up-container";
+            popUpContentElement.classList.add("pop-up-content");
+            popUpHeadingElement.classList.add("pop-up-heading");
+            popUpTextContentElement.classList.add("pop-up-text");
+            popUpCloseElement.classList.add("pop-up-close");
+
+            let headerContainer = document.querySelector("[data-headercontainer]");
+            headerContainer.insertAdjacentElement("afterend", popUpElement);
+            popUpElement.appendChild(popUpContentElement);
+            popUpContentElement.appendChild(popUpHeadingElement);
+            popUpContentElement.appendChild(popUpTextContentElement);
+            popUpContentElement.appendChild(popUpCloseElement);
+
+            popUpCloseElement.addEventListener("click", closePopup);
+
+            function closePopup() {
+                // Hide the pop-up
+                var popupContainer = document.getElementById('pop-up-container');
+                if (popupContainer) {
+                    popupContainer.style.display = 'none';
+                    // Remove the pop-up container from the DOM
+                    document.body.removeChild(popUpElement);
+                    sessionStorage.setItem("popupShown", "true");
+                }
+            }
+        }
+    });
+</script>
+<style>
+        #pop-up-container {
+            display: block;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pop-up-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+</style>
+
+

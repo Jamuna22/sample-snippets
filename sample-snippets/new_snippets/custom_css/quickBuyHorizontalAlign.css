@@ -1,0 +1,50 @@
+
+@media(max-width: 767px){
+    
+.order-form-head {
+    overflow: auto;
+}
+
+.product-label {
+    margin-right: 40px; 
+    flex-shrink: 0;
+}
+
+.product-label input,
+.product-label select {
+    height: 40px;
+    padding: 5px;
+}
+
+#product-list-container {
+    max-width: 100%;
+    white-space: nowrap;
+}
+[data-zs-pricings-parent-container] {
+    min-width: 200px;
+}
+
+.product-purchase-container .product-list-container {
+    flex-wrap: nowrap !important;
+}
+
+[data-zs-product-variant-container] .product-variant-container select {
+    width: 75%
+}
+
+[data-zs-product-variant-container] {
+    display: flex;
+    flex-direction: column
+}
+.product-purchase-container .product-image {
+    min-width: 200px
+}
+
+.product-purchase-container .product-list-container {
+    overflow: auto;
+}
+[data-zs-product-variant-container].product-variant-container select {
+    width: 75%
+}
+}
+

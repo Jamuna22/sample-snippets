@@ -1,0 +1,81 @@
+<style>
+.lens {
+    width: 100px; 
+    height: 100px;
+    position: absolute;
+    border: 1px solid #ccc;
+    background: #e6e0e01c;
+    display: none;
+    cursor: none;
+    z-index: 1;
+}
+
+.zoomedSection {
+    width: 400px; 
+    height: 400px; 
+    position: absolute;
+    left: 400px;
+    top: 30px;
+    background-repeat: no-repeat;
+    background-size: 300% 300%; 
+    background-position: 0 0;
+    display: none;
+    z-index: 2;
+}
+
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+
+    let imageContainer = document.querySelector("[data-zs-product-img-container]");
+    let productImage = document.querySelector("[data-zs-product-img-container] img")
+    let lens = document.createElement('div');
+    lens.classList.add("lens");
+    let zoomedSection = document.createElement('div');
+    zoomedSection.classList.add("zoomedSection");
+
+    imageContainer.appendChild(lens);
+    imageContainer.appendChild(zoomedSection);
+    
+    imageContainer.addEventListener('mousemove', handleMouseMove);
+    imageContainer.addEventListener('mouseleave', hideLens);
+    function handleMouseMove(e) {
+    const boundingRect = imageContainer.getBoundingClientRect();
+    const x = e.clientX - boundingRect.left;
+    const y = e.clientY - boundingRect.top;
+
+    const lensSize = lens.offsetWidth;
+    const zoomContainerSize = 400;
+    const zoomFactor = 4;
+
+    let newX = x - lensSize / 2;
+    let newY = y - lensSize / 2;
+
+    newX = Math.max(0, Math.min(newX, boundingRect.width - lensSize));
+    newY = Math.max(0, Math.min(newY, boundingRect.height - lensSize));
+
+    lens.style.left = newX + 'px';
+    lens.style.top = newY + 'px';
+    lens.style.display = 'block';
+
+    const ratioX = productImage.width / boundingRect.width;
+    const ratioY = productImage.height / boundingRect.height;
+
+    const zoomedWidth = productImage.width * zoomFactor;
+    const zoomedHeight = productImage.height * zoomFactor;
+
+    const zoomedX = -newX * ratioX * zoomFactor;
+    const zoomedY = -newY * ratioY * zoomFactor;
+
+    zoomedSection.style.backgroundImage = `url("${productImage.src}")`;
+    zoomedSection.style.backgroundSize = `${zoomedWidth}px ${zoomedHeight}px`;
+    zoomedSection.style.backgroundPosition = `${zoomedX}px ${zoomedY}px`;
+    zoomedSection.style.width = zoomContainerSize + 'px';
+    zoomedSection.style.height = zoomContainerSize + 'px';
+    zoomedSection.style.display = 'block';
+}
+});
+
+</script>
+

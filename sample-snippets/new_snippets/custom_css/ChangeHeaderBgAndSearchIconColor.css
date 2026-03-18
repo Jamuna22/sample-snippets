@@ -1,0 +1,16 @@
+    @media (min-width: 992px){
+        .theme-header-fixed .theme-header {
+        background: #fff;
+        box-shadow: none;
+    }
+
+    .theme-site-name, [data-theme-menu-name] {
+        color: #000;
+    }
+
+    .theme-minicart-icon svg path, .theme-search-icon svg{
+        fill: #000 !important;
+    }
+
+    
+}

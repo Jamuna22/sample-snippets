@@ -1,0 +1,33 @@
+salesorderID = salesorder.get("salesorder_id");
+organizationID = organization.get("organization_id");
+orderDetailsApiUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesorderID + "?organization_id=" + organizationID;
+orderDetailsResponse = invokeurl
+[
+	url :orderDetailsApiUrl
+	type :GET
+	connection:"zc"
+];
+salesOrderRes = orderDetailsResponse.get("salesorder");
+customerId = salesOrderRes.get("customer_id");
+customersUrl = "https://ecommerce.zoho.com/store/api/v1/contacts/" + customerId + "?organization_id=" + organizationID;
+gstNo = salesOrderRes.get("gst_no");
+gstMap = Map();
+if(!isNull(gstNo) && gstNo.trim() != "")
+{
+	gstMap.put("gst_treatment","business_gst");
+}
+else
+{
+	gstMap.put("gst_treatment","consumer");
+}
+updateGSTInCustomerDetails = invokeurl
+[
+	url : customersUrl
+	type : PUT
+	parameters : gstMap.toString()
+	connection : "zc"
+	content-type : "application/json"
+];
+
+info updateGSTInCustomerDetails;
+

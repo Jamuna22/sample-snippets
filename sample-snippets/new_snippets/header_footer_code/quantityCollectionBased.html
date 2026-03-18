@@ -1,0 +1,131 @@
+<script type="application/javascript">
+    var mappings = [
+        { initialQuantity: "5", collectionId: "6174653000000355004" },
+       { initialQuantity: "20", collectionId: "6174653000000199057" },
+        // { initialQuantity: "2", collectionId: "179879000000201464" }
+    ];
+    let collection_id, storedProductIds;
+
+    function getCollections() {
+        mappings.forEach(collection => {
+            collection_id = collection.collectionId;
+            let setQuantity = collection.initialQuantity;
+            getProducts(setQuantity);
+        })
+    }
+
+    function getProducts(setQuantity) {
+        $X.get({
+            url: `/storefront/api/v1/collections/${collection_id}`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                var Collectionproducts = res.payload.collection.products;
+                checkProduct(Collectionproducts, setQuantity);
+            }
+        });
+    }
+function checkProduct(Collectionproducts, setQuantity) {
+    let storedProductIds = Collectionproducts.map(p => p.product_id);
+    if (typeof zs_view !== "undefined" && zs_view === "cart") {
+        let cartItems = window.zs_cart_items || [];
+        cartItems.forEach(item => {
+            if (storedProductIds.includes(item.product_id)) {
+                let product = document.querySelector(`[data-zs-product-id="${item.varaint_id}"]`);
+                if (!product) return;
+
+                let quantity = product.querySelector("[data-zs-quantity]");
+                if (quantity) {
+                    quantity.value = setQuantity;
+                    quantity.readOnly = true;
+                    quantity.setAttribute("initial-quantity", setQuantity);
+                }
+            }
+        });
+
+        updateQuantity(setQuantity);
+        return; 
+    }
+
+    let allProducts = document.querySelectorAll("[data-zs-product-id]");
+    allProducts.forEach(product => {
+        let currentProductId = product.getAttribute("data-zs-product-id");
+
+        if (storedProductIds.includes(currentProductId)) {
+            let quantity = product.querySelector("[data-zs-quantity]");
+
+            if (quantity) {
+                quantity.value = setQuantity;
+                quantity.readOnly = true;
+                quantity.setAttribute("initial-quantity", setQuantity);
+            } else {
+                let add_to_cart = product.querySelector("[data-zs-add-to-cart]");
+                if (add_to_cart) {
+                    let quantity_input = document.createElement("div");
+                    quantity_input.innerHTML =
+                        `<input type="text" name="qty" value=${setQuantity}
+                        initial-quantity=${setQuantity} readonly
+                        onkeypress="return productQuantity(event);"
+                        data-theme-quantity="" data-zs-quantity=""
+                        class="theme-product-list-quantity-field">`;
+                    quantity_input.style.visibility = "hidden";
+                    add_to_cart.insertAdjacentElement("afterend", quantity_input);
+                }
+            }
+        }
+    });
+
+    updateQuantity(setQuantity);
+}
+
+    function updateQuantity(setQuantity) {
+        let inputFields = document.querySelectorAll(`[initial-quantity="${setQuantity}"]`);
+        inputFields.forEach(inputField => {
+            let decreaseEvent = inputField.closest("[data-zs-product-id]");
+            let decreaseButton = decreaseEvent.querySelector("[onclick='decreaseCount(this)']");
+            if (decreaseButton) {
+                decreaseButton.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    decreaseQuantity(inputField, setQuantity);
+                });
+            }
+
+            let increaseEvent = inputField.closest("[data-zs-product-id]");
+            let increaseButton = increaseEvent.querySelector("[onclick='increaseCount(this)']");
+            if (increaseButton) {
+                increaseButton.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    increaseQuantity(inputField, setQuantity);
+                });
+            }
+        });
+
+        function increaseQuantity(inputField, setQuantity) {
+            var quantity = parseInt(inputField.value);
+            setQuantity = parseInt(setQuantity);
+            if (!isNaN(quantity)) {
+                quantity += (setQuantity);
+                quantity = quantity - (quantity % setQuantity);
+                inputField.value = quantity;
+            }
+        }
+        function decreaseQuantity(inputField, setQuantity) {
+            let currentQuantity = parseInt(inputField.value);
+            setQuantity = parseInt(setQuantity);
+            var quantity = parseInt(inputField.value);
+            if (!isNaN(quantity) && quantity > setQuantity) {
+                quantity = parseInt(quantity) - setQuantity;
+            }
+            inputField.value = quantity + 1;
+            return false;
+        }
+    }
+    
+
+    document.addEventListener("DOMContentLoaded", getCollections);
+    document.addEventListener("quickview:opened", () => {
+        setTimeout(getCollections, 500);
+    });
+    document.addEventListener("zp-event-add-to-cart-success", () => {
+        setTimeout(getCollections, 500)
+    });
+</script>

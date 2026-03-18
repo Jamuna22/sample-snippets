@@ -1,0 +1,47 @@
+<script data-zs-snippet="carousel Swipe In Mobile">
+    //Add the custom class name 'zcs_swipe' to the column of the carousel
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.innerWidth > 767) return;
+
+    let carouselContainers = document.querySelectorAll(".zcs_swipe .zpcarousel-content-container");
+
+    carouselContainers.forEach((carouselContainer) => {
+        let carouselWrapper = carouselContainer.closest(".zcs_swipe");
+        if (!carouselWrapper) return;
+
+        let carouselArrowPrev = carouselWrapper.querySelector(".zpcarousel-arrow-left");
+        let carouselArrowNext = carouselWrapper.querySelector(".zpcarousel-arrow-right");
+
+        if (!carouselArrowPrev || !carouselArrowNext) return;
+
+        let touchStartX = 0;
+        let isSwiping = false;
+
+        carouselContainer.addEventListener("touchstart", (event) => {
+            touchStartX = event.touches[0].clientX;
+            isSwiping = true;
+        });
+
+        carouselContainer.addEventListener("touchmove", (event) => {
+            if (!isSwiping) return;
+
+            let touchCurrentX = event.touches[0].clientX;
+            let swipeDistance = touchCurrentX - touchStartX;
+
+            if (Math.abs(swipeDistance) > 50) {
+                if (swipeDistance < 0) {
+                    carouselArrowNext.click();
+                } else {
+                    carouselArrowPrev.click();
+                }
+                isSwiping = false;
+            }
+        });
+
+        carouselContainer.addEventListener("touchend", () => {
+            isSwiping = false;
+        });
+    });
+});
+</script>
+

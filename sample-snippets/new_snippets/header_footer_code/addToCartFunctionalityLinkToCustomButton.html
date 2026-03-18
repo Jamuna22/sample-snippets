@@ -1,0 +1,35 @@
+<script>
+// Dynamically add the `zs-order-button` class and the `product-id-{your_product_id}` class to a button element or any element with a custom class name in SiteBuilder (e.g., `zs-order-button product-id-5579372000000168221`). Additionally, add the products linked to the order button in the store where the order button is created and hide their visibility.
+function addProductFromOrderButton() {
+    document.querySelectorAll('.zs-order-button').forEach(button => {
+        var productIdMatch = button.className.match(/product-id-(\d+)/);
+        
+        if (productIdMatch) {
+            var productId = productIdMatch[1];
+
+            var variantElement = document.querySelector(`[data-zs-product-id="${productId}"] [data-zs-variant-id]`);
+            
+            if (variantElement) {
+                var variantId = variantElement.getAttribute('data-zs-variant-id');
+                addProductToCart(variantId);
+            }
+        }
+    });
+}
+
+function addProductToCart(variantId) {
+    $X.post({
+        url: '/storefront/api/v1/cart',
+        bodyJSON: { "product_variant_id": variantId, "quantity": 1, "custom_fields": [] },
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+            var res = JSON.parse(this.responseText);
+            
+            if (res.status_code === "0") {
+                document.dispatchEvent(new Event("zp-event-add-to-cart-success"));
+            }
+        }
+    });
+}
+
+</script>

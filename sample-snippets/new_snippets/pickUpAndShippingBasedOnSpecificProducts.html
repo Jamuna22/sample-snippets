@@ -1,0 +1,242 @@
+
+<style>
+  #pickup-tab,
+  #shipping-tab {
+    display: none;
+  }
+</style>
+
+<script data-zs-snippet="Dynamic Pickup & Shipping Tab Visibility for Checkout">
+  const pickupConfig = {
+    pickupOnly: {
+      collectionId: "6174653000000199057", // Pickup-only collection
+      showPickup: true,
+      showShipping: false,
+      notificationText: "This product is eligible only for pickup."
+    },
+
+    shippingAndPickup: {
+      collectionId: "6174653000000355004", // Shipping + pickup collection
+      showPickup: true,
+      showShipping: true
+    },
+
+    otherThancollection: { // Other products
+      showPickup: true,
+      showShipping: false
+    },
+
+    mixed: {
+      showPickup: true,
+      showShipping: false,
+      notificationText: "Some products in your cart are pickup-only, so shipping is not available."
+    }
+  };
+
+  let pickupOnlyVariantIds = [];
+  let shippingAndPickupVariantIds = [];
+
+  let pickupTabElement = null;
+  let pickupOptionsElement = null;
+  let shippingTabElement = null;
+  let shippingMethodsElement = null;
+  let pickupNotificationElement = null;
+
+  function createPickupNotification() {
+    if (!pickupNotificationElement) {
+      pickupNotificationElement = document.createElement("div");
+      pickupNotificationElement.id = "pickup-notification";
+      pickupNotificationElement.style.color = "red";
+      pickupNotificationElement.style.marginTop = "10px";
+
+      const pickupParent = document.getElementById("pickup-options") || document.body;
+      pickupParent.insertAdjacentElement("afterend", pickupNotificationElement);
+    }
+  }
+
+  function fetchAllCollectionProducts(collectionId, callback) {
+    let currentPage = 1;
+    let allProducts = [];
+
+    function fetchPage(page) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          const response = JSON.parse(this.responseText);
+          const products = response?.payload?.collection?.products || [];
+          const pagination = response?.payload?.pagination;
+
+          allProducts = allProducts.concat(products);
+          if (pagination?.has_more_page) {
+            fetchPage(page + 1);
+          } else {
+            callback(allProducts);
+          }
+        }
+      });
+    }
+
+    fetchPage(currentPage);
+  }
+
+  function getVariantIdsFromProducts(products) {
+    return products.flatMap(product =>
+      product.variants?.map(variant => variant.variant_id) || []
+    );
+  }
+
+  function applyVisibilityRules(rule) {
+    const pickupTabContainer = document.getElementById("shipping-method-pickup-tab-container");
+    if(pickupTabContainer) {pickupTabContainer.style.display="flex"}
+    pickupTabElement = pickupTabElement || document.getElementById("pickup-tab");
+    pickupOptionsElement = pickupOptionsElement || document.getElementById("pickup-options");
+    shippingTabElement = shippingTabElement || document.getElementById("shipping-tab");
+    shippingMethodsElement = shippingMethodsElement || document.getElementById("shipping-methods");
+
+    createPickupNotification();
+
+    if (pickupTabElement) pickupTabElement.style.display = rule.showPickup ? "block" : "none";
+    if (shippingTabElement) shippingTabElement.style.display = rule.showShipping ? "block" : "none";
+
+    const pickupActive = pickupTabElement?.classList.contains('active');
+    const shippingActive = shippingTabElement?.classList.contains('active');
+
+    if (pickupActive) {
+      if (pickupOptionsElement) pickupOptionsElement.style.display = "block";
+      if (shippingMethodsElement) shippingMethodsElement.style.display = "none";
+    } else if (shippingActive) {
+      if (pickupOptionsElement) pickupOptionsElement.style.display = "none";
+      if (shippingMethodsElement) shippingMethodsElement.style.display = "block";
+    } else {
+      if (pickupOptionsElement) pickupOptionsElement.style.display = rule.showPickup ? "block" : "none";
+      if (shippingMethodsElement) shippingMethodsElement.style.display = rule.showShipping ? "block" : "none";
+    }
+
+    if (pickupNotificationElement) {
+      if (rule.notificationText) {
+        pickupNotificationElement.textContent = rule.notificationText;
+        pickupNotificationElement.style.display = "block";
+      } else {
+        pickupNotificationElement.style.display = "none";
+      }
+    }
+  }
+
+  function getCartRule(lineItems) {
+    const hasPickupOnly = lineItems.some(item => pickupOnlyVariantIds.includes(item.item_id));
+    const hasShippingAndPickup = lineItems.some(item => shippingAndPickupVariantIds.includes(item.item_id));
+
+    if (hasPickupOnly && hasShippingAndPickup) return pickupConfig.mixed;
+    if (hasPickupOnly) return pickupConfig.pickupOnly;
+    if (hasShippingAndPickup) return pickupConfig.shippingAndPickup;
+
+    return pickupConfig.otherThancollection;
+  }
+
+  function handlePickupAndShippingCheck() {
+    if (pickupOnlyVariantIds.length === 0 || shippingAndPickupVariantIds.length === 0) {
+      fetchAllCollectionProducts(pickupConfig.pickupOnly.collectionId, products => {
+        pickupOnlyVariantIds = getVariantIdsFromProducts(products);
+
+        fetchAllCollectionProducts(pickupConfig.shippingAndPickup.collectionId, products2 => {
+          shippingAndPickupVariantIds = getVariantIdsFromProducts(products2);
+          applyRuleBasedOnCart();
+        });
+      });
+    } else {
+      applyRuleBasedOnCart();
+    }
+  }
+
+  function applyRuleBasedOnCart() {
+    const lineItems = zs_checkout?.line_items || [];
+    const rule = getCartRule(lineItems);
+    applyVisibilityRules(rule);
+  }
+
+  function watchCheckoutStep(selector, callback) {
+    const section = document.querySelector(selector);
+    if (!section) return;
+
+    const observer = new MutationObserver(() => {
+      if (section.classList.contains('active')) {
+        const waitForElements = setInterval(() => {
+          const pickupOptions = document.getElementById("pickup-options");
+          const shippingMethods = document.getElementById("shipping-methods");
+          if (pickupOptions && shippingMethods) {
+            clearInterval(waitForElements);
+            callback();
+          }
+        }, 50);
+      }
+    });
+
+    observer.observe(section, { attributes: true, attributeFilter: ['class'] });
+
+    if (section.classList.contains('active')) {
+      const waitForElements = setInterval(() => {
+        const pickupOptions = document.getElementById("pickup-options");
+        const shippingMethods = document.getElementById("shipping-methods");
+        if (pickupOptions && shippingMethods) {
+          clearInterval(waitForElements);
+          callback();
+        }
+      }, 50);
+    }
+  }
+
+  function watchTabSwitches() {
+    const pickupTab = document.getElementById("pickup-tab");
+    const shippingTab = document.getElementById("shipping-tab");
+
+    [pickupTab, shippingTab].forEach(tab => {
+      if (!tab) return;
+      const observer = new MutationObserver(() => applyRuleBasedOnCart());
+      observer.observe(tab, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+function watchOrderReviewStep() {
+  const section = document.querySelector('[data-zs-checkout-nav-order-review]');
+  if (!section) return;
+
+  const observer = new MutationObserver(mutations => {
+    const isActive = mutations.some(m => m.target.classList.contains('active'));
+    if (!isActive) return;
+
+    setTimeout(() => {
+      const pickupTabContainer = document.getElementById("shipping-method-pickup-tab-container");
+      const pickupOptions = document.getElementById("pickup-options");
+      const shippingMethods = document.getElementById("shipping-methods");
+      if (!pickupTabContainer || !pickupOptions || !shippingMethods) return;
+
+      const hasPickupLocation = !!(
+        window.zs_checkout?.pickup_location_details &&
+        Object.keys(window.zs_checkout.pickup_location_details).length > 0
+      );
+
+      if (!hasPickupLocation) {
+        pickupTabContainer.style.display = "none";
+        shippingMethods.style.display = "block";
+         pickupOptions.style.display = "none";
+      } else {
+        pickupTabContainer.style.display = "none";
+        pickupOptions.style.display = "block";
+        shippingMethods.style.display = "none";
+      }
+    }, 300);
+  });
+
+  observer.observe(section, { attributes: true, attributeFilter: ['class'] });
+}
+
+document.addEventListener('zs-event-checkout-onload', () => {
+  watchCheckoutStep('[data-zs-checkout-nav-shipping-methods]', () => {
+    handlePickupAndShippingCheck();
+    watchTabSwitches();
+  });
+
+  watchOrderReviewStep(); 
+});
+
+</script>

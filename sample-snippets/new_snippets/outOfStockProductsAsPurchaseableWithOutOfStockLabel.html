@@ -1,0 +1,34 @@
+<script data-zs-snippet="outOfStock Products As Purchaseable With OutOfStockLabel">
+
+function handleVariantStockVisibility() {
+
+    if (window.zs_view !== "product" || !window.zs_variant || !window.zs_variant.variant_id) return;
+
+    var selectedVariantId = window.zs_variant.variant_id;
+    var isVariantPurchasable = window.zs_variant.is_available_for_purchase;
+    var availableStockCount = window.zs_variant.stock_available;
+
+    document.querySelectorAll('[data-variant-id-stock]').forEach(function (stockElement) {
+        stockElement.style.display = "none";
+    });
+
+    if (isVariantPurchasable === true && availableStockCount <= 0) {
+
+        var matchingStockElement = document.querySelector('[data-variant-id-stock="' + selectedVariantId + '"]');
+
+        if (matchingStockElement) {
+            matchingStockElement.style.display = "block";
+        }
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    handleVariantStockVisibility();
+});
+
+document.addEventListener("zp-event-attribute-selected", function () {
+    setTimeout(handleVariantStockVisibility, 300);
+});
+
+</script>
+

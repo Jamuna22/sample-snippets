@@ -1,0 +1,32 @@
+<script>
+    document.addEventListener("DOMContentLoaded", signinRedirection);
+    function signinRedirection(){
+    $X.get({
+            url: '/portaluser/getCurrentPortalUser',
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                checkSiginUsers(res.current_user.user);
+            }
+        })
+    function checkSiginUsers(user){
+        if(user !== "null" && window.zs_view === "product"){
+            let signinLink = document.querySelector("[data-portal-signin]");
+            if(signinLink){
+                signinLink.style.display = "none";
+            }
+        } else {
+            let pricingContainer = document.querySelector("[data-zs-pricing-container]");
+            if(pricingContainer){
+                let signinLink = document.createElement("a");
+                signinLink.setAttribute("href", window.location.origin+"/signin");
+                signinLink.setAttribute("data-portal-signin", "");
+                signinLink.textContent = "Sign in to view your price";
+                signinLink.style.border = "1px solid red";
+                signinLink.style.padding = "5px";
+                signinLink.style.color = "red";
+                pricingContainer.appendChild(signinLink);
+            }
+        }
+    }
+}
+</script>

@@ -1,0 +1,88 @@
+<script data-zs-snippet="add additional tab in product detail page">
+    
+    const additionalTabs = [
+      {
+        title: "See How You Save",
+        content: [
+          "We’ve left big e-commerce platforms so that you get premium quality costumes at 15–25% lower prices.",
+          "✔ No middleman, no extra charges",
+          "✔ Fresh & hygienic costumes – direct from us",
+          "✔ Prices you’ll truly love",
+        ],
+      },
+      {
+        title: "Refer and Earn",
+        content: [
+          "Invite your friends to Sanskriti Fancy Dresses and get exciting rewards for every new order they place.",
+          "💰 More friends = More rewards.",
+        ],
+        link: "https://sanakritifancydresses.zohothrive.in/thrive/publicpages/affiliate-registration/sanakritifancydresses/9fba1a7e893d6f4802db3e42a117ce53eecf86c22fa91b71dd8a7f0e888caa97",
+      },
+    ];
+
+  function initProductTabs() {
+
+     if (window.zs_view !== "product") {
+        return;
+      }
+
+    const productDetailsTabSection = document.querySelector(
+      "[data-zs-product-details-primary-section] .theme-product-specification-section[data-zs-product-details-tab-section]"
+    );
+    if (!productDetailsTabSection) return;
+
+    const tabIcon = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="31" viewBox="0 0 30 31" fill="none">
+        <path d="M14.1028 27.3191H6.99115C5.20882 27.3191 3.75879 25.869 3.75879 24.0867V8.75618C3.75879 8.53066 3.83171 8.31138 3.96713 8.13117L7.25261 3.75139C7.44949 3.48889 7.75835 3.33472 8.08596 3.33472H21.2269C21.555 3.33472 21.8639 3.48889 22.0602 3.75139L25.3452 8.13117C25.4806 8.31138 25.5535 8.53066 25.5535 8.75618V15.7173C25.5535 16.2928 25.0868 16.759 24.5118 16.759C23.9368 16.759 23.4701 16.2923 23.4701 15.7173V9.10307L20.7065 5.41757H8.60681L5.84217 9.10307V24.0862C5.84217 24.7195 6.35728 25.2347 6.99063 25.2347H14.1022C14.6778 25.2347 15.1439 25.7013 15.1439 26.2763C15.1439 26.8514 14.6772 27.318 14.1022 27.318L14.1028 27.3191Z" fill="black"></path>
+        <path d="M24.5118 9.79785H4.80097C4.22543 9.79785 3.75928 9.33118 3.75928 8.75617C3.75928 8.18115 4.22595 7.71448 4.80097 7.71448H24.5118C25.0873 7.71448 25.5535 8.18115 25.5535 8.75617C25.5535 9.33118 25.0868 9.79785 24.5118 9.79785Z" fill="black"></path>
+        <path d="M14.6564 18.5583C11.6667 18.5583 9.23438 16.126 9.23438 13.1364C9.23438 12.5608 9.70105 12.0947 10.2761 12.0947C10.8511 12.0947 11.3178 12.5613 11.3178 13.1364C11.3178 14.977 12.8152 16.4744 14.6558 16.4744C16.4965 16.4744 17.9939 14.977 17.9939 13.1364C17.9939 12.5608 18.4606 12.0947 19.0356 12.0947C19.6106 12.0947 20.0773 12.5613 20.0773 13.1364C20.0773 16.126 17.645 18.5583 14.6553 18.5583H14.6564Z" fill="black"></path>
+        <path d="M21.0838 26.511C18.7556 26.511 16.8613 24.6167 16.8613 22.2885C16.8613 19.9604 18.7556 18.066 21.0838 18.066C23.412 18.066 25.3063 19.9604 25.3063 22.2885C25.3063 24.6167 23.412 26.511 21.0838 26.511ZM21.0838 20.1499C19.9046 20.1499 18.9452 21.1093 18.9452 22.2885C18.9452 23.4677 19.9046 24.4271 21.0838 24.4271C22.263 24.4271 23.2224 23.4677 23.2224 22.2885C23.2224 21.1093 22.263 20.1499 21.0838 20.1499Z" fill="black"></path>
+        <path d="M26.1084 28.3344C25.8417 28.3344 25.5751 28.2329 25.3719 28.0292L22.6938 25.351C22.287 24.9442 22.287 24.2843 22.6938 23.8776C23.1005 23.4708 23.7604 23.4708 24.1672 23.8776L26.8454 26.5557C27.2522 26.9625 27.2522 27.6224 26.8454 28.0292C26.6418 28.2329 26.3751 28.3344 26.1084 28.3344Z" fill="black"></path>
+      </svg>
+    `;
+
+    additionalTabs.forEach((tab) => {
+      const details = document.createElement("details");
+
+      let contentHTML = "";
+      tab.content.forEach((line) => {
+        contentHTML += `<p>${line}</p>`;
+      });
+
+      if (tab.link) {
+        contentHTML += `<p><a href="${tab.link}" target="_blank" rel="noopener noreferrer" class="zs-customlink">Know More</a></p>`;
+      }
+
+      details.innerHTML = `
+        <summary class="theme-prod-content-summary">
+          ${tabIcon}
+          <div>${tab.title}</div>
+          <svg class="theme-accordion-close" xmlns="http://www.w3.org/2000/svg" width="35" height="30" viewBox="0 0 35 30" fill="none">
+            <path d="M11.3409 19.5904L10 18.2495L17.5 10.7495L25 18.2495L23.6591 19.5904L17.5 13.4313L11.3409 19.5904Z" fill="black"/>
+          </svg>
+          <svg class="theme-accordion-open" xmlns="http://www.w3.org/2000/svg" width="35" height="30" viewBox="0 0 35 30" fill="none">
+            <path d="M11.3409 10.9879L10 12.3289L17.5 19.8289L25 12.3289L23.6591 10.9879L17.5 17.147L11.3409 10.9879Z" fill="black"/>
+          </svg>
+        </summary>
+        <div class="theme-prod-content-details">
+          ${contentHTML}
+        </div>
+      `;
+
+      productDetailsTabSection.appendChild(details);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initProductTabs);
+</script>
+<style>
+.zs-customlink{
+ color: #0186d3;
+}
+
+.zs-customlink:hover{
+ color: #0369a6;
+ text-decoration:underline;
+}
+
+</style>

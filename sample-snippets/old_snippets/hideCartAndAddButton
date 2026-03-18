@@ -1,0 +1,79 @@
+<script type = "text/javascript">
+
+/* Snippet to hide add to cart and replace with a new button  */
+
+var button_name = "Get Quote"; //button name can be replaced
+var button_id = "get_quote";
+var redirection_link = "/categories";  //redirection_link can be replaced
+var is_quick_look_page = false;
+
+function hideCartAndAddButton(e){
+    /** Hiding Add to cart **/
+    var addToCartElem = document.querySelectorAll('[data-zs-add-to-cart]');
+    addAdditionalButton(addToCartElem);
+    hideCartIcon();
+}
+
+function hideCartIcon(){
+    /** Hiding view cart **/
+    var viewcart = document.querySelectorAll('[data-zs-view-cart]');
+    viewcart[0].style.display = 'none';
+
+    if (window.zs_view == "product" || is_quick_look_page){
+        setTimeout(hideCartAndAddButton, 500);
+    }
+}
+
+function _hideParentElem(_elem){
+    for (i = 0; i < _elem.length; i++) {
+        _elem[i].parentElement.style.display = 'none'
+    }
+}
+
+function addAdditionalButton(addtocart_buttons){
+    for (i = 0; i < addtocart_buttons.length; i++) {
+        var html_str = "<span style='margin:auto;'>"+ button_name +"</span>";
+        var target_element = addtocart_buttons[i].closest("[data-zs-product-id]");
+        if(target_element && (target_element.querySelectorAll("#"+ button_id ).length == 0) && addtocart_buttons[i]){
+            var button = addtocart_buttons[i].cloneNode(true);
+            button.removeAttribute("data-zs-add-to-cart");
+            if(button.classList.contains('theme-cart-button')){
+                button.classList.remove('theme-cart-button');
+            }
+            button.addEventListener("click", buybuttonclick);
+            button.id = button_id;
+            button.innerHTML=html_str;
+            var parent = addtocart_buttons[i].parentElement;
+            if(parent){
+                parent.appendChild(button);
+            }
+        }
+        addtocart_buttons[i].style.display = 'none';
+    }
+}
+
+function buybuttonclick(){
+    window.open(redirection_link,'_blank');
+}
+
+function lazyloadproductlistsuccess(){
+    setTimeout(hideCartAndAddButton, 2000);
+}
+
+function quickviewpage(quicklookpage){
+    is_quick_look_page = quicklookpage;
+    hideCartAndAddButton();
+}
+
+document.addEventListener("zp-event-attribute-selected", hideCartAndAddButton, false);
+document.addEventListener("zp-event-add-to-cart-success", hideCartAndAddButton, false);
+document.addEventListener("zp-event-attribute-group-invalid", hideCartAndAddButton, false);
+
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", hideCartAndAddButton, false);
+document.addEventListener("quickview:opened", quickviewpage, true);
+document.addEventListener("quickview:closed", quickviewpage, false);
+
+window.addEventListener("load", hideCartAndAddButton);
+
+</script>

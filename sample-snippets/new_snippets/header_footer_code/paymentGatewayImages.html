@@ -1,0 +1,35 @@
+<script>
+    var userInput = {
+        onlinePayments: {
+            "Razorpay": "/files/razorpay.jpg",//Add your pg with img path
+            "PayU": ""
+        },
+        imgWidth: "100"//Add width without px
+    }
+    function addPaymentGatewayImages() {
+        if (zs_checkout) {
+            let pgOptions = document.querySelectorAll('[data-zs-checkout-pg-option] label');
+            if(pgOptions.length > 0){
+                pgOptions.forEach(pgoption => {
+                let pg = pgoption.textContent.trim();
+                if (pg in userInput.onlinePayments) {
+                    let imageUrl = userInput.onlinePayments[pg];
+                    if (imageUrl) {
+                        let img = document.createElement("img");
+                        img.src = imageUrl;
+                        img.alt = pg;
+                        img.width = parseInt(userInput.imgWidth, 10);
+                        pgoption.appendChild(img);
+                    }
+                }
+            });
+            }
+        }
+    }
+
+    document.addEventListener("zs-event-checkout-onload", addPaymentGatewayImages);
+    document.addEventListener("zs-event-shipping-method-success", function () {
+        setTimeout(addPaymentGatewayImages, 200);
+    });
+
+</script>

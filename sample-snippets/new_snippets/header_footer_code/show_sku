@@ -1,0 +1,26 @@
+<script>
+    /* Snippet to show SKU in product details page */
+    const showSKUInProductPage = () => {
+      const priceContainerArray = document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+    
+      priceContainerArray.forEach(priceContainer => {
+        const variantId = priceContainer.getAttribute("data-zs-variant-id");
+        const variant = window.zs_product.variants.find(v => v.variant_id == variantId);
+    
+        if (variant.sku !== "") {
+          const paragraphElem = document.createElement("p");
+          paragraphElem.style.cssText = "font-size: 14px; margin-top: 10px; text-align: left";
+          paragraphElem.innerHTML = `<b>SKU :</b> ${variant.sku}`;
+    
+          if (!window.zs_product.has_variants) priceContainer.style.display = "block";
+          priceContainer.appendChild(paragraphElem);
+        }
+      });
+    };
+    
+    window.addEventListener('load', () => {
+      if (window.zs_view === 'product') {
+        showSKUInProductPage();
+      }
+    });
+</script>

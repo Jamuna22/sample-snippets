@@ -1,0 +1,315 @@
+<script>
+  //Create a collection for specific products requiring a quote. Display a form as a popup for those products. Add a form in the footer section with the class name "zs-form".
+  var userData = {
+    isCollectionBased: true, // Set to true if the quote is based on a collection
+    collectionId: "5579372000000094013",  // ID of the collection for those products need quote
+    zcs_productName_field: "Product Name", // Field name for product name in the form
+    zcs_productLink_field: "Product Link", // Field name for product link in the form
+    zcs_quote_title: "Enquire Now", // Text for the "Enquire Now" button
+    zcs_form_class: "zs-form", // The class name for the form
+    IsAddToCartHidden: true,  // Set to true to hide the original "Add to Cart" button
+    IsPriceHidden: true,       // Set to true to hide the price
+    customText: "Quote Request" // Custom text
+  };
+
+  var formTemplate,
+    storedFormTemplateClone,
+    collectionProductIds = [];
+
+    let cachedCollectionProducts = null;
+    let currentPage = 1;
+    let hasMorePages = true;
+
+
+  function getProducts() {
+  if (userData.isCollectionBased) {
+    function fetchPage(page) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${userData.collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          let res = JSON.parse(this.responseText);
+
+          if (res && res.payload) {
+            const { collection, pagination } = res.payload;
+
+            if (collection && collection.products) {
+              let collectionProducts = collection.products;
+
+              cachedCollectionProducts = cachedCollectionProducts || [];
+              cachedCollectionProducts =
+                cachedCollectionProducts.concat(collectionProducts);
+              cachedCollectionProducts.forEach((Collectionproduct) => {
+                let productId = Collectionproduct.product_id;
+                collectionProductIds.push(productId);
+              });
+            } else {
+              return;
+            }
+
+            if (pagination) {
+              currentPage = pagination.current_page;
+              hasMorePages = pagination.has_more_page;
+              if (hasMorePages) {
+                fetchPage(currentPage + 1);
+              }
+            } else {
+              console.error("Pagination data missing or incomplete", res);
+              hasMorePages = false;
+            }
+          } else {
+            return;
+          }
+          checkProduct();
+        },
+      });
+    }
+
+    fetchPage(currentPage);
+  } else {
+    checkProduct();
+  }
+}
+
+
+  function checkProduct() {
+    formTemplate = document.querySelector("." + userData.zcs_form_class);
+    storedFormTemplateClone = formTemplate ? formTemplate.cloneNode(true) : null;
+    let allProducts = document.querySelectorAll("[data-zs-product-id]");
+
+    allProducts.forEach((product) => {
+      let currentProductId = product.getAttribute("data-zs-product-id");
+      let isProductInCollection = collectionProductIds.includes(currentProductId);
+
+      let pricingContainer = product.querySelector("[data-zs-pricing-container]");
+      let priceElement = product.querySelector("[data-zs-selling-price]")?.parentElement;
+      let sellingPrice = product.querySelector("[data-zs-selling-price]");
+      let labelPrice = product.querySelector("[data-zs-label-price]");
+      let addToCartElem = product.querySelector("[data-zs-add-to-cart]");
+      let quantityLabel = product.querySelector("[data-zs-quantity-label]");
+      let quantityContainer = product.querySelector("[data-zs-quantity-container]");
+
+      if (isProductInCollection || !userData.isCollectionBased) {
+
+        if (userData.IsPriceHidden) {
+          if (pricingContainer) pricingContainer.style.display = "none";
+          if (priceElement) priceElement.style.display = "none";
+        } else {
+          if (pricingContainer) pricingContainer.style.display = "flex";
+          if (priceElement) priceElement.style.display = "flex";
+        }
+
+        if (userData.customText) {
+          let customText = document.querySelector(".custom-text");
+          if (!customText) {
+            customText = document.createElement("p");
+            customText.classList.add("custom-text");
+            customText.textContent = userData.customText;
+            pricingContainer.appendChild(customText);
+          }
+        }
+
+
+        let productLink, productName;
+        if (window.zs_view === "product") {
+          productLink = window.location.origin + zs_product.url;
+          productName = zs_product.name;
+        } else {
+          let productNameElem = product.querySelector(".theme-product-name a, .theme-prod-name a");
+          productLink = productNameElem ? productNameElem.href : "";
+          productName = product.querySelector(".theme-product-name, .theme-prod-name").textContent;
+        }
+
+        if (addToCartElem) {
+          if (userData.IsAddToCartHidden) {
+            addToCartElem.style.display = "none";
+
+            if (quantityLabel) quantityLabel.style.display = "none";
+            if (quantityContainer) quantityContainer.style.display = "none";
+
+            let clonedCart = addToCartElem.cloneNode(true);
+            clonedCart.removeAttribute("data-zs-add-to-cart");
+            clonedCart.removeAttribute("href");
+            clonedCart.style.display = "inline-block";
+            clonedCart.style.cursor = "pointer";
+            clonedCart.classList.add('enquire-now-button');
+            clonedCart.textContent = userData.zcs_quote_title;
+
+            if (!product.querySelector(".enquire-now-button")) {
+              addToCartElem.insertAdjacentElement("afterend", clonedCart);
+            }
+
+            clonedCart.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              generatePopUp(productLink, productName);
+              bindPopupFormSubmit();
+            });
+          } else {
+            addToCartElem.style.display = "flex";
+            addToCartElem.parentElement.style.display = "flex";
+            addToCartElem.parentElement.style.flexDirection = "column";
+            addToCartElem.parentElement.style.gap = "20px";
+            let clonedCart = product.querySelector(".enquire-now-button");
+            if (!clonedCart) {
+              clonedCart = addToCartElem.cloneNode(true);
+              clonedCart.removeAttribute("data-zs-add-to-cart");
+              clonedCart.removeAttribute("href");
+              clonedCart.style.display = "inline-block";
+              clonedCart.style.cursor = "pointer";
+              clonedCart.textContent = userData.zcs_quote_title;
+              addToCartElem.insertAdjacentElement("afterend", clonedCart);
+
+              clonedCart.addEventListener("click", function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                generatePopUp(productLink, productName);
+                bindPopupFormSubmit();
+              });
+            }
+
+            if (quantityLabel) quantityLabel.style.display = "block";
+            if (quantityContainer) quantityContainer.style.display = "flex";
+          }
+        }
+      } else {
+        if (pricingContainer) pricingContainer.style.display = "flex";
+        if (priceElement) priceElement.style.display = "flex";
+        if (addToCartElem) addToCartElem.style.display = "flex";
+        if (sellingPrice) sellingPrice.style.display = "flex";
+        if (labelPrice) labelPrice.style.display = "flex";
+      }
+    });
+  }
+
+  function generatePopUp(productLink, productName) {
+    let popup = document.createElement("div");
+    popup.classList.add("quote-popup");
+
+    if (storedFormTemplateClone) {
+      let formTemplateClone = storedFormTemplateClone.cloneNode(true);
+      if (!formTemplateClone.classList.contains("zpelem-lpform")) {
+        formTemplateClone.classList.add("zpelem-lpform");
+        formTemplateClone.style.display = "block";
+      }
+      let fields = formTemplateClone.querySelectorAll("[data-field-label]");
+      fields.forEach(function (field) {
+        let fieldLabel = field.getAttribute("data-field-label");
+        if (fieldLabel.trim() === userData.zcs_productName_field.trim()) {
+          field.value = productName;
+          field.readOnly = true;
+          field.setAttribute("disabled", "");
+        } else if (fieldLabel.trim() === userData.zcs_productLink_field.trim()) {
+          field.value = productLink;
+          field.readOnly = true;
+          field.setAttribute("disabled", "");
+        }
+      });
+
+      let formContainer = document.createElement("div");
+      formContainer.classList.add("form-container");
+
+      formContainer.appendChild(formTemplateClone);
+      popup.appendChild(formContainer);
+
+      let closeButton = document.createElement("span");
+      closeButton.classList.add("close");
+      closeButton.innerHTML = "&times;";
+      closeButton.addEventListener("click", function () {
+        popup.remove();
+      });
+
+      popup.appendChild(closeButton);
+      document.body.appendChild(popup);
+      popup.style.display = "block";
+    } else {
+      console.error("Form template not found");
+    }
+  }
+
+  function bindPopupFormSubmit() {
+    let popupForm = document.querySelector(".quote-popup form");
+    if (popupForm) {
+      $E.bind(popupForm, "submit", ZPLPForm.lpFormSubmit);
+    } else {
+      console.error("Popup form not found");
+    }
+  }
+
+  function lazyloadproductlistsuccess() {
+    setTimeout(getProducts, 1000);
+  }
+   document.addEventListener("DOMContentLoaded", getProducts, false);
+  document.addEventListener("zp-event-attribute-selected", getProducts, false);
+  document.addEventListener("zp-event-add-to-cart-success", getProducts, false);
+  document.addEventListener("zp-event-attribute-group-invalid", getProducts, false);
+  document.addEventListener("pricelist:afterLoad", getProducts, false);
+  document.addEventListener("zp-event-recommended-products-loaded", getProducts, false);
+  document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+  document.addEventListener("zp-event-search-success", getProducts, false);
+  document.addEventListener("quickview:opened", getProducts, false);
+</script>
+    <style>
+        .quote-popup {
+            position: fixed;
+            width: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 0 50px 50px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+        }
+    
+        .quote-popup {
+            display: none
+        }
+    
+        .zs-form .zpcontainer {
+            max-width: 100%;
+        }
+    
+        .zs-form .zpform-container .zpform-outer li .zpform-field-container {
+            max-inline-size: 100% !important;
+        }
+    
+        @media(max-width:768px) {
+            .quote-popup {
+                width: 85%;
+                height: 400px;
+                overflow: scroll;
+                padding: 20px;
+            }
+    
+            .zpform-container .zpform-outer li .zpform-field-container.zpform-button input[type=button],
+            .zpform-container .zpform-outer li .zpform-field-container.zpform-button input[type=submit],
+            .zpform-container .zpform-outer li .zpform-field-container.zpform-button input[type=reset] {
+                width: 200px;
+                margin-bottom: 20px;
+            }
+        }
+    
+        .quote-popup .close {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 25px;
+        }
+    
+        [data-zs-product-id] [data-zs-selling-price],
+        [data-zs-product-id] [data-zs-pricing-container] {
+            display: none
+        }
+        .custom-text{
+    margin-left: 10px;
+    align-self: center;
+}
+[data-zs-product-details-section-container] [data-zs-product-details-primary-section] [data-zs-pricing-container] [data-zs-pricings]{
+    border: none;
+    padding-bottom: 0
+}
+    </style>
+

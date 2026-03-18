@@ -1,0 +1,222 @@
+<script data-zs-snippet="Check Delivery in Details page">
+function addModal() {
+  if (window.zs_view !== "product") return;
+
+  var pricingContainer = document.querySelector("[data-zs-pricing-container]");
+  if (!pricingContainer) return;
+
+  var openModalBtnHTML = '<button id="myBtn" class="zpbutton-wrapper zpbutton zpbutton-type-primary zpbutton-size-md zpbutton-style-none">Check delivery availability</button>';
+  var btnWrapper = document.createElement("div");
+  btnWrapper.innerHTML = openModalBtnHTML;
+  pricingContainer.parentNode.insertBefore(btnWrapper, pricingContainer.nextSibling);
+
+  var modalHTML = `
+    <div id="myModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="close">&times;</span>
+          <h4><b>CHECK DELIVERY AVAILABILITY</b></h4>
+        </div>
+        <div class="modal-body">
+          <select id="country">
+            <option value="">Select Country</option>
+          </select>
+          <select id="state" style="display:none;">
+            <option value="">Select State</option>
+          </select>
+          <input type="text" id="zipcode" placeholder="Zipcode">
+          <button id="check" class="zpbutton-wrapper zpbutton zpbutton-type-primary zpbutton-size-md zpbutton-style-none">
+            Check
+            <div id="loader" class="lds-dual-ring" style="display:none;"></div>
+          </button>
+          <button id="cancel" class="zpbutton zpbutton-type-primary zpbutton-outline zpbutton-size-md">Cancel</button>
+          <p id="msg_elm" style="display:none;"></p>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  var modalWrapper = document.createElement("div");
+  modalWrapper.innerHTML = modalHTML;
+  document.body.appendChild(modalWrapper);
+
+  function removeExistingOptions(select) {
+    for (var i = 0; i < select.options.length;) {
+      if (select.options[i].value !== "") {
+        select.remove(i);
+      } else {
+        i++;
+      }
+    }
+  }
+
+  var countryElm = document.getElementById("country");
+  var stateElm = document.getElementById("state");
+  var loaderElm = document.getElementById("loader");
+  var msgElm = document.getElementById("msg_elm");
+  var states = {};
+
+  $X.get({
+    url: "/zos-api/shippingsupportedcountries",
+    handler: function () {
+      var response = JSON.parse(this.responseText);
+      if (response.code === 0) {
+        removeExistingOptions(countryElm);
+        response.data.forEach(function (country) {
+          var option = document.createElement("option");
+          option.value = country.country_code;
+          option.textContent = country.country_name;
+          countryElm.appendChild(option);
+          states[country.country_code] = country.states;
+        });
+      }
+    }
+  });
+
+  countryElm.onchange = function () {
+    removeExistingOptions(stateElm);
+    var selectedCountry = countryElm.value;
+    if (!selectedCountry) {
+      stateElm.style.display = "none";
+      return;
+    }
+    var countryStates = states[selectedCountry] || [];
+    countryStates.forEach(function (state) {
+      var option = document.createElement("option");
+      option.value = state.state_code;
+      option.textContent = state.state_name;
+      stateElm.appendChild(option);
+    });
+    stateElm.style.display = countryStates.length ? "" : "none";
+  };
+
+  document.getElementById("check").onclick = function () {
+    loaderElm.style.display = "inline-block";
+    var country = countryElm.value;
+    var state = stateElm.value;
+    var zipcode = document.getElementById("zipcode").value;
+    if (!country || (stateElm.style.display === "" && !state) || !zipcode) {
+      msgElm.textContent = "Please enter all details.";
+      msgElm.style.color = "red";
+      msgElm.style.display = "block";
+      loaderElm.style.display = "none";
+      return;
+    }
+    var params = { country: country, state: state, zip: zipcode };
+    $X.get({
+      url: "/zos-api/address/isserviceable",
+      params: params,
+      handler: function () {
+        var response = JSON.parse(this.responseText);
+        if (response.code === 0) {
+          msgElm.textContent = response.result.is_serviceable
+            ? "Delivery available in this location."
+            : "Sorry, delivery not available in this location.";
+          msgElm.style.color = response.result.is_serviceable ? "green" : "red";
+        } else {
+          msgElm.textContent = "Sorry, Internal error.";
+          msgElm.style.color = "red";
+        }
+        msgElm.style.display = "block";
+        loaderElm.style.display = "none";
+      }
+    });
+  };
+
+  var modal = document.getElementById("myModal");
+  document.getElementById("myBtn").onclick = function () {
+    msgElm.style.display = "none";
+    modal.style.display = "block";
+  };
+  document.getElementById("cancel").onclick = document.getElementsByClassName("close")[0].onclick = function () {
+    modal.style.display = "none";
+  };
+  window.onclick = function (e) {
+    if (e.target === modal) modal.style.display = "none";
+  };
+}
+
+window.addEventListener("load", addModal);
+</script>
+<style>
+    .modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+  background: #fff;
+  margin: auto;
+  margin-top: 180px;
+  padding: 0;
+  border-radius: 30px;
+  width: 80%;
+  max-width: 400px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2),
+              0 6px 20px rgba(0,0,0,0.19);
+  animation: modal-slide-down 0.4s ease;
+}
+
+@keyframes modal-slide-down {
+  from { transform: translateY(-300px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  padding: 12px 16px;
+  text-align: center;
+  color: black;
+}
+
+.close {
+  color: black;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.close:hover { color: #000; }
+
+.modal-body {
+  padding: 16px;
+  text-align: center;
+}
+
+.modal-body select,
+.modal-body input {
+  width: 70%;
+  margin-top: 20px;
+  padding: 8px;
+}
+
+.modal-body button {
+  margin-top: 20px;
+}
+
+.lds-dual-ring {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+.lds-dual-ring:after {
+  content: " ";
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 5px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  border-color: #fff transparent #fff transparent;
+  animation: lds-dual-ring 1.2s linear infinite;
+}
+@keyframes lds-dual-ring {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>

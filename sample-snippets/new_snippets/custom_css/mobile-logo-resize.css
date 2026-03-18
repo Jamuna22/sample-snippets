@@ -1,0 +1,5 @@
+@media(max-width: 768px){
+    .theme-header .zpcontainer .theme-branding-info .theme-logo-parent a img.mobileLogoAuto {
+        width: 100% !important;
+    }
+}

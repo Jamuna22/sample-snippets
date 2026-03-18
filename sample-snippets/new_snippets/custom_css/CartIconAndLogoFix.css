@@ -1,0 +1,7 @@
+.theme-minicart-icon svg path{
+	stroke: #8C3832 !important;
+}
+.theme-mobile-header-nav-wrapper  .theme-logo-parent img{
+   max-block-size: 40px;
+   width: auto !important;
+}

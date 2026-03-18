@@ -1,0 +1,54 @@
+<style>
+    [data-zs-product-outofstock],
+    .theme-ribbon-stock {
+        display: none;
+    }
+</style>
+
+<script>
+    let customText = 'Call Us';
+    let link='tel:+917337566646';
+
+    function replaceOutOfStockWithTextAndLink(){
+        let availabilityStatus = document.querySelector('[data-zs-product-outofstock]');
+        if (availabilityStatus) {
+            const outOfStockSpan = availabilityStatus.querySelector('.theme-out-of-stock');
+            if (outOfStockSpan) {
+                outOfStockSpan.textContent = customText;
+                availabilityStatus.style.cursor = 'pointer';
+                availabilityStatus.addEventListener('click', function () {
+                    window.location.href = link; 
+                });
+                availabilityStatus.style.display = "block";
+            }
+        }
+    }
+
+    function replaceOutOfStockWithTextAndLinkInList(){
+        let outOfStock = document.querySelectorAll(".theme-ribbon-stock, .theme-out-of-stock-button");
+
+        if(outOfStock){
+            outOfStock.forEach((element)=>{
+                element.innerHTML = customText;
+                if (element.classList.contains("theme-ribbon-stock")) {
+                    element.style.display = "block";
+                }
+            })
+        }
+    }
+
+    function loadProducts() {
+            if(window.zs_view == "product") {
+                replaceOutOfStockWithTextAndLink();
+            } else {
+                replaceOutOfStockWithTextAndLinkInList();
+            }
+    }
+
+    window.addEventListener("load", loadProducts);
+    document.addEventListener("zs-event-get-products-list-success", loadProducts, false);
+    document.addEventListener("zp-event-search-success", loadProducts, false);
+    document.addEventListener("quickview:opened", loadProducts, true);
+    document.addEventListener("quickview:closed", loadProducts, false);
+
+</script>

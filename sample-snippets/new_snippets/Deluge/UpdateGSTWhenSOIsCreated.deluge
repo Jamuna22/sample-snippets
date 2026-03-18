@@ -1,0 +1,37 @@
+// Support a custom function to automatically update the GST in customer details  
+
+// Add this code in the Deluge editor under the Sales Order module and create a full-access connection in Commerce. Then, trigger this custom function in the Workflow when a sales order is created.
+salesorderID = salesorder.get("salesorder_id");
+organizationID = organization.get("organization_id");
+getSalesOrderUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesorderID + "?organization_id=" + organizationID;
+getSalesOrders = invokeurl
+[
+	url :getSalesOrderUrl
+	type :GET
+	connection:"zc"
+];
+customerId = salesorder.get("customer_id");
+updatedGST = getSalesOrders.get("salesorder").get("gst_no");
+CustomersUrl = "https://ecommerce.zoho.com/store/api/v1/contacts/" + customerId + "?organization_id=" + organizationID;
+getCustomers = invokeurl
+[
+	url :CustomersUrl
+	type :GET
+	connection:"zc"
+];
+portalStatus = getCustomers.get("contact").get("portal_status");
+if(portalStatus.equals("enabled"))
+{
+	gstMap = Map();
+	gstMap.put("gst_no",updatedGST);
+	gstMap.put("gst_treatment","business_gst");
+	updateGSTInCustomerDetails = invokeurl
+	[
+		url :CustomersUrl
+		type :PUT
+		parameters:gstMap.toString()
+		connection:"zc"
+		content-type:"application/json"
+	];
+}
+

@@ -1,0 +1,308 @@
+<script data-zs-snippets="addon-products based on the product ids from the custom field">
+  /* ----- Config & state ----- */
+  /* 
+    This script shows addon products based on product IDs set in a custom field.
+    It fetches and displays these addons dynamically next to the main product on detail pages.
+  */
+  const ADDON_CONFIG = {
+    set_addon_products_cf_id: "3190313000000243247", /* User need to replace there custom field here */
+    add_to_cart_text: "Add to Cart"
+  };
+  const ADDON_CONTAINER_SELECTOR = ".zcs_additional_products";
+  const MAX_POLL_ATTEMPTS = 15;
+  const POLL_INTERVAL_MS = 300;
+  const addonProductsCache = {};
+
+  /* ----- DOM helpers ----- */
+  function getPrimaryDetailsContainer() {
+    return document.querySelector("[data-zs-product-primary-details]");
+  }
+
+  function getMainAddToCartButton() {
+    const primary = getPrimaryDetailsContainer();
+    return primary ? primary.querySelector("[data-zs-add-to-cart]") : null;
+  }
+
+  function getCurrentVariantId() {
+    return window.zs_variant && window.zs_variant.variant_id ? window.zs_variant.variant_id : null;
+  }
+
+  function getSelectedVariantRow() {
+    const variantId = getCurrentVariantId();
+    if (!variantId) return null;
+    return document.querySelector(`[data-variant-id="${variantId}"] [data-zs-custom-field-display-id="${ADDON_CONFIG.set_addon_products_cf_id}"]`);
+  }
+
+  function removeAddonContainer() {
+    const existing = document.querySelector(ADDON_CONTAINER_SELECTOR);
+    if (existing) existing.remove();
+  }
+
+  function setMainAddToCartVisible(visible) {
+    const btn = getMainAddToCartButton();
+    if (!btn) return;
+    btn.classList.toggle("zcs_addon_main_atc_hidden", !visible);
+  }
+
+  /* ----- API ----- */
+  function fetchProductsByIds(productIds, callback) {
+    if (!productIds || productIds.length === 0) {
+      // No productIds; don't call callback or cache anything.
+      return;
+    }
+    const url = "/storefront/api/v1/products?product_ids=" + encodeURIComponent(productIds.join(","));
+    $X.get({
+      url,
+      handler: function () {
+        let products = [];
+        try {
+          const payload = JSON.parse(this.responseText).payload;
+          products = payload && payload.products ? payload.products : [];
+        } catch (e) {}
+        if (callback) callback(products);
+      }
+    });
+  }
+
+  /* ----- Addon product IDs from custom field ----- */
+  function getAddonProductIdsFromVariantRow(selectedVariantRow) {
+    const valueEl = selectedVariantRow.querySelector("[data-zs-customfield-display-value]");
+    const text = valueEl ? valueEl.textContent.trim() : "";
+    if (!text) return [];
+    return text.split(",").map((id) => id.trim()).filter(id => id !== "");
+  }
+
+  /* ----- Render: single addon row ----- */
+  function buildAddonProductRow(product, container) {
+    const variant = product.variants && product.variants[0] ? product.variants[0] : null;
+    const price = product.selling_price;
+    const variantId = variant ? variant.variant_id : "";
+
+    const row = document.createElement("div");
+    row.className = "zcs_addon_product_row";
+
+    const img = document.createElement("img");
+    img.className = "zcs_addon_product_img";
+    const imgUrl = (product.images && product.images[0] && product.images[0].url) || "";
+    img.src = imgUrl && imgUrl.indexOf("no-preview") === -1 ? imgUrl + "/400x400" : imgUrl;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = "zcs_addon_" + product.product_id;
+    checkbox.checked = false;
+    checkbox.setAttribute("data-zcs-addon", product.product_id);
+    checkbox.setAttribute("data-addon-price", price);
+    checkbox.setAttribute("data-addon-variant-id", variantId);
+    checkbox.addEventListener("change", onAddonCheckboxChange);
+
+    const label = document.createElement("label");
+    label.htmlFor = checkbox.id;
+    label.appendChild(document.createTextNode(product.name || ""));
+
+    const priceDiv = document.createElement("div");
+    priceDiv.className = "zcs_addon_product_price";
+    priceDiv.appendChild(document.createTextNode(String(price)));
+
+    row.appendChild(checkbox);
+    row.appendChild(img);
+    row.appendChild(label);
+    row.appendChild(priceDiv);
+    container.appendChild(row);
+  }
+
+  /* ----- Render: full addon section ----- */
+  function renderAddonSection(productIds, products) {
+    if (!products.length) return;
+
+    removeAddonContainer();
+
+    const mainAddToCartButton = getMainAddToCartButton();
+    if (!mainAddToCartButton) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "zcs_additional_products";
+
+    products.forEach((product) => buildAddonProductRow(product, wrap));
+
+    const priceWrap = document.createElement("div");
+    priceWrap.className = "zcs_tot_price_container zcs_addon_only_total";
+    const priceLabel = document.createElement("span");
+    priceLabel.textContent = "Add-on total : ";
+    const priceVal = document.createElement("span");
+    priceVal.className = "zcs_tot_price";
+    priceVal.textContent = "0.00";
+    priceWrap.appendChild(priceLabel);
+    priceWrap.appendChild(priceVal);
+    wrap.appendChild(priceWrap);
+
+    const bulkAddToCartButton = document.createElement("button");
+    bulkAddToCartButton.type = "button";
+    bulkAddToCartButton.className = "zcs_cta zpbutton zpbutton-type-primary";
+    bulkAddToCartButton.setAttribute("data-zs-bulk-add-to-cart", "");
+    bulkAddToCartButton.textContent = ADDON_CONFIG.add_to_cart_text;
+    bulkAddToCartButton.addEventListener("click", bulkAddToCart);
+    wrap.appendChild(bulkAddToCartButton);
+
+    mainAddToCartButton.insertAdjacentElement("afterend", wrap);
+  }
+
+  /* ----- Total price & checkboxes ----- */
+  function onAddonCheckboxChange() {
+    let addonTotal = 0;
+    const container = document.querySelector(".zcs_tot_price_container");
+    const priceEl = document.querySelector(".zcs_tot_price");
+    if (!container || !priceEl) return;
+
+    let anyChecked = false;
+    document.querySelectorAll("[data-zcs-addon]").forEach((field) => {
+      if (field.checked) {
+        addonTotal += parseFloat(field.getAttribute("data-addon-price") || "0", 10);
+        anyChecked = true;
+      }
+    });
+    container.classList.toggle("zcs_tot_price_visible", anyChecked);
+    priceEl.textContent = addonTotal.toFixed(2);
+  }
+
+  function clearAddonCheckboxes() {
+    document.querySelectorAll("[data-zcs-addon]").forEach((field) => {
+      field.checked = false;
+    });
+    const container = document.querySelector(".zcs_tot_price_container");
+    if (container) container.classList.remove("zcs_tot_price_visible");
+  }
+
+  /* ----- Cart: bulk add ----- */
+  function bulkAddToCart() {
+    const variants = [];
+    document.querySelectorAll("[data-zcs-addon]").forEach((field) => {
+      if (field.checked) {
+        const vid = field.getAttribute("data-addon-variant-id");
+        if (vid) variants.push({ variant_id: vid, quantity: 1 });
+      }
+    });
+
+    const mainAddToCartButton = getMainAddToCartButton();
+
+    if (variants.length > 0) {
+      $X.post({
+        url: "/store-user/api/v1/cart/bulkAddProductToCart",
+        bodyJSON: { variants },
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+          let res = {};
+          try {
+            res = JSON.parse(this.responseText);
+          } catch (e) {}
+          if (res.status_message === "success" && mainAddToCartButton) mainAddToCartButton.click();
+          clearAddonCheckboxes();
+        }
+      });
+    } else if (mainAddToCartButton) {
+      mainAddToCartButton.click();
+    }
+  }
+
+  /* ----- Main flow: load addons for current variant ----- */
+  function runGetAddonProducts() {
+    if (window.zs_view !== "product") return;
+
+    setMainAddToCartVisible(true);
+    removeAddonContainer();
+
+    const selectedVariantRow = getSelectedVariantRow();
+    if (!selectedVariantRow) return;
+
+    selectedVariantRow.classList.add("zcs_addon_cf_hidden");
+
+    const productIds = getAddonProductIdsFromVariantRow(selectedVariantRow);
+    if (productIds.length === 0) return;
+
+    setMainAddToCartVisible(false);
+
+    const cacheKey = productIds.slice().sort().join(",");
+    if (addonProductsCache[cacheKey]) {
+      renderAddonSection(productIds, addonProductsCache[cacheKey]);
+    } else {
+      fetchProductsByIds(productIds, (products) => {
+        addonProductsCache[cacheKey] = products;
+        renderAddonSection(productIds, products);
+      });
+    }
+  }
+
+  function observeCustomFieldContainer() {
+    let attempts = 0;
+    const interval = setInterval(() => {
+      attempts++;
+      if (window.zs_view === "product" && getCurrentVariantId() && getSelectedVariantRow()) {
+        clearInterval(interval);
+        runGetAddonProducts();
+      }
+      if (attempts >= MAX_POLL_ATTEMPTS) clearInterval(interval);
+    }, POLL_INTERVAL_MS);
+  }
+
+  /* ----- Init ----- */
+  function init() {
+    if (document.querySelector(ADDON_CONTAINER_SELECTOR)) return;
+    if (window.zs_view === "product") observeCustomFieldContainer();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+  document.addEventListener("zp-event-attribute-selected", () => setTimeout(runGetAddonProducts, 400));
+</script>
+<style>
+  [data-zs-product-primary-details] .zcs_addon_main_atc_hidden {
+    display: none !important;
+  }
+
+  .zcs_addon_cf_hidden {
+    display: none !important;
+  }
+
+  [data-zs-bulk-add-to-cart] {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    border-radius: 3px;
+    margin-block: 1rem;
+  }
+
+  .zcs_additional_products .zcs_tot_price_container {
+    display: none;
+  }
+
+  .zcs_additional_products .zcs_tot_price_container.zcs_tot_price_visible {
+    display: block;
+  }
+
+  .zcs_addon_only_total {
+    margin-top: 1rem;
+    font-weight: 600;
+  }
+
+  .zcs_addon_product_row {
+    display: flex;
+    width: 100%;
+    gap: 5%;
+    padding: 1rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .zcs_addon_product_row .zcs_addon_product_img {
+    width: 15%;
+  }
+
+  .zcs_addon_product_row label {
+    width: 50%;
+  }
+
+  .zcs_addon_product_row .zcs_addon_product_price {
+    width: 20%;
+  }
+</style>
+

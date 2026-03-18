@@ -1,0 +1,5 @@
+.theme-mobile-header-nav-wrapper .theme-logo-parent img{
+  max-block-size: 45px;
+  width: auto !important;
+  padding-inline-start: 5px;
+}

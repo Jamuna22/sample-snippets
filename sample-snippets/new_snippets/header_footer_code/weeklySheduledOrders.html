@@ -1,0 +1,94 @@
+
+<style>
+    .hidden {
+        display: none !important;
+    }
+
+    [data-zs-add-to-cart] {
+        display: none;
+    }
+
+    #zcs-notify-message {
+        color: #a52a2a;
+        border: 1px solid #000;
+        margin-top: 20px;
+        padding: 10px
+    }
+</style>
+
+<script>
+    // true - purchases are allowed
+    //false - purchases are not allowed
+    var PurchaseableDays = {
+        sunday: false,
+        monday: true,
+        tuesday: true,
+        wednesday: true,
+        thursday: true,
+        friday: true,
+        saturday: false
+    };
+
+    function getDayKey(index) {
+        switch(index) {
+            case 0: return "sunday";
+            case 1: return "monday";
+            case 2: return "tuesday";
+            case 3: return "wednesday";
+            case 4: return "thursday";
+            case 5: return "friday";
+            case 6: return "saturday";
+            default: return "";
+        }
+    }
+
+    function getNotPurchaseableDays() {
+        return Object.keys(PurchaseableDays).filter(day => !PurchaseableDays[day]).map(day => day.charAt(0).toUpperCase() + day.slice(1));
+    }
+
+    function createNotifyMessage(text) {
+        let notifyMessage = document.createElement("div");
+        notifyMessage.id = "zcs-notify-message";
+        notifyMessage.setAttribute("role", "alert");
+        notifyMessage.textContent = text;
+        return notifyMessage;
+    }
+
+    function hideAddToCart(elem, notPurchaseableDays) {
+        elem.classList.add("hidden");
+        let newNotifyMessage = createNotifyMessage(`You can purchase on ${notPurchaseableDays.join(', ')}.`);
+        elem.parentElement.insertAdjacentElement("afterend", newNotifyMessage);
+    }
+
+    function checkDayAndTime() {
+        let currentDate = new Date();
+        let currentUTCDay = currentDate.getUTCDay();
+        let addToCart = document.querySelectorAll('[data-zs-add-to-cart]');
+        let isAllowedPurchaseDay = PurchaseableDays[getDayKey(currentUTCDay)];
+        let notPurchaseableDays = getNotPurchaseableDays();
+
+        addToCart.forEach(elem => {
+            let notifyMessage = elem.parentElement.nextElementSibling;
+            if (notifyMessage && notifyMessage.id === "zcs-notify-message") {
+                notifyMessage.remove();
+            }
+            if (!isAllowedPurchaseDay) {
+                hideAddToCart(elem, notPurchaseableDays);
+            } else {
+                elem.classList.remove("hidden");
+                elem.style.display = "block";
+            }
+        });
+    }
+
+    document.addEventListener("zp-event-recommended-products-loaded", checkDayAndTime);
+    function lazyloadproductlistsuccess() {
+        setTimeout(checkDayAndTime, 1000);
+    }
+    document.addEventListener("pricelist:afterLoad", checkDayAndTime, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", checkDayAndTime, false);
+    document.addEventListener("quickview:opened", checkDayAndTime, false);
+    window.addEventListener("load", checkDayAndTime);
+</script>
+

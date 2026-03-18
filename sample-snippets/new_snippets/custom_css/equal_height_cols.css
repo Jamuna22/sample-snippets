@@ -1,0 +1,10 @@
+.zcs_equal_height_cols .zpcarousel-content-inner{
+    min-height: max-content;
+    height:100%;
+}
+
+.zcs_equal_height_cols .zpcarousel-content-inner [data-element-type="row"]{
+    min-height: max-content;
+    height:100%;
+    padding-bottom:1rem;
+}

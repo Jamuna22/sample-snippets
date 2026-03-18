@@ -1,0 +1,68 @@
+<script>
+    function setPhoneNumberPrefix() {
+        let shippingAddressCountry = document.getElementById("zs-shipping-address-country");
+        let billingAddressCountry = document.getElementById("zs-billing-address-country");
+        let shippingTelephoneField = document.getElementById('zs-shipping-telephone');
+        let billingTelephoneField = document.getElementById('zs-billing-telephone');
+
+        if (!shippingAddressCountry || !billingAddressCountry || !shippingTelephoneField || !billingTelephoneField) return;
+
+        function updatePrefix(field, country) {
+            if (country === "IN") {
+                addPrefix(field);
+            } else {
+                removePrefix(field);
+            }
+        }
+
+        function addPrefix(field) {
+            if (!field.value.startsWith("+91-")) {
+                field.value = "+91-" + field.value;
+            }
+            field.addEventListener('input', handleInput);
+        }
+
+        function removePrefix(field) {
+            if (field.value.startsWith("+91-")) {
+                field.value = field.value.substring(4);
+            }
+            field.removeEventListener('input', handleInput);
+        }
+
+        function handleInput(event) {
+            let field = event.target;
+            if (field.value === "+91-") {
+                field.value = "+91-";
+            } else if (!field.value.startsWith("+91-")) {
+                field.value = "+91-" + field.value;
+            }
+        }
+
+        function updateAllPrefixes() {
+            updatePrefix(shippingTelephoneField, shippingAddressCountry.value);
+            updatePrefix(billingTelephoneField, billingAddressCountry.value);
+        }
+
+        updateAllPrefixes();
+
+        shippingAddressCountry.addEventListener('change', updateAllPrefixes);
+        billingAddressCountry.addEventListener('change', updateAllPrefixes);
+
+        function handleInput(event) {
+            let field = event.target;
+            if (field.value === "+91-") {
+                field.value = "+91-";
+            } else if (!field.value.startsWith("+91-")) {
+                field.value = "+91-" + field.value;
+            }
+        }
+
+        shippingTelephoneField.addEventListener('input', handleInput);
+        billingTelephoneField.addEventListener('input', handleInput);
+    }
+
+    document.addEventListener('DOMContentLoaded', setPhoneNumberPrefix);
+    document.addEventListener("zs-event-checkout-onload", setPhoneNumberPrefix);
+    document.addEventListener("zs-event-guest-login-success", setPhoneNumberPrefix);
+    window.addEventListener("zs-event-change-address", setPhoneNumberPrefix);
+</script>

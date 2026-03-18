@@ -1,0 +1,63 @@
+<script>
+            let userInput = {
+                shippingMappings: {
+                    "Hardware": ["1282329000020387495", "1282329000020387497", "1282329000020387499", "1282329000020387501", "1282329000020387503", "1282329000020387505", "1282329000023109671", "1282329000020387507", "1282329000021914181", "1282329000020517024", "1282329000025237357", "1282329000020517026", "1282329000020517030", "1282329000020517032", "1282329000020517028", "1282329000020517034", "1282329000020517036", "1282329000020517038", "1282329000021419133", "1282329000021419131", "1282329000021292375", "1282329000021419135", "1282329000020387513", "1282329000020387515", "1282329000020387519", "1282329000020387517", "1282329000020387523", "1282329000020387521", "1282329000021518293", "1282329000023372001", "1282329000023792015", "1282329000020387509", "1282329000020432001", "1282329000020842262", "1282329000020387511", "1282329000021056018", "1282329000024202234", "1282329000021871442", "1282329000021871478", "1282329000021871480", "1282329000021871482", "1282329000021871484", "1282329000021871486", "1282329000021871488", "1282329000021871490", "1282329000021871492", "1282329000025237361", "1282329000020517004", "1282329000020517006", "1282329000020517008", "1282329000020517014", "1282329000020517012", "1282329000020517016", "1282329000020517018", "1282329000020517020", "1282329000020517022", "1282329000020387527", "1282329000020387529", "1282329000020517002", "1282329000020387531", "1282329000021292247", "1282329000020387533", "1282329000020387535", "1282329000020387537", "1282329000020387539", "1282329000020387541", "1282329000020387543", "1282329000020387545", "1282329000020387547", "1282329000020387549", "1282329000021871027"],
+                    "Software": ["1282329000020387491", "1282329000024912139", "1282329000020387553", "1282329000024505193", "1282329000020387555", "1282329000024912145", "1282329000025033094", "1282329000024912143", "1282329000020387551", "1282329000024912141"]
+                },
+                shippingMethods: {
+                    "Hardware": ["Standard delivery (Via Air)", "Standard delivery Surface (Via Road)", "Standard Delivery"],
+                    "Software": ["Standard Delivery", "Standard delivery (Via Air)", "Standard delivery Surface (Via Road)", "Email Delivery (Only For Software)"]
+                }
+            };
+
+            function validateShippingMethods() {
+                let categories = zs_checkout.line_items.map(item=>item.category_id);
+                let applicableMethods = new Set();
+                categories.forEach(categoryId=>{
+                    Object.keys(userInput.shippingMappings).forEach(methodKey=>{
+                        if (userInput.shippingMappings[methodKey].includes(categoryId)) {
+                            userInput.shippingMethods[methodKey].forEach(method=>{
+                                applicableMethods.add(method);
+                            }
+                            );
+                        }
+                    }
+                    );
+                }
+                );
+                updateShippingMethod(Array.from(applicableMethods));
+            }
+
+            function updateShippingMethod(applicableMethods) {
+                setTimeout(function() {
+                    var shippingLabels = document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list-content label');
+                    let anyMethodAvailable = false;
+
+                    shippingLabels.forEach(function(label) {
+                        let shippingMethod = label.textContent.trim();
+                        console.log(shippingMethod, applicableMethods, "method")
+                        if (applicableMethods.includes(shippingMethod)) {
+                            anyMethodAvailable = true;
+                            label.closest('.theme-checkout-list').style.display = 'flex';
+                        } else {
+                            label.closest('.theme-checkout-list').style.display = 'none';
+                        }
+                    });
+
+                    let errorMsgId = 'shipping-error-msg';
+                    let errorMsg = `<p id="${errorMsgId}" style="color : red;padding : 16px">There are no shipping methods available for this order. Please get in touch with us for more details.</p>`;
+                    let shippingMethodContainer = document.getElementById("shipping-method-pickup-tab-container");
+
+                    if (shippingMethodContainer) {
+                        if (!anyMethodAvailable && !document.getElementById(errorMsgId)) {
+                            shippingMethodContainer.insertAdjacentHTML('afterend', errorMsg);
+                        } else if (anyMethodAvailable && document.getElementById(errorMsgId)) {
+                            document.getElementById(errorMsgId).remove();
+                        }
+                    }
+                }, 100);
+            }
+
+            document.addEventListener('zs-event-address-success', validateShippingMethods);
+            document.addEventListener('zs-event-change-shipping-method', validateShippingMethods);
+</script>

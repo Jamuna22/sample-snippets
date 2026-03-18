@@ -1,0 +1,182 @@
+<style>
+    [hide_tag_element] {
+        display: none !important;
+    }
+</style>
+
+
+
+<script id="freeProductOnMinPrice">
+    let product_variant_id = "171803000000117049";
+    let product_name = "Product 2";
+    let minimum_amount = 550;
+    let canAddButtonForRate = true; // To show or hide the alternate button for add to cart and price
+    let custom_text = 'Purchase above '+ minimum_amount +' to get this item for free';  //Text can be modified according to the need
+
+
+    function showBanner(callback){
+        if(zs_view === 'cart'){
+            $X.get({
+                url: '/storefront/api/v1/cart',
+                headers: zsUtils.getCSRFHeader(),
+                handler: function() {
+                   let res = JSON.parse(this.responseText);
+                   let items = res.payload.items;
+                    let variantFound = items.some(function(item) {
+                        return item.variant_id === product_variant_id;
+                    });
+                    let freeItemSellPrice = 0;
+                    if(variantFound){
+                    	freeItemSellPrice = items.find(item => item.variant_id === product_variant_id).selling_price;
+                    }
+                   if(res.status_message == 'success') {
+                        if(res.payload.bcy_sub_total - freeItemSellPrice > minimum_amount && !variantFound){
+                            callback(true);
+                        }
+                        else if(res.payload.bcy_sub_total - freeItemSellPrice < minimum_amount && variantFound){
+                            let variantElement = document.querySelector('[data-zs-product-variant-id="'+product_variant_id+'"]');
+                            if(variantElement){
+                                const deleteButton = variantElement.querySelector('.theme-cart-remove-button');
+                                if (deleteButton) {
+                                    setTimeout(function() {
+                                        deleteButton.click();
+                                    }, 500);
+                                }
+                            }
+                        }
+                        else{
+                            callback(false);
+                        }
+                    }
+                }
+            });
+        }
+    }
+        
+        
+    function freeProductBanner() {
+        showBanner(function(result) {
+            if (result) {
+                if(document.getElementById('free-product-banner')){
+                	document.getElementById('free-product-banner').style.display = 'block';
+                }
+                else{
+                	var html_str ="<div id='free-product-banner' style='display:block;background-color: #b6e8ed;padding: 20px;padding-bottom: 0px;'><span style='color: black;font-size:30px'>Free Product: "+product_name+"</span><button style='margin-left:60%; background-color: blue; padding: 10px; cursor: pointer;margin-bottom:20px;' onClick='addToCart()'>Add to cart</button></div>";
+                    var elem=document.createElement("div");
+                    elem.innerHTML=html_str;
+                    document.querySelector('.zpcol-md-12').insertBefore(elem,document.querySelector(".theme-cart-area-container"));
+                }
+            } else {
+                if(document.getElementById('free-product-banner')){
+                    document.getElementById('free-product-banner').style.display = 'none';
+                }
+            }
+        }); 
+        let containerElement = document.querySelector('.theme-cart-table-row[data-zs-product-id="'+product_variant_id+'"]');
+        if(containerElement){
+            let inputElementsToDisable = containerElement.querySelectorAll('input[data-zs-quantity] , .theme-cart-qty-inc-dec');
+            inputElementsToDisable.forEach(input => {
+                input.disabled = true;
+            });
+        }
+    }
+    
+    function freeProductAddedBanner() {
+        var html_str ="<div id='free-product-added-banner' style='display:block;background-color: orange;padding: 20px;font-size:30px;'>Free Product Added to Cart!</div>";
+    
+        var elem=document.createElement("div");
+        elem.innerHTML=html_str;
+        elem.getElementsByClassName('productname').innerhtml = 'harry potter';
+        document.querySelector('.zpcol-md-12').insertBefore(elem,document.body.querySelector(".theme-cart-area-container"));
+        setTimeout(() => {
+          const box = document.getElementById('free-product-added-banner');
+          box.style.display = 'none';
+        }, 2000);
+    }
+    
+    function addToCart() {
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: {"product_variant_id":product_variant_id,"quantity":1,"custom_fields":[]},
+            headers: zsUtils.getCSRFHeader(),
+            handler: function() {
+                var res = JSON.parse(this.responseText);
+                if(res.status_message == 'success') {
+                    document.getElementById('free-product-banner').style.display = 'none';
+                    freeProductAddedBanner();
+                    setTimeout(function() {
+                        location.reload();
+                        
+                    }, 500);
+                }
+            }
+        });
+    }
+    
+    function showOrHideItemData() {
+        showHidePrices("data-zs-selling-price"); // Hiding selling price
+        showHidePrices("data-zs-label-price"); // Hiding retail price
+        showHidePrices("data-zs-add-to-cart"); // Hiding Add to cart
+    }
+    
+    function showHidePrices(attributeName) { // Shows or hides price fo all the items
+        let elementsForProcessing = document.querySelectorAll(`[${attributeName}]`);
+        for (let element of elementsForProcessing) {
+            let productElementId = getProductElementId(element);
+            if (!productElementId) {
+                continue;
+            }
+            let elementCotainer = element.parentElement; ;
+            let isPriceElement = ['data-zs-selling-price', 'data-zs-label-price'].includes(attributeName);
+            if (isPriceElement && element.parentElement.hasAttribute('data-zs-pricings')) { // To handle the price shown after seleting the variants in details page
+                elementCotainer = element;
+            }
+            let canHideElement = canHidePrice(productElementId);
+            if (canHideElement) {
+                elementCotainer.setAttribute("hide_tag_element", "");
+                let offerElement = elementCotainer.parentElement.querySelector("[purchase-more-to-get-offer]");
+                offerElement ? offerElement.removeAttribute("hide_tag_element") : '';
+            } 
+            else {
+                elementCotainer.removeAttribute("hide_tag_element");
+                let offerElement = elementCotainer.parentElement.querySelector("[purchase-more-to-get-offer]");
+                offerElement ? offerElement.setAttribute("hide_tag_element", "") : '';
+            }
+            if (canAddButtonForRate && isPriceElement && canHideElement && !(elementCotainer.parentElement.querySelector(":scope > [purchase-more-to-get-offer]"))) {
+                let anchor_tag = document.createElement("a");
+                anchor_tag.innerText = custom_text;
+                anchor_tag.setAttribute("purchase-more-to-get-offer", "");
+                elementCotainer.parentElement.appendChild(anchor_tag);
+            }
+        }
+    }
+
+    function getProductElementId(element) {
+        let productIdElement = element ? element.closest("[data-zs-product-id]") : '';
+        return productIdElement ? productIdElement.getAttribute('data-zs-product-id') : '';
+    }
+    
+    function canHidePrice(productElementId){
+    	const parentElement = document.querySelector('[data-zs-product-id="'+ productElementId +'"]');
+        const childElement = parentElement.querySelector('[data-zs-product-variant-id="'+ product_variant_id +'"]');
+        return childElement?true:false;
+    }
+
+    
+    function lazyloadproductlistsuccess() {
+        setTimeout(checkUserStatus, 1000);
+    }
+    
+    document.addEventListener("DOMContentLoaded",freeProductBanner);
+    document.addEventListener("zp-event-add-to-cart-success", freeProductBanner);
+    document.addEventListener("zp-event-update-to-cart-success", freeProductBanner);
+	document.addEventListener("zp-event-delete-from-cart-success", freeProductBanner); 
+    document.addEventListener("zp-event-attribute-selected", showOrHideItemData, false);
+    document.addEventListener("zp-event-add-to-cart-success", showOrHideItemData, false);
+    document.addEventListener("zp-event-attribute-group-invalid", showOrHideItemData, false);
+    document.addEventListener("pricelist:afterLoad", showOrHideItemData, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", showOrHideItemData, false);
+    document.addEventListener("quickview:opened", showOrHideItemData, false);
+    window.addEventListener("load", showOrHideItemData);
+</script>

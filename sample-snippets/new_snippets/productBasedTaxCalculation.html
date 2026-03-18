@@ -1,0 +1,47 @@
+<script>
+function productBasedTaxCalculation() {
+  let productId = window.zs_product.product_id;
+  $X.get({
+    url: window.origin + "/zos-api/products/" + productId,
+    handler: function () {
+      var res = JSON.parse(this.responseText);
+      if (res.product.is_taxable) {
+        let variants = res.product.variants;
+        variants.forEach((variant) => {
+          let taxPercentage = variant.item_tax_preferences[0].tax_percentage;
+          let selector ="[data-zs-pricings][data-zs-variant-id='" +variant.variant_id +"'] [data-zs-selling-price]";
+          let sellingPriceEl = document.querySelector(selector);
+          if (sellingPriceEl) {
+            let sellingPrice = parseFloat(sellingPriceEl.getAttribute("data-zs-selling-price"));
+            let taxAmount = (sellingPrice * taxPercentage) / 100;
+            let total = sellingPrice + taxAmount;
+            sellingPriceEl.innerText = `${sellingPrice} + ${taxAmount.toFixed(2)} (${taxPercentage}%) = ${total.toFixed(2)}`;
+          }
+        });
+      } else {
+        var price_container_array = document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        price_container_array.forEach((container) => {
+          let variantId = container.getAttribute("data-zs-variant-id");
+          if (variantId && variantId !== "-1") {
+            let priceEl = container.querySelector("[data-zs-selling-price]");
+            if (priceEl) {
+              let rawPrice = priceEl.getAttribute("data-zs-selling-price");
+              let price = parseFloat(rawPrice);
+              let tax = (price * 5) / 100;
+              let total = price + tax;
+              priceEl.innerText = `${price} + ${tax.toFixed(2)} (5%) = ${total.toFixed(2)}`;
+            }
+          }
+        });
+      }
+    },
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+ if(window.zs_view === "product") {
+   productBasedTaxCalculation();
+  }
+});
+
+</script>

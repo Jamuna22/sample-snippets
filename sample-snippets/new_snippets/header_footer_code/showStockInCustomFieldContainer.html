@@ -1,0 +1,42 @@
+<script data-zs-snippet="Show Stock in customfield container">
+document.addEventListener("DOMContentLoaded", function () {
+    const TARGET_SELECTOR = "[data-custom-field-main-container]";
+    const LABEL_COLOR = "#00376E";
+    const RECHECK_DELAY = 300;
+
+    function updateStockDisplay() {
+        if (window.zs_variant && window.zs_variant.is_out_of_stock === false) {
+            const stockValue = window.zs_variant.stock_available;
+            const container = document.querySelector(TARGET_SELECTOR);
+
+            if (container) {
+                const variantContainer = document.createElement("div");
+                variantContainer.className = "theme-product-options-varient-container";
+                container.appendChild(variantContainer);
+
+                const stockSpan = document.createElement("span");
+                stockSpan.className = "custom-stock-info";
+
+                const label = document.createElement("strong");
+                label.textContent = "Stock ";
+                label.style.color = LABEL_COLOR;
+
+                const valueSpan = document.createElement("span");
+                valueSpan.className = "stock-value";
+                valueSpan.textContent = stockValue;
+
+                stockSpan.appendChild(label);
+                stockSpan.appendChild(valueSpan);
+                variantContainer.appendChild(stockSpan);
+            }
+        }
+    }
+
+    updateStockDisplay();
+
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(updateStockDisplay, RECHECK_DELAY);
+    });
+});
+</script>
+

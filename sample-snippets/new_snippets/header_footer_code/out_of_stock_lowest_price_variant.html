@@ -1,0 +1,39 @@
+<script>
+    function setDefaultVariant() {
+        if (window.zs_view === "product") {
+            let variants = window.zs_product.variants;
+            if (variants && variants[0].is_out_of_stock) {
+                let inStockVariants = variants.filter(variant => !variant.is_out_of_stock);
+                let inStockVariantWithLowPrice;
+                if (inStockVariants.length > 0) {
+                    inStockVariantWithLowPrice = inStockVariants.reduce((lowest, variant) => {
+                        return (variant.selling_price < lowest.selling_price) ? variant : lowest;
+                    });
+                }
+                if (inStockVariantWithLowPrice && inStockVariantWithLowPrice.options) {
+                    let optionIds = inStockVariantWithLowPrice.options.map(option => option.id);
+                    optionIds.forEach(id => {
+                        let element = document.querySelector(`input[value="${id}"], option[value="${id}"]`);
+                        if (element) {
+                            document.querySelectorAll('[data-zs-attribute-selected], .blur-option').forEach(el => {
+                                el.removeAttribute('data-zs-attribute-selected');
+                                el.classList.add('blur-option');
+                            });
+                            element.setAttribute('data-zs-attribute-selected', '');
+                            element.classList.remove('blur-option');
+                            let selectValue = document.querySelector("[data-zs-attribute-select]");
+                            if (selectValue) {
+                                selectValue.value = element.value;
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", setDefaultVariant);
+    document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(setDefaultVariant, 500);
+    });
+</script>

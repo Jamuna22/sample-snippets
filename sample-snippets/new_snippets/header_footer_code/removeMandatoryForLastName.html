@@ -1,0 +1,17 @@
+<script type="application/javascript">
+//code only applicable for loggedin users only
+const removeMandatoryClass = "last_name";
+
+function updateFields() {
+    document.getElementsByName(removeMandatoryClass).forEach(input => {
+        input.removeAttribute("data-validate");
+        const span = input.parentNode.querySelector(".mandotry-field");
+        if (span) span.textContent = "";
+    });
+}
+
+document.addEventListener("zs-event-checkout-onload", updateFields, false);
+document.addEventListener("zs-event-add-address-success", () => setTimeout(updateFields, 1000), false);
+document.addEventListener("zs-event-change-address", () => setTimeout(updateFields, 1000), false);
+</script>
+

@@ -1,0 +1,94 @@
+<script>
+	function customizeLanguageNames() {
+    const languageMap = {
+      'Hindi': 'हिंदी',
+      'Kannada': 'ಕನ್ನಡ',
+      'Malayalam': 'മലയാളം',
+      'Marathi': 'मराठी',
+      'Punjabi': 'ਪੰਜਾਬੀ',
+      'Tamil': 'தமிழ்',
+      'Telugu': 'తెలుగు',
+      'Gujarati': 'ગુજરાતી',
+      'Bengali': 'বাংলা',
+      'Urdu': 'اُردُو',
+      'Assamese': 'অসমীয়া',
+      'Odia': 'ଓଡ଼ିଆ',
+      'Dogri': 'डोगरी'
+    };
+
+    const selectElem = document.querySelector('.goog-te-combo');
+    if (selectElem) {
+      for (let i = 0; i < selectElem.options.length; i++) {
+        const option = selectElem.options[i];
+        if (languageMap[option.text]) {
+          option.text = languageMap[option.text];
+        }
+      }
+    }
+  }
+
+	function googleTranslateElementInit() {
+    new google.translate.TranslateElement(
+      {
+        pageLanguage: 'en',
+        includedLanguages: 'hi,kn,ml,mr,pa,ta,te,gu,bn,ur,as,or,dg'
+      },
+      'google_translate_element'
+    );
+  }
+
+  function updateElementPosition() {
+    const p1 = document.querySelector('.theme-header-topbar .zpcontainer');
+
+    if (window.innerWidth > 991 && p1.contains(dropdownEl) === false) p1.appendChild(dropdownEl);
+    else if (translateTopBar.contains(dropdownEl) === false) translateTopBar.appendChild(dropdownEl);
+	}
+  
+  const dropdownEl = document.createElement('div');
+  dropdownEl.id = 'google_translate_element';
+
+	const translateTopBar = document.createElement('div');
+  translateTopBar.className = 'translate-topbar';
+  document.body.insertBefore(translateTopBar, document.body.firstChild);
+  
+  updateElementPosition();
+	window.addEventListener('resize', updateElementPosition);
+
+  const googleTranslateScript = document.createElement('script');
+  googleTranslateScript.type = 'text/javascript';
+  googleTranslateScript.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  document.head.appendChild(googleTranslateScript);
+  
+  const observer = new MutationObserver(customizeLanguageNames);
+  observer.observe(document.body, { childList: true, subtree: true });
+</script>
+<style>
+    .translate-topbar {
+        background-color: #e6f4c1;
+        display: none;
+        padding: 5px;
+        justify-content: end;
+        align-items: center;
+        position: relative;
+        z-index: 10;
+    }
+
+    @media (max-width: 991px) {
+        .translate-topbar {
+            display: flex;
+        }
+    }
+
+    #google_translate_element {
+        margin-left: 20px;
+        height: 30px;
+        overflow: hidden;
+    }
+
+    .goog-te-combo {
+        padding: 0;
+        margin: 0 !important;
+        font-size: small;
+        height: 30px;
+    }
+</style>

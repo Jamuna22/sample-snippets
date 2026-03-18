@@ -1,0 +1,27 @@
+<script data-zs-snippet="blogpost-breadcrumb">
+document.addEventListener("DOMContentLoaded", function () {
+    const blogApp = document.querySelector('[data-zs-app="blogpost"]');
+    if (!blogApp) return;
+
+    const getTitleFromH1 = () =>
+        blogApp.querySelector("h1")?.innerText.trim() || null;
+
+    const getTitleFromURL = () => {
+        const slug = window.location.pathname.split("/").pop() || "";
+        return slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()).trim();
+    };
+
+    const title = getTitleFromH1() || getTitleFromURL();
+
+    const nav = document.createElement("nav");
+    nav.className = "blog-breadcrumb";
+    nav.innerHTML = `
+        <a href="/">Home</a> >
+        <a href="/blogs">Blogs</a> >
+        <span>${title}</span>
+    `;
+
+    blogApp.insertBefore(nav, blogApp.firstChild);
+});
+</script>
+

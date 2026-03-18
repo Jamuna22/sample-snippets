@@ -1,0 +1,28 @@
+<script type="application/javascript">
+
+  function showProductUnit() {
+    var piece_categories = ["1841497000003071005","1841497000005503287","1841497000003071007","1841497000003071009","1841497000003071011","1841497000003071013","1841497000005503275","1841497000003071029","1841497000003071031","1841497000005503449","1841497000003071037","1841497000003071039","1841497000006303003","1841497000006423123","1841497000006971001","1841497000007236223","1841497000007546089","1841497000009568833"];
+    var sq_meter_categories = ["1841497000003071015","1841497000003071017","1841497000003071019","1841497000003071021","1841497000003071023","1841497000003071025","1841497000003071027","1841497000003071033","1841497000003071035"];
+    if(window.zs_view == "product") {      
+      var category_id = window.zs_product.category_id;
+      var unit_label = "";      
+      if(piece_categories.includes(category_id)) {
+        unit_label = "bucata";
+      } else if(sq_meter_categories.includes(category_id)) {
+        unit_label = "metru patrat";
+      }
+      if(unit_label != "") {
+        var span_elm = document.createElement("span");
+        span_elm.style = "margin-right: 10px;";
+        var text_elem = document.createTextNode(unit_label);
+        span_elm.appendChild(text_elem);
+        var add_to_cart_button = $D.get("[data-zs-add-to-cart]");
+        if(add_to_cart_button) {
+          add_to_cart_button.parentNode.insertBefore(span_elm, add_to_cart_button);
+        }        
+      }      
+    }
+  }
+
+  window.addEventListener("load", showProductUnit);
+</script>

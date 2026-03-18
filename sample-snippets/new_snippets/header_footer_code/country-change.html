@@ -1,0 +1,44 @@
+<script data-zs-snippet="country-select-fix">
+document.addEventListener('DOMContentLoaded', function () {
+  	if (window.zs_view === 'signup') {
+        let selectElement = document.querySelector('select[name="country_code"]:not([disabled]).country-code-select');
+        if (!selectElement) return;
+        selectElement.value = 'IN';
+        selectElement.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (window.zs_view === 'checkout') {
+        function selectCountry() {
+            const countrySelectElement = document.querySelector(
+                'select[name="country"]:not([disabled])'
+            );
+            if (!countrySelectElement) return;
+            countrySelectElement.value = 'IN';
+            countrySelectElement.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
+        }
+        const elementToObserve = document.getElementById('zs-checkout-address');
+        if (!elementToObserve) return;
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach(mutation => {
+                if (
+                    mutation.type === 'attributes' &&
+                    mutation.attributeName === 'class' &&
+                    elementToObserve.classList.contains('theme-show')
+                ) {
+                    selectCountry();
+                }
+            });
+        });
+        observer.observe(elementToObserve, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+        if (elementToObserve.classList.contains('theme-show')) {
+            selectCountry();
+            return;
+        }
+    }
+});
+</script>
+

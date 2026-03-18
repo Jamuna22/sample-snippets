@@ -1,0 +1,111 @@
+<script type="application/javascript">
+
+  var new_payment_url = "";
+  var PAYTM_BUTTON = "zs-paytm-button";
+  var MOBILE_PAYTM_BUTTON = "zs-mobile-paytm-button";  
+  
+  function paytmButtonClick(e) {
+    e.preventDefault();
+    var paytm_btn = this;
+    paytm_btn.disabled = true;
+
+    $X.post({
+      url: '/storefront/api/v1/checkout/payment_gateway/paytm',
+      headers: zsUtils.getCSRFHeader(),
+      bodyJSON: {},
+      handler: function() {
+        var href = paytm_btn.getAttribute("data-href");
+        window.location.href = href;
+      }      
+    });
+    
+  }
+
+  function createPaytmButton(payment_btn, new_payment_url, button_id) {
+    if(payment_btn) {
+       var paytm_btn = document.createElement("BUTTON");
+       paytm_btn.id = button_id;
+       paytm_btn.style = "margin-left: 25px;";
+       paytm_btn.classList.add("zpbutton","zpbutton-type-primary","zpbutton-size-md","button-click");
+       paytm_btn.setAttribute("data-href", new_payment_url);
+       var paytm_span = document.createElement("span");
+       var text_elem = document.createTextNode("PayTM");
+       paytm_span.appendChild(text_elem);
+       paytm_btn.appendChild(paytm_span);
+       payment_btn.parentNode.appendChild(paytm_btn);
+       paytm_btn.addEventListener("click", paytmButtonClick);
+    }
+  }
+
+  function createPaytmButtons(new_payment_url) {
+    var make_payment_btn  = document.getElementById("zs-make-payment-button");
+    var mobile_make_payment_btn  = document.getElementById("zs-mobile-make-payment-button");
+    createPaytmButton(make_payment_btn, new_payment_url, PAYTM_BUTTON);
+    createPaytmButton(mobile_make_payment_btn, new_payment_url, MOBILE_PAYTM_BUTTON);
+  }
+
+  function getCheckoutData(e) {
+
+    if(new_payment_url != "") {
+      createPaytmButtons(new_payment_url);
+    } else {
+      var match = document.cookie.match('(^|[^;]+)\\s*' + 'zcid' + '\\s*=\\s*([^;]+)');
+      var checkout_id = match ? match.pop() : "";
+      if(!checkout_id) {return;}
+
+      $X.get({
+        url: '/zos-api/checkout?checkout_id=' + checkout_id,
+        headers: zsUtils.getCSRFHeader(),
+        handler: function() {
+          var response = JSON.parse(this.responseText);
+          if(response.code == 0) {
+            var checkout_obj = response.checkout;
+            new_payment_url = checkout_obj.new_payment_url;
+            if(new_payment_url != "") {
+              createPaytmButtons(new_payment_url);
+              togglePayTMBtn();
+              toggleMobilePayTMBtn();
+            }          
+          }
+        }      
+      });      
+    }
+
+  }
+
+  function togglePayTMBtn(e) {    
+    var terms_checkbox = $D.getById(TERMS_AND_CONDITION);
+    var paytm_button = $D.getById(PAYTM_BUTTON);
+    if(!terms_checkbox || !paytm_button) {
+        return;
+    }
+    if(terms_checkbox.checked) {
+        paytm_button.disabled = false;
+    } else {
+        paytm_button.disabled = true;
+    }    
+  }
+
+  function toggleMobilePayTMBtn(e) {    
+    var mobile_terms_checkbox = $D.getById(MOBILE_TERMS_AND_CONDITION);
+    var mobile_paytm_button = $D.getById(MOBILE_PAYTM_BUTTON);
+    if(!mobile_terms_checkbox || !mobile_paytm_button) {
+        return;
+    }
+    if(mobile_terms_checkbox.checked) {
+        mobile_paytm_button.disabled = false;
+    } else {
+        mobile_paytm_button.disabled = true;
+    } 
+  }  
+
+  function initPayTM(e) {
+    setTimeout(getCheckoutData, 1000);
+  }
+  document.addEventListener("zs-event-shipping-method-success", initPayTM, false);
+  document.addEventListener("zs-event-coupon-success", initPayTM, false);
+  document.addEventListener("zs-event-checkout-onload", initPayTM, false);
+  document.addEventListener("zs-event-toggle-make-payment", togglePayTMBtn, false);
+  document.addEventListener("zs-event-toggle-mobile-make-payment", toggleMobilePayTMBtn, false);
+
+</script>

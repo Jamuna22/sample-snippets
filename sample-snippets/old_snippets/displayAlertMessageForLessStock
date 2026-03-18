@@ -1,0 +1,35 @@
+<script type="application/javascript">
+
+/* Snippet to display Alert Message when stock is less than a certain quantity in Product Details Page */
+
+var min_quantity = 4;
+
+function displayAlertMessageForLessStock(){
+    var price_container_array =  document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+    for(var i=0; i< price_container_array.length; i++) {
+        var variants = window.zs_product.variants;
+        var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+        for(var j = 0; j < variants.length; j++) {
+            if(variants[j].variant_id == variant_id) {
+                /* Adding div for available stock */
+                if(variants[j].stock_available > 0 && variants[j].stock_available < min_quantity) {
+                    var paragraph_elem = document.createElement("P");
+                    paragraph_elem.style="font-size:17px;color:rgb(227, 10, 10);font-weight: bold;margin-top:3px";
+                    var text_elem = document.createTextNode("Only "+variants[j].stock_available+" left in stock !");
+                    paragraph_elem.appendChild(text_elem);
+                    price_container_array[i].appendChild(paragraph_elem);
+                }
+            }
+        }
+    }
+}
+
+function productPageOnLoad() {
+    if(window.zs_view == "product") {
+        displayAlertMessageForLessStock();
+    }
+}
+
+window.addEventListener("load", productPageOnLoad);
+
+</script>

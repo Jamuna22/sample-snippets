@@ -1,0 +1,247 @@
+<script type="application/javascript">
+
+/* Snippet to add Sales order custom field in checkout */
+
+/*
+    Steps to be followed 
+    
+    1. Create Custom Field for Sales Order  via inventory.zoho.com  (refer image)
+
+    2. Similarly create custom field with same name for Invoice.. Both Sales Order custom field and Invoice Custom Field name should be similar.
+
+    3. Edit Invoice template and add Invoice Custom fields to template (via Insert Placeholder)
+
+    4. In the provided snippet, replace custom field ids and custom field label name of Sales Order (in line number 20 and 21) (IDs can be taken from address bar URL in edit SO custom field) (Add the ID's without space)
+
+    5. Add this snippet in header code in your site via Zoho Commerce.
+
+    6. Publish your site. 
+
+*/
+
+var value=new Array(9);
+value.fill("");
+var is_guest_user = true;
+var custom_field_ids = ["249635000000373001","249635000000373005"];//Needs to be changed
+var custom_field_name = ["Company Name","Company TRN"];//Needs to be changed
+var is_mandatory = false;
+var custom_text = "";
+
+function addCustomFieldInCheckout(){
+    var j=1;
+    var zs_portal_email = document.getElementById("zs-portal-email");
+    if(zs_portal_email) {
+        is_guest_user = false;
+    }
+    var continue_button = document.querySelectorAll("[data-zs-checkout-continue-address]");
+    for(var index=1;index<=continue_button.length;index++){
+        var html_str;
+        html_str = '<div class="theme-form-container" ><div id="checkout_customfield'+index+'"><div class="theme-form-row">';
+        
+        for(var i=0;i<custom_field_ids.length;i++){
+            html_str += '<div class="theme-form-col" data-zs-input-container><label class="theme-text-color-light">'+custom_field_name[i];
+            if(is_mandatory){
+            html_str +='<span class="mandotry-field"> * </span>';
+            }
+            html_str+='</label><input type="multiline" value=""  id="customfield'+j+'" custom_field_id'+(i+1)+'="'+custom_field_ids[i]+'" class="theme-checkout-input" ></div>';
+            j++;
+        }
+        
+        html_str += '</div></div><p style="font-size:initial;">'+ custom_text +'</p><div style="padding:8px;display:none;text-align:center;"><span id="customfield_error_container'+index+'" style="color:red;"></span></div>';
+        if(continue_button[index-1]){
+            var elem=document.createElement("div");
+            elem.innerHTML=html_str;
+            elem.id = "model" + index;
+            var parent = continue_button[index-1].parentElement;
+            if(parent){
+                parent.parentElement.insertBefore(elem,parent);
+            }
+        }
+        var cloned_button = continue_button[index-1].cloneNode(true);
+        continue_button[index-1].style.display = "none";
+        cloned_button.removeAttribute("data-zs-checkout-continue-address");
+        cloned_button.setAttribute("type","button");
+        cloned_button.setAttribute("model","model"+index);
+        continue_button[index-1].parentNode.insertBefore(cloned_button,continue_button[index-1]);
+        cloned_button.onclick = function(){
+            var error,error_message = "";
+            var button;
+            var is_empty_string = false;
+            if(this.getAttribute("model")=="model1"){
+                error = document.getElementById("customfield_error_container1");
+                error.parentElement.style.display = "none";
+                button = continue_button[0];
+                for(var k=0;k<custom_field_ids.length;k++){
+                    value[k] = document.getElementById("customfield"+(k+1)).value;
+                }
+            }else{
+                error = document.getElementById("customfield_error_container2");
+                error.parentElement.style.display = "none";
+                button = continue_button[1];
+                for(var k=0;k<custom_field_ids.length;k++){
+                    value[k] = document.getElementById("customfield"+(k+1+custom_field_ids.length)).value;
+                }
+            }
+            for(var k=0;k<custom_field_ids.length;k++){
+                if(value[k].trim() != ""){
+                    continue;
+                }else{
+                    is_empty_string = true;
+                    break;
+                }
+            }
+            if(is_empty_string && is_mandatory){
+                error_message = "Either ";
+                for(var k=0;k<custom_field_ids.length;k++){
+                    error_message += custom_field_name[k];
+                    if(k!=custom_field_ids.length - 1 ){
+                        error_message += " or ";
+                    } 
+                }
+                 
+                error_message += " is empty";
+                error.innerText = error_message;
+                error.parentElement.style.display = "";
+            }else{
+                button.click();
+            }
+        };
+
+    }
+    
+
+    if(continue_button[0]){
+        continue_button[0].onclick = function(){
+            document.getElementById("customfield_error_container1").parentElement.style.display = "none";
+        }
+    }
+    for(var k=0;k<custom_field_ids.length;k++){
+        if(localStorage.getItem(custom_field_ids[k])!=""){
+            document.getElementById("customfield"+(k+1)).value = localStorage.getItem(custom_field_ids[k]);
+        }
+    }
+
+    if(!is_guest_user){
+        if(continue_button[1]){
+            continue_button[1].onclick = function(){
+                document.getElementById("customfield_error_container1").parentElement.style.display = "none";
+            }
+        }
+        for(var k=0;k<custom_field_ids.length;k++){
+            if(localStorage.getItem(custom_field_ids[k])!=""){
+                document.getElementById("customfield"+(k+1+custom_field_ids.length)).value = localStorage.getItem(custom_field_ids[k]);
+            }
+        }
+        
+        var review_order = document.getElementById("zs-checkout-review-order");
+        if(review_order){
+            if(review_order.className.includes("theme-show")){
+                document.getElementById("model2").style.display = "none";
+            }
+        }
+    }
+}
+
+function addAddressSuccess(){
+    if(document.getElementById("model2")){
+        document.getElementById("model2").style.display = "none";
+    }
+    var body_json = {};
+    body_json.custom_fields = [];
+    for(var k=0;k<custom_field_ids.length;k++){
+        if(value[k] != ""){
+            var custom_field_container=document.getElementById("customfield"+(k+1));
+            if(custom_field_container){
+                var customfield_id = custom_field_container.getAttribute("custom_field_id"+(k+1));
+                body_json.custom_fields[k] = {"customfield_id":customfield_id.trim(),"value": value[k]};
+            }
+        }
+    }
+    if(body_json.custom_fields.length > 0){
+        setTimeout(enablebutton,100,false);
+        var i=0;
+        $X.post({
+            url: window.location.origin + '/storefront/api/v1/checkout/customfield',
+            bodyJSON: body_json,
+            headers: {
+                "X-ZCSRF-TOKEN": "csrfp=" + getCookie("csrfc")
+            },
+            handler: function(args) {
+                var res = this.responseText && JSON.parse(this.responseText);
+                if (res && res.status_code != 0 && res.error && res.error.code != 6) {
+                    var error_container;
+                    if(is_guest_user){
+                        error_container = document.getElementById("customfield_error_container1");
+                    }else{
+                        error_container = document.getElementById("customfield_error_container2");
+                    }
+                    if(error_container){
+                        error_container.innerText = res.error.message;
+                        error_container.parentElement.style.display = "";
+                    }
+                    enablebutton(true);
+                    var button = document.querySelector("[data-zs-theme-change-address]");
+                    button.click();
+                }else{
+                    for(var k=0;k<custom_field_ids.length;k++){
+                        localStorage.setItem(custom_field_ids[k],value[k]);
+                    }
+                    enablebutton(true);
+                }
+                value1 = "";
+                value2 = "";
+            }
+        });
+    }   
+}
+
+function enablebutton(bool){
+    var continue_button = document.getElementById("zs-submit-shipping-method");
+    if(continue_button){
+        if(bool){
+            continue_button.removeAttribute("disabled");
+        }else{
+            continue_button.setAttribute("disabled",true);
+        }
+    }   
+}
+
+function changeaddress(){
+    if(document.getElementById("model2")){
+        document.getElementById("model2").style.display = "";
+    }
+}
+function addNewAddress(){
+    setTimeout(function(){
+        var cloned_button = document.querySelector("[model]");
+        if(cloned_button){
+            var continue_button = document.querySelector("[data-zs-checkout-continue-address]");
+            if(continue_button){
+                cloned_button.innerText = continue_button.innerText;
+            }
+        }
+    },200);
+}
+
+function removeCustomFieldsInLocalStorage(){
+    for(var k=0;k<custom_field_ids.length;k++){
+        localStorage.removeItem(custom_field_ids[k]);
+    }
+}
+
+document.addEventListener("zs-event-address-success", addAddressSuccess, false);
+document.addEventListener("zs-event-change-address", changeaddress, false);
+document.addEventListener("zs-event-add-address-success", addNewAddress, false);
+document.addEventListener("zp-event-add-to-cart-success", checkoutPageOnLoad, false);
+
+function checkoutPageOnLoad() {
+    if(window.zs_view == "checkout") {
+        setTimeout(addCustomFieldInCheckout, 500);
+    }else if(window.zs_view == "payment-status"){
+        removeCustomFieldsInLocalStorage();
+    }
+}
+
+checkoutPageOnLoad();
+
+</script>

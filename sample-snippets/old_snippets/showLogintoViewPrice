@@ -1,0 +1,34 @@
+<script type="application/javascript">
+  function getCurrentUser(){
+		if(window.is_portal_site){
+			$X.get({
+	        	url     : '/portaluser/getCurrentPortalUser',//NO I18N
+	        	handler : getCurrentUserRes
+	    	});
+		}
+	}	
+
+	function getCurrentUserRes(){
+		var resp_obj = JSON.parse(this.responseText).current_user;
+		var disp_name = resp_obj.user;
+		if(disp_name.indexOf("null") != -1){
+      showLoginToViewLink();
+    }
+  }
+
+  function showLoginToViewLink() {
+    if(window.zs_view == "product") {
+      var prod_id = window.zs_product.product_id;
+      var prod_parent_container = document.querySelector("[data-zs-product-id='"+prod_id+"']");
+      var price_container_array = prod_parent_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+      for(var i=0; i< price_container_array.length; i++) {
+        var anchor_elem = document.createElement('a');
+        var text_elem = document.createTextNode("Login to view your pricing");
+        anchor_elem.appendChild(text_elem);
+        anchor_elem.href="/signin?uri="+ encodeURIComponent(window.location.pathname);
+        price_container_array[i].appendChild(anchor_elem);
+      }
+    }
+  }
+  window.addEventListener("load",getCurrentUser);
+</script>

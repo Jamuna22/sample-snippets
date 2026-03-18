@@ -1,0 +1,87 @@
+<script type="application/javascript">
+
+    var line_item_id_with_quantity_and_selling_price = {};
+    var line_item_ids = [];
+
+    function showTotalDiscountInCart() {
+        var cart = document.querySelectorAll("[data-zs-product-id]");
+        var quantity = document.querySelectorAll(".theme-quantity-field-button");
+        var selling_price, retail_price, handler_count = 0, profit_percentage = 0, total_selling_price = 0, total_retail_price = 0;
+        var total_discount_div = document.getElementById("saved-amount");
+        if (total_discount_div) {
+            total_discount_div.style.display = "none";
+        }
+        line_item_ids = [];
+        for (var i = 0; i < cart.length; i++) {
+            if (cart[i].style.display == "none") {
+                handler_count++;
+                continue;
+            }
+            var variant_id = cart[i].getAttribute("data-zs-product-id");
+            if (!line_item_ids.includes(variant_id)) {
+                line_item_ids.push(variant_id);
+            }
+            line_item_id_with_quantity_and_selling_price[variant_id] = {};
+            var selling_price_container = cart[i].querySelector("[data-zs-cartitem-price-" + variant_id + "]");
+            var actual_selling_price = selling_price_container.innerText.replace(/[^0-9\.]\D+/g, "");
+            actual_selling_price = actual_selling_price.replace(/[^0-9\.]+/g, "");
+            line_item_id_with_quantity_and_selling_price[variant_id].actual_selling_price = actual_selling_price;
+            var elm = cart[i].querySelectorAll("a");
+
+            var quantity = cart[i].querySelector("[data-zs-quantity]");
+            line_item_id_with_quantity_and_selling_price[variant_id].quantity = quantity.value;
+        }
+
+
+        $X.get({
+            url: "/zos-api/variants?variant_ids=" + line_item_ids.toString(), // No I18N
+            handler: function (args) {
+                var response = JSON.parse(this.responseText);
+                if (response.code == 0) {
+                    var variants = response.variants;
+                    for (var index = 0; index < variants.length; index++) {
+                        var variant_id = variants[index].variant_id;
+                        var no_of_quantity = line_item_id_with_quantity_and_selling_price[variant_id].quantity;
+                        selling_price = line_item_id_with_quantity_and_selling_price[variant_id].actual_selling_price.replaceAll(" ", "");
+                        total_selling_price = total_selling_price + (selling_price * no_of_quantity);
+                        retail_price = (variants[index].label_rate != 0) ? variants[index].label_rate : selling_price;
+                        total_retail_price = total_retail_price + (retail_price * no_of_quantity);
+                    }
+                    profit_percentage = 100 - ((total_selling_price / total_retail_price) * 100);
+                    if (profit_percentage > 0) {
+                        total_discount_div = document.getElementById("saved-amount");
+                        if (!total_discount_div) {
+                            var html_str = "<p style='color:inherit;font-family:inherit;' id='saved-amount'>You saved " + profit_percentage.toFixed(2) + "% on this order </p>";
+                            var checkout_button_area_container = document.querySelectorAll(".theme-checkout-button-area");
+                            var elem = document.createElement("div");
+                            elem.innerHTML = html_str;
+                            if (checkout_button_area_container) {
+                                var parent = checkout_button_area_container[0].parentElement;
+                                if (parent && !document.getElementById("saved-amount")) {
+                                    parent.insertBefore(elem, checkout_button_area_container[0]);
+                                }
+                            }
+                        }
+                        else {
+                            total_discount_div.style.display = "block";
+                            total_discount_div.innerHTML = "You saved " + profit_percentage.toFixed(2) + "% on this order";
+                        }
+                    }
+                }
+
+            }
+        });
+
+    }
+
+    function cartPageOnLoad() {
+        if (window.zs_view == "cart") {
+            showTotalDiscountInCart();
+            document.addEventListener("zp-event-delete-from-cart-success", showTotalDiscountInCart, false);
+            document.addEventListener("zp-event-update-to-cart-success", showTotalDiscountInCart, false);
+        }
+    }
+
+    window.addEventListener("load", cartPageOnLoad);
+
+</script>

@@ -1,0 +1,260 @@
+<script>
+    let infoJson = {
+        totalQty: 0,
+        totalPrice: 0.0,
+        variants: [],
+        moqFieldId: "4790635000000527001",
+        currencySymbol: "Rs."
+    };
+
+
+    function setVariantDisplay() {
+        if (window.zs_view === 'product') {
+            variantListContainer = document.createElement('div');
+            variantListContainer.classList.add('theme-variants-list-container');
+            document.querySelector('.theme-product-detail-varients-container').appendChild(variantListContainer);
+            let variants = window.zs_product.variants;
+            variants.forEach((variant) => {
+                let variantRow = document.createElement('div');
+                variantRow.classList.add('theme-variant-list-row');
+
+                let variantImgCtr = document.createElement('div');
+                variantImgCtr.classList.add('theme-variant-list-img');
+                let img = document.createElement('img');
+                img.src = variant.images[0].url.includes('no-preview-image') ? variant.images[0].url : variant.images[0].url + '/400x400';
+                variantImgCtr.appendChild(img);
+
+                let variantNameCtr = document.createElement('div');
+                variantNameCtr.classList.add('theme-variant-list-name');
+                variant.options.forEach((option) => {
+                    let optionRow = document.createElement('span');
+                    optionRow.innerText = `${option.name} : ${option.value}`;
+                    variantNameCtr.appendChild(optionRow);
+                })
+
+                let variantPriceCtr = document.createElement('div');
+                variantPriceCtr.classList.add('theme-variant-list-price');
+                variantPriceCtr.innerText = `${infoJson.currencySymbol} ` + variant.selling_price;
+
+                let qtySpinnerCtr = document.createElement('div');
+                qtySpinnerCtr.classList.add('theme-variant-list-qty');
+
+                let qytVal = document.createElement('input');
+                qytVal.setAttribute('type', 'number');
+                qytVal.setAttribute('value', '0');
+                qytVal.setAttribute('min', '0');
+                qytVal.setAttribute('maxlength', '999');
+                qytVal.setAttribute('data-zcs-qty', '');
+                qytVal.setAttribute('data-id', variant.variant_id);
+                qtySpinnerCtr.appendChild(qytVal);
+
+                variantRow.appendChild(variantImgCtr);
+                variantRow.appendChild(variantNameCtr);
+                variantRow.appendChild(variantPriceCtr);
+                variantRow.appendChild(qtySpinnerCtr);
+                variantListContainer.appendChild(variantRow);
+            })
+            let customCtaArea = document.createElement('div');
+            customCtaArea.classList.add('theme-variant-list-cta');
+            let totUnits = document.createElement('div');
+            totUnits.setAttribute('data-total-units','');
+            totUnits.innerText = "Total Units : 0";
+            let totPrice = document.createElement('div');
+            totPrice.setAttribute('data-total-price','');
+            totPrice.innerText = "Total Price : 0";
+            let cta = document.createElement('button');
+            cta.classList.add('theme-bulk-add-to-cart','zpbutton-type-primary');
+            cta.setAttribute('data-bulk-add-to-cart','');
+            cta.setAttribute('type','button');
+            cta.innerText = 'Add To Cart';
+            cta.addEventListener('click',bulk_add_to_cart);
+            customCtaArea.appendChild(totPrice);
+            customCtaArea.appendChild(totUnits);
+            customCtaArea.appendChild(cta);
+            variantListContainer.appendChild(customCtaArea);
+            document.querySelectorAll('[data-zcs-qty]').forEach((qty)=>{
+                qty.addEventListener('input',validateVariantQty);
+            })
+        }
+    }
+
+    function validateVariantQty(){
+        let inputs = document.querySelectorAll('[data-zcs-qty]')
+        infoJson.totalQty = 0;
+        infoJson.totalPrice = 0;
+        infoJson.variants = [];
+        inputs.forEach(input => {
+            const value = parseFloat(input.value) || 0; // Use 0 if the input is empty or NaN
+            infoJson.totalQty += value;
+            infoJson.totalPrice += value*(parseFloat(input.closest('.theme-variant-list-row').querySelector('.theme-variant-list-price').innerText.split(" ")[1]))
+            if(value > 0){
+                infoJson.variants.push({"variant_id":input.getAttribute('data-id'),"quantity":value})
+            }
+        });
+        document.querySelector('[data-total-units]').innerText = "Total Units : " + infoJson.totalQty;
+        document.querySelector('[data-total-price]').innerText = `Total Price : ${infoJson.currencySymbol} ` + infoJson.totalPrice;
+    }
+
+    function clearValues(){
+        let inputs = document.querySelectorAll('[data-zcs-qty]')
+        inputs.forEach(input => {
+            input.value = 0;
+        });
+    }
+
+
+    function bulk_add_to_cart(){
+        let moq = parseFloat(document.querySelector(`[data-zs-custom-field-display-id="${infoJson.moqFieldId}"]`).querySelector('[data-zs-customfield-display-value]').innerText);
+        let button = document.querySelector('[data-bulk-add-to-cart]');
+        button.setAttribute('disabled','');
+        if(infoJson.totalQty < 1){
+            alert('Invalid Quantity');
+            button.removeAttribute('disabled');
+        }
+        else if(infoJson.totalQty > moq){
+            alert(`Maximum Allowed Quantity = ${moq}`);
+            button.removeAttribute('disabled');
+        }
+        else{
+            var params = {};
+            var cartId = getCookie('zcid'); //NO I18N
+            if(cartId) {
+                params.cart_id = cartId;
+            } 
+            params.variants = infoJson.variants;
+            $X.post({
+                url: '/store-user/api/v1/cart/bulkAddProductToCart', // No I18N
+                bodyJSON: params,
+                headers: zsUtils.getCSRFHeader(),
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    if (res.cart_details && res.cart_details.items) {
+                        var cartInfo = res.cart_details;
+                        var addToCartSuccessEvent = new CustomEvent("zp-event-add-to-cart-success", { // No I18N
+                            detail: {
+                                cart: cartInfo,
+                                productId: window.zs_product.product_id,
+                                target:button,
+                                view: window.zs_view || "store_page" // No I18N
+                            }
+                        });
+                        updateCartSpanElement(cartInfo.items.length);
+						_deployCartCountEvent(cartInfo.items.length);
+                        document.dispatchEvent(addToCartSuccessEvent);
+                        clearValues();
+                        button.removeAttribute('disabled');
+                    }
+                    else {
+                        var addToCartFailureEvent = new CustomEvent("zp-event-add-to-cart-failure", { // No I18N
+                            detail: {
+                                response: res,
+                                productId: window.zs_product.product_id,
+                                target: button,
+                                view: window.zs_view || "store_page" // No I18N
+                            }
+                        });
+                        document.dispatchEvent(addToCartFailureEvent);
+                        button.removeAttribute('disabled');
+                    }
+                }
+            });
+        }
+    }
+
+    function updateCartSpanElement(cartCount) {
+	    var viewCartCountElem = document.querySelectorAll('[data-zs-view-cart-count]');// No I18N
+	    if(viewCartCountElem) {
+			for (var i = 0; i < viewCartCountElem.length; i++){
+        		viewCartCountElem[i].innerText = cartCount;
+        		viewCartCountElem[i].style.visibility = (cartCount == 0) ? "hidden" : "visible";
+			}
+      	}
+	}
+
+    var _deployCartCountEvent = function (cartCount) {
+        var cartCountEvent = new CustomEvent("zp-event-cart-count", { // No I18N
+            detail: {
+                cart_count: cartCount,
+                view: window.zs_view || "store_page" // No I18N
+            }
+        });
+        document.dispatchEvent(cartCountEvent);
+    }
+
+    document.addEventListener('DOMContentLoaded',setVariantDisplay);
+</script>
+
+<style>
+    .theme-product-varients-row:has([data-zs-add-to-cart]),.theme-product-varients-area{
+        display:none!important;
+    }
+    .theme-variant-list-cta{
+        display: flex;
+        flex-wrap: wrap;
+        padding:1rem;
+        justify-content: space-around;
+        button{
+            width: 100%;
+            height: 45px;
+            border-radius: 8px;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.5rem;
+            margin-block-start: 1rem;
+        }
+    }
+    .theme-variant-list-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: start;
+        font-size: 16px;
+
+        .theme-variant-list-img {
+            width: 25%;
+            padding: 1rem
+        }
+
+        .theme-variant-list-name {
+            width: 35%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: start;
+
+            span {
+                padding: 5px;
+            }
+        }
+
+        .theme-variant-list-price {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-variant-list-price{
+            width:20%;
+        }
+        .theme-variant-list-qty{
+            display:flex;
+            width: 20%;
+            padding:0.5rem;
+            justify-content:center;
+            align-items:center;
+            input{
+                height:40px;
+                background:#fff;
+                color:#000;
+                display:flex;
+                justify-content:center;
+                align-items:center;
+                border-radius:8px;
+            }
+            input[type=number]::-webkit-inner-spin-button,
+            input[type=number]::-webkit-outer-spin-button {
+                opacity: 1;
+            }
+        }
+    }
+</style>

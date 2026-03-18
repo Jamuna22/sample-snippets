@@ -1,0 +1,25 @@
+<script data-zs-snippet="redirect when shipping option is selected after order success">
+ var redirectBaseUrl = "https://augdepot.com/order";
+var customMessage = "Redirecting you to your order details...";
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "payment-status" && window.zs_order?.shipping_address) {
+        let zs_order_id = window.zs_order.salesorder_id;
+        let paymentButton = document.querySelector(".theme-payment-button");
+        if (paymentButton) {
+            const message = document.createElement("div");
+            message.textContent = customMessage;
+            message.setAttribute("role", "alert"); 
+            message.style.marginLeft = "10px";
+            message.style.color = "#bc1930";
+            message.style.fontSize = "14px";
+            paymentButton.insertAdjacentElement("afterend", message);
+        }
+
+        setTimeout(function () {
+            window.location.href = `${redirectBaseUrl}?order_id=${zs_order_id}`;
+        }, 300);
+    }
+});
+</script>
+

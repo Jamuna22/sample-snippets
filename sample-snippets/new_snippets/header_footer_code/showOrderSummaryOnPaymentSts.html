@@ -1,0 +1,29 @@
+<script>
+    function togglepayment() {
+       setTimeout(function(){
+        let paymentOptionSection = document.querySelector('[payment_option_section]');
+        let orderSummaryContent = document.querySelector('#zs-order-summary-content');
+        if(paymentOptionSection && orderSummaryContent){
+        let paymentOptionDisplayStyle = window.getComputedStyle(paymentOptionSection).getPropertyValue('display');
+        if (paymentOptionDisplayStyle === 'none') {
+            orderSummaryContent.style.display = "none"
+        } else {
+            orderSummaryContent.style.display = "block";
+        }
+    }
+    },100)}
+    document.addEventListener("DOMContentLoaded", togglepayment);
+    document.addEventListener("zs-event-shipping-method-success", togglepayment);
+    document.addEventListener("zs-event-change-address", togglepayment);
+    document.addEventListener("zs-event-change-shipping-method", togglepayment);
+</script>
+<style>
+    #zs-order-summary-content{
+        display: none;
+    }
+    .theme-cart-details-inner{
+        width: 320px !important;
+    }
+</style>
+
+

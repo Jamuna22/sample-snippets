@@ -1,0 +1,307 @@
+<style>
+    /* Styles for custom field accordion and addons starts here */
+    .zcs_accordion {
+        list-style-type: none;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+
+    .zcs_accordion li {
+        border-top: 1px solid #ddd;
+        padding: 20px;
+    }
+
+    .zcs_accordion_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 20px;
+        color: #000000;
+        height: 50px;
+        padding: 10px;
+        cursor: pointer;
+
+        .zcs_shrink_product_accordion {
+            display: none;
+        }
+    }
+
+    .zcs_accordion_content {
+        display: none;
+    }
+
+    [data-zs-customfield-container="check_box"] {
+        margin: 0px 0px 10px 20px !important;
+        display: flex;
+
+        [data-zs-customfield-label] {
+            margin: 0px 0px 0px 20px !important;
+        }
+    }
+
+    .zcs_tot_price_container {
+        margin-top: 20px;
+        font-size: 15px;
+    }
+    /* Styles for custom field accordion and addons ends here */
+</style>
+
+<script>
+    // Note : Custom field must contain addon product's name in its label.
+    // List the Product IDs of addon products
+    let productIds = ['1517625000000036648','1517625000000036636'];
+
+    let customFieldHeaderText = "Custom Measurements";
+
+    function accordionInProdDet() {
+        let targetElement = document.querySelector('.theme-product-varients-area');
+        if (!targetElement) {
+            targetElement = document.querySelector('[data-zs-pricelist]');
+        }
+        let accordionElem = createAccordion();
+        targetElement.insertAdjacentElement('afterend', accordionElem);
+        accordionFunctionality();
+    }
+
+    function createAccordion() {
+        let accordionUl = document.createElement('ul');
+        accordionUl.classList.add('zcs_accordion');
+
+        let customFields = addCustomFields();
+        accordionUl.appendChild(customFields);
+
+        return accordionUl;
+    }
+
+    function addCustomFields() {
+        let customDet = document.createElement('div');
+        customDet.classList.add('zcs_accordion_li')
+
+        let customDetHeader = createHeader(customFieldHeaderText);
+
+        customDetContent = document.querySelector('[data-custom-field-main-container]');
+        customDetContent.classList.add('zcs_accordion_content');
+        customDet.appendChild(customDetHeader);
+        customDet.appendChild(customDetContent);
+
+        return customDet;
+    }
+
+    function createHeader(heading) {
+        let header = document.createElement('div');
+        let headingElement = document.createElement('p');
+        headingElement.innerHTML = heading;
+        header.appendChild(headingElement);
+        header.classList.add('zcs_accordion_header');
+        let expandElement = document.createElement('span');
+        expandElement.classList.add('zcs_expand_product_accordion');
+        let expandIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        expandIcon.setAttribute("viewBox", "0 0 512 512");
+        expandIcon.setAttribute("height", "20");
+        expandIcon.setAttribute("width", "20");
+        let pathElement = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        pathElement.setAttribute("d", "M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm144 276c0 6.6-5.4 12-12 12h-92v92c0 6.6-5.4 12-12 12h-56c-6.6 0-12-5.4-12-12v-92h-92c-6.6 0-12-5.4-12-12v-56c0-6.6 5.4-12 12-12h92v-92c0-6.6 5.4-12 12-12h56c6.6 0 12 5.4 12 12v92h92c6.6 0 12 5.4 12 12v56z");
+        expandIcon.appendChild(pathElement);
+        expandElement.appendChild(expandIcon);
+        header.appendChild(expandElement);
+        let shrinkElement = document.createElement('span');
+        shrinkElement.classList.add('zcs_shrink_product_accordion');
+        let shrinkIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        shrinkIcon.setAttribute("viewBox", "0 0 512 512");
+        shrinkIcon.setAttribute("height", "20");
+        shrinkIcon.setAttribute("width", "20");
+        let shirnkpathElement = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        shirnkpathElement.setAttribute("d", "M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zM124 296c-6.6 0-12-5.4-12-12v-56c0-6.6 5.4-12 12-12h264c6.6 0 12 5.4 12 12v56c0 6.6-5.4 12-12 12H124z");
+        shrinkIcon.appendChild(shirnkpathElement);
+        shrinkElement.appendChild(shrinkIcon);
+        header.appendChild(shrinkElement);
+        return header;
+    }
+
+
+    function accordionFunctionality() {
+
+        let accordionItems = document.querySelectorAll('.zcs_accordion_li');
+
+        accordionItems.forEach((item) => {
+            let header = item.querySelector('.zcs_accordion_header');
+            let content = item.querySelector('.zcs_accordion_content');
+            let expand = item.querySelector('.zcs_expand_product_accordion');
+            let shrink = item.querySelector('.zcs_shrink_product_accordion');
+
+            header.addEventListener('click', () => {
+                accordionItems.forEach((accordionItem) => {
+                    let itemContent = accordionItem.querySelector('.zcs_accordion_content');
+                    let itemExpand = accordionItem.querySelector('.zcs_expand_product_accordion');
+                    let itemShrink = accordionItem.querySelector('.zcs_shrink_product_accordion');
+
+                    if (itemContent !== content) {
+                        itemContent.style.display = 'none';
+                        itemShrink.style.display = 'none';
+                        itemExpand.style.display = 'block';
+                    }
+                });
+
+                content.style.display = content.style.display === 'none' ? 'block' : 'none';
+                shrink.style.display = content.style.display === 'block' ? 'block' : 'none';
+                expand.style.display = content.style.display === 'none' ? 'block' : 'none';
+            });
+        });
+    }
+
+    function priceContainer(container){
+        let priceContainer = document.createElement('div');
+        priceContainer.style.display = "none";
+        let priceLabel = document.createElement('span');
+        priceLabel.innerText = "Total Price : Rs.";
+        let price = document.createElement('span');
+        price.classList.add('zcs_tot_price');
+        price.innerText = container.querySelector('[data-zs-selling-price]').getAttribute('data-zs-selling-price');
+        priceContainer.appendChild(priceLabel);
+        priceContainer.appendChild(price);
+        priceContainer.classList.add("zcs_tot_price_container");
+        container.querySelector('.theme-product-varient-quantity').insertAdjacentElement('afterend', priceContainer);
+    }
+
+
+    function productCheckCustomField(product_id,container) {
+        let targetElement = container.querySelector('.theme-product-varient-quantity');
+        let additionalProductsContainer = document.createElement('div');
+
+        additionalProductsContainer.classList.add('zcs_additional_products');
+        targetElement.parentElement.insertAdjacentElement('afterbegin', additionalProductsContainer);
+
+        getProductDetails(product_id)
+        .then(product => {
+            container.querySelectorAll('[data-zs-customfield-container="check_box"]').forEach((field) => {
+                let label = field.firstChild.getAttribute("data-label");
+                if (label.includes(product.name)) {
+                    field.setAttribute("data-product-id", product.product_id);
+                    field.setAttribute("data-product-variant-id", product.variants[0].variant_id);
+                    field.setAttribute("data-variant-price", product.variants[0].rate);
+                    field.addEventListener("change", ()=>{checkBoxEvent(container)});
+                    additionalProductsContainer.appendChild(field.parentElement);
+                }
+            });
+        })
+        
+    }
+
+    function addItemsToCart(container) {
+        let addToCartBtn = container.querySelector('[data-zs-add-to-cart]');
+        addToCartBtn.addEventListener('click', () => {
+            container.querySelector('.zcs_tot_price_container').style.display = "none";
+            let checkboxes = container.querySelectorAll('[data-zs-customfield-container="check_box"]');
+            let index = 0;
+            checkboxes.forEach((checkbox) => {
+                let id = checkbox.getAttribute("data-product-id");
+                let variant_id = checkbox.getAttribute("data-product-variant-id");
+                if (checkbox.parentElement.parentElement.style.display !== "none" && (id === productIds[0] || id === productIds[1]) && checkbox.querySelector('input').checked) {
+                    index++;
+                    setTimeout(() => {
+                        addToCart(variant_id);
+                    }, (index) * 500);
+                }
+            });
+        });
+    }
+
+    function checkBoxEvent(container) {
+        let quantity = container.querySelector('[data-zs-quantity]').value;
+        let total_price = 0;
+        if(window.zs_view === 'product' && container.id!=='product_quick_look'){
+            total_price = parseFloat(window.zs_variant.selling_price * quantity);
+        }
+        else{
+            let prices = container.querySelectorAll('.theme-product-detail-price-area');
+            prices.forEach((price)=>{
+                if(price.style.display === "block"){
+                    let sellprice = price.querySelector('[data-zs-selling-price]').getAttribute('data-zs-selling-price');
+                    total_price = parseFloat(sellprice * quantity);
+                }
+            })
+        }
+        container.querySelectorAll('[data-zs-customfield-container="check_box"]').forEach((field) => {
+            if (field.querySelector('input').checked && field.querySelector('input').style.display !== "none") {
+                total_price += parseFloat(field.getAttribute('data-variant-price'));
+                container.querySelector('.zcs_tot_price_container').style.display = "block";
+            }
+            container.querySelector('.zcs_tot_price').innerText = total_price.toFixed(2);
+        })
+    }
+
+
+
+    function getProductDetails(product_id, additionalProductsContainer) {
+        return new Promise((resolve, reject) => {
+            $X.get({
+                url: window.origin + "/zos-api/products/" + product_id,
+                handler: function () {
+                    try {
+                        let product = JSON.parse(this.responseText).product;
+                        resolve(product);
+                    } catch (error) {
+                        reject(error);
+                    }
+                },
+                errorHandler: function () {
+                    reject(new Error("HTTP request failed"));
+                }
+            });
+        });
+    }
+
+
+    function addToCart(variantId) {
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: { "product_variant_id": variantId, "quantity": 1, "custom_fields": [] },
+            headers: zsUtils.getCSRFHeader(),
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+            }
+        });
+    }
+
+    function clearCheck(container) {
+        container.querySelectorAll('[data-zs-customfield-container="check_box"]').forEach((field) => {
+            field.querySelector('input').checked = false;
+            container.querySelector('.zcs_tot_price_container').style.display = "none";
+        });
+    }
+
+    function loadProductPage() {
+        if (window.zs_view === "product") {
+            accordionInProdDet();
+            let container = document.querySelector('[data-zs-product-primary-details]')
+            priceContainer(container);
+            document.addEventListener('zp-event-selected-variant', ()=>{clearCheck(container)});
+            document.addEventListener('zp-event-attribute-selected', ()=>{clearCheck(container)});
+            productIds.forEach((product) => {
+                productCheckCustomField(product,container)
+            })
+            container.querySelector('.theme-quantity-decrease').addEventListener('click',()=>{checkBoxEvent(container)});
+            container.querySelector('.theme-quantity-increase').addEventListener('click',()=>{checkBoxEvent(container)});
+            container.querySelector('[data-zs-quantity]').addEventListener('input',()=>{checkBoxEvent(container)})
+            addItemsToCart(container)
+        }
+    }
+
+    function quickViewOpened(){
+        let qwContainer = document.getElementById('product_quick_look');
+        priceContainer(qwContainer);
+        document.addEventListener('zp-event-selected-variant', ()=>{clearCheck(qwContainer)});
+        document.addEventListener('zp-event-attribute-selected', ()=>{clearCheck(qwContainer)});
+        productIds.forEach((product) => {
+            productCheckCustomField(product,qwContainer)
+        })
+        qwContainer.querySelector('.theme-quantity-decrease').addEventListener('click',()=>{checkBoxEvent(qwContainer)});
+        qwContainer.querySelector('.theme-quantity-increase').addEventListener('click',()=>{checkBoxEvent(qwContainer)});
+        qwContainer.querySelector('[data-zs-quantity]').addEventListener('input',()=>{checkBoxEvent(qwContainer)})
+        addItemsToCart(qwContainer)
+    }
+
+
+    document.addEventListener('DOMContentLoaded', loadProductPage);
+    window.addEventListener("quickview:opened",quickViewOpened);
+</script>

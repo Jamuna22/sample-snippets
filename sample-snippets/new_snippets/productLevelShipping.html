@@ -1,0 +1,86 @@
+<script>
+
+    var userInput = {
+        // Map shipping methods to arrays of product IDs 
+        // Note: If the cart contains more items of these productIds, a common shipping method should be created for all products / use pick up else the error message will be displayed
+        shippingMappings: {
+            "Standard Shipping": ["5579372000000136003", "4476924000000145850"],
+            "FastTrack": ["5579372000000089709", "4476924000000145833"],
+            "Air Track": ["5579372000000168221"],
+			"SpeedyDeliver":["5579372000000164801"]
+            // Add more shipping methods and corresponding product IDs as needed
+        },
+        shippingToHide: true, // Set this variable to true to hide specific shipping methods, or false to show them
+        errorMessage: "No shipping options are available for your selection."
+    };
+
+    function validateShippingMethods() {
+        let matchFound = zs_checkout.line_items.some(item => {
+            return Object.values(userInput.shippingMappings).flat().includes(item.product_id);
+        });
+        if (matchFound) {
+            updateShippingMethod();
+        }
+    }
+
+    function updateShippingMethod() {
+    setTimeout(function () {
+        var shippingLabels = document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list-content label');
+        var allHidden = true; 
+
+        shippingLabels.forEach(function (label) {
+            let shouldShow = false;
+
+            Object.keys(userInput.shippingMappings).forEach(shippingMethod => {
+                let productIds = userInput.shippingMappings[shippingMethod] || [];
+                let isProductIdIncluded = zs_checkout.line_items.some(item => productIds.includes(item.product_id));
+
+                if (label.textContent && label.textContent.trim() === shippingMethod && isProductIdIncluded) {
+                    shouldShow = true;
+                }
+            });
+
+            if (userInput.shippingToHide) {
+                if (shouldShow) {
+                    label.closest('.theme-checkout-list').style.display = 'none';
+                } else {
+                    label.closest('.theme-checkout-list').style.display = 'flex';
+                    allHidden = false; 
+                }
+            } else {
+                if (shouldShow) {
+                    label.closest('.theme-checkout-list').style.display = 'flex';
+                    allHidden = false; 
+                } else {
+                    label.closest('.theme-checkout-list').style.display = 'none';
+                }
+            }
+        });
+
+        var submitButton = document.querySelector('#zs-submit-shipping-method');
+        var errorMessage = document.querySelector('#shipping-error-message');
+
+        if (!errorMessage) {
+            errorMessage = document.createElement('div');
+            errorMessage.id = 'shipping-error-message';
+            errorMessage.style.color = 'red';
+            errorMessage.style.marginBottom = '10px';
+            errorMessage.textContent = userInput.errorMessage;
+            submitButton.parentNode.insertBefore(errorMessage, submitButton);
+        }
+
+        if (allHidden) {
+            errorMessage.style.display = 'block'; 
+            if (submitButton) submitButton.disabled = true; 
+        } else {
+            errorMessage.style.display = 'none'; 
+            if (submitButton) submitButton.disabled = false;
+        }
+    }, 100);
+}
+
+
+    document.addEventListener('zs-event-address-success', validateShippingMethods);
+    document.addEventListener('zs-event-checkout-onload', validateShippingMethods);
+    document.addEventListener('zs-event-change-shipping-method', validateShippingMethods);
+</script>

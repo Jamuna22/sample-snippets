@@ -1,0 +1,7 @@
+#zs-shipping-methods-form .theme-checkout-list:not(:first-child) {
+  display: none;
+}
+or
+#zs-shipping-methods-form > .theme-checkout-list:not(:first-child) {
+  display: none;
+}

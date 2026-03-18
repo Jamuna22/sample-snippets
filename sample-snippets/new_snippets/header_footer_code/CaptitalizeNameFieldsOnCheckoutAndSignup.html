@@ -1,0 +1,81 @@
+<script data-zs-snippet="Capitalize input fields on signup, checkout, and address pages">
+  document.addEventListener("DOMContentLoaded", function () {
+    function capitalizeFirstLetter(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+    }
+    function handleInputFormat(input) {
+      if (!input || input.dataset.capitalizedAttached) return;
+
+      input.addEventListener("input", function () {
+        if (input.value.trim()) {
+          input.value = capitalizeFirstLetter(input.value.trim());
+        }
+      });
+
+      input.dataset.capitalizedAttached = "true";
+    }
+
+    function formatSignupFields() {
+      const signupFields = [
+        document.getElementById("firstname"),
+        document.getElementById("lastname"),
+        document.getElementsByName("r_address/2.city")[0],
+        document.getElementsByName("r_address/2.state")[0],
+        document.getElementsByName("r_address/2.country")[0]
+      ];
+
+      signupFields.forEach(handleInputFormat);
+    }
+
+    function formatCheckoutFields() {
+      const checkoutFields = [
+        ...document.getElementsByName("first_name"),
+        ...document.getElementsByName("last_name"),
+        ...document.getElementsByName("billing_address.last_name")
+      ];
+
+      checkoutFields.forEach(handleInputFormat);
+    }
+
+    function observeCheckoutFields() {
+      let observer = new MutationObserver(() => {
+        let firstNameInput = document.getElementsByName("first_name")[0];
+        if (firstNameInput) {
+          formatCheckoutFields();
+          observer.disconnect(); 
+        }
+      });
+
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    function observeAddressFields() {
+      let observer = new MutationObserver(() => {
+        let firstName = document.querySelector('[data-bind="address.first_name"]');
+        let lastName = document.querySelector('[data-bind="address.last_name"]');
+        let city = document.querySelector('[data-bind="address.city"]');
+
+        if (firstName) {
+          handleInputFormat(firstName);
+          handleInputFormat(lastName);
+          handleInputFormat(city);
+          observer.disconnect(); 
+        }
+      });
+
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    const pathname = window.location.pathname;
+    const zsView = window.zs_view;
+
+    if (zsView === "signup") {
+      formatSignupFields();
+    } else if (zsView === "checkout") {
+      observeCheckoutFields();
+    }
+    if (pathname === "/account/address") {
+      observeAddressFields();
+    }
+  });
+</script>

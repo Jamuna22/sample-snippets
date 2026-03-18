@@ -1,0 +1,13 @@
+<script>
+    function maxLenForCustomField(){
+        let maxLen = 140;
+        let customField = document.querySelector(".theme-custom-field-input");
+        if(zs_view === "product" && customField){
+            customField.setAttribute("maxlength", "140");
+        }
+    }
+
+    window.addEventListener('load',maxLenForCustomField);
+</script>
+
+

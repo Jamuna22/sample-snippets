@@ -1,0 +1,73 @@
+<script type="application/javascript">
+
+    /* Snippet to reset the default variant selected in product details, quick look page */
+    function resetDefaultVariantSelected() {
+        function resetSelectInProduct(targetContainer) {
+            var VariantRadio = targetContainer.querySelectorAll('[data-zs-attribute-option]');
+            var VariantSelect = targetContainer.querySelectorAll('[data-zs-attribute-select]');
+            if (VariantSelect) {
+                for (vs = 0; vs < VariantSelect.length; vs++) {
+                    VariantSelect[vs].selectedIndex = 0;
+                }
+            }
+            if (VariantRadio) {
+                for (vs = 0; vs < VariantRadio.length; vs++) {
+                    VariantRadio[vs].checked = false;
+                    removeClass(VariantRadio[vs].parentElement, 'chekedLabel');
+                }
+            }
+            if (typeof product_option != "undefined") {
+                if (VariantSelect.length != 0 || VariantRadio.length != 0) {
+                    var productId = (targetContainer != document) ? targetContainer.getAttribute("data-zs-product-id") : "";
+                    _hideCustomFieldsOfVariants(productId);
+                    product_option.resetAddToCart(productId, targetContainer);
+                }
+            }
+            var allStocks = targetContainer.querySelectorAll("[data-variant-id-stock]");
+            for (sa = 0; sa < allStocks.length; sa++) {
+                allStocks[sa].style.display = 'none';
+            }
+            var dataResetQuantity = targetContainer.querySelectorAll("[data-theme-quantity]");
+            for (qr = 0; qr < dataResetQuantity.length; qr++) {
+                dataResetQuantity[qr].value = 1;
+            }
+        }
+
+        function resetDefaultVariantSelectedInProductPage(prod_parent_container) {
+            if (prod_parent_container) {
+                var queryString = window.location.search;
+                var urlParams = new URLSearchParams(queryString);
+                var variant_id = urlParams.get('variant');
+                if (variant_id == null) {
+                    resetSelectInProduct(prod_parent_container);
+                }
+            }
+        }
+
+        function productPageOnLoad() {
+            if (window.zs_view == "product") {
+                var prod_id = window.zs_product.product_id;
+                var prod_parent_container = document.querySelector("[data-zs-product-id='" + prod_id + "']");
+                if (prod_parent_container) {
+                    resetDefaultVariantSelectedInProductPage(prod_parent_container);
+                    setTimeout(resetDefaultVariantSelectedInProductPage, 1000, prod_parent_container);
+                }
+            }
+        }
+
+        function quickviewpage(e) {
+            var quick_look_container = document.querySelector("#product_quick_look");
+            if (quick_look_container) {
+                var product_container = quick_look_container.querySelector("[data-zs-product-id]");
+                if (product_container) {
+                    resetDefaultVariantSelectedInProductPage(product_container);
+                }
+            }
+        }
+
+        window.addEventListener("load", productPageOnLoad);
+        document.addEventListener("quickview:opened", quickviewpage,false);
+    }
+    resetDefaultVariantSelected();
+
+</script>

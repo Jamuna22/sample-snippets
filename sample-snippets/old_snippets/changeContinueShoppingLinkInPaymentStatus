@@ -1,0 +1,25 @@
+<script type="application/javascript">
+
+/* Snippet to change the href of Continue Shopping button in payment success page */
+
+var continue_shopping_link = "https://zohocrmgwf.zohobookings.com.au/#/customer/melbourne"; //link to be replaced
+
+function changeContinueShoppingLinkInPaymentStatus(){
+  var payment_button = document.querySelector(".theme-payment-button");
+  if(payment_button){
+    var anchor_element = payment_button.getElementsByTagName("a");
+    if(anchor_element[0]){
+      anchor_element[0].href = continue_shopping_link;
+    }
+  }
+}
+
+function pageOnLoad() {
+  if(window.zs_view == "payment-status"){
+    changeContinueShoppingLinkInPaymentStatus();
+  }
+}
+
+window.addEventListener("load", pageOnLoad);
+
+</script>

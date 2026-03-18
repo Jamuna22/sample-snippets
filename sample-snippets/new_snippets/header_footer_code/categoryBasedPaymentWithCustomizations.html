@@ -1,0 +1,137 @@
+<script>
+    let paymentConfig = {
+        // Category ID "5579372000000171035" supports the payment options: "Razorpay" and "Hand in Hand"
+        "5579372000000171035": ["Razorpay", "Hand in Hand"],
+
+        // Category ID "5579372000000106005" supports only the payment option: "Razorpay"
+        "5579372000000106005": ["Razorpay"],
+
+        // If a product belongs to a category not explicitly listed, it falls under "otherCategories"
+        // and supports only the "Cash on Delivery" payment option.
+        "otherCategories": ["Cash on Delivery"],
+
+        // The custom message to display when there are mixed categories in the cart
+        // (i.e., products from more than one category are present in the cart)
+        "customMessage": "Certain payment options are not available due to mixed categories in your cart."//update your message here
+    };
+
+
+    async function checkLineItems() {
+        let lineItems = window.zs_checkout.line_items;
+        let categoryIds = [];
+        lineItems.forEach(item => {
+            if (item.category_id) {
+                categoryIds.push(item.category_id);
+            }
+        });
+        return categoryIds;
+    }
+
+    async function configurePaymentOptions() {
+        let categoryIds = await checkLineItems();
+        let allowedOptions = [];
+        let hasSpecificCategory = false;
+
+        categoryIds.forEach(categoryId => {
+            if (paymentConfig[categoryId]) {
+                allowedOptions = [...new Set([...allowedOptions, ...paymentConfig[categoryId]])];
+                hasSpecificCategory = true;
+            }
+        });
+
+        // If none of the categories matched, use "otherCategories"
+        if (allowedOptions.length === 0 && paymentConfig.otherCategories) {
+            allowedOptions = paymentConfig.otherCategories;
+        }
+
+        if (hasSpecificCategory && categoryIds.length > 1) {
+            // Mixed categories, show custom message and hide all payment options
+            displayCustomMessage(paymentConfig.customMessage);
+            hideAllPaymentOptions();
+            toggleCompleteOrderButton(false);
+        } else if (allowedOptions.length > 0) {
+            // Show allowed payment options and remove custom message
+            hideCustomMessage();
+            showPaymentOptions(allowedOptions);
+            toggleCompleteOrderButton(true);
+        }
+    }
+
+    function hideAllPaymentOptions() {
+        document.querySelectorAll('[data-zs-checkout-pg-option]').forEach(optionElement => {
+            optionElement.style.display = "none";
+        });
+    }
+
+    function showPaymentOptions(allowedOptions) {
+        document.querySelectorAll('[data-zs-checkout-pg-option]').forEach(optionElement => {
+            let paymentType = optionElement.getAttribute('data-zs-checkout-pg-option');
+            optionElement.style.display = allowedOptions.includes(paymentType) ? "block" : "none";
+        });
+    }
+
+    function displayCustomMessage(message) {
+        let paymentSection = document.querySelector("[payment_option_section]");
+        if (paymentSection) {
+            let messageContainer = paymentSection.querySelector(".custom-message-container");
+            if (!messageContainer) {
+                messageContainer = document.createElement("div");
+                messageContainer.classList.add("custom-message-container");
+                messageContainer.style.color = "red";
+                messageContainer.style.marginTop = "10px";
+                paymentSection.appendChild(messageContainer);
+            }
+            messageContainer.textContent = message;
+        }
+    }
+
+    function hideCustomMessage() {
+        let paymentSection = document.querySelector("[payment_option_section]");
+        if (paymentSection) {
+            let messageContainer = paymentSection.querySelector(".custom-message-container");
+            if (messageContainer) {
+                messageContainer.remove();
+            }
+        }
+    }
+
+    function toggleCompleteOrderButton(enable) {
+        let completeOrderButtons = document.querySelectorAll('[data-complete-order]');
+        completeOrderButtons.forEach(button => {
+            button.disabled = !enable;
+        });
+    }
+
+    function observeOrderReviewSection() {
+        let orderReviewElement = document.querySelector('[data-zs-checkout-nav-order-review]');
+        if (orderReviewElement) {
+            let observer = new MutationObserver(mutations => {
+                mutations.forEach(mutation => {
+                    if (mutation.type === 'attributes' && orderReviewElement.classList.contains('active')) {
+                        configurePaymentOptions();
+                    }
+                });
+            });
+            observer.observe(orderReviewElement, { attributes: true });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        observeOrderReviewSection();
+    });
+    document.addEventListener("zs-event-add-address-success", observeOrderReviewSection);
+    document.addEventListener("zs-event-address-success", observeOrderReviewSection);
+    document.addEventListener("zs-event-checkout-onload", observeOrderReviewSection);
+    document.addEventListener("zs-event-cart-updated", observeOrderReviewSection);
+</script>
+
+<style>
+    [data-zs-checkout-pg-container-newflow] [data-zs-checkout-pg-option] {
+        display: none;
+    }
+
+    .custom-message-container {
+        font-size: 14px;
+        font-weight: bold;
+    }
+</style>

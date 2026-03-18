@@ -1,0 +1,36 @@
+<style>
+    [data-zs-checkout-pg-option]:has([data-zs-offline-mode]) {
+        display : none;
+    }
+</style>
+<script>
+     var customerDesignation = "Manager";
+    function showOfflinePayment() {
+        let offlinePayment = document.querySelectorAll('[data-zs-checkout-pg-option]');
+        offlinePayment.forEach((paymentOption) => {
+            let offlineMode = paymentOption.querySelector("[data-zs-offline-mode]");
+            if(offlineMode) {
+                paymentOption.style.display = "block";
+            }
+        }) 
+    }
+    function checkDesignation() {
+        if(window.zs_view == "checkout"){
+            $X.get({
+                url: "/portaluser/userProfile",
+                handler:
+                  function () {
+                    var res = JSON.parse(this.responseText);
+                    var designation = res.payload?.contact_person_details?.designation?.toLowerCase();
+                    if (designation === customerDesignation) {
+                        showOfflinePayment();
+                    }
+                  }
+            });
+        }
+    }
+
+
+    document.addEventListener("DOMContentLoaded", checkDesignation);
+    document.addEventListener("zs-event-shipping-method-success", checkDesignation);
+</script>

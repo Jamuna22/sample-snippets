@@ -1,0 +1,16 @@
+<script>
+    document.addEventListener("DOMContentLoaded", showBreadCrumb);
+    function showBreadCrumb(){
+        let breadcrumb = document.querySelector(".theme-product-page-breadcrumb");
+        if(breadcrumb && window.zs_view === "category" || window.zs_view === "product"){
+            breadcrumb.style.display = "flex";
+        } else{
+            breadcrumb.style.display = "none";
+        }
+    }
+</script>
+<style>
+.theme-product-page-breadcrumb{
+    display: none;
+}
+</style>

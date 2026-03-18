@@ -1,0 +1,44 @@
+<script>
+//update the messages here
+    var userInput = {
+        outOfStockMsg: "Out of Stock",
+        inStockMsg: "In stock"
+    }
+
+    function handleStockStatus() {
+        if (zs_view === 'product') {
+            let stockCount = zs_variant.stock_available;
+            let priceContainer = document.querySelector("[data-zs-pricing-container]");
+            let stockStatusContainer = document.querySelector(".zs-stock-status");
+
+            if (!stockStatusContainer) {
+                stockStatusContainer = document.createElement("div");
+                stockStatusContainer.classList.add("zs-stock-status");
+                priceContainer.insertAdjacentElement("afterend", stockStatusContainer);
+            }
+
+            stockStatusContainer.textContent = stockCount === 0
+                ? userInput.outOfStockMsg
+                : userInput.inStockMsg;
+        }
+    }
+
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(handleStockStatus, 300);
+    });
+
+</script>
+<style>
+    .zs-stock-status {
+        width: max-content;
+        max-width: 500px;
+        height: auto;
+        padding: 5px !important;
+        text-align: center;
+        background: #1d94f0;
+        color: #fff;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+
+</style>

@@ -1,0 +1,58 @@
+<script data-zs-snippet="To add extra tab in product detail page">
+  document.addEventListener("DOMContentLoaded", function () {
+    const shippingInfoContent = {
+      title: "Shipping Info",
+      info: [
+        "Free shipping on all orders valued at ₹1,299.00 or above.",
+        "A flat shipping fee of ₹115.00 applies to all orders below ₹1,299.00.",
+        "Delivered to you in 5 to 7 business days."
+      ],
+      link: {
+        text: "Full Shipping Policy details",
+        href: "https://www.rozburg.com/shipping-policy"
+      }
+    };
+
+    if (window.zs_view !== "product") return;
+
+    const productDetailsTabSection = document.querySelector('[data-zs-product-details-tab-section]');
+    if (!productDetailsTabSection) return;
+
+    const newDetails = document.createElement("details");
+    newDetails.setAttribute("name", "shipping-info");
+
+    let infoHTML = "";
+    shippingInfoContent.info.forEach(line => {
+      infoHTML += `<p>${line}</p>`;
+    });
+
+    infoHTML += `<p><a href="${shippingInfoContent.link.href}" target="_blank" rel="noopener noreferrer" class="zs-customlink">${shippingInfoContent.link.text}</a></p>`;
+
+    newDetails.innerHTML = `
+      <summary class="theme-prod-content-summary">
+        <div class="theme-prod-summary-title">${shippingInfoContent.title}</div>
+        <svg class="theme-accordion-close" xmlns="http://www.w3.org/2000/svg" width="35" height="30" viewBox="0 0 35 30" fill="none">
+          <path d="M11.3409 19.5904L10 18.2495L17.5 10.7495L25 18.2495L23.6591 19.5904L17.5 13.4313L11.3409 19.5904Z" fill="black"/>
+        </svg>
+        <svg class="theme-accordion-open" xmlns="http://www.w3.org/2000/svg" width="35" height="30" viewBox="0 0 35 30" fill="none">
+          <path d="M11.3409 10.9879L10 12.3289L17.5 19.8289L25 12.3289L23.6591 10.9879L17.5 17.147L11.3409 10.9879Z" fill="black"/>
+        </svg>
+      </summary>
+      <div class="theme-prod-content-details">
+        ${infoHTML}
+      </div>
+    `;
+
+    productDetailsTabSection.appendChild(newDetails);
+  });
+</script>
+
+<style>
+  .zs-customlink {
+    color: blue;
+  }
+  .zs-customlink:hover {
+    color: blue;
+    text-decoration: underline;
+  }
+</style>

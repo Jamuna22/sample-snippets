@@ -1,0 +1,20 @@
+.theme-blog-container{
+    display: flex;
+    flex-direction: column;
+}
+
+.theme-blog-heading-author.theme-blog-part {
+    order: 1
+}
+
+.theme-single-blog-social-cat-tag-group{
+    order: 2;
+}
+
+.theme-blog-part{
+    order: 3
+}
+
+.theme-blog-author-cont {
+    order: 4
+}

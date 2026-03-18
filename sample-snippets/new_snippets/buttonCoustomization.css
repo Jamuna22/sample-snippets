@@ -1,0 +1,14 @@
+[data-zs-product-id] .zs-custom-btn{
+    color: black;
+    width: 100%;
+    border: 1px solid #262693;
+    border-radius: 40px;
+    padding: 14px;
+    font-weight:bold;
+    text-align: center;
+    
+}
+
+[data-zs-product-id] .enquiry-now-btn:hover, [data-zs-product-id] .zs-custom-btn:hover{
+     background: red !important;
+}

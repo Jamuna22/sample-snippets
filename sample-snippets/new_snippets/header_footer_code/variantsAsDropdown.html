@@ -1,0 +1,60 @@
+<script data-zs-snippet="Convert Variant Options to Dropdown">
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.zs_view !== 'product') return;
+
+    const variantContainers = document.querySelectorAll('[data-zs-attribute-select]');
+
+    variantContainers.forEach(container => {
+        const attrName = container.getAttribute('data-zs-attribute-name');
+        
+        if (attrName.toLowerCase() !== 'color') {
+            const options = container.querySelectorAll('.theme-product-variant');
+            
+            const select = document.createElement('select');
+            select.setAttribute('aria-label', attrName + ' selector');
+            select.style.margin = '8px 0';
+            select.style.padding = '6px';
+            select.style.fontSize = '14px';
+
+            const placeholder = document.createElement('option');
+            placeholder.textContent = 'Select ' + attrName;
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+
+            options.forEach(optionEl => {
+                const label = optionEl.querySelector('label[data-theme-variant-label]');
+                const input = optionEl.querySelector('input[type="radio"]');
+                
+                if (label && input) {
+                    const text = label.textContent.trim();
+                    const value = input.value;
+                    
+                    const opt = document.createElement('option');
+                    opt.value = value;
+                    opt.textContent = text;
+                    select.appendChild(opt);
+                }
+
+                optionEl.style.display = 'none';
+            });
+
+            container.parentNode.insertBefore(select, container.nextSibling);
+
+            select.addEventListener('change', function() {
+                const selectedValue = select.value;
+
+                options.forEach(optionEl => {
+                    const input = optionEl.querySelector('input[type="radio"]');
+                    const label = optionEl.querySelector('label[data-theme-variant-label]');
+                    
+                    if (input.value === selectedValue && label) {
+                        label.click();
+                    }
+                });
+            });
+        }
+    });
+});
+</script>
+

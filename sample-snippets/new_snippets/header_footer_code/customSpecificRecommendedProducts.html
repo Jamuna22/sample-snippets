@@ -1,0 +1,123 @@
+<script>
+    //Please ask the customer to add the products for recommended products into a collection and map the product IDs to the respective custom field of the target product. Also, ensure to update the custom field label and collection ID accordingly.
+    var userData = {
+        collectionId: "5579372000000312039", // Collection ID shown as recommended on the product page
+        customFieldLabel: "_productIds"
+    };
+
+    let cachedProductList = null;
+
+    function fetchProductList() {
+        return new Promise((resolve, reject) => {
+            if (cachedProductList) {
+                return resolve(cachedProductList);
+            }
+
+            $X.get({
+                url: `${window.origin}/api/product-list?page_number=1&sort_by=popularity&send_facet=false&type=collections&send_ticket=true&id=${userData.collectionId}`,
+                handler: function () {
+                    let res = JSON.parse(this.responseText);
+                    cachedProductList = res.content; 
+                    resolve(cachedProductList);
+                },
+                onerror: function() {
+                    reject('Failed to fetch product list');
+                }
+            });
+        });
+    }
+
+    function createProductContainer(content) {
+        let productContainer = document.createElement('div');
+        productContainer.classList.add('theme-prod-box-content');
+        productContainer.innerHTML = content;
+        return productContainer;
+    }
+
+    function getMatchedProductContainer() {
+        let matchedProductContainer = document.getElementById('matched-product-container') || document.createElement('div');
+        matchedProductContainer.classList.add("zprow", "zs-recommenedProducts");
+        matchedProductContainer.innerHTML = ''; 
+        return matchedProductContainer;
+    }
+
+    function populateMatchedProducts(productContainer, matchedProductContainer) {
+        let customFieldFound = false;
+        let variantId = window.zs_variant.variant_id;
+        let variantCustomFieldContainers = document.querySelectorAll("[data-custom-field-main-container] [data-variant-id]");
+
+        variantCustomFieldContainers.forEach(container => {
+            let zsVariantId = container.getAttribute('data-variant-id');
+            if (zsVariantId === variantId) {
+                customFieldFound = true;
+                let label = container.querySelector('[data-zs-customfield-label]');
+                if (label && label.textContent.trim() === userData.customFieldLabel) {
+                    let displayValueElement = container.querySelector('[data-zs-customfield-display-value]');
+                    if (displayValueElement) {
+                        displayValueElement.textContent.split(',').map(id => id.trim()).forEach(displayedProductId => {
+                            let matchingProduct = productContainer.querySelector(`[data-zs-product-id="${displayedProductId}"]`);
+                            if (matchingProduct) {
+                                let alreadyAppended = matchedProductContainer.querySelector(`[data-zs-product-id="${displayedProductId}"]`);
+                                if (!alreadyAppended) {
+                                    matchedProductContainer.appendChild(matchingProduct.cloneNode(true));
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        });
+
+        return customFieldFound;
+    }
+
+    function displayMatchedProducts(matchedProductContainer) {
+        matchedProductContainer.querySelectorAll('img[data-src]').forEach(img => {
+            img.src = img.getAttribute('data-src');
+            img.style.display = "block";
+        });
+
+        let recomProdContainer = document.querySelector("[data-zs-recommended-products]");
+        if (recomProdContainer) {
+            let existingRow = recomProdContainer.querySelector(".zprow");
+            if (existingRow) existingRow.remove();
+            recomProdContainer.appendChild(matchedProductContainer);
+        }
+    }
+
+    function hideRecommendedSection() {
+        let recommendedSection = document.querySelector("[data-zs-product-details-recommended-section]");
+        if (recommendedSection) {
+            recommendedSection.style.display = "none";
+        }
+    }
+
+    async function recommendedProducts() {
+        try {
+            let productListContent = await fetchProductList();
+            let productContainer = createProductContainer(productListContent);
+            let matchedProductContainer = getMatchedProductContainer();
+
+            let customFieldFound = populateMatchedProducts(productContainer, matchedProductContainer);
+            if (!customFieldFound) {
+                hideRecommendedSection();
+                return;
+            }
+            displayMatchedProducts(matchedProductContainer);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    document.addEventListener('zp-event-recommended-products-loaded', () => {
+        if (window.zs_view === 'product' && userData.collectionId) {
+            recommendedProducts();
+        }
+    });
+    document.addEventListener("zp-event-attribute-selected", recommendedProducts);
+</script>
+<style>
+    .theme-product-varients-row:has([data-zs-custom-field-display-id="5579372000000094019"]){
+    display: none
+}
+</style>

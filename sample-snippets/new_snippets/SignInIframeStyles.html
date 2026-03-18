@@ -1,0 +1,33 @@
+<script data-zs-snippet="sign in iframe styles">
+  function modifyIframeStyles() {
+    const signiniframe = document.querySelector(".signin-iframe");
+    if (signiniframe) {
+      const iframeDocument = signiniframe.contentDocument || signiniframe.contentWindow.document;
+      if (iframeDocument && iframeDocument.head) {
+        const style = document.createElement("style");
+        style.innerHTML = `
+          #nextbtn {
+            background-color: #872222;
+          }
+          .signin_fed_text,
+          .service_name {
+            color: #fff !important;
+          }
+          .signin_head.alt_signin_head * {
+            color: #fff !important;
+          }
+        `;
+        iframeDocument.head.appendChild(style);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof zs_view !== "undefined" && zs_view === "signin") {
+      setTimeout(() => {
+        modifyIframeStyles();
+      }, 200);
+    }
+  });
+</script>
+

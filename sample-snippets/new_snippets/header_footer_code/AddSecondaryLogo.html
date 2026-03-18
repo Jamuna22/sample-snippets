@@ -1,0 +1,28 @@
+<script data-zs-snippet="snippet to add Secondary Logo in the Megamenu">
+  const secondaryLogoUrl = 'https://thgbookstore.zohoecommerce.in/logo.gif';
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    const selectedElement = document.querySelector('[data-megamenu-content-container] > .zpcontainer > .theme-navigation-and-icons');
+
+    if (selectedElement) {
+      const logoImg = document.createElement('img');
+      logoImg.src = secondaryLogoUrl;
+      logoImg.alt = 'Company Logo';
+      logoImg.setAttribute('data-custom-secondary-logo', '');
+      selectedElement.after(logoImg);
+    }
+  });
+</script>
+<style>
+
+  [data-custom-secondary-logo] {
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 991px) {
+      [data-custom-secondary-logo] {
+          display: none !important;
+      }
+  }
+</style>

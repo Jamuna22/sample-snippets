@@ -1,0 +1,57 @@
+<script data-zs-snippet="redirect menu clicks for guest">
+
+  const REDIRECT_URL = "https://www.samruddhiretail.com/signin";
+
+  let current_user = "null";
+  let user_data_fetched = false;
+  let api_call_initiated = false;
+  let is_signed_user = false;
+
+  function checkUserStatus() {
+    if (window.is_portal_site && !user_data_fetched) {
+      if (!api_call_initiated) {
+        api_call_initiated = true;
+        $X.get({
+          url: "/portaluser/getCurrentPortalUser",
+          handler: getCurrentUserData
+        });
+      }
+    } else if (current_user === "null") {
+      attachMenuListeners();
+    }
+  }
+
+  function getCurrentUserData() {
+    let { user } = JSON.parse(this.responseText).current_user || {};
+    current_user = user || "null";
+    user_data_fetched = true;
+    is_signed_user = current_user !== "null";
+
+    if (!is_signed_user) {
+      attachMenuListeners();
+    }
+  }
+
+  function attachMenuListeners() {
+    const containers = [
+      document.querySelector("[data-zs-menu-container]"), // mobile
+      document.querySelector(".theme-menu-area")          // desktop
+    ];
+
+    containers.forEach(function (container) {
+      if (!container) return;
+      if (container.__guestRedirectAttached) return;
+      container.__guestRedirectAttached = true;
+      container.addEventListener("click", handleMenuClick);
+    });
+  }
+
+  function handleMenuClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = REDIRECT_URL;
+  }
+
+  window.addEventListener("DOMContentLoaded", checkUserStatus);
+
+</script>

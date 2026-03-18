@@ -1,0 +1,19 @@
+
+<script>
+       document.addEventListener("DOMContentLoaded", setSourceTag);
+        function setSourceTag(){
+            let videoContainers = document.querySelectorAll(".zpvideo-bg-container");
+            if (videoContainers.length > 0) {
+            videoContainers.forEach(videoContainer => {
+                let video = videoContainer.querySelector("video");
+                if (video) {
+                    let srcElement = document.createElement('source');
+                    srcElement.src = video.src;
+                    video.appendChild(srcElement);
+                    video.removeAttribute('src');
+                    video.setAttribute("playsinline", "");
+                }
+            });
+    } 
+    }
+</script>

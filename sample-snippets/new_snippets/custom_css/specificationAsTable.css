@@ -1,0 +1,16 @@
+.theme-prod-specification-table ul {
+    display: table;
+    border-collapse: collapse;
+}
+
+.theme-prod-specification-table ul li {
+    display: table-row;
+}
+
+.theme-prod-specification-table ul li .theme-prod-specification-field,
+.theme-prod-specification-table ul li .theme-prod-specification-value {
+    display: table-cell;
+    border: 1px solid #000;
+    padding: 5px;
+    box-sizing: border-box;
+}

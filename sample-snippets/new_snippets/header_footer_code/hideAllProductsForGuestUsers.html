@@ -1,0 +1,38 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var CHECK_INTERVAL_MS = 100;
+  var MAX_WAIT_TIME_MS = 5000;
+  var elapsedTime = 0;
+
+  function applyLoginStateClass() {
+    if (window.isLoggedInUser === false) {
+      document.body.classList.add("unloggedInUsers");
+      return true;
+    }
+
+    if (window.isLoggedInUser === true) {
+      return true;
+    }
+
+    return false;
+  }
+
+  if (applyLoginStateClass()) {
+    return;
+  }
+
+  var loginStatePoller = setInterval(function () {
+    elapsedTime += CHECK_INTERVAL_MS;
+
+    if (applyLoginStateClass() || elapsedTime >= MAX_WAIT_TIME_MS) {
+      clearInterval(loginStatePoller);
+    }
+  }, CHECK_INTERVAL_MS);
+});
+</script>
+<style>
+    body.unloggedInUsers [data-zs-product-id] {
+  display: none !important;
+}
+body.unloggedInUsers [data-zs-checkout],body.unloggedInUsers [data-zs-checkout-continue-address],body.unloggedInUsers [data-complete-order] {pointer-events: none}
+</style>

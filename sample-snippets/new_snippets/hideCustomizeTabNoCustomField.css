@@ -1,0 +1,3 @@
+[data-custom-field-accordion]:has([data-custom-field-main-container]:empty) {
+    display: none
+}

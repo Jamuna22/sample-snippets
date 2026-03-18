@@ -1,0 +1,42 @@
+/* Resizing icons */
+.theme-search-icon svg,
+.theme-minicart-icon svg,
+.theme-quote-icon svg,
+.theme-wishlist-icon svg,
+.theme-portal-icon {
+  width: 30px !important;
+  height: auto !important;
+}
+
+.theme-wishlist-icon svg{
+  width: 45px !important;
+}
+
+/* Resize logo */
+[data-zs-logo-container] {
+  margin-right: 10% !important;
+}
+
+/* Same color on mobile view */
+@media (max-width: 992px) {
+  .theme-mobile-header-nav-wrapper svg path{
+    fill: #1a6a7a !important;
+  }
+  .theme-mobile-header-search-icon-wrapper svg,
+  .theme-mobile-header-icon svg,
+  .theme-quote-icon svg{
+    width: 15px !important;
+  }
+  .theme-wishlist-icon svg {
+    width: 30px !important;
+  }
+  /* Highlight active menu item in mobile view */
+   .theme-menu-selected a{
+     color: red !important;
+   }
+}
+
+/* Remove underline when hover menu items */
+[data-zs-menu-container] li:hover:after {
+  display: none;
+}

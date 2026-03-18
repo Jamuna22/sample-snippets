@@ -1,0 +1,10 @@
+[data-zs-pricing-container]{
+    padding-block-end : 0px !important;
+}
+.theme-category-name {	
+    color: #000000 !important;
+}
+
+[data-zs-selling-price]{
+    color: #E91E63  !important;
+}

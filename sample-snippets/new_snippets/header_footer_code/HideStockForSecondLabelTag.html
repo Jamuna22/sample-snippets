@@ -1,0 +1,19 @@
+<script>
+var segunda = 'SEGUNDA MANO';
+var secondHand = "SECOND HAND";
+var inStock = "En Stock";
+document.addEventListener("DOMContentLoaded", function(){
+    let tags = document.querySelectorAll(".theme-product-tag-name");
+    tags.forEach(tag => {
+        if(!(tag.textContent === secondHand || segunda)){
+            let customFileds = document.querySelectorAll("[data-zs-customfield-display-value]");
+                customFileds.forEach(customFiled => {
+                    if(customFiled.textContent.trim() === inStock.trim()){
+                        let parentElement = customFiled.parentElement;
+                        parentElement.style.display = "none";
+                    }
+                })
+        }
+    })
+})
+</script>

@@ -1,0 +1,59 @@
+<script>
+    var jsonDataForSorting = {
+        categoryIds: ['5219477000000175001', '5219477000000175002'],  // Category IDs
+        collectionIds: ['5219477000000175003', '5219477000000175004']  // Collection IDs
+    };
+
+    function processImgAttributes(containerElement) {
+        let imgTags = containerElement.querySelectorAll('img');
+        imgTags.forEach(img => {
+            let imgDataSrc = img.getAttribute('data-src');
+            if (imgDataSrc) {
+                img.setAttribute('src', imgDataSrc);
+                img.style.display = "block";
+            }
+        });
+    }
+
+    function fetchAndUpdateContent(id, type) {
+        let url = `/api/product-list?sort_by=new&is_filters=true&send_facet=false&type=${type}&send_ticket=true&id=${id}`;
+        $X.get({
+            url: url, 
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                var productListContent = res.payload.product_list_content;
+                var fragment = document.createDocumentFragment();
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = productListContent;
+                while (tempDiv.firstChild) {
+                    fragment.appendChild(tempDiv.firstChild);
+                }
+                processImgAttributes(fragment);
+                var dataAttribute = type === 'categories' ? 'data-zs-category-id' : 'data-zs-collection-id';
+                var parentElement = document.querySelector(`[${dataAttribute}="${id}"]`);
+                if (parentElement) {
+                    var zprowElement = parentElement.querySelector('.zprow');
+                    if (zprowElement) {
+                        zprowElement.innerHTML = '';
+                        zprowElement.appendChild(fragment);
+                    }
+                }
+            }
+        });
+    }
+
+    function initializeContentFetching() {
+        jsonDataForSorting.categoryIds.forEach(function (categoryId) {
+            fetchAndUpdateContent(categoryId, 'categories');
+        });
+        jsonDataForSorting.collectionIds.forEach(function (collectionId) {
+            fetchAndUpdateContent(collectionId, 'collections');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if(window.zs_view !== "category" || window.zs_view !== "collection")
+        initializeContentFetching();
+    });
+
+</script>

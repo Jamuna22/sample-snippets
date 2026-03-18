@@ -1,0 +1,60 @@
+<script data-zs-snippet="Toggle Refund Custom Field Based on Offline Payment">
+  var refundcustomFieldId = "6174653000000760137"; 
+
+  function toggleRefundField(triggerEl) {
+    var refundField, container, isOfflineChecked;
+
+    if (triggerEl) {
+      refundField = document.querySelector('[data-zs-checkout-layout-group-name="paymentoption"] [data-salesorder-customfield-id="' + refundcustomFieldId + '"]');
+
+      if (refundField) {
+        container = refundField.closest("[data-zs-input-container]");
+
+        if (container) {
+          isOfflineChecked = triggerEl.hasAttribute("data-zs-offline-mode") && triggerEl.checked === true;
+          container.style.display = isOfflineChecked ? "" : "none";
+        }
+      }
+    }
+
+    return;
+  }
+
+  function checkSelectedPayment() {
+    var paymentInputs = document.querySelectorAll('[data-zs-checkout-pg-option] [name="payment"]');
+    var i;
+
+    if (paymentInputs && paymentInputs.length) {
+      for (i = 0; i < paymentInputs.length; i++) {
+        if (paymentInputs[i].checked === true) {
+          toggleRefundField(paymentInputs[i]);
+          break;
+        }
+      }
+    }
+
+    return;
+  }
+
+  function runWithDelay() {
+    setTimeout(function () {
+      checkSelectedPayment();
+    }, 300);
+
+    return;
+  }
+
+  document.addEventListener("zs-event-checkout-onload", function () {
+    runWithDelay();
+  });
+
+  document.addEventListener("zs-event-shipping-method-success", function () {
+    runWithDelay();
+  });
+
+  document.addEventListener("zs-event-toggle-online-offline-payment", function (e) {
+    if (e && e.detail && e.detail.element) { toggleRefundField(e.detail.element); }
+    return;
+  });
+</script>
+

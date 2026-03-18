@@ -1,0 +1,118 @@
+<style>
+.credit-info-box {
+  background: #f7f9fc;
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+  padding: 15px 20px;
+  text-align: center;
+}
+
+.credit-info-box h2 {
+  font-size: 17px;
+  color: #222;
+}
+
+.credit-info-box .credit-amount {
+  font-weight: 600;
+  color: #007BFF;
+}
+
+.credit-info-box.zero-credit {
+  background: #fde2e2;
+  border-color: #f5c2c2;
+  color: #d32f2f;
+}
+</style>
+
+<script data-zs-snippet="Display credit limit at payment">
+document.addEventListener("DOMContentLoaded", function() {
+  if (window.zs_view !== "payment-status") return;
+
+  const creditText = {
+    heading: "Credit Limit Status",
+    creditLabel: "Your unused credit limit: ",
+    zeroCreditMessage: "Credit limit exhausted."
+  };
+
+  let unusedCredit = 0;
+  let unusedCreditFormatted = "";
+  let creditLimit = 0;
+  let current_user = "null",
+      user_data_fetched = false,
+      api_call_initiated = false,
+      is_signed_user = false;
+
+  function fetchCreditAndShowBox() {
+    $X.get({
+      url: "/portaluser/userProfile",
+      headers: zsUtils.getCSRFHeader(),
+      handler: function() {
+        const data = JSON.parse(this.responseText);
+        const contact = data?.payload?.contacts_zos_response?.contact;
+
+        if (!contact) return;
+
+        unusedCredit = contact.unused_credit_limit_amount;
+        unusedCreditFormatted = contact.unused_credit_limit_amount_formatted;
+        creditLimit = contact.credit_limit;
+
+        if (creditLimit > 0) {
+          displayCreditInfo();
+        }
+      }
+    });
+  }
+
+  function checkUserStatus() {
+    if (window.is_portal_site && !user_data_fetched) {
+      if (!api_call_initiated) {
+        api_call_initiated = true;
+        $X.get({
+          url: '/portaluser/getCurrentPortalUser',
+          handler: getCurrentUserData
+        });
+      }
+    } else if (current_user !== "null") {
+      fetchCreditAndShowBox();
+    }
+  }
+
+  function getCurrentUserData() {
+    let { user } = JSON.parse(this.responseText).current_user || {};
+    current_user = user || "null";
+    user_data_fetched = true;
+    is_signed_user = current_user !== "null";
+    if (is_signed_user) {
+      fetchCreditAndShowBox();
+    }
+  }
+
+  function displayCreditInfo() {
+    const thankMsg = document.querySelector(".theme-payment-thank-message");
+    if (!thankMsg) return;
+
+    const infoBox = document.createElement("div");
+    infoBox.className = "credit-info-box";
+
+    const heading = document.createElement("h2");
+    heading.textContent = creditText.heading;
+    infoBox.appendChild(heading);
+
+    const creditAmount = document.createElement("p");
+    creditAmount.innerHTML = `${creditText.creditLabel} <span class="credit-amount">${unusedCreditFormatted}</span>`;
+    infoBox.appendChild(creditAmount);
+
+    if (unusedCredit === 0) {
+      infoBox.classList.add("zero-credit");
+      const zeroMsg = document.createElement("div");
+      zeroMsg.textContent = creditText.zeroCreditMessage;
+      infoBox.appendChild(zeroMsg);
+    }
+
+    thankMsg.parentNode.insertBefore(infoBox, thankMsg);
+  }
+
+  checkUserStatus();
+});
+</script>
+

@@ -1,0 +1,26 @@
+<script data-zs-snippet="Hide Order Summary on Address Step">
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.zs_view !== 'checkout') return;
+
+    const checkoutAddressSection = document.querySelector('[data-zs-checkout-nav-address]');
+    const orderSummarySection = document.getElementById('zs-order-summary-content');
+
+    if (!checkoutAddressSection || !orderSummarySection) return;
+
+    const toggleOrderSummaryVisibility = () => {
+      const isActive = checkoutAddressSection.classList.contains('active');
+      orderSummarySection.setAttribute('aria-hidden', isActive.toString());
+      orderSummarySection.style.display = isActive ? 'none' : '';
+    };
+
+    toggleOrderSummaryVisibility();
+
+    const observer = new MutationObserver(toggleOrderSummaryVisibility);
+
+    observer.observe(checkoutAddressSection, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  });
+</script>
+

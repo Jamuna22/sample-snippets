@@ -1,0 +1,71 @@
+/* Snippet to display the company name of the portal user in Checkout Review Order & Make Payment page */
+
+<script type = "application/javascript" >
+
+var field_name = "Company Name";
+var company_name = "";
+var is_company_name_obtained = false;
+
+function addCompanyNameDivisionInCheckout() {
+    if (!document.querySelector("[company_name]") && company_name != "") {
+        var div_element = document.createElement("div");
+        div_element.className = "theme-checkout-steps-content theme-checkout-shipping-method theme-show";
+        div_element.style.paddingBottom = "24px";
+        div_element.style.borderBottom = "1px solid #dce1e5";
+        div_element.setAttribute("company_name", "");
+        div_element.innerHTML = '<p style="padding-top: 24px;font-size: 17px;"><span style="font-weight: 600;">'+ field_name +'&nbsp;&nbsp;</span><span>:&nbsp;&nbsp;' + company_name + '</span></p>';
+
+        var error_container = document.querySelector("[data-zs-container-review-order]");
+        if (error_container) {
+            error_container.prepend(div_element);
+        }
+    }
+}
+
+function displayCompanyNameInCheckout() {
+    var zs_portal_user = document.getElementById("zs-portal-email");
+    if (zs_portal_user) {
+        if (is_company_name_obtained) {
+            addCompanyNameDivisionInCheckout();
+        } else {
+            getPortalUserDetails();
+        }
+    }
+}
+
+function getPortalUserDetails() {
+    $X.get({
+        url: "/portaluser/userProfile",
+        handler: function() {
+            var response = JSON.parse(this.responseText);
+            if (response && response.status_code == "0") {
+                if (response.payload && response.payload.profile && response.payload.profile.address_details && response.payload.profile.address_details.company_name) {
+                    if (response.payload.profile.address_details.company_name != "") {
+                        company_name = response.payload.profile.address_details.company_name;
+                        is_company_name_obtained = true;
+                        displayCompanyNameInCheckout();
+                    }
+                }
+            }
+        }
+    });
+}
+
+function shippingMethodSuccess(e) {
+    setTimeout(displayCompanyNameInCheckout, 1000);
+}
+document.addEventListener("zs-event-shipping-method-success", shippingMethodSuccess);
+
+function couponSuccess(e) {
+    setTimeout(displayCompanyNameInCheckout, 1000);
+}
+document.addEventListener("zs-event-coupon-success", couponSuccess, false);
+
+function checkoutPageOnLoad() {
+    if (window.zs_view == "checkout") {
+        displayCompanyNameInCheckout(false);
+    }
+}
+window.addEventListener("load", checkoutPageOnLoad);
+
+</script>

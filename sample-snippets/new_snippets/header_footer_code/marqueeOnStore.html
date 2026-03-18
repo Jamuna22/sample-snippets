@@ -1,0 +1,67 @@
+<script data-zs-snippet="Top Marquee Banner below header">
+  const BANNER_CLASS = "zs-top-marquee";
+  const MESSAGE = "🚚 Free Delivery on all orders! 🛒💥&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Use Coupon Code FLAT10 to avail 10% off on minimum cart value of 500rs |  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+  let lastMode = null;
+
+  function placeMarquee() {
+
+    const mode = window.innerWidth <= 991 ? "mobile" : "desktop";
+    if (mode === lastMode) return;
+    lastMode = mode;
+
+    const header = document.querySelector("[data-headercontainer]");
+    if (!header) return;
+
+    let marquee = document.querySelector("." + BANNER_CLASS);
+    if (!marquee) {
+      marquee = document.createElement("div");
+      marquee.className = BANNER_CLASS;
+      marquee.innerHTML = '<span>' + (MESSAGE + " ").repeat(15) + '</span>';
+    }
+
+    if (window.innerWidth <= 991) {
+      if (marquee.previousElementSibling !== header) {
+        header.insertAdjacentElement("afterend", marquee);
+      }
+    } else {
+      const megamenu = header.querySelector("[data-megamenu-content-container]");
+      if (megamenu && marquee.nextElementSibling !== megamenu) {
+        megamenu.insertAdjacentElement("beforebegin", marquee);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", placeMarquee);
+  window.addEventListener("resize", placeMarquee);
+</script>
+
+<style>
+  .zs-top-marquee {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    background: #FFFBCC;
+    color: #111;
+    padding: 8px 0;
+    z-index: 999;
+  }
+
+  .zs-top-marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: zs-marquee-scroll 120s linear infinite;
+  }
+
+  @keyframes zs-marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+
+  @media (hover: hover) {
+    .zs-top-marquee:hover span {
+      animation-play-state: paused;
+    }
+  }
+</style>

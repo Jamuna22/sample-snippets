@@ -1,0 +1,35 @@
+<script>
+/* Snippet to show SKU in product details page */
+function showSKUInProductPage(){
+  var price_container_array =  document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+     for(var i=0; i< price_container_array.length; i++) {
+        var variants = window.zs_product.variants;
+        var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+        for(var j = 0; j < variants.length; j++) {
+           if(variants[j].variant_id == variant_id) {
+                 /* Adding div for SKU */
+                if(variants[j].sku != "") {
+                     var paragraph_elem_1 = document.createElement("P");
+                     paragraph_elem_1.style.fontWeight = "bold"; //can be changed
+                     paragraph_elem_1.style.fontSize = "14px"; //can be changed
+                     paragraph_elem_1.style.marginTop = "10px"; //can be changed
+                     var sku_elem = document.createTextNode("SKU : "+variants[j].sku);
+                     paragraph_elem_1.appendChild(sku_elem);
+                     if(!zs_product.has_variants){
+                        price_container_array[i].style.display = "block";
+                     }
+                     price_container_array[i].appendChild(paragraph_elem_1);
+                 }
+            }
+        }
+    }
+}
+
+function showSKU(){
+  if(window.zs_view == "product"){
+    showSKUInProductPage();
+  }
+}
+
+window.addEventListener("load", showSKU);
+</script>

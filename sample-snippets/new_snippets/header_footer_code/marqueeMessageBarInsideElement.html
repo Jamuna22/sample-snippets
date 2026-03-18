@@ -1,0 +1,64 @@
+<script data-zs-snippet="Marquee message bar inside zs-custom-marquee">
+
+var MARQUEE_CONTAINER_SELECTOR = ".zs-custom-marquee";
+var MARQUEE_INNER_CLASS = "zs-custom-marquee-inner";
+
+var MESSAGE_TEXT = "Free Delivery on orders above ₹499. Use code WELCOME10 for 10% off your first order.";
+
+function initMarqueeInsideContainer() {
+    var container = document.querySelector(MARQUEE_CONTAINER_SELECTOR);
+    if (!container) return;
+
+    var messageSeparator = "   \u2022   ";
+    var repeatCount = 20;
+    var spacedMessage = (MESSAGE_TEXT + messageSeparator).repeat(repeatCount);
+
+    var innerWrapper = document.createElement("div");
+    innerWrapper.className = MARQUEE_INNER_CLASS;
+    innerWrapper.setAttribute("role", "region");
+    innerWrapper.setAttribute("aria-label", "Promotional message");
+
+    var marqueeTextSpan = document.createElement("span");
+    marqueeTextSpan.textContent = spacedMessage;
+    innerWrapper.appendChild(marqueeTextSpan);
+
+    container.appendChild(innerWrapper);
+}
+
+document.addEventListener("DOMContentLoaded", initMarqueeInsideContainer);
+</script>
+<style>
+.zs-custom-marquee {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    background: #FFFBCC;
+    color: #111;
+    padding: 8px 0;
+    z-index: 999;
+}
+
+.zs-custom-marquee .zs-custom-marquee-inner {
+    width: 100%;
+    overflow: hidden;
+}
+
+.zs-custom-marquee .zs-custom-marquee-inner span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: zs-custom-marquee-scroll 10s linear infinite;
+}
+
+@keyframes zs-custom-marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+
+@media (hover: hover) {
+    .zs-custom-marquee:hover .zs-custom-marquee-inner span {
+        animation-play-state: paused;
+    }
+}
+</style>

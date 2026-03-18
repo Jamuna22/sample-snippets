@@ -1,0 +1,41 @@
+<script data-zs-snippet="hide coupon based on category amount">
+
+  var couponConfig = {
+    categoryId: "6318244000000541003",
+    minCartAmount: 500,     
+    targetCouponCode: "PREPAID100"      
+  };
+
+  function handleCouponVisibility() {
+    const checkout = window?.zs_checkout;
+    const wrapper = document.querySelector("#zs-order-summary-content");
+    if (!checkout || !wrapper || !checkout.line_items) return;
+
+    let categoryTotal = 0;
+    checkout.line_items.forEach(item => {
+      if (item.category_id === couponConfig.categoryId) {
+        categoryTotal += item.item_total || 0;
+      }
+    });
+
+    const isEligible = categoryTotal >= couponConfig.minCartAmount;
+    wrapper.classList.toggle("hide-target-coupon", !isEligible);
+    if (!isEligible) {
+      const appliedCode = checkout?.coupon?.coupon_code;
+      const deleteBtn = document.querySelector("#zs-delete-coupon-code");
+      if (appliedCode === couponConfig.targetCouponCode && deleteBtn) {
+        deleteBtn.click();
+      }
+    }
+  }
+
+  document.addEventListener("zs-event-checkout-onload", handleCouponVisibility);
+  document.addEventListener("zs-event-guest-login-success", handleCouponVisibility);
+
+</script>
+<style>
+#zs-order-summary-content.hide-target-coupon
+.theme-cart-details-availcoupon-list:has(#PREPAID100) { /* add the coupon code here */
+  display: none;
+}
+</style>

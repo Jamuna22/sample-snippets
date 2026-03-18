@@ -1,0 +1,80 @@
+<script type="application/javascript">
+
+    /* Snippet to append Unit with price in product list,quick look and product_details*/
+
+    var product_info = {};
+
+
+    function appendUnitWithPrice(product, attribute, unit) {
+        var price_array = product.querySelectorAll("[" + attribute + "]");
+        price_array.forEach(function (price) {
+            if (price.getAttribute("unit_appended") == null || price.innerText.indexOf(unit) == -1) {
+                price.setAttribute("unit_appended", "");
+                price.innerText += " /" + unit + " ";
+            }
+        });
+    }
+
+    function displayUnitInProductList(product_container, unit) {
+        if (unit != "") {
+            appendUnitWithPrice(product_container, "data-zs-selling-price", unit);
+            appendUnitWithPrice(product_container, "data-zs-label-price", unit);
+        }
+    }
+
+
+    function getProductDetailsByIds(product_ids) {
+        $X.get({
+            url: "/zos-api/products?product_ids=" + product_ids,
+            handler: function (args) {
+                var response = JSON.parse(this.responseText);
+                if (response.code == 0) {
+                    for (var i = 0; i < response.products.length; i++) {
+                        product_info[response.products[i].product_id] = response.products[i];
+                        var product_containers = document.querySelectorAll("[data-zs-product-id='" + response.products[i].product_id + "']");
+                        for (var j = 0; j < product_containers.length; j++) {
+                            displayUnitInProductList(product_containers[j], response.products[i].unit);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function getProductDetails() {
+        var storeproducts = document.querySelectorAll("[data-zs-product-id]");
+        var product_ids = [];
+        for (var i = 0; i < storeproducts.length; i++) {
+            var prd_id = storeproducts[i].getAttribute("data-zs-product-id");
+            if (!product_ids.includes(prd_id) && !product_info[prd_id]) {
+                product_ids.push(prd_id);
+            } else if (product_info[prd_id]) {
+                displayUnitInProductList(storeproducts[i], product_info[prd_id].unit);
+            }
+        }
+        for (var i = 0; i < product_ids.length; i = i + 15) {
+            var temp = product_ids.slice(i, i + 15);
+            getProductDetailsByIds(temp.toString());
+        }
+    }
+
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(getProductDetails, 500);
+    }
+
+    function appendUnitWithPriceInProductDetailsAndProductList() {
+        if (window.zs_view == "product") {
+            getProductDetails();
+        } else if(window.zs_view != "cart"){
+            getProductDetails();
+        }
+    }
+
+    window.addEventListener("load", appendUnitWithPriceInProductDetailsAndProductList);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", function () { setTimeout(getProductDetails, 500) }, false);
+    document.addEventListener("pricelist:afterLoad", function () { setTimeout(getProductDetails, 500) }, false);
+    document.addEventListener("quickview:opened", getProductDetails, false);
+
+</script>

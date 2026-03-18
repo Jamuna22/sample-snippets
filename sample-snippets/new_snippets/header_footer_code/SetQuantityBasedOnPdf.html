@@ -1,0 +1,42 @@
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script data-zs-snippet="Set quantity based on pdf">
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.zs_view !== "product") return;
+
+  const uploadCustomField = document.querySelector(
+    '[data-zs-product-details-primary-section] [data-field-type="attachment"]'
+  );
+
+  if (!uploadCustomField) return;
+
+  uploadCustomField.addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const fileReader = new FileReader();
+
+    fileReader.onload = async function () {
+      try {
+        const typedarray = new Uint8Array(this.result);
+        const pdf = await pdfjsLib.getDocument(typedarray).promise;
+        const pdfPages = pdf.numPages;
+
+        const quantityInput = document.querySelector("[data-zs-quantity]");
+        if (quantityInput) {
+          quantityInput.value = pdfPages;
+          quantityInput.disabled = true;
+        }
+      } catch {}
+    };
+
+    fileReader.readAsArrayBuffer(file);
+  });
+});
+</script>
+<style>
+  [data-zs-product-details-section-container] [data-zs-product-primary-details] [onclick="decreaseCount(this)"],
+[data-zs-product-details-section-container] [data-zs-product-primary-details] [onclick="increaseCount(this)"] {
+  display: none !important;
+}
+</style>

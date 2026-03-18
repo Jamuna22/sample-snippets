@@ -1,0 +1,192 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let addToCart = document.querySelector("[data-zs-add-to-cart]");
+        let specifications = document.querySelector("[data-detail-tab='theme-product-specification']");
+        let tabsContainer = document.querySelector("[data-zs-product-details-tab-section]");
+        let productName = document.querySelector("[data-zs-product-name]");
+        let pricingElements = document.querySelectorAll("[data-zs-pricings]");
+        let primarySection = document.querySelector("[data-zs-product-details-primary-section]");
+        let quantityLabel = document.querySelector("[data-zs-quantity-label]");
+        let footerContainer = document.querySelector(".theme-footer-area");
+
+        function createStickyCartContainer() {
+            let newDiv = document.createElement("div");
+            newDiv.style.display = 'none';
+            newDiv.classList.add("theme-sticky-cart");
+            return newDiv;
+        }
+
+        function appendProductName(newDiv) {
+            if (productName) {
+                let productNameDiv = document.createElement("div");
+                productNameDiv.classList.add("theme-sticky-product-name");
+                productNameDiv.appendChild(productName.cloneNode(true));
+                newDiv.appendChild(productNameDiv);
+            }
+        }
+
+        function appendPricing(newDiv) {
+            let priceDiv = document.createElement("div");
+            priceDiv.classList.add("theme-sticky-prices");
+            pricingElements.forEach(pricingElement => {
+                if (window.getComputedStyle(pricingElement).display !== 'none') {
+                    priceDiv.appendChild(pricingElement.cloneNode(true));
+                }
+            });
+            newDiv.appendChild(priceDiv);
+        }
+
+        function appendSpecifications(newDiv) {
+            let specsDiv = document.createElement("a");
+            specsDiv.classList.add("theme-sticky-specifications");
+            specsDiv.href = "#zs-specifications";
+            if (tabsContainer) {
+                tabsContainer.setAttribute("id", "zs-specifications");
+            }
+            if (specifications) {
+                let clonedSpecifications = specifications.cloneNode(true);
+                clonedSpecifications.textContent = "View Specifications";
+                specsDiv.appendChild(clonedSpecifications);
+            }
+            newDiv.appendChild(specsDiv);
+        }
+
+        function appendCartButton(newDiv) {
+            if (addToCart) {
+                let cartDiv = document.createElement("div");
+                cartDiv.classList.add("theme-sticky-cart-button");
+
+                let redirecthref = document.createElement("a");
+                let stickyCart = addToCart.cloneNode(true);
+                stickyCart.classList.remove("zpbutton-full-width");
+                stickyCart.classList.add("zs-sticky-cart-btn");
+                stickyCart.style.display = "inline";
+
+                redirecthref.appendChild(stickyCart);
+                cartDiv.appendChild(redirecthref);
+                newDiv.appendChild(cartDiv);
+
+                if (quantityLabel) {
+                    quantityLabel.setAttribute("id", "zs-for-sticky-cart");
+                    redirecthref.addEventListener("click", function () {
+                        quantityLabel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                }
+            }
+        }
+
+        function addFloatingCart() {
+            let newDiv = createStickyCartContainer();
+            appendProductName(newDiv);
+            appendPricing(newDiv);
+            appendSpecifications(newDiv);
+            appendCartButton(newDiv);
+
+            if (footerContainer) {
+                footerContainer.insertAdjacentElement("afterend", newDiv);
+            }
+
+            function toggleStickyCart() {
+                if (primarySection) {
+                    let primarySectionRect = primarySection.getBoundingClientRect();
+                    let isFullyVisible = (primarySectionRect.top >= 0 && primarySectionRect.bottom <= window.innerHeight);
+                    newDiv.style.display = isFullyVisible ? 'none' : 'flex';
+                }
+            }
+
+            window.addEventListener('scroll', toggleStickyCart);
+            window.addEventListener('resize', toggleStickyCart);
+            toggleStickyCart();
+        }
+     
+        function updatePricing() {
+            let priceDiv = document.querySelector(".theme-sticky-prices");
+            if (priceDiv) {
+                priceDiv.innerHTML = ''; 
+                pricingElements.forEach(pricingElement => {
+                    if (window.getComputedStyle(pricingElement).display !== 'none') {
+                        priceDiv.appendChild(pricingElement.cloneNode(true));
+                    }
+                });
+            }
+        }
+        if (zs_view === "product") {
+            addFloatingCart();
+            document.addEventListener("zp-event-attribute-selected", updatePricing);
+            document.addEventListener("zp-event-selected-variant", updatePricing);
+        }
+    });
+
+</script>
+<style>
+    .theme-sticky-cart {
+        position: sticky;
+        top: 0;
+        bottom: 0;
+        width: 100%;
+        background-color: #fff;
+        z-index: 100;
+        text-align: right;
+        padding: 20px;
+        border: 0.2px solid #80808063;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-direction: row;
+    }
+
+    .theme-sticky-product-name h1 {
+        font-size: 28px;
+    }
+
+    .theme-sticky-prices .theme-product-price {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .theme-sticky-specifications {
+        font-size: 18px;
+        text-decoration: underline;
+    }
+
+    .theme-sticky-prices .theme-product-old-price {
+        font-size: 16px;
+        text-decoration: line-through;
+        margin-inline-start: 15px;
+    }
+
+    @media (max-width: 1200px) {
+
+        .theme-sticky-product-name h1,
+        .theme-sticky-prices .theme-product-price {
+            font-size: 18px;
+        }
+    }
+
+    @media (max-width: 992px) {
+
+        .theme-sticky-product-name h1,
+        .theme-sticky-prices .theme-product-price,
+        .theme-sticky-specifications,
+        .theme-sticky-cart [data-theme-cart-button-text='theme-cart-button-text'] {
+            font-size: 14px !important;
+        }
+
+        .theme-sticky-cart-button div {
+            display: inline-flex;
+            padding: 10px;
+        }
+
+        .theme-sticky-cart {
+            text-align: left;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .theme-sticky-cart {
+            flex-direction: column;
+        }
+    }
+</style>
+
+

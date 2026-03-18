@@ -1,0 +1,60 @@
+<script>
+    // Sample JSON configuration for payment options
+    let paymentOptionsByDesignation = {
+        "regularcustomer": ["Razorpay", "Cash on Delivery", "PayPal"],
+        "vipcustomer": ["Credit Card", "Cash on Delivery", "PayPal", "Bank Transfer", "Pay Later"],
+        "WholesaleCustomer": ["Hand in Hand", "Stripe", "PayU", "Invoice"],
+        "InternationalCustomer": ["Credit Card", "PayPal", "Digital Wallet","Razorpay"]
+    };
+
+    async function fetchDesignation() {
+        try {
+            let response = await fetch("/portaluser/userProfile");
+            let data = await response.json();
+            return data.payload.contact_person_details.designation.toLowerCase();
+        } catch (error) {
+            console.error("Error fetching designation:", error);
+            return null;
+        }
+    }
+
+    async function configurePaymentOptions() {
+        let designation = (await fetchDesignation())?.toLowerCase();
+        if (designation && paymentOptionsByDesignation[designation]) {
+            let allowedOptions = paymentOptionsByDesignation[designation];
+            document.querySelectorAll('[data-zs-checkout-pg-option]').forEach(optionElement => {
+                let paymentType = optionElement.getAttribute('data-zs-checkout-pg-option');
+                if (allowedOptions.includes(paymentType)) {
+                    optionElement.style.display = "block";
+                }
+            });
+        }
+    }
+
+    function observeOrderReviewSection() {
+        let orderReviewElement = document.querySelector('[data-zs-checkout-nav-order-review]');
+        if (orderReviewElement) {
+            let observer = new MutationObserver(mutations => {
+                mutations.forEach(mutation => {
+                    if (mutation.type === 'attributes' && orderReviewElement.classList.contains('active')) {
+                        configurePaymentOptions();
+                    }
+                });
+            });
+            observer.observe(orderReviewElement, { attributes: true });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        observeOrderReviewSection();
+    });
+    document.addEventListener("zs-event-add-address-success",observeOrderReviewSection);
+    document.addEventListener("zs-event-address-success",observeOrderReviewSection);
+    document.addEventListener("zs-event-checkout-onload",observeOrderReviewSection);
+
+</script>
+<style>
+    [data-zs-checkout-pg-container-newflow] [data-zs-checkout-pg-option]{
+        display: none;
+    }
+</style>

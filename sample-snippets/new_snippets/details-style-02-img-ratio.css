@@ -1,0 +1,9 @@
+.theme-product-list-style-02 .theme-product-box-content .theme-product-image-area picture img{
+    object-fit: contain;
+}
+
+.theme-product-details-style-02 .theme-product-detail-image-inner img{
+    object-fit: contain!important;
+    aspect-ratio: 16/9!important;
+    border-radius: 0px!important;
+}

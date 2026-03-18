@@ -1,0 +1,40 @@
+<script data-zs-snippet="Show all categories on click">
+  document.addEventListener("DOMContentLoaded", function () {
+    const submenu = document.getElementById("submenu-all-1");
+    if (!submenu) return;
+
+    const parentLi = submenu.closest("li");
+
+    if (parentLi) {
+      parentLi.addEventListener("click", function (e) {
+        if (window.innerWidth > 992) return; 
+
+        const anchor = parentLi.querySelector("a");
+        if (anchor && anchor.contains(e.target)) {
+          e.preventDefault(); 
+        }
+
+        submenu.classList.toggle("open");
+      });
+    }
+  });
+</script>
+<style>
+    @media(min-width:992px) {
+    #submenu-all-1 {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  pointer-events: none;
+}
+
+#submenu-all-1.open {
+  max-height: 500px;
+  pointer-events: auto;
+}
+
+#submenu-all-1:hover {
+  pointer-events: none;
+}
+    }
+    </style>

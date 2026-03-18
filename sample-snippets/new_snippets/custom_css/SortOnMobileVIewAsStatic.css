@@ -1,0 +1,34 @@
+@media (max-width: 992px) {
+    .theme-content-area .theme-product-filter-icon-mobile-container,
+    .theme-content-area .theme-collection-sortby-section {
+        position: relative !important;
+    }
+
+    .theme-content-area .theme-custom-select-option-container {
+        top: 100% !important;
+        margin-top: 25px !important;
+        bottom: unset !important;
+        left: unset !important;
+        min-width: 200px;
+        right: 0 !important;
+    }
+
+    .theme-collection-three .zprow .theme-category-description-no-image {
+        width: 60% !important;
+    }
+    .theme-collection-three .zprow .theme-filter-sortby-container {
+        width: 40% !important;
+    }
+    .theme-collection-three .theme-filter-sortby-container .theme-product-filter-icon-mobile-container {
+        margin-block-end: 0 !important;
+    }
+    .theme-collection-three .theme-collection-sort-inner.theme-custom-sort {
+        gap: 0 !important;
+    }
+}
+
+@media (max-width: 400px) {
+    .theme-collection-three .theme-category-name {
+        font-size: 30px;
+    }
+}

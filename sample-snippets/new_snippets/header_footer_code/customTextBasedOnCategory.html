@@ -1,0 +1,38 @@
+<script data-zs-snippet="snippet to add custom text based on category">
+  const categoryTextMap = {
+    "6318244000000541027": "1K+ bought in past month",
+    "6318244000000541003": "2K+ bought in past month" // "category id" : "respective text"
+  };
+
+  function showcustomtextinproductlist() {
+    document.querySelectorAll(".theme-prod-box").forEach(productBox => {
+      if (productBox.querySelector(".theme-custom-text")) return;
+
+      const categoryId = productBox.getAttribute("data-zs-wrapping-category-id");
+      const customText = categoryTextMap[categoryId];
+      const qtyAddCart = productBox.querySelector(".theme-product-list-quantity-addcart");
+
+      if (!categoryId || !customText || !qtyAddCart) return;
+
+      const textEl = document.createElement("div");
+      textEl.className = "theme-custom-text";
+      textEl.textContent = customText;
+
+      qtyAddCart.insertAdjacentElement("beforebegin", textEl);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", showcustomtextinproductlist);
+  document.addEventListener("pricelist:afterLoad", showcustomtextinproductlist, false);
+  document.addEventListener("zp-event-recommended-products-loaded", showcustomtextinproductlist, false);
+  document.addEventListener("zs-event-get-products-list-success", showcustomtextinproductlist, false);
+  document.addEventListener("zp-event-search-success", showcustomtextinproductlist, false);
+</script>
+
+<style>
+  .theme-custom-text {
+    font-size: 14px;
+    font-weight: 600;
+  }
+</style>
+

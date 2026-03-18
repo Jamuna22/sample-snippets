@@ -1,0 +1,34 @@
+<style>
+    .theme-payment-button {
+        display : none;
+    }
+</style>
+
+<script type = "application/javascript" >
+
+/* Snippet to change the Continue Shopping button text in Payment status page */
+
+var continue_shopping_text = "Please book Install now";
+
+function changeContinueShoppingText(continue_shopping_button_inner_text){
+    var payment_button = document.querySelector(".theme-payment-button");
+    if (payment_button) {
+        payment_button.style.display = "block";
+        var anchor_element = payment_button.getElementsByTagName("a");
+        if (anchor_element[0]) {
+            if(continue_shopping_button_inner_text && continue_shopping_button_inner_text != ""){
+                anchor_element[0].innerText = continue_shopping_button_inner_text;
+            }
+        }
+    }
+}
+
+function pageOnLoad() {
+    if (window.zs_view == "payment-status") {
+        changeContinueShoppingText(continue_shopping_text);
+    }
+}
+
+window.addEventListener("load", pageOnLoad);
+
+</script>

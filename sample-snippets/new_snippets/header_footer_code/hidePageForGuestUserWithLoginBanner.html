@@ -1,0 +1,121 @@
+<style>
+    #guest-lock-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+    }
+
+    .guest-lock-card {
+        background: #fff;
+        padding: 28px 24px;
+        border-radius: 12px;
+        border: 1px solid #ffd6d6;
+        max-width: 460px;
+        width: min(92vw, 460px);
+        text-align: center;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .guest-lock-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        background: #fff1f1;
+        color: #c62828;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .guest-lock-title {
+        margin: 0 0 10px 0;
+        color: #a11414;
+    }
+
+    .guest-lock-text {
+        margin: 0 0 16px 0;
+    }
+
+    #guest-lock-redirect-btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 6px;
+        background: #111;
+        color: #fff;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+
+<script data-zs-snippet="Login only access banner">
+    const guestBannerConfig = {
+        restrictedUrls: [
+            "https://samplestore1.zohoecommerce.com/categories/sample-category-here/6318244000000541027"        ],
+        header: "Login Required",
+        text: "Please login to view this page.",
+        buttonText: "Go To Login",
+        redirectUrl: "https://samplestore1.zohoecommerce.com/signin"
+    };
+    var current_user = "null";
+    var user_data_fetched = false;
+
+    function showGuestBanner() {
+        if (document.getElementById("guest-lock-overlay")) {
+            return;
+        }
+        document.body.innerHTML = "";
+        const lockOverlay = document.createElement("div");
+        lockOverlay.id = "guest-lock-overlay";
+        lockOverlay.innerHTML = `
+            <div class="guest-lock-card">
+                <div class="guest-lock-icon">!</div>
+                <h2 class="guest-lock-title">${guestBannerConfig.header}</h2>
+                <p class="guest-lock-text">${guestBannerConfig.text}</p>
+                <a id="guest-lock-redirect-btn" href="${guestBannerConfig.redirectUrl}">
+                    ${guestBannerConfig.buttonText}
+                </a>
+            </div>
+        `;
+
+        document.body.appendChild(lockOverlay);
+    }
+
+    function checkUserStatus() {
+
+        if (window.is_portal_site && !user_data_fetched) {
+            $X.get({
+                url: "/portaluser/getCurrentPortalUser",
+                handler: function () {
+                    user_data_fetched = true;
+                    try {
+                        var responseData = JSON.parse(this.responseText) || {};
+                        var userInfo = (responseData.current_user || {}).user;
+                        if (userInfo && userInfo !== "null") {
+                            current_user = userInfo;
+                        } else {
+                            showGuestBanner();
+                        }
+                    } catch (error) {
+                        showGuestBanner();
+                    }
+                }
+            });
+        } else if (current_user === "null") {
+            showGuestBanner();
+        }
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+        if ((guestBannerConfig.restrictedUrls || []).includes(window.location.href)) {
+            checkUserStatus();
+        }
+    });
+</script>
+

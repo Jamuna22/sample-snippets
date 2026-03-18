@@ -1,0 +1,6 @@
+.theme-checkout-breadcrum li a{
+    color: #545454;
+}
+.theme-checkout-breadcrum li.active a{
+    color: #F4F44E;
+}

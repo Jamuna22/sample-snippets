@@ -1,0 +1,60 @@
+<script>
+  let includeURLS = new Set();
+  const categoryIds = ["5422799000000660028", "5422799000000660030"]; // Add multiple category IDs here
+
+  function fetchCategoryProducts(categoryId) {
+    return new Promise(function (resolve) {
+      $X.get({
+        url: "/storefront/api/v1/categories/" + categoryId,
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+          if (this.status === 200) {
+            const response = this.response;
+            const parsedResponse = JSON.parse(response);
+            const products = parsedResponse.payload && parsedResponse.payload.category.products;
+            if (products && products.length) {
+              for (let i = 0; i < products.length; i++) {
+                includeURLS.add(products[i].product_id);
+              }
+            }
+          }
+          resolve();
+        },
+      });
+    });
+  }
+
+  function fetchAllCollections(categoryIds) {
+    const promises = [];
+    for (let i = 0; i < categoryIds.length; i++) {
+      promises.push(fetchCategoryProducts(categoryIds[i]));
+    }
+    return Promise.all(promises);
+  }
+
+  function togglePaymentOptions(flag) {
+    const hplPayment = document.querySelector('[data-zs-checkout-pg-option="HINTASTICA PRIVATE LIMITED"]');
+    const hhilPayment = document.querySelector('[data-zs-checkout-pg-option="HINDWARE HOME INNOVATION LIMITED"]');
+    if (hplPayment && hhilPayment) {
+      hplPayment.style.display = flag ? "block" : "none";
+      hhilPayment.style.display = flag ? "none" : "block";
+    }
+  }
+
+  function categoryBasedPayment() {
+    if (zs_view === "checkout") {
+      fetchAllCollections(categoryIds).then(function () {
+        const lineItems = zs_checkout.line_items || [];
+        let flag = false;
+        for (let i = 0; i < lineItems.length; i++) {
+          if (includeURLS.has(lineItems[i].product_id)) {
+            flag = true;
+            break;
+          }
+        }
+        togglePaymentOptions(flag);
+      });
+    }
+  }
+  document.addEventListener("DOMContentLoaded", categoryBasedPayment);
+</script>

@@ -1,0 +1,46 @@
+<script>
+    function showLightBoxForImageTwo(event, prodId) {
+        var detailImg = event.target;
+        var gridContainer = document.querySelector('[data-lightbox-container="prod_images_grid_' + prodId + '"]');
+        if (gridContainer && typeof lightbox !== 'undefined' && lightbox.getInstance) {
+            var lbInst = lightbox.getInstance(gridContainer);
+            if (lbInst && lbInst.openLightbox) {
+                var index = parseInt(detailImg.getAttribute('data-lightbox-index'));
+                if (!isNaN(index)) {
+                    lbInst.openLightbox(index);
+                }
+            }
+        }
+    }
+
+    function initProductImageTwoLightbox() {
+        if (window.zs_view !== 'product') {
+            return;
+        }
+        var lightboxContainer = document.querySelector('[data-lightbox-container]');
+        if (!lightboxContainer) {
+            return;
+        }
+
+        var detailedImages = lightboxContainer.querySelectorAll('[data-lightbox-detailImage]');
+        var productId = window.zs_product.product_id;
+
+        // Only handle if there are multiple detail images
+        if (detailedImages.length > 1) {
+            detailedImages.forEach(function (detailImg) {
+                // Ensure data-lightbox-index is set (it should already be set in template)
+                if (!detailImg.getAttribute('data-lightbox-index')) {
+                    var index = Array.prototype.indexOf.call(detailedImages, detailImg);
+                    detailImg.setAttribute('data-lightbox-index', index);
+                }
+
+                // Add click handler
+                detailImg.addEventListener('click', function (event) {
+                    showLightBoxForImageTwo(event, productId);
+                });
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initProductImageTwoLightbox);
+</script>

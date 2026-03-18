@@ -1,0 +1,53 @@
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    const socialIconParent = document.querySelector('[data-zs-responsive-menu-area] [data-socialicon-inner-parent]');
+    if (socialIconParent) {
+      document.body.appendChild(socialIconParent);
+      socialIconParent.classList.add('zs-floating-social-icons');
+    }
+  }, 2000); 
+});
+</script>
+<style>
+@media(max-width:767px){
+zs-floating-social-icons {
+  position: fixed;
+  top: 200px;
+  right: 0;
+  z-index: 1000; 
+}
+
+.theme-socialicon-list{
+   list-style: none ;
+}
+
+.theme-socialicon-list a{
+        display: flex;
+        align-items: center;
+        position: relative;
+        color: #1B1E5C;
+        font-family: 'Roboto', sans-serif;
+        font-size: 14px;
+        font-weight: normal;
+        text-transform: none;
+        line-height: normal;
+        letter-spacing: normal;
+        padding-block-start: 10px;
+        padding-block-end: 10px;
+        padding-inline-start: 15px;
+        padding-inline-end: 10px;
+        word-wrap: break-word;
+        word-break: break-word;
+        background: #000;
+        transition: 0.15s linear;
+        -webkit-text-size-adjust: 100%;
+}
+
+.theme-socialicon-list svg{
+    width: 15px;
+    height: 15px;
+    fill: #fff;
+}
+}
+ </style>

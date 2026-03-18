@@ -1,0 +1,79 @@
+<script data-zs-snippet="snippet to change the default image in cart">
+document.addEventListener('DOMContentLoaded', function () {
+
+  function changeCartImage(variantId, newImageUrl) {
+    if (!variantId || !newImageUrl) return;
+    document.querySelectorAll(`[data-zs-product-id="${variantId}"]`).forEach(productEl => {
+        const img = productEl.querySelector('img');
+        if (!img) return;
+        const loader = productEl.querySelector('[data-theme-product-image-skeleton-loader]');
+        if (loader) loader.style.display = 'none';
+        img.onload = img.onerror = null;
+        img.style.display = 'block';
+        img.src = newImageUrl;
+      });
+  }
+
+  if (window.zs_view === 'cart') {
+    document.querySelectorAll('[data-zs-product-id]').forEach(container => {
+        const img = container.querySelector('img');
+        if (img) createOrToggleLoader(img, true);
+      });
+    setTimeout(() => {
+      (window.zs_cart_items || []).forEach(item => {
+        getImagesForVariant(item.product_id, item.varaint_id).then(images => {
+            if (images?.[0]?.url) changeCartImage(item.varaint_id, images[0].url);
+          });
+      });
+    }, 1000);
+  }
+
+  function createOrToggleLoader(img, showLoader = true) {
+    if (!img || !img.parentNode) return null;
+    let loader = img.parentNode.querySelector('[data-theme-product-image-skeleton-loader]');
+    if (!loader) {
+      loader = document.createElement('div');
+      loader.className = 'theme-product-image-loader-dots';
+      loader.setAttribute('data-theme-product-image-skeleton-loader', '');
+      loader.style.position = 'relative';
+      loader.appendChild(document.createElement('span'));
+      img.parentNode.appendChild(loader);
+    }
+    loader.style.display = showLoader ? 'block' : 'none';
+    img.style.display = showLoader ? 'none' : 'block';
+    return loader;
+  }
+
+  function getImagesForVariant(productID, variantId) {
+    return new Promise(resolve => {
+      if (!productID || !variantId) return resolve([]);
+      $X.get({
+        url: `/storefront/api/v1/products/${productID}`,
+        handler() {
+          try {
+            const variants = JSON.parse(this.responseText)?.payload?.product?.variants || [];
+            const images = variants.filter(v => v.variant_id === variantId).flatMap(v => v.images || []);
+            resolve(images);
+          } catch {
+            resolve([]);
+          }
+        }
+      });
+    });
+  }
+  
+  document.querySelectorAll('[data-zs-add-to-cart]').forEach(btn => {
+    btn.addEventListener("click", function () {
+      const img = document.querySelector('[data-cart-add-success-prod-img]');
+      if (!img) return;
+      const loader = createOrToggleLoader(img, true);
+      const variantId = this.getAttribute("data-zs-product-variant-id");
+      const productId = this.closest('[data-zs-product-id]')?.getAttribute('data-zs-product-id');
+      getImagesForVariant(productId, variantId).then(images => {
+          if (images?.[0]?.url) img.setAttribute('src', images[0].url);
+          if (loader) createOrToggleLoader(img, false);
+        });
+    });
+  });
+});
+</script>

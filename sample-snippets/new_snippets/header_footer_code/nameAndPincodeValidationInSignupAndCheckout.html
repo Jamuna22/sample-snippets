@@ -1,0 +1,62 @@
+<script data-zs-snippet>
+document.addEventListener("DOMContentLoaded", function () {
+    function enforceRestrictions() {
+        let countrySelectors = [
+            'select[name="country"]', 'input[name="country"]',
+            'select[name="r_address/2.country"]', 'input[name="r_address/2.country"]'
+        ];
+        let postalCodeSelectors = [
+            'input[name="postal_code"]', 'input[name="r_address/2.postal_code"]'
+        ];
+        let nameSelectors = [
+            'input[name="first_name"]', 'input[name="last_name"]',  // Checkout
+            'input[name="firstname"]', 'input[name="lastname"]',    // Signup
+            'input[name="r_address/2.first_name"]', 'input[name="r_address/2.last_name"]'
+        ];
+
+        function restrictNameInput(event) {
+            event.target.value = event.target.value.replace(/[^a-zA-Z\s]/g, ""); // Allow only letters and spaces
+        }
+
+        //6-digit numbers for postal code if country is India
+        function enforceIndianPincode() {
+            let countryInput = document.querySelector(countrySelectors.join(","));
+            if (!countryInput) return;
+
+            let countryValue = countryInput.value.trim().toUpperCase();
+
+            postalCodeSelectors.forEach(selector => {
+                let postalCodeInput = document.querySelector(selector);
+                if (!postalCodeInput) return;
+
+                if (countryValue === "IN" || countryValue === "INDIA") {
+                    postalCodeInput.addEventListener("input", restrictToSixDigitPincode);
+                } else {
+                    postalCodeInput.removeEventListener("input", restrictToSixDigitPincode);
+                }
+            });
+        }
+
+        function restrictToSixDigitPincode(event) {
+            event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
+        }
+
+        nameSelectors.forEach(selector => {
+            let input = document.querySelector(selector);
+            if (input) input.addEventListener("input", restrictNameInput);
+        });
+
+        enforceIndianPincode();
+        countrySelectors.forEach(selector => {
+            let countryField = document.querySelector(selector);
+            if (countryField) {
+                countryField.addEventListener("change", enforceIndianPincode);
+            }
+        });
+    }
+
+    document.addEventListener("zs-event-checkout-onload", enforceRestrictions);
+    enforceRestrictions();
+});
+
+</script>

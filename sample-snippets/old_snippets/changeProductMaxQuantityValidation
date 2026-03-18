@@ -1,0 +1,113 @@
+<style>
+    .theme-product-quantity-spinner.increase-hide:after, .theme-product-quantity-spinner.increase-hide .theme-quantity-increase {
+        display: none !important;
+    } 
+</style>
+
+<script type = "application/javascript" >
+
+/* Snippet to change the quantity validation of the products in product list, product details and quick look page */
+
+var maximum_quantity_per_product = 2;
+var ascii_code_for_zero = 48;
+
+function changeProductQuantityValidation() {
+    var quantity_fields = document.querySelectorAll("[data-zs-quantity]");
+    for (var i = 0; i < quantity_fields.length; i++) {
+        quantity_fields[i].setAttribute("onkeypress", "return productQuantityCheck(event);");
+    }
+    var increase_quantity = document.querySelectorAll("[onclick='increaseCount(this)']");
+    for (var i = 0; i < increase_quantity.length; i++) {
+        increase_quantity[i].setAttribute("onclick", "increaseCountCheck(this)");
+    }
+    var decrease_quantity = document.querySelectorAll("[onclick='decreaseCount(this)']");
+    for (var i = 0; i < decrease_quantity.length; i++) {
+        decrease_quantity[i].setAttribute("onclick", "decreaseCountCheck(this)");
+    }
+    if (window.zs_view == "product") {
+        setTimeout(changeProductQuantityValidation, 2000);
+    }
+}
+
+function productQuantityCheck(event) {
+    var key = event.which || event.keyCode;
+    var result;
+    if ((key > 47 && key <= (ascii_code_for_zero + maximum_quantity_per_product)) && event.currentTarget.value == "") {
+        if (key == ascii_code_for_zero + maximum_quantity_per_product) {
+            hideUnhideIncreaseButton(event.currentTarget, true);
+        } else {
+            hideUnhideIncreaseButton(event.currentTarget, false);
+        }
+        result = true;
+    } else {
+        result = false;
+    }
+    return result;
+}
+
+function hideUnhideIncreaseButton(target, isHide) {
+    var targetContainer = getTargetContainer(target);
+    if (targetContainer) {
+        var increase_quantity_container = targetContainer.querySelector("[onclick='increaseCountCheck(this)']");
+        if (increase_quantity_container) {
+            var parent_element = increase_quantity_container.parentElement;
+            if (parent_element && parent_element.querySelector("[onclick='decreaseCountCheck(this)']")) {
+                if (isHide) {
+                    parent_element.classList.add("increase-hide");
+                } else {
+                    parent_element.classList.remove("increase-hide");
+                }
+                return false;
+            }
+            if (isHide) {
+                parent_element.style.display = "none";
+            } else {
+                parent_element.style.display = "";
+            }
+        }
+    }
+}
+
+function increaseCountCheck(e) {
+    var targetContainer = getTargetContainer(e);
+    var quantity_input = (targetContainer && targetContainer != "") ? targetContainer.querySelector("[data-zs-quantity]") : "";
+    var quantity = quantity_input.value;
+    if (!isNaN(quantity) && quantity < maximum_quantity_per_product) {
+        quantity_input.value++;
+    }
+    if (quantity_input.value == maximum_quantity_per_product) {
+        hideUnhideIncreaseButton(e, true);
+    } else {
+        hideUnhideIncreaseButton(e, false);
+    }
+    return false;
+}
+
+function decreaseCountCheck(e) {
+    var targetContainer = getTargetContainer(e);
+    var quantity_input = (targetContainer && targetContainer != "") ? targetContainer.querySelector("[data-zs-quantity]") : "";
+    var quantity = quantity_input.value;
+    if (!isNaN(quantity) && quantity > 1) {
+        quantity_input.value--;
+    }
+    if (quantity_input.value < maximum_quantity_per_product && targetContainer) {
+        hideUnhideIncreaseButton(e, false);
+    }
+    return false;
+}
+
+function lazyloadproductlistsuccess() {
+    setTimeout(pageOnLoad, 400);
+}
+
+function pageOnLoad() {
+    changeProductQuantityValidation();
+}
+
+window.addEventListener("load", pageOnLoad);
+document.addEventListener("quickview:opened", pageOnLoad, true);
+document.addEventListener("quickview:closed", pageOnLoad, false);
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", pageOnLoad, false);
+
+</script>

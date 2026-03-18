@@ -1,0 +1,14 @@
+@media(max-width: 768px){
+
+[data-megamenu-content]{
+    background: #fff;
+}
+.zpmm .zpmm-inner .zpmm-element.zpmm-title a {
+color:#013A51;
+font-weight: 600;
+}
+.zpmm .zpmm-inner .zpmm-element.zpmm-text a {
+color: #000;
+}
+}
+

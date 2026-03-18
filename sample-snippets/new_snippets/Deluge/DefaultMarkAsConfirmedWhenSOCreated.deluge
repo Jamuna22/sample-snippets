@@ -1,0 +1,10 @@
+salesorderID = salesorder.get("salesorder_id");
+organizationID = organization.get("organization_id");
+apiEndPointUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesorderID + "/status/confirmed?organization_id=" + organizationID;
+response = invokeurl
+[
+	url :apiEndPointUrl
+	type :POST
+	connection:"zc"
+];
+

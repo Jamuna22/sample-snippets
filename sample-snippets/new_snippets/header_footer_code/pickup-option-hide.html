@@ -1,0 +1,63 @@
+<script data-zs-snippet="Pickup Tab Visibility Controller">
+document.addEventListener('zs-event-checkout-onload', () => {
+  const ALLOWED_EMAILS = ['user1@gmail.com', 'user2@company.com'];
+  const ALLOWED_DOMAINS = ['@company.com', '@partner.org'];
+
+  function isShippingStepActive(){
+    let shippingStep = document.querySelector('a[data-zs-checkout-nav-shipping-methods]');
+    return shippingStep?.classList.contains("active");
+  }
+
+  function isPickupAllowed(email) {
+    return ALLOWED_EMAILS.includes(email) || ALLOWED_DOMAINS.some(domain => email.endsWith(domain));
+  }
+
+  function unselectPickupIfSelected() {
+    let selectedPickup = document.querySelector('#pickup-locations-list input[type="radio"]:checked');
+    if (selectedPickup) selectedPickup.checked = false;
+    let shippingMethods = document.querySelector('#shipping-methods');
+    let pickupMethods = document.querySelector('#pickup-options');
+    if (shippingMethods) shippingMethods.style.display = '';
+    if (pickupMethods) pickupMethods.style.display = 'none';
+  }
+
+  function updatePickupTabVisibility() {
+    let email = window.zs_checkout?.customer?.email;
+    if (!email) return;
+    let allowed = isPickupAllowed(email);
+    if (allowed) return;
+    if (!allowed && window.zs_checkout?.pickup_location_id) {
+      window.zs_checkout.pickup_location_id = '';
+      let changeBtn = document.getElementById('change_pickup_btn');
+      if (changeBtn) changeBtn.click();
+      return;
+    }
+
+    if (!isShippingStepActive()) return;
+
+    let pickupTab = document.getElementById('pickup-tab');
+    let shippingTab = document.getElementById('shipping-tab');
+    let container = document.getElementById('shipping-method-pickup-tab-container');
+    if (!pickupTab || !container) return;
+
+    if (!allowed) {
+      unselectPickupIfSelected();
+      pickupTab.style.display = 'none';
+      shippingTab.style.display = '';
+    }
+    container.classList.toggle('pickup-options-only', !allowed);
+  }
+
+  function observeDispatchStep() {
+    let dispatchStep = document.querySelector('a[data-zs-checkout-nav-shipping-methods]');
+    if (!dispatchStep) return;
+    new MutationObserver(updatePickupTabVisibility).observe(dispatchStep, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+    updatePickupTabVisibility();
+  }
+
+  observeDispatchStep();
+});
+</script>

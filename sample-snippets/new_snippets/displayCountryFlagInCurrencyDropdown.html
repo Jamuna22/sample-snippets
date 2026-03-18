@@ -1,0 +1,36 @@
+<script data-zs-snippet="snippet to display the country flag with the currency code">
+const currencyFlags = {
+    JPY: '🇯🇵', // Japan
+    INR: '🇮🇳', // India
+    USD: '🇺🇸', // United States
+    EUR: '🇪🇺'  // European Union
+  };
+ 
+function updateCurrencyFlags() {
+  const currencyItems = document.querySelectorAll('[data-theme-currency-list-ul] [data-theme-currency-list]');
+  currencyItems.forEach(item => {
+    const code = item.getAttribute('data-zs-currency-code');
+    const flag = currencyFlags[code];
+    if (flag) {
+      item.innerHTML = `<span style="margin-right: 6px;">${flag}</span> ${code}`;
+      item.style.alignItems = 'center';
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+setTimeout(() => {
+    updateCurrencyFlags();
+}, 2000);
+});
+</script>
+<style>
+@media (min-width: 991px) {
+  [data-theme-currency-list-ul],
+  [data-theme-currency-list-ul] li {
+  width: 100% !important;
+}
+  [data-theme-currency-placeholder-non-res] {
+    width: 100px !important; 
+  }
+}
+</style>

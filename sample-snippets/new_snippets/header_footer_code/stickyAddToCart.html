@@ -1,0 +1,47 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let add_to_cart = document.querySelector("[data-zs-add-to-cart]");
+        let newDiv = document.createElement("div");
+        newDiv.style.display = 'none';
+        let redirecthref = document.createElement("a");
+        if (add_to_cart) {
+            let stickyCart = add_to_cart.cloneNode(true);
+            stickyCart.classList.remove("zpbutton-full-width");
+            stickyCart.classList.add("zs-sticky-cart-btn");
+            stickyCart.style.display = "inline";
+            newDiv.classList.add("theme-sticky-cart");
+            newDiv.appendChild(redirecthref);
+            redirecthref.appendChild(stickyCart);
+            document.body.appendChild(newDiv);
+        }
+
+        let quantityLabel = document.querySelector("[data-zs-quantity-label]");
+        if (quantityLabel) {
+            quantityLabel.setAttribute("id", "zs-for-sticky-cart");
+        }
+        redirecthref.addEventListener("click", function () {
+            quantityLabel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        window.addEventListener('scroll', function () {
+            var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            if (scrollTop > 500) {
+                newDiv.style.display = 'block';
+            } else {
+                newDiv.style.display = 'none';
+            }
+        });
+    })
+</script>
+<style>
+    .theme-sticky-cart {
+        position: sticky;
+        top: 0;
+        bottom: 0;
+        width: 100%;
+        background-color: #fff;
+        z-index: 100;
+        text-align: right;
+        padding: 20px;
+        border: .2px solid #80808063;
+    }
+</style>

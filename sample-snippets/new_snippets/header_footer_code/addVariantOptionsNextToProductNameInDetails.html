@@ -1,0 +1,28 @@
+<script data-zs-snippet="Append Variant Options To Product Name">
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.zs_view !== "product") return;
+
+  const TITLE_SELECTOR = '[data-zs-product-primary-details] [data-zs-product-name]';
+  const SEPARATOR = " - ";
+
+  function updateProductTitle() {
+    const titleEl = document.querySelector(TITLE_SELECTOR);
+    if (!titleEl || !window.zs_variant?.options) return;
+
+    const baseTitle = titleEl.dataset.baseTitle || titleEl.textContent.trim();
+    titleEl.dataset.baseTitle = baseTitle; 
+
+    const values = window.zs_variant.options
+      .map(opt => opt.value?.trim())
+      .filter(Boolean);
+
+    titleEl.textContent = values.length ? baseTitle + SEPARATOR + values.join(SEPARATOR) : baseTitle;
+  }
+
+  updateProductTitle();
+  document.addEventListener("zp-event-attribute-selected", () => {
+    setTimeout(updateProductTitle, 200);
+  });
+});
+</script>
+

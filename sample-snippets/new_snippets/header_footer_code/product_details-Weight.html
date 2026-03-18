@@ -1,0 +1,64 @@
+<script>
+  /* Snippet to display weight under product description */
+  let variantWeights = {};
+
+  function showProductWeight(product) {
+    const sibling_container = document.querySelector(".theme-product-short-description");
+    const weight_container = document.createElement("div");
+    weight_container.classList.add('variant-weight-container');
+    sibling_container.insertAdjacentElement("afterend", weight_container);
+
+    variantWeights = {}
+    const variants = product.variants;
+
+    for(let i=0; i<variants.length; i++) {
+      if (variants[i].package_details.weight) {
+        variantWeights[variants[i].variant_id] = { weight: variants[i].package_details.weight, weight_unit: variants[i].package_details.weight_unit};
+      }
+    }
+
+    const variant_id = zs_variant.variant_id;
+    if (variantWeights[variant_id]) {
+      weight_container.innerHTML = `<p class="product-weight-details"><b class="weight-title">Weight:</b> <span>${variantWeights[variant_id].weight} ${variantWeights[variant_id].weight_unit}</span></p>`;
+    }
+  }
+
+  function changeWeight() {
+    const variant_id = zs_variant.variant_id;
+    const weight_text = document.querySelector('.variant-weight-container p span');
+    if (variantWeights[variant_id]) {
+      weight_text.innerText = `${variantWeights[variant_id].weight} ${variantWeights[variant_id].weight_unit}`;
+    }
+  }
+
+  async function getProductWeightDetails(product_id) {
+    try {
+        const response = await fetch(`${window.origin}/zos-api/products/${product_id}`);
+        if (!response.ok) {
+            throw new Error("Network response was not ok");
+        }
+        const data = await response.json();
+        if (data.code === 0) {
+            showProductWeight(data.product);
+        }
+    } catch (error) {
+        console.error("There was a problem with the fetch operation:", error);
+    }
+  }
+
+  window.addEventListener("load", () => {
+    window.zs_view == "product" && setTimeout(getProductWeightDetails(window.zs_product.product_id), 100);
+  });
+
+  document.addEventListener("zp-event-attribute-selected", () => setTimeout(changeWeight, 100));
+</script>
+<style>
+  .product-weight-details .weight-title {
+      color: blue;   
+  }
+
+  .product-weight-details {
+      font-size: 18px;
+      margin: 20px 0 5px;
+  }
+</style>

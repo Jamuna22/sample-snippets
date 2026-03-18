@@ -1,0 +1,213 @@
+<script data-zs-snippet="whatsapp-on-cart">
+    document.addEventListener("DOMContentLoaded", function () {
+        let whatsappConfig = {
+            buttonLabel: "Chat on WhatsApp",
+            phoneNumber: "+9025122439",
+            applyToAllProducts: true, // true to apply on all products
+            targetCollectionId: "6174653000000199057", // used only if applyToAllProducts is false
+            hideAddToCartButtons: false // if true, hide Add to Cart buttons on product pages
+        };
+
+        let productsInCollection = [];
+
+        function fetchCollectionProducts(collectionId) {
+            let currentPage = 1;
+
+            function fetchPage(pageNumber) {
+                $X.get({
+                    url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${pageNumber}`,
+                    handler: function () {
+                        try {
+                            let response = JSON.parse(this.responseText);
+                            let { collection, pagination } = response?.payload || {};
+
+                            if (!collection?.products) return;
+
+                            productsInCollection.push(...collection.products);
+
+                            if (pagination?.has_more_page) {
+                                fetchPage(pagination.current_page + 1);
+                            } else {
+                                updateProductListings(productsInCollection);
+                                if (window.zs_view === "cart" && !whatsappConfig.hideAddToCartButtons) {
+                                    updateCartPageForCollection(productsInCollection);
+                                }
+                            }
+                        } catch (error) {
+                            console.error("Error fetching collection products:", error);
+                        }
+                    }
+                });
+            }
+
+            fetchPage(currentPage);
+        }
+
+        function createWhatsappButton(productName, productLink) {
+            let button = document.createElement("div");
+            button.className = "whatsapp-button";
+            button.textContent = whatsappConfig.buttonLabel;
+            button.addEventListener("click", function () {
+                let whatsappUrl = `https://wa.me/${whatsappConfig.phoneNumber}?text=I am interested in the product: ${encodeURIComponent(productName)} (${encodeURIComponent(productLink)})`;
+                window.open(whatsappUrl, "_blank");
+            });
+            return button;
+        }
+
+        function updateProductListings(products) {
+            products.forEach(product => {
+                let productId = product.product_id;
+                let productName = product.name;
+                let productUrl = window.location.origin + "/products/" + product.seo_url;
+
+                let productContainer = document.querySelector(`[data-zs-product-id="${productId}"]`);
+                if (!productContainer) return;
+
+                let addToCartButton = productContainer.querySelector("[data-zs-add-to-cart]");
+                if (addToCartButton && !productContainer.querySelector(".whatsapp-button")) {
+                    let whatsappButton = createWhatsappButton(productName, productUrl);
+                    addToCartButton.insertAdjacentElement("afterend", whatsappButton);
+
+                    if (whatsappConfig.hideAddToCartButtons) {
+                        addToCartButton.style.display = "none";
+                    }
+                }
+            });
+        }
+
+        function updateAllProductsOnPage() {
+            if (window.zs_view === "product") {
+                let productName = window.zs_product.name;
+                let productLink = window.location.origin + window.zs_product.url;
+
+                let productContainer = document.querySelector("[data-zs-product-id]");
+                if (productContainer) {
+                    let addToCartButton = productContainer.querySelector("[data-zs-add-to-cart]");
+                    if (addToCartButton && !productContainer.querySelector(".whatsapp-button")) {
+                        let whatsappButton = createWhatsappButton(productName, productLink);
+                        addToCartButton.insertAdjacentElement("afterend", whatsappButton);
+
+                        if (whatsappConfig.hideAddToCartButtons) {
+                            addToCartButton.style.display = "none";
+                        }
+                    }
+                }
+            } else {
+                document.querySelectorAll("[data-zs-product-id]").forEach(productContainer => {
+                    let productId = productContainer.getAttribute("data-zs-product-id");
+                    let nameElement = productContainer.querySelector(".theme-product-name, .theme-prod-name");
+                    let linkElement = productContainer.querySelector(".theme-product-name a, .theme-prod-name a");
+                    let productName = nameElement ? nameElement.textContent.trim() : "";
+                    let productLink = linkElement ? linkElement.href : "";
+
+                    let addToCartButton = productContainer.querySelector("[data-zs-add-to-cart]");
+                    if (addToCartButton && !productContainer.querySelector(".whatsapp-button")) {
+                        let whatsappButton = createWhatsappButton(productName, productLink);
+                        addToCartButton.insertAdjacentElement("afterend", whatsappButton);
+
+                        if (whatsappConfig.hideAddToCartButtons) {
+                            addToCartButton.style.display = "none";
+                        }
+                    }
+                });
+            }
+
+            if (window.zs_view === "cart" && !whatsappConfig.hideAddToCartButtons) {
+                updateCartPageForAllProducts();
+            }
+        }
+
+        function updateCartPageForAllProducts() {
+            let checkoutButton = document.querySelector("[data-zs-checkout]");
+            if (!checkoutButton || checkoutButton.parentElement.querySelector(".whatsapp-button")) return;
+
+            if (!window.zs_cart_items) return;
+            let productDetails = [];
+            let productNames = [];
+            let productLinks = [];
+
+            window.zs_cart_items.forEach(cartItem => {
+                let variantId = cartItem.varaint_id;
+                let productId = cartItem.product_id;
+
+                let productContainer = document.querySelector(`[data-zs-product-id="${variantId}"]`);
+                if (productContainer) {
+                    let productName = cartItem.name;
+                    let linkElement = productContainer.querySelector("a");
+                    let productLink = linkElement ? linkElement.href : "";
+
+                    if (productName && productLink) {
+                        if (productName && productLink) {
+                            productDetails.push(`${productName} - ${productLink}`);
+                        }
+                    }
+                }
+            });
+
+            if (productDetails.length > 0) {
+                let message = `Interested in the following products:\n${productDetails.join("\n")}`;
+                let whatsappButton = createWhatsappButton(message, "");
+
+                checkoutButton.insertAdjacentElement("afterend", whatsappButton);
+            }
+        }
+        
+        function updateCartPageForCollection(products) {
+            if (!window.zs_cart_items) return;
+
+            let collectionProductIds = new Set(products.map(p => p.product_id));
+            let matchingCartItems = window.zs_cart_items.filter(item => collectionProductIds.has(item.product_id));
+
+            matchingCartItems.forEach(cartItem => {
+                let variantId = cartItem.variant_id;
+                let productId = cartItem.product_id;
+
+                let productContainer = document.querySelector(`[data-zs-product-id="${variantId}"]`);
+                if (productContainer) {
+                    let productName = cartItem.name;
+                    let linkElement = productContainer.querySelector("a");
+                    let productLink = linkElement ? linkElement.href : "";
+
+                    if (productName && productLink) {
+                        let message = `Interested in the following product:\n${productName} - ${productLink}`;
+                        let whatsappButton = createWhatsappButton(message, "");
+
+                        productContainer.insertAdjacentElement("afterend", whatsappButton);
+                    }
+                }
+            });
+        }
+
+        function initializeWhatsappIntegration() {
+            if (whatsappConfig.applyToAllProducts) {
+                updateAllProductsOnPage();
+            } else {
+                fetchCollectionProducts(whatsappConfig.targetCollectionId);
+            }
+        }
+
+        document.addEventListener("quickview:opened", initializeWhatsappIntegration);
+        document.addEventListener("zp-event-search-success", () => setTimeout(initializeWhatsappIntegration, 1000));
+        document.addEventListener("zp-event-recommended-products-loaded", () => setTimeout(initializeWhatsappIntegration, 100));
+        document.addEventListener("zs-event-get-products-list-success", () => setTimeout(initializeWhatsappIntegration, 300));
+        document.addEventListener("zs-event-get-products-list-complete", () => setTimeout(initializeWhatsappIntegration, 1000));
+        setTimeout(initializeWhatsappIntegration, 1000); 
+    });
+</script>
+<style>
+.whatsapp-button {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 16px;
+    font-size: 15px;
+    color: #fff;
+    background-color: #25D366;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.whatsapp-button:hover {
+    background-color: #1DA851;
+}
+</style>

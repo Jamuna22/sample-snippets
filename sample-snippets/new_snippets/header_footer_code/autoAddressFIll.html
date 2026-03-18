@@ -1,0 +1,82 @@
+<script id='autoFormFill'>    
+    //Default address to be loaded
+    let defaultAddress = {
+    first_name:'Tom',
+    last_name: 'Cruise',
+    checked: true,
+    address: 'No 7, WestMinister street',
+    city:'New York',
+    email:"onachandauser@zohotest.com",
+    pinCode:628008,
+    telephone: 9999999999,
+    // To select option based on value attr
+    country: 'US',
+    //To select option based on value attr
+    state: 'NY' 
+    }
+    
+    document.addEventListener('DOMContentLoaded', fillFormAndSubmit);
+    
+    document.addEventListener('zs-event-guest-login-success',fillFormAndSubmit);
+    
+    // Logic to fill address details with default address and proceed to dispatch Automatically
+    function fillFormAndSubmit(){
+        if(zs_view === 'checkout'){
+        // Variable are based on assumption and data used is my own mock data
+            let zcs_first_name = document.querySelector('input[name="first_name"]');
+            if(zcs_first_name){
+                zcs_first_name.value = defaultAddress.first_name;
+            }
+            let zcs_last_name = document.querySelector('input[name="last_name"]');
+            if(zcs_last_name){
+                zcs_last_name.value = defaultAddress.last_name;
+            }
+            let zcs_billing_last_name = document.querySelector('input[name="billing_address.last_name"]');
+            if(zcs_billing_last_name){
+                zcs_billing_last_name.value = defaultAddress.last_name;
+            }
+            let zcs_email = document.querySelector('input[name="email_address"]');
+            if(zcs_email){
+                zcs_email.value = defaultAddress.email;
+            }
+            let zcs_address = document.querySelector('textarea[name="address"]');
+            if(zcs_address){
+                zcs_address.value = defaultAddress.address;
+            }
+            let zcs_city = document.querySelector('input[name="city"]');
+            if(zcs_city){
+                zcs_city.value = defaultAddress.city;
+            }
+            let zcs_billing_city = document.querySelector('input[name="billing_address.city"]');
+            if(zcs_billing_city){
+                zcs_billing_city.value = defaultAddress.city;
+            }
+            let zcs_postalCode = document.querySelector('input[name="postal_code"]');
+            if(zcs_postalCode){
+                zcs_postalCode.value = defaultAddress.pinCode;
+            }
+            let zcs_telephone = document.querySelector('input[name="telephone"]');
+            if(zcs_telephone){
+                zcs_telephone.value = defaultAddress.telephone;
+            }
+            let zcs_sameBillingAddress = document.querySelector('input[name="zs-same-billing-address"]');
+            if(zcs_sameBillingAddress){
+                zcs_sameBillingAddress.check = defaultAddress.checked;
+            }
+            let zcs_state = document.querySelector('select[name="state"]');
+            if(zcs_state){
+                zcs_state.value = 'NY';
+            }
+            let zcs_country = document.querySelector('select[name="country"]');
+            if(zcs_country){
+                zcs_country.value = defaultAddress.country;
+            }
+            let continueBtn = document.querySelector('[data-zs-checkout-continue-address]');
+            if(continueBtn){
+                setTimeout(()=>{
+                    continueBtn.click();
+                },1000)
+            }
+        }
+    }
+</script>

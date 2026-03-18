@@ -1,0 +1,65 @@
+<script type="application/javascript">
+    window.onload = (event) => {
+        if(typeof zs_view != "undefined" && zs_view == "cart") {
+            _addCurrencyListElement();
+        }
+    }
+
+    function _addCurrencyListElement() {
+        if(document.querySelector('[data-theme-currency-list-container]')) {
+            return;
+        }
+
+        var portalElement = document.querySelector('[data-theme-portal="zptheme-portal"]');
+
+        var listElem = `<div data-theme-currency-placeholder-non-res class="theme-currency-non-res theme-curency-option-left-space">
+            <div class="theme-currency-option-container theme-currency-style-01" data-theme-currency-list-container data-zs-currency-list>
+            </div>
+            <div class="theme-currency-hide-overlay" data-theme-currency-hide-overlay onclick="hideCurrency()"></div>
+        </div>`
+
+        portalElement.insertAdjacentHTML('afterend', listElem);
+        addCustomAttribute();
+        mobileCurrency();
+        multi_currency.init();
+    }
+
+    function addCustomAttribute() {
+        var items = document.querySelectorAll('[data-zs-product-id]');
+        items.forEach(item => {
+            var productId = item.getAttribute('data-zs-product-id');
+            var itemPriceElm = item.querySelector('[data-zs-cartitem-price-'+ productId +']');
+            var subTotalElm = item.querySelector('[data-zs-sub-total-item-'+ productId +']');
+
+            if(itemPriceElm) {
+                var labelPrice = itemPriceElm.innerText.replace(',',"").replace(/^\D+/, '');
+                itemPriceElm.setAttribute("data-zs-label-price", labelPrice)
+            }
+
+            if(subTotalElm) {
+                var subTotalPrice = subTotalElm.innerText.replace(',',"").replace(/^\D+/, '');
+                subTotalElm.setAttribute("data-zs-label-price", subTotalPrice)
+            }
+        })
+    }
+
+
+    function mobileCurrency() {
+
+        var menu = `<div data-theme-currency-placeholder-res class="theme-currency-res">
+                    </div>
+                    <div class="theme-close-mobile-currency" data-theme-currency-open-top>
+                        <div class="theme-currency-open-label">
+                            Currency
+                        </div>
+                        <div onclick="closeCurrencyMobile()" class="theme-currency-close-icon-container" data-theme-currency-hide-mobile>
+                        </div>
+                    </div>`;
+        
+        var subMenuElem = document.querySelector('[data-zp-submenu-icon]');
+        subMenuElem.insertAdjacentHTML('afterend', menu);
+
+        
+    }
+</script>
+

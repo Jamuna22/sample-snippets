@@ -1,0 +1,12 @@
+@media (max-width: 991px) {
+  [data-zs-menu-container] [data-theme-menu-name],
+  [data-zs-menu-container] .theme-sub-li-menu {
+      color: rgba(226, 29, 95, 1.0);
+  }
+
+  [data-zs-menu-container] .theme-menu-selected [data-theme-menu-name],
+  [data-zs-menu-container] .theme-menu-selected .theme-sub-li-menu {
+      color: #013A51;
+  }
+}
+

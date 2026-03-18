@@ -1,0 +1,15 @@
+input[name="first_name"],
+input[name="last_name"],
+input[name="billing_address.last_name"],
+#firstname,
+#lastname,
+input[name="r_address/2.city"],
+input[name="r_address/2.state"],
+input[name="r_address/2.country"],
+[data-bind="address.first_name"],
+[data-bind="shipping_address.city"],
+[data-bind="address.last_name"],
+[data-bind="address.city"] {
+  text-transform: capitalize !important;
+}
+

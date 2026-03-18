@@ -1,0 +1,42 @@
+<script data-zs-snippet="Add to Cart with Print Option">
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.zs_view === 'product') {
+        let addToCartBtn = document.querySelector('[data-zs-add-to-cart]');
+        if (addToCartBtn) {
+            let cartActionDiv = document.createElement('div');
+            cartActionDiv.style.display = 'flex';
+            cartActionDiv.style.alignItems = 'center';
+            cartActionDiv.style.gap = '8px';
+            cartActionDiv.id = 'cart-action-wrapper';
+
+            addToCartBtn.parentNode.insertBefore(cartActionDiv, addToCartBtn);
+            cartActionDiv.appendChild(addToCartBtn);
+
+            let printBtn = document.createElement('button');
+            printBtn.innerHTML = '🖨️';
+            printBtn.title = 'Print or Save as PDF';
+            printBtn.setAttribute('aria-label', 'Print this page or save as PDF');
+            printBtn.style.cursor = 'pointer';
+            printBtn.style.background = 'none';
+            printBtn.style.border = 'none';
+            printBtn.style.fontSize = '18px';
+            printBtn.setAttribute('tabindex', '0');
+            printBtn.setAttribute('role', 'button');
+
+            cartActionDiv.appendChild(printBtn);
+
+            printBtn.addEventListener('click', function() {
+                window.print();
+            });
+
+            printBtn.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+                    e.preventDefault();
+                    window.print();
+                }
+            });
+        }
+    }
+});
+</script>
+

@@ -1,0 +1,10 @@
+@media(max-width:786px){
+.theme-product-image-area{
+    height:120px !important;
+}
+}
+@media(max-width:320px){
+.theme-prod-box .theme-product-list-quantity{
+    display: none;
+}
+}

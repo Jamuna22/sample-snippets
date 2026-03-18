@@ -1,0 +1,6 @@
+.zprow:has([data-zs-upsell-products]),[data-zs-product-details-recommended-section] .zprow,[data-zs-upsell-products] > .zprow{
+    margin-inline-start: 0 !important;
+}
+.zprow:has([data-zs-upsell-products]) .zpcol-md-12,[data-zs-product-details-recommended-section] .zprow .zpcol-md-12{
+    padding-inline: 0 !important;
+}

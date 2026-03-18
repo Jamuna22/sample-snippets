@@ -1,0 +1,59 @@
+
+CFDIUsageCustomFieldId = "165591000000854312";
+invoiceID = invoice.get("invoice_id");
+organizationID = organization.get("organization_id");
+apiUrl= organization.get("api_root_endpoint");
+invoiceRes = invokeurl
+[
+url : apiUrl+"/invoices/" + invoiceID + "?organization_id=" + organizationID
+	type :GET
+	connection:"zbooks"
+];
+salesOrderId = invoiceRes.get("invoice").get("salesorder_id");
+salesOrderRes = invokeurl
+[
+	url :apiUrl + "/salesorders/" + salesOrderId + "?organization_id=" + organizationID
+	type :GET
+	connection:"zbooks"
+];
+salesorder = salesOrderRes.get("salesorder");
+cfdiUsageFormatted = "";
+for each  field in salesorder.get("custom_fields")
+{
+	if(field.get("customfield_id") == CFDIUsageCustomFieldId)
+	{
+		cfdiUsageFormatted = field.get("value_formatted");
+	}
+	
+}
+invoiceEdit = invokeurl
+[
+	url :apiUrl+"/invoices/editpage?invoice_id=" + invoiceID + "&organization_id=" + organizationID
+	type :GET
+	connection:"zbooks"
+];
+cfdiUsageValue = "";
+for each  usageOption in invoiceEdit.get("cfdi_usage")
+{
+	if(usageOption.get("value_formatted") == cfdiUsageFormatted)
+	{
+		cfdiUsageValue = usageOption.get("value");
+		break;
+	}
+}
+
+if(cfdiUsageValue != "" )
+{
+	payloadMap = Map();
+	payloadMap.put("cfdi_usage",cfdiUsageValue);
+	payloadMap.put("reference_invoice_id",invoiceID);
+	invoiceUpdateRes = invokeurl
+	[
+		url : apiUrl + "/invoices/" + invoiceID + "?organization_id=" + organizationID
+		type :PUT
+		parameters:payloadMap.toString()
+		connection:"zbooks"
+	];
+	info invoiceUpdateRes;
+}
+

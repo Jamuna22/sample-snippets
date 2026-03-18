@@ -1,0 +1,18 @@
+<script>
+function changeCartIcon() {
+    let newSVG = document.querySelector('[data-search-cart-position-non-responsive] [data-zs-cart-icon] svg');
+    if (newSVG) {
+        document.querySelectorAll('.theme-mobile-header-icon [data-zs-cart-icon] svg').forEach(oldSVG => {
+            oldSVG.outerHTML = newSVG.outerHTML;
+        });
+    }
+}
+document.addEventListener("DOMContentLoaded",changeCartIcon);
+</script>
+<style>
+    @media (max-width: 991px) {
+        .theme-mobile-header-nav-wrapper .theme-mobile-header-bottom .theme-mobile-header-icon-wrapper .theme-mobile-header-icon [data-zs-cart-icon] svg path {
+            fill: #3498DB;
+        }
+    }
+</style>

@@ -1,0 +1,22 @@
+<script type="application/javascript">
+    /* Display delivery cutoff information on the product details page */
+    const deliveryMessage = `The cutoff time for express delivery is <b>11:00 AM</b>, while for scheduled delivery, it is <b>3:00 PM</b>. Express delivery is available for the same day, whereas scheduled delivery is available for the next day.`;
+
+    function addDeliveryMessage() {
+        if (window.zs_view !== "product") return;
+
+        const productContainer = document.querySelector(`[data-zs-product-id='${window.zs_product.product_id}']`);
+        const pricingSection = productContainer?.querySelector("[data-zs-pricing-container]");
+        if (!pricingSection) return;
+
+        const messageDiv = document.createElement("div");
+        messageDiv.id = "delivery-cutoff-message";
+        messageDiv.style.cssText = "margin-top:12px; color:red;";
+        messageDiv.innerHTML = deliveryMessage;
+
+        pricingSection.after(messageDiv);
+    }
+
+   document.addEventListener("DOMContentLoaded", addDeliveryMessage);
+</script>
+

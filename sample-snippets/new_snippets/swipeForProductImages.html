@@ -1,0 +1,34 @@
+<script data-zs-snippet="snippet to add swipe functionality to product images">
+function initializeSwipeNavigation() {
+  const imageContainer = document.querySelector('[data-zs-product-img-container]');
+  if (!imageContainer) return;
+
+  let startX = 0;
+  let endX = 0;
+
+  imageContainer.addEventListener("touchstart", function (e) {
+    startX = e.changedTouches[0].screenX;
+  });
+
+  imageContainer.addEventListener("touchend", function (e) {
+    endX = e.changedTouches[0].screenX;
+    handleGesture();
+  });
+
+  function handleGesture() {
+    const swipeThreshold = 50; 
+
+    if (startX - endX > swipeThreshold) {
+        showNextImage();
+    } else if (endX - startX > swipeThreshold) {
+        showPreviousImage();
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  if(window.zs_view==="product" && window.innerWidth <= 991){
+  initializeSwipeNavigation();
+  }
+}); 
+</script>

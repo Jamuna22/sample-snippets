@@ -1,0 +1,7 @@
+@media (max-width:768px) {
+  .theme-burger-icon,
+  .theme-burger-icon::before,
+  .theme-burger-icon::after {
+    background-color: white !important;
+  }
+}

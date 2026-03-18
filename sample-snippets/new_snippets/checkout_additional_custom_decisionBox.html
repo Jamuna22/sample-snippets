@@ -1,0 +1,51 @@
+<script>
+    function createCheckBox(){
+                let checkOutContainer = document.querySelector("[data-zs-checkout-layout-group-name='revieworder']");
+                let checkBoxInput = checkOutContainer.querySelector("[data-salesorder-customfield-type='check_box']:last-child");
+                let orgCheckBox = checkBoxInput.closest("div").parentElement;
+                let noOfCheckBoxToAdd = 2;
+                for (let i = 0; i < noOfCheckBoxToAdd; i++) {
+                    let textFields = document.querySelectorAll("[data-salesorder-customfield-type='string']");
+                    let textParentElement = textFields[i].parentNode;
+                    let labelText = textParentElement.querySelector('label').textContent;
+                    let newCheckBox = orgCheckBox.cloneNode(true);
+                    let checkBoxLabel = newCheckBox.querySelector("label");
+                    let checkBoxInput = newCheckBox.querySelector("input");
+                    checkBoxLabel.textContent = labelText;
+                    checkBoxLabel.insertAdjacentElement("beforebegin", checkBoxInput);
+                    newCheckBox.className = "new-custom-checkbox";
+                    checkOutContainer.appendChild(newCheckBox);
+                }
+    }
+
+            function hideTextField(){
+            let textFields = document.querySelectorAll("[data-salesorder-customfield-type='string']");
+                textFields.forEach(textField => {
+                    let textFieldParent = textField.parentElement;
+                    textFieldParent.style.visibility = "hidden";
+                })
+            }
+
+            function updateTextFieldValues(newCheckBox, index){
+                let textFields = document.querySelectorAll("[data-salesorder-customfield-type='string']");
+                let check_box_input = newCheckBox.querySelector("[data-salesorder-customfield-type='check_box']");
+                let isChecked = check_box_input.checked;
+                textFields[index].value = isChecked ? "true" : "false";
+            }
+
+            function updateCheckBoxStatus(){
+                document.querySelectorAll(".new-custom-checkbox").forEach(function(checkbox, index) {
+                    checkbox.addEventListener('change', function(){
+                        updateTextFieldValues(checkbox, index);
+                    });
+                });
+            }
+
+
+        document.addEventListener("zs-event-toggle-make-payment", function(){
+        createCheckBox();
+        hideTextField();
+        updateCheckBoxStatus();
+        });
+           
+</script>

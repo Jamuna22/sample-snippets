@@ -1,0 +1,141 @@
+<style>
+    .zcs_custom_badge {
+        position:absolute;
+        top:0;
+        right:0;
+        background: orange;
+        width: auto;
+        height: auto;
+        padding-block-start: 4px;
+        padding-block-end: 4px;
+        padding-inline-start: 8px;
+        padding-inline-end: 8px;
+        border-radius: 2px;
+        font-size: 13px;
+        color: #ffffff;
+        line-height: 15px;
+    }
+</style>
+
+<script>
+let infoJson = {
+    need_collection_handling: true,
+    collections: [
+        {
+            id: "4790635000000231407",
+            customText: "Apple"
+        },
+        {
+            id: "4790635000000231409",
+            customText: "Android"
+        }
+    ],
+    cs_collections_data: {}
+};
+
+function checkCollectionAndShowBadge() {
+    if (infoJson.need_collection_handling) {
+        infoJson.collections.forEach((collection) => {
+            $X.get({
+                url: `${window.origin}/zos-api/products?show_in_storefront=true&status=active&collection_id=${collection.id}`, // NO I18N
+                handler: function () {
+                    let { products } = JSON.parse(this.responseText) || {};
+                    infoJson.cs_collections_data[collection.id] = products.map((product) => product.product_id);
+                    displayBadges();
+                }
+            });
+        });
+    } else {
+        displayBadges();
+    }
+}
+
+function displayBadges() {
+    if (window.zs_view === 'product') {
+        createCustomBadgeForProductDetails();
+    } else {
+        createCustomBadgeForList();
+    }
+}
+
+function getCanShowBadge(productElementId) {
+    if(infoJson.need_collection_handling) {
+        return Object.values(infoJson.cs_collections_data).some(productIds => productIds.includes(productElementId));
+    }
+    return true;
+}
+
+function getCustomText(productElementId) {
+    for (let collection of infoJson.collections) {
+        if (infoJson.cs_collections_data[collection.id].includes(productElementId)) {
+            return collection.customText;
+        }
+    }
+    return "";
+}
+
+function createCustomBadgeForProductDetails() {
+    let productId = zs_product.product_id;
+    let canShowBadge = getCanShowBadge(productId);
+    let customText = getCustomText(productId);
+
+    if (canShowBadge) {
+        let product_badge = createCustomBadge(customText);
+        let image_container = document.querySelector('[data-zs-product-img-container]');
+        if (!image_container) return;
+
+        image_container.style.position = 'relative';
+        product_badge.style.position = 'absolute';
+        product_badge.style.top = '10px';
+        product_badge.style.left = '10px';
+
+        if (!image_container.querySelector('.zcs_custom_badge')) {
+            image_container.appendChild(product_badge);
+        }
+    }
+}
+
+function createCustomBadgeForList() {
+    let products = document.querySelectorAll("[data-zs-product-id]");
+    products.forEach((product) => {
+        let productId = product.getAttribute('data-zs-product-id');
+        let canShowBadge = getCanShowBadge(productId);
+        let customText = getCustomText(productId);
+
+        if (canShowBadge) {
+            let list_badge = createCustomBadge(customText);
+            let ribbonArea = product.querySelector('.theme-product-ribbon-area, .theme-ribbon-prod-box');
+            if (ribbonArea && !ribbonArea.querySelector('.zcs_custom_badge')) {
+                ribbonArea.appendChild(list_badge.cloneNode(true));
+            }
+        }
+    });
+}
+
+function createCustomBadge(customText) {
+    let badge = document.createElement("div");
+    badge.classList.add("zcs_custom_badge");
+    badge.innerHTML = customText;
+    return badge;
+}
+
+function lazyloadproductlistsuccess() {
+    checkCollectionAndShowBadge();
+}
+
+function debounce(func, wait) {
+    let timeout;
+    return function () {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, arguments), wait);
+    };
+}
+
+document.addEventListener("zp-event-attribute-selected", debounce(checkCollectionAndShowBadge, 100), false);
+document.addEventListener("zp-event-add-to-cart-success", debounce(checkCollectionAndShowBadge, 100), false);
+document.addEventListener("zp-event-attribute-group-invalid", debounce(checkCollectionAndShowBadge, 100), false);
+document.addEventListener("zs-event-get-products-list-success", debounce(lazyloadproductlistsuccess, 100), false);
+document.addEventListener("zp-event-search-success", debounce(checkCollectionAndShowBadge, 100), false);
+
+window.addEventListener("load", checkCollectionAndShowBadge);
+</script>

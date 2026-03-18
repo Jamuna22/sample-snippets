@@ -1,0 +1,91 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const continueBtn = document.querySelector("[data-zs-checkout-continue-address]");
+
+    function disableContinue() {
+        if (continueBtn) continueBtn.disabled = true;
+    }
+
+    function enableContinue() {
+        if (continueBtn) continueBtn.disabled = false;
+    }
+
+    function isIndia(countrySelect) {
+        return (
+            countrySelect?.value?.toLowerCase() === "india" ||
+            countrySelect?.selectedOptions?.[0]?.text?.toLowerCase() === "india"
+        );
+    }
+
+    function getErrorEl(inputEl) {
+        let err = inputEl.nextElementSibling;
+
+        if (!err || !err.classList.contains("zs-phone-error")) {
+            err = document.createElement("div");
+            err.className = "zs-phone-error";
+            err.style.color = "red";
+            err.style.fontSize = "12px";
+            err.style.marginTop = "4px";
+            err.style.display = "none";
+            inputEl.insertAdjacentElement("afterend", err);
+        }
+        return err;
+    }
+
+    function allowOnlyNumbers(inputEl) {
+        inputEl.addEventListener("input", function () {
+            this.value = this.value.replace(/\D+/g, "");
+        });
+    }
+
+    function validatePhone(inputEl, countryEl) {
+        const errorEl = getErrorEl(inputEl);
+
+        function runValidation() {
+            if (isIndia(countryEl)) {
+                if (inputEl.value.length !== 10) {
+                    inputEl.setCustomValidity("Mobile number must be 10 digits.");
+                    errorEl.textContent = "Mobile number must be 10 digits.";
+                    errorEl.style.display = "block";
+                    disableContinue();
+                } else {
+                    inputEl.setCustomValidity("");
+                    errorEl.style.display = "none";
+                    enableContinue();
+                }
+            } else {
+                inputEl.setCustomValidity("");
+                errorEl.style.display = "none";
+                enableContinue();
+            }
+        }
+        inputEl.addEventListener("input", runValidation);
+        inputEl.addEventListener("blur", runValidation);
+    }
+
+    function setupPhoneValidation(telephoneSelector, countrySelector) {
+        const phoneEl = document.querySelector(telephoneSelector);
+        const countryEl = document.querySelector(countrySelector);
+        if (!phoneEl || !countryEl) return;
+
+        allowOnlyNumbers(phoneEl);
+        validatePhone(phoneEl, countryEl);
+
+        countryEl.addEventListener("change", function () {
+            phoneEl.dispatchEvent(new Event("input"));
+        });
+    }
+
+    const addressTab = document.querySelector("[data-zs-checkout-nav-address]");
+
+    const observer = new MutationObserver(function () {
+        if (addressTab.classList.contains("active")) {
+            setupPhoneValidation("#zs-shipping-telephone", "#zs-shipping-address-country");
+            setupPhoneValidation("#zs-billing-telephone", "#zs-billing-address-country");
+        }
+    });
+
+    observer.observe(addressTab, { attributes: true, attributeFilter: ["class"] });
+});
+</script>

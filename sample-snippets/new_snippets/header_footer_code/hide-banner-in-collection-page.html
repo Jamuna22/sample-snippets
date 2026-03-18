@@ -1,0 +1,14 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+    var containerToHide = "theme-section .zpcontainer";//changeable
+    var currentPath = window.location.pathname;
+    if(zs_view === "collection"){
+        if (currentPath.includes("all-products")) {
+            let categoryNameContainer = document.querySelector("."+containerToHide);
+            if(categoryNameContainer){
+                categoryNameContainer.style.display = "none";
+            }
+        }
+    }
+    })
+</script>

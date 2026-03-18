@@ -1,0 +1,105 @@
+<script>
+    function addRequestQuoteButton() {
+        if (window.zs_view !== "product") {
+            const productElems = document.querySelectorAll("[data-zs-product-id]");
+
+            productElems.forEach(function (container) {
+                let pricingcontainer = container.querySelector("[data-zs-pricing-container]");
+                let addToCartBtn = container.querySelector("[data-zs-add-to-cart]");
+                //Get variant ID dynamically
+                const priceContainer = container.querySelector("[data-zs-pricings][data-zs-variant-id]");
+                const productVariantId = priceContainer ? priceContainer.getAttribute("data-zs-variant-id") : null;
+                let isQuoteAdded = container.querySelector(".theme-req-quote-btn");
+                if (addToCartBtn && !isQuoteAdded) {
+                    let addBtn = document.createElement("button");
+                    addBtn.textContent = "Request Quote";
+                    addBtn.className = "zpbutton zpbutton-type-primary zpbutton-size-lg zpbutton-full-width theme-req-quote-btn";
+                    addBtn.setAttribute("data-zs-product-variant-id", productVariantId);
+                    addBtn.style.marginTop = "10px";
+                    //Get product name and image dynamically from the current card
+                    const productNameElem = container.querySelector("[data-zs-product-name]");
+                    const productImageElem = container.querySelector("img[data-zs-product-image], url");
+
+                    const productName = productNameElem ? productNameElem.textContent.trim() : "Product";
+                    const productImage = productImageElem ? productImageElem.getAttribute("src") : "/zs-common/images/no-preview-image.jpg";
+                    var cartId = getCookie('zcid');
+                    addBtn.addEventListener("click", async function () {
+                        const payload = {
+                            product_variant_id: productVariantId,
+                            quantity: "1",
+                            custom_fields: [],
+                            cart_id: getCookie('zqid')
+                        };
+
+
+                        try {
+                            const response = await fetch(`${window.location.origin}/storefront/api/v1/cart?is_quote=true`, {
+                                method: "POST",
+                                headers: zsUtils.getCSRFHeader(),
+                                body: JSON.stringify(payload)
+                            });
+
+                            const data = await response.json();
+                            if (response.ok && data.status_message === "success") {
+
+                                const cartInfo = data.payload;
+                                updateCartSpanElement(cartInfo.items.length, cartInfo.is_quote);
+                                var addToCartSuccessEvent = new CustomEvent("zp-event-add-to-cart-success", { // No I18N
+                                    detail: {
+                                        cart: cartInfo,
+                                        productId: productVariantId,
+                                        isQuote: true,
+                                        target: addBtn,
+                                        view: window.zs_view || "store_page" // No I18N
+                                    }
+                                });
+                                document.dispatchEvent(addToCartSuccessEvent);
+
+                            } else {
+                                var addToCartFailureEvent = new CustomEvent("zp-event-add-to-cart-failure", { // No I18N
+                                    detail: {
+                                        response: data,
+                                        productId: productVariantId,
+                                        target: addBtn,
+                                        isQuote: true,
+                                        view: window.zs_view || "store_page" // No I18N
+                                    }
+                                });
+                                document.dispatchEvent(addToCartFailureEvent);
+                            }
+                        } catch (error) {
+                            console.log("Network error:", error);
+                            alert("Network error. Please try again.");
+                        }
+                    });
+
+                    addToCartBtn.parentElement.appendChild(addBtn);
+                }
+            });
+
+            function updateCartSpanElement(cartCount, isQuote) {
+                if (isQuote) {
+                    var viewQuoteCountElem = document.querySelectorAll('[data-zs-view-quote-count]');// No I18N
+                    if (viewQuoteCountElem) {
+                        for (var i = 0; i < viewQuoteCountElem.length; i++) {
+                            viewQuoteCountElem[i].innerText = cartCount;
+                            viewQuoteCountElem[i].style.visibility = (cartCount == 0) ? "hidden" : "visible";
+                        }
+                    }
+                    return;
+                }
+                var viewCartCountElem = document.querySelectorAll('[data-zs-view-cart-count]');// No I18N
+                if (viewCartCountElem) {
+                    for (var i = 0; i < viewCartCountElem.length; i++) {
+                        viewCartCountElem[i].innerText = cartCount;
+                        viewCartCountElem[i].style.visibility = (cartCount == 0) ? "hidden" : "visible";
+                    }
+                }
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", addRequestQuoteButton);
+    document.addEventListener("zp-event-recommended-products-on-load", addRequestQuoteButton);
+    document.addEventListener("zs-event-get-products-list-success", addRequestQuoteButton);
+</script>

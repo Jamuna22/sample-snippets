@@ -1,0 +1,15 @@
+<script>
+    function subtotalAsTaxIncluded() {
+        if (window.zs_view === "checkout") {
+            let subtotal = document.querySelector("[data-zs-container-review-order] .theme-cart-view-product-subtotal");
+            if (subtotal) {
+                subtotal.textContent = zs_checkout.bcy_total_formatted;
+            }
+        }
+    }
+    document.addEventListener("zs-event-checkout-onload", subtotalAsTaxIncluded);
+    document.addEventListener("zs-event-shipping-method-success", function () {
+        setTimeout(subtotalAsTaxIncluded, 200);
+    })
+    window.addEventListener("load", subtotalAsTaxIncluded);
+</script>

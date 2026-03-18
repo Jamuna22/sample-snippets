@@ -1,0 +1,100 @@
+
+organizationID = organization.get("organization_id");
+salesorderId = salesorder.get("salesorder_id");
+// Get Commerce Custom Fields
+customFields = ifnull(salesorder.get("custom_fields"),list());
+getTagsUrl = "https://inventory.zoho.com/api/v1/settings/tags" + "?organization_id=" + organizationID;
+tagsResp = invokeurl
+[
+	url :getTagsUrl
+	type :GET
+	connection:"inventory"
+];
+if(tagsResp == null || tagsResp.get("code") != 0)
+{
+	info "Unable to fetch Inventory tags";
+	return;
+}
+reportingTags = ifnull(tagsResp.get("reporting_tags"),list());
+// Build Map: Tag Name → Tag Object
+tagMap = Map();
+for each  tag in reportingTags
+{
+	tagName = tag.get("tag_name");
+	if(tagName != null)
+	{
+		tagMap.put(tagName,tag);
+	}
+}
+// Build Tags Payload from Custom Fields
+tagsList = list();
+for each  field in customFields
+{
+	fieldLabel = field.get("label");
+	fieldValue = field.get("value_formatted");
+	if(fieldLabel == null || fieldValue == null || fieldValue == "")
+	{
+		continue;
+	}
+	// Match CF label with tag name
+	if(tagMap.containsKey(fieldLabel))
+	{
+		invTag = tagMap.get(fieldLabel);
+		tagId = invTag.get("tag_id");
+		// Get full tag details (to get option IDs)
+		tagDetailUrl = "https://inventory.zoho.com/api/v1/settings/tags/" + tagId + "?organization_id=" + organizationID;
+		tagDetailResp = invokeurl
+		[
+			url :tagDetailUrl
+			type :GET
+			connection:"inventory"
+		];
+		if(tagDetailResp.get("code") != 0)
+		{
+			continue;
+		}
+		fullTag = tagDetailResp.get("reporting_tag");
+		options = ifnull(fullTag.get("tag_options"),list());
+		selectedOptionId = null;
+		for each  opt in options
+		{
+			if(opt.get("tag_option_name") == fieldValue)
+			{
+				selectedOptionId = opt.get("tag_option_id");
+				break;
+			}
+		}
+		if(selectedOptionId != null)
+		{
+			tagPayload = Map();
+			tagPayload.put("tag_id",tagId);
+			tagPayload.put("tag_option_id",selectedOptionId);
+			tagsList.add(tagPayload);
+			info "Mapped → " + fieldLabel + " : " + fieldValue;
+		}
+	}
+}
+info "Prepared Tags : " + tagsList;
+lineItems = ifnull(salesorder.get("line_items"),list());
+// Apply Tags to All Line Items
+updatedLineItems = list();
+for each  item in lineItems
+{
+	lineItemMap = Map();
+	lineItemMap.put("line_item_id",item.get("line_item_id"));
+	lineItemMap.put("tags",tagsList);
+	updatedLineItems.add(lineItemMap);
+}
+// Update Inventory Sales Order
+updateUrl = "https://inventory.zoho.com/api/v1/salesorders/" + salesorderId + "?organization_id=" + organizationID;
+updateMap = Map();
+updateMap.put("line_items",updatedLineItems);
+updateResp = invokeurl
+[
+	url :updateUrl
+	type :PUT
+	parameters:updateMap.toString()
+	connection:"inventory"
+];
+info "Update Response : " + updateResp;
+

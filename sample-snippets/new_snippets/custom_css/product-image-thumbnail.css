@@ -1,0 +1,20 @@
+[data-theme-thumbnail-container] {
+    flex-direction: column !important;
+    width: 15% !important;
+}
+
+.theme-product-detail-thumbnail {
+    width: 100% !important;
+}
+
+[data-zs-product-img-container] {
+    order: 2;
+}
+
+.theme-product-detail-image-container {
+    flex-direction: row !important;
+}
+
+.theme-product-detail-thumbnail {
+    min-height: 0 !important;
+}

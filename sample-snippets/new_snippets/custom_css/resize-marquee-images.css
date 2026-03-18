@@ -1,0 +1,22 @@
+@media (max-width: 1024px) {
+  #main-content .zs-marquee-row .zpimage-container img {
+    height: 400px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .zs-marquee-row {
+    height: 460px !important;
+  }
+
+  .zs-marquee-item {
+    width: auto !important;
+    animation-name: custommarquee !important;
+  }
+
+  @keyframes custommarquee {
+    to {
+      left: -1100px
+    }
+  }
+}

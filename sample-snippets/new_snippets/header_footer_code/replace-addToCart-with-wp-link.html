@@ -1,0 +1,104 @@
+
+<style>
+    .theme-prod-box .theme-product-pricing-area, [data-zs-pricing-container], .theme-product-hover-price {
+            display: none;
+    }
+    
+    </style>
+    <script>
+        var collectionId = "176898000000125331"; //Replace with your collectionId;
+        var categoryId = "";//Replace with your categoryId;
+        var phonenum = "";//Add phone Number
+        var listpricingContainer = "theme-product-pricing-area";// class name for pricing and above css
+        document.addEventListener("DOMContentLoaded", function(){
+    
+            $X.get({
+                url: `/storefront/api/v1/collections/${collectionId}`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    var Collectionproducts = res.payload.collection.products;
+                    setTimeout(function() {
+                        callForPricing(Collectionproducts);
+                    }, 2000);
+                }
+            });
+            $X.get({
+                url: `/storefront/api/v1/categories/${categoryId}`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    var categoryProducts = res.payload.category.products;
+                   setTimeout(function() {
+                        callForPricing(categoryProducts);
+                    }, 2000);
+                }
+            });
+    
+            function callForPricing(products) {
+                products.forEach(product => {
+                    let productId = product.product_id;
+                    let allProducts = document.querySelectorAll(".theme-prod-box");
+                  
+                    allProducts.forEach(product => {
+                        let currentproductId = product.getAttribute("data-zs-product-id");
+                        let productPrice = product.querySelector("." + listpricingContainer);
+                        if (productId === currentproductId) {
+                            productPrice.innerHTML = `<a href="https://wa.me/911234567890">Contact us</a>`;
+                            productPrice.style.color = '#D51616';
+                            productPrice.style.padding = '10px 15px';
+                            productPrice.style.border = '1px solid';
+                            productPrice.style.fontSize = '0.9em';
+                            productPrice.style.width = "max-content";
+                    product.querySelectorAll("[data-zs-add-to-cart], [data-zs-quantity-container]").forEach(function(product) {
+                        let addToCart = product.querySelector("[data-zs-add-to-cart]");
+                        let quantity = product.querySelector("[data-zs-quantity-container]");
+                            if (addToCart) {
+                                hideElement(addToCart);
+                            }
+                            if (quantity) {
+                                hideElement(quantity.parentNode);
+                            }
+                    });
+                    product.querySelectorAll('.theme-prod-hover-view [data-zs-add-to-cart]').forEach(function(element) {
+                        if(element){
+                            hideElement(element);
+                        }
+                    });
+    
+                    function hideElement(element) {
+                        if (element) {
+                            element.style.display = 'none'; 
+                        }
+                    }
+                    productPrice.style.setProperty('display', 'flex', 'important');
+                    }
+                    });
+                    if (window.zs_view === "product") {
+                        let pricingContainer = document.querySelectorAll("[data-nostock-quantity]");
+                        let addToCart = document.querySelector(".theme-product-options-and-cart-button-container");
+                        pricingContainer.forEach(pricingContainer => {
+                        if (productId === zs_product.product_id) {
+                            pricingContainer.innerHTML = '<a href="https://wa.me/911234567890">Contact us </a>';
+                            pricingContainer.style.color = '#D51616';
+                            pricingContainer.style.padding = '5px 15px';
+                            pricingContainer.style.border = '1px solid';
+                            pricingContainer.style.fontSize = '0.9em';
+                            pricingContainer.style.width = "max-content";
+                            pricingContainer.style.marginTop = "20px";
+                            if(addToCart){
+                                hideElement(addToCart);
+                            }
+                        }
+                        pricingContainer.style.setProperty('display', 'flex', 'important');
+                    });
+                    }
+                });
+            }
+            function hideElement(element){
+                    element.style.display = "none";
+            }
+    
+        })
+    </script>
+    
+    
+      

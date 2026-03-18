@@ -1,0 +1,17 @@
+.theme-product-image-area{
+	transition: transform 0.6s ease
+}
+.theme-product-image-area:hover{
+	transform: scale(1.1)
+}
+.zs-imageHover .zpelem-image {
+    transition : transform 0.6s ease;
+}
+.zs-imageHover .zpelem-image:hover {
+    transform : scale(1.1)
+}
+.theme-product-list-style-10 .theme-product-image-area img {
+
+    object-fit: fill;
+    width: 100%;
+}

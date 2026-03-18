@@ -1,0 +1,105 @@
+<style>
+  .theme-cart-summary-container [data-zs-checkout] {
+    display: none;
+  }
+</style>
+
+<script>
+  let cartJson = {
+    restrictedCollectionId: "4790635000000231407", // Collection requiring a condition (e.g., Masala)
+    requiredCollectionId: "4790635000000231409", // Collection required to be in cart (e.g., Meat)
+    restrictedVariantIds: [],
+    requiredVariantIds: [],
+    restrictedCollectionName: "",
+    requiredCollectionName: ""
+  };
+
+  function handleCartRestrictions() {
+    if (window.zs_view !== 'cart') return; // Ensure it runs only in the cart view
+
+    // Function to fetch variant IDs from a given collection and store its name
+    function fetchCollectionVariants(collectionId, products, collectionName) {
+      return new Promise((resolve, reject) => {
+        $X.get({
+          url: `/api/collections/${collectionId}`,
+          headers: zsUtils.getCSRFHeader(),
+          handler: function () {
+            let response = JSON.parse(this.response);
+            if (response?.payload?.collection?.products) {
+              // Store variant IDs
+              cartJson[products] = response.payload.collection.products
+                .flatMap(product => product.variants.map(variant => variant.variant_id));
+
+              // Store collection name
+              cartJson[collectionName] = response.payload.collection.name || "Required Collection";
+              resolve();
+            } else {
+              reject();
+            }
+          }
+        });
+      });
+    }
+
+    function checkCartItems() {
+      let checkoutButton = document.querySelector('[data-zs-checkout]');
+      if (!checkoutButton) return;
+
+      let cartItems = document.querySelectorAll('[data-zs-product-id]');
+      let cartVariantIds = Array.from(cartItems)
+        .filter(item => getComputedStyle(item).display !== 'none') 
+        .map(item => item.getAttribute('data-zs-product-id'));
+
+      let hasRestrictedVariant = cartVariantIds.some(id => cartJson.restrictedVariantIds.includes(id));
+      let hasRequiredVariant = cartVariantIds.some(id => cartJson.requiredVariantIds.includes(id));
+
+      if (hasRestrictedVariant && !hasRequiredVariant) {
+        checkoutButton.style.display = 'none';
+        showRestrictionMessage();
+      } else {
+        checkoutButton.style.display = 'flex'; 
+        hideRestrictionMessage();
+      }
+    }
+
+
+
+    // Function to show restriction message with collection name
+    function showRestrictionMessage() {
+      let messageContainer = document.querySelector('.cart-restriction-message');
+      if (!messageContainer) {
+        messageContainer = document.createElement('div');
+        messageContainer.className = 'cart-restriction-message';
+        messageContainer.style.color = 'red';
+
+        messageContainer.textContent = `Please add a product from the "${cartJson.requiredCollectionName}" collection to proceed.`;
+
+        let cartContainer = document.querySelector('[data-zs-checkout]');
+        cartContainer.insertAdjacentElement('beforebegin', messageContainer);
+      }
+    }
+
+    // Function to hide restriction message
+    function hideRestrictionMessage() {
+      let messageContainer = document.querySelector('.cart-restriction-message');
+      if (messageContainer) {
+        messageContainer.remove();
+      }
+    }
+
+    // Function to fetch collections and check the cart
+    async function getCollection() {
+      await Promise.all([
+        fetchCollectionVariants(cartJson.restrictedCollectionId, "restrictedVariantIds", "restrictedCollectionName"),
+        fetchCollectionVariants(cartJson.requiredCollectionId, "requiredVariantIds", "requiredCollectionName")
+      ]).then(() => checkCartItems());
+    }
+
+    getCollection(); // Fetch data and check the cart
+
+    document.addEventListener('zp-event-update-to-cart-success', checkCartItems);
+    document.addEventListener('zp-event-delete-from-cart-success', checkCartItems);
+  }
+
+  document.addEventListener('DOMContentLoaded', handleCartRestrictions);
+</script>

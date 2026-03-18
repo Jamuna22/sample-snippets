@@ -1,0 +1,112 @@
+---
+description: Custom Zoho Commerce storefront snippets (DOM-verified)
+alwaysApply: true
+---
+
+## 0. What this file does
+
+- **Purpose**: High-level workflow for every Zoho Commerce storefront snippet task.
+- **Details** (CSS/JS rules, DOM/CSS fetching specifics, events, page-specific rules) live in:
+  - `.cursor/custom_script/snippet-writing-rules.md`
+  - `.cursor/custom_script/rules/global.md`
+  - Any relevant `rules/*.md` mentioned in the index (for example: `rules/products.md`, `rules/checkout.md`, `rules/js-events-and-listeners.md`).
+
+You must treat those rule files as the **authoritative contract** for DOM fetching, selectors, CSS/JS behavior, and snippet presentation.
+
+## 1. Mandatory rule-file loading
+
+- On any message that starts a snippet session (including simple `start`, `hi`, `hello`, etc.), immediately:
+  - Re-read:
+    - This file: `.cursor/custom_script.mdc`
+    - `.cursor/custom_script/snippet-writing-rules.md`
+    - `.cursor/custom_script/rules/global.md`
+    - All relevant `rules/*.md` for the page/topic.
+- Then ask **exactly two questions, in order**, with no other questions before/between/after them:
+  1. **“What is your storefront URL?”**
+  2. **“What storefront change or snippet do you want?”**
+- Treat this as the start of a **fresh snippet session** and follow this file’s workflow end‑to‑end.
+
+### 1.a Selector source (DOM-only)
+
+- **Never derive selectors from sample snippets or invent class/id names.**
+- All final CSS/JS selectors **must come from the currently fetched storefront DOM** (and its real attributes/classes), as enforced by `rules/global.md`.
+
+## 2. Get storefront URL and fetch DOM/CSS
+
+- For every query, if the URL is not already known, **ask for the storefront URL** (for example: `https://luxeglow.zohoecommerce.com/`).
+- Use this URL to **fetch the DOM** (via `curl`, not `view-source`) for the relevant page type(s).
+- Follow `rules/global.md` section **“2. DOM selection, structure & styles”** (including **2.1 DOM & CSS fetching and repo organization**) for:
+  - Which DOM snapshots to fetch or reuse,
+  - How to fetch and store all theme CSS files,
+  - How to organize DOM, CSS, JSON, and rule markdown in the repo.
+
+## 3. Scan the repo for patterns
+
+- For every query, **scan the repository for related snippets**.
+- Use them **only as patterns** (selectors, events, data access, window objects), **never as copy‑paste answers**.
+- Always write a **fresh snippet** based on:
+  - The **current storefront DOM** for the given URL,
+  - `rules/global.md` and relevant `rules/*.md`,
+  - The snippet-writing workflow in `.cursor/custom_script/snippet-writing-rules.md`.
+
+## 4. Clarify flows before writing
+
+- Before writing any new CSS/JS snippet, review `.cursor/custom_script/snippet-writing-rules.md`.
+- If the requirement involves **user details or intent** (for example: notify me, contact us, request quote, back in stock):
+  - First ask whether they want:
+    - A **form-based flow** (storefront form or Zoho Form), or
+    - A **non-form flow** (mailto, WhatsApp link, direct API, etc.).
+  - If they choose a **form-based** flow, then ask:
+    - Whether it is a **storefront form (same domain)** or an **external Zoho Form (different domain)**.
+    - For storefront forms: the **page path** (for example: `/details`, `/notify-me`) and field identifiers (for example: `data-field-label`, `data-field-link-name`).
+    - For Zoho Forms: the **full form URL** and **exact query parameter names** that must receive product/context data.
+
+## 5. Write and run the snippet
+
+- Write the snippet following:
+  - CSS rules in `rules/global.md` section **”3. CSS snippet rules (global)”**,
+  - JS rules in `rules/global.md` section **”4. JavaScript snippet rules (global)”**,
+  - Any page-/topic-specific rules in `rules/*.md`.
+- **CSS selector rules (mandatory)**:
+  - Every CSS selector must be a **scoped ancestor + target pair** using `data-*` attributes from the real DOM (e.g. `[data-zs-pricings] [data-zs-selling-price]`). Never write bare standalone selectors.
+  - Use at least 2 selectors when multiple DOM structures exist. Before including each selector, verify it targets elements not already covered by the others — drop any that are fully redundant.
+  - **Always inject without `!important` first** and check `window.getComputedStyle(el)` on the target property. Only add `!important` if the computed value shows the theme is still winning.
+- After writing, **run the snippet against the live storefront in a browser**:
+  - Ensure selectors resolve correctly,
+  - Ensure no JavaScript errors,
+  - Confirm the visual/behavioral result matches the request.
+
+## 6. Handle edge cases
+
+- Before sharing, explicitly handle:
+  - Missing target elements (null checks and safe exits),
+  - Empty lists/cart states,
+  - Snippet running multiple times (idempotent behavior),
+  - Missing/undefined window objects or fields,
+  - Collection-specific logic based on DOM ids/data (not hard-coded URLs).
+- The snippet must **fail safely** with no runtime errors.
+
+## 7. Verify and present to the user
+
+- Only share the snippet after:
+  - It has been **verified against the correct DOM files** for that store,
+  - Edge cases have been considered and handled.
+- **Share only ONE final snippet** — never share multiple versions or draft iterations. Complete all verification first, then share once.
+- When sharing, always:
+  - Provide the **final snippet** (CSS and/or JS),
+  - State **exactly where to paste it** in Zoho Commerce (Custom CSS, Header code, or Footer code),
+  - Confirm that it is **tested against the store’s DOM** and note any known limitations or assumptions.
+
+## 8. End-to-end workflow (summary, always apply)
+
+For every storefront snippet query (product, collection, cart, checkout, search, profile, forms, etc.) you must, without user reminders:
+
+1. **Load rules**: Re-read this file, `snippet-writing-rules.md`, `rules/global.md`, and relevant `rules/*.md`.
+2. **Collect context**: Ask for storefront URL and required flow details (for example: forms vs non‑forms).
+3. **Fetch & organize DOM/CSS**: Follow `rules/global.md` section 2 (including 2.1) for DOM, CSS, and repo structure.
+4. **Scan existing snippets**: Use repo snippets as patterns only.
+5. **Design & implement**: Write a fresh, DOM‑based, idempotent snippet that respects all global and page-specific rules.
+6. **Verify against DOM**: Run it conceptually and (where possible) in a browser against the fetched DOM, checking selectors, events, and edge cases.
+7. **Share with clear instructions**: Provide the final snippet plus precise integration notes and any limitations.
+
+Treat this workflow as an **implicit contract** for every storefront query.

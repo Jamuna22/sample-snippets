@@ -1,0 +1,81 @@
+<script type = "application/javascript" >
+
+/* Snippet to change the Continue Shopping link in Payment status page based on shipping method name */
+
+var shipping_names_redirection_link = {};
+
+function changeContinueShoppingLinkInPaymentStatus() {
+    addOrRemoveContinueShoppingLink("", false);
+    var pathname = window.location.pathname;
+    var paths = pathname.split("/");
+    var checkout_id = paths[paths.length - 1];
+    $X.get({
+        url: "/zos-api/salesordersummary?checkout_id=" + checkout_id,
+        handler: function() {
+            var response = JSON.parse(this.responseText);
+            if (response.code == 0) {
+                var salesorder = response.salesorder;
+                if (salesorder) {
+                    var shipping_details = salesorder.shipping_details;
+                    if (shipping_details) {
+                        var shipping_name = shipping_details.name;
+                        handleRedirectionLinkBasedOnShippingName(shipping_name);
+                    }
+                }
+            }
+        }
+    })
+}
+
+function handleRedirectionLinkBasedOnShippingName(shipping_name) {
+    var link = "/";
+    if (shipping_names_redirection_link[shipping_name]) {
+        link = shipping_names_redirection_link[shipping_name];
+    }
+    addOrRemoveContinueShoppingLink(link, true);
+}
+
+function addOrRemoveContinueShoppingLink(link, isAddLink) {
+    var payment_button = document.querySelector(".theme-payment-button");
+    if (payment_button) {
+        var anchor_element = payment_button.getElementsByTagName("a");
+        if (anchor_element[0]) {
+            if (isAddLink) {
+                anchor_element[0].href = link;
+            } else {
+                anchor_element[0].removeAttribute("href");
+            }
+        }
+    }
+}
+
+function addRedirectionLinkForShippingName(shipping_name, redirection_link) {
+    shipping_names_redirection_link[shipping_name] = redirection_link;
+}
+
+function addRedirectionLinks() {
+    /* Adding redirection link for corresponding shipping name */
+
+    addRedirectionLinkForShippingName("Melbourne South-Tech To your Home (M7)", "https://zohocrmgwf.zohobookings.com.au/#/customer/2192000000043028");
+    addRedirectionLinkForShippingName("Melbourne North-Tech To your Home (M4)", "https://zohocrmgwf.zohobookings.com.au/#/customer/2192000000049878");
+    addRedirectionLinkForShippingName("Melbourne West-Tech To your Home (M1)", "https://zohocrmgwf.zohobookings.com.au/#/customer/2192000000049886");
+    addRedirectionLinkForShippingName("Melbourne East-Tech To your Home (M6)", "https://zohocrmgwf.zohobookings.com.au/#/customer/2192000000054772");
+    addRedirectionLinkForShippingName("Perth North (P1)", "https://zohocrmgwf.zohobookings.com.au/#/customer/2192000000054774");
+    addRedirectionLinkForShippingName("Perth South (P2)", "https://zohocrmgwf.zohobookings.com.au/#/customer/2192000000054776");
+    addRedirectionLinkForShippingName("Other", "https://greatwaterfilters.com.au/contact/");
+
+    /* End of Adding redirection link for corresponding shipping name */
+}
+
+
+function pageOnLoad() {
+    if (window.zs_view == "payment-status") {
+        addOrRemoveContinueShoppingLink("", false);
+        addRedirectionLinks();
+        changeContinueShoppingLinkInPaymentStatus();
+    }
+}
+
+window.addEventListener("load", pageOnLoad);
+
+</script>

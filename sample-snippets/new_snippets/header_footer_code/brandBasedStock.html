@@ -1,0 +1,242 @@
+<div id="brandTabs"></div>
+
+<div id="stock-filter-wrap">
+  <label for="stockFilter" style="font-weight:600; margin-right:8px;">Stock Filter:</label>
+  <select id="stockFilter">
+      <option value="all">All</option>
+      <option value="yes">In Stock</option>
+      <option value="low">Low</option>
+      <option value="no">Out of Stock</option>
+  </select>
+</div>
+
+<div id="brandTabContent"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const brandList = ["Hydra", "Luxe", "Diamond Shine"];
+    const SEARCH_API_URL = "/storefront/api/v1/search-products?search_type=brand_name_contains&q=";
+    const PER_PAGE = 200;
+
+    const brandProductCache = {};
+
+    function filterProductsByStock(productRows) {
+        const filter = stockFilter.value;
+        if (filter === "all") return productRows;
+
+        return productRows.filter(item => {
+            const qty = Number(item.stock_available || 0);
+            if (filter === "yes") return qty > 30;
+            if (filter === "low") return qty > 0 && qty <= 30;
+            if (filter === "no") return qty === 0;
+        });
+    }
+
+    function renderBrandTabs(brands) {
+        brandTabs.innerHTML = brands.map((brand, i) => `
+            <button class="brand-tab ${i === 0 ? 'active' : ''}" data-brand="${brand}">
+                ${brand}
+            </button>`
+        ).join("");
+
+        document.querySelectorAll(".brand-tab").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                document.querySelectorAll(".brand-tab").forEach(t => t.classList.remove("active"));
+                btn.classList.add("active");
+                await renderBrandTable(btn.dataset.brand);
+            });
+        });
+    }
+
+    async function fetchProductsByBrand(brand) {
+        let page = 1;
+        let allProducts = [];
+        let hasMore = true;
+
+        while (hasMore) {
+            const res = await fetch(
+                `${SEARCH_API_URL}${brand.toLowerCase()}&page=${page}&per_page=${PER_PAGE}`
+            );
+            const json = await res.json();
+
+            const products = json?.payload?.products || [];
+            allProducts.push(...products);
+
+            hasMore = json?.payload?.pagination?.has_more_page;
+            page++;
+        }
+
+        return processProducts(allProducts);
+    }
+
+    function processProducts(products) {
+        return products
+            .map(product => {
+                const variants = product.variant_products || product.variants || [];
+
+                if (variants.length > 0) {
+                    return variants.map(variant => ({
+                        productName: product.product_name || product.name,
+                        sku: variant.sku,
+                        stock_available: Number(variant.stock_available) || 0,
+                        flavour: getVariantFlavour(variant.options)
+                    }));
+                }
+
+                return [{
+                    productName: product.product_name || product.name,
+                    sku: product.sku,
+                    stock_available: Number(product.stock_available) || 0,
+                    flavour: ""
+                }];
+            })
+            .flat();
+    }
+
+    const getVariantFlavour = options =>
+        Array.isArray(options)
+            ? (options.find(o => o.value)?.value?.trim() || options[0]?.value || "")
+            : "";
+
+    const getStockStatusClass = qty =>
+        qty === 0 ? "stock-no" : qty <= 30 ? "stock-low" : qty > 30 ? "stock-yes" : "";
+
+    async function renderBrandTable(brand) {
+
+        brandTabContent.innerHTML = `<p>Loading ${brand}...</p>`;
+
+        if (!brandProductCache[brand]) {
+            brandProductCache[brand] = await fetchProductsByBrand(brand);
+        }
+
+        const brandProducts = brandProductCache[brand];
+        const filteredProducts = filterProductsByStock(brandProducts);
+
+        const grouped = filteredProducts.reduce((acc, item) => {
+            (acc[item.productName] = acc[item.productName] || []).push(item);
+            return acc;
+        }, {});
+
+        let rows = "";
+
+        Object.keys(grouped).forEach(name => {
+            const variants = grouped[name];
+            variants.forEach((v, idx) => {
+                rows += `
+                    <tr>
+                        ${idx === 0 ? `<td rowspan="${variants.length}">${name}</td>` : ""}
+                        <td>${v.flavour || "-"}</td>
+                        <td>${v.sku}</td>
+                        <td class="${getStockStatusClass(v.stock_available)}">${v.stock_available}</td>
+                    </tr>
+                `;
+            });
+        });
+
+        brandTabContent.innerHTML = `
+            <h2>${brand}</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Variants</th>
+                        <th>SKU</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    renderBrandTabs(brandList);
+    renderBrandTable(brandList[0]);
+
+    stockFilter.addEventListener("change", () => {
+        const activeBrand = document.querySelector(".brand-tab.active").dataset.brand;
+        renderBrandTable(activeBrand);
+    });
+
+});
+</script>
+
+<style>
+#brandTabs {
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+.brand-tab {
+  padding:10px 18px;
+  background:#ececec;
+  border:1px solid #ccc;
+  color:#000;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:600;
+  transition:0.2s ease;
+}
+.brand-tab:hover { background:#d9d9d9; }
+.brand-tab.active {
+  background:#000;
+  color:#fff;
+  border-bottom:3px solid #2c7ef8;
+}
+#stock-filter-wrap { display:flex; margin-bottom:10px; }
+#stockFilter {
+  padding:6px 10px;
+  width:300px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:14px;
+}
+#brandTabContent table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  font-size:14px;
+}
+#brandTabContent th {
+  background:#f3f3f3;
+  padding:12px;
+  border-bottom:2px solid #ddd;
+  text-align:left;
+  font-weight:700;
+}
+#brandTabContent td {
+  padding:10px;
+  border-bottom:1px solid #eee;
+}
+#brandTabContent tbody tr:nth-child(odd) { background:#fafafa; }
+#brandTabContent tbody tr:hover { background:#f0f7ff; }
+.stock-yes { color:#009944; font-weight:700; }
+.stock-low { color:#cfa700; font-weight:700; }
+.stock-no { color:#cc0000; font-weight:700; }
+td[rowspan] {
+  background:#fff;
+  vertical-align:middle;
+  font-weight:600;
+  border-right:1px solid #eee;
+}
+
+@media(max-width:768px){
+  #stock-filter-wrap { flex-direction:column; gap:8px; }
+  #brandTabs { overflow-x:auto; white-space:nowrap; padding-bottom:5px; }
+  .brand-tab { flex-shrink:0; font-size:13px; padding:8px 14px; }
+  #brandTabContent { overflow-x:auto; }
+  #brandTabContent table { min-width:600px; }
+  #brandTabContent th, #brandTabContent td { padding:8px; font-size:13px; }
+  td[rowspan] { font-size:13px; }
+  #stockFilter { width:100%; }
+}
+
+@media(max-width:480px){
+  .brand-tab { font-size:12px; padding:6px 12px; }
+  #stockFilter { width:100%; padding:8px; font-size:14px; }
+  #brandTabContent th, #brandTabContent td { padding:6px; font-size:12px; }
+  #brandTabContent table { min-width:650px; }
+}
+</style>
+

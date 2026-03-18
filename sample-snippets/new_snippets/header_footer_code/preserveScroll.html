@@ -1,0 +1,103 @@
+<script>
+  function setEventListener() {
+    document.querySelectorAll('[data-zs-product-id] a').forEach(link => {
+        link.removeEventListener('click', storeScroll);
+        link.addEventListener('click', storeScroll)
+      }
+    );
+  }
+
+  function storeScroll() {
+    const currentPageEl = document.querySelector('[data-current-page-number]');
+    const currentPage = currentPageEl ? currentPageEl.getAttribute('data-current-page-number') : '1';
+
+    sessionStorage.setItem('scrollY', window.scrollY);
+    sessionStorage.setItem('currentPage', currentPage);
+    sessionStorage.setItem('scrollUsed', 'false');
+  }
+
+  window.addEventListener('load', () => {
+    const savedPage = sessionStorage.getItem('currentPage');
+    const savedScroll = sessionStorage.getItem('scrollY');
+    const scrollUsed = sessionStorage.getItem('scrollUsed');
+    const loadEventName = 'zs-event-get-products-list-success';
+
+    if (!savedPage || !savedScroll || scrollUsed === 'true')
+      return;
+
+    const getCurrentPage = () => document.querySelector('[data-current-page-number]')?.getAttribute('data-current-page-number');
+
+    if (getCurrentPage() != savedPage && savedPage !== '1' && getCurrentPage() < savedPage) { 
+      // Keep loading products until we reach the target page
+      const loadMoreProducts = () => {
+        if (getCurrentPage() == savedPage) {
+          // Target page reached, restore scroll
+          window.scrollTo(0, savedScroll);
+          sessionStorage.removeItem('scrollY');
+          sessionStorage.removeItem('currentPage');
+          sessionStorage.setItem('scrollUsed', 'true');
+          return;
+        }
+        
+        const paginationEl = document.querySelector('[data-current-page-number]');
+        if (!paginationEl)
+          return;
+
+        // Load more products
+        if (paginationEl.hasAttribute('data-has-more-products')) {
+          paginationEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          paginationEl.click();
+        } else {
+          paginationEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
+      
+      // Listen for products to load and continue checking
+      const checkOnProductsLoaded = () => {
+        if (getCurrentPage() == savedPage) {
+          // Target page reached, restore scroll
+          window.scrollTo(0, savedScroll);
+          sessionStorage.removeItem('scrollY');
+          sessionStorage.removeItem('currentPage');
+          sessionStorage.setItem('scrollUsed', 'true');
+          return;
+        }
+        else if (getCurrentPage() != '1' && getCurrentPage() < savedPage) {
+          loadMoreProducts();
+        }
+      };
+
+      // Start the loading process
+      loadMoreProducts();
+      
+      // Add event listener for when products are loaded
+      document.addEventListener('zs-event-get-products-list-success', ()=>{
+        setTimeout(()=> {
+          checkOnProductsLoaded();
+        }, 500);
+      });
+    }
+    if (getCurrentPage() == savedPage && savedPage) {
+      window.scrollTo(0, savedScroll);
+      sessionStorage.removeItem('scrollY');
+      sessionStorage.removeItem('currentPage');
+      sessionStorage.removeItem('scrollUsed');
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', setEventListener);
+  document.addEventListener('zs-event-get-products-list-success', ()=> {
+    setTimeout(()=> {
+      setEventListener();
+    }, 500);
+  });
+
+  window.addEventListener('beforeunload', () => {
+    const scrollUsed = sessionStorage.getItem('scrollUsed');
+    if (!scrollUsed || scrollUsed === 'true') {
+        sessionStorage.removeItem('scrollY');
+        sessionStorage.removeItem('currentPage');
+        sessionStorage.removeItem('scrollUsed');
+    }
+  });
+</script>

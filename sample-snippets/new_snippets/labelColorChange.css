@@ -1,0 +1,12 @@
+.theme-custom-field-heading{
+    color: #f30808 !important;
+}
+[data-zs-quantity-label]{
+    color: #f30808 !important; 
+}
+.theme-custom-field-value-display-file {
+  color: #007BFF;
+  text-decoration: underline;
+  text-decoration-color: #007BFF; 
+}
+

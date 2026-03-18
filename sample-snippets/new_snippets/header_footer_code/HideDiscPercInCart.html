@@ -1,0 +1,14 @@
+<script>
+function hidePercentageInCart(){
+    if(zs_view === "cart"){
+        document.querySelectorAll('.item-price').forEach((item)=>{
+            if(item.children[2].outerText.indexOf("Off")>0){
+                item.children[2].style.display="none";
+            }
+        })
+    }
+}
+
+window.addEventListener('load',hidePercentageInCart);
+    
+</script>

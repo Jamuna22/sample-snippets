@@ -1,0 +1,24 @@
+<style>
+    [data-zs-search-container], .theme-search-go, .theme-search-loader-dots{
+    	display:none!important;
+    }
+    
+    .theme-header  .zpcontainer{
+    	width:100%!important;
+    }
+    
+    .zcs_full_search_bar{
+    	margin:	10px !important;
+    }
+</style>
+<script>
+	function fullSizeSearchBar(){
+    	let form = document.querySelector('.theme-search-field-container');
+        let newDiv = document.createElement('div');
+		newDiv.appendChild(form);
+        newDiv.classList.add("zcs_full_search_bar");
+        let headerContainer = document.querySelector('[data-headercontainer="zptheme-data-headercontainer"]');
+        headerContainer.appendChild(newDiv);
+    }
+    document.addEventListener("DOMContentLoaded",fullSizeSearchBar)
+</script>

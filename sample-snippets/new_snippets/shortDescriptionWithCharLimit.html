@@ -1,0 +1,96 @@
+
+<script>
+var charLimit = 30;//update the char limit
+let fetchedProductDetails = [];
+let fetchedProductIds = new Set();
+
+function getProductIds() {
+    let allDisplayedProducts = Array.from(document.querySelectorAll("[data-zs-product-id]"));
+    if (allDisplayedProducts.length === 0) {
+        return;
+    }
+
+    let productIds = allDisplayedProducts.map(product => product.getAttribute('data-zs-product-id'));
+    getProductDetails(productIds, allDisplayedProducts);
+}
+
+function getProductDetails(productIds, allDisplayedProducts) {
+    let idsToFetch = productIds.filter(id => !fetchedProductIds.has(id));
+    if (idsToFetch.length === 0) {
+        addDescriptionsForFetchedProducts(allDisplayedProducts);
+        return;
+    }
+
+    while (idsToFetch.length > 0) {
+        let idGroup = idsToFetch.splice(0, 15);
+        $X.get({
+            url: `${window.origin}/zos-api/products?product_ids=${idGroup.join(',')}`,
+            handler: function () {
+                try {
+                    let res = JSON.parse(this.responseText);
+
+                    if (res.products && Array.isArray(res.products)) {
+                        fetchedProductDetails = fetchedProductDetails.concat(res.products);
+                        addDescriptionsForFetchedProducts(allDisplayedProducts);
+                    } 
+                    idGroup.forEach(id => fetchedProductIds.add(id));
+
+                } catch (error) {
+                    console.error("Failed to parse response:", error);
+                }
+            }
+        });
+    }
+}
+
+function addDescriptionsForFetchedProducts(allDisplayedProducts) {
+    fetchedProductDetails.forEach(matchingProduct => {
+        allDisplayedProducts.forEach(displayedProduct => {
+            let displayedProductId = displayedProduct.getAttribute('data-zs-product-id');
+
+            if (displayedProductId === matchingProduct.product_id) {
+                let existingDescription = displayedProduct.querySelector(".short-description");
+                if (existingDescription) {
+                    return; 
+                }
+
+                let descriptionDiv = document.createElement("div");
+                descriptionDiv.className = "short-description";
+
+                let tempDiv = document.createElement("div");
+                tempDiv.innerHTML = matchingProduct.product_short_description;
+                let plainTextDescription = tempDiv.textContent || tempDiv.innerText || "";
+
+                let limitedDescription = plainTextDescription.length > charLimit
+                    ? plainTextDescription.substring(0, charLimit) + '...'
+                    : plainTextDescription;
+
+                descriptionDiv.innerHTML = limitedDescription;
+
+                let pricingContainer = displayedProduct.querySelector("[data-zs-pricing-container]") ||
+                    (displayedProduct.querySelector("[data-zs-selling-price]") ?
+                        displayedProduct.querySelector("[data-zs-selling-price]").parentElement.parentElement.parentElement : null);
+
+                if (pricingContainer) {
+                    pricingContainer.insertAdjacentElement("beforeend", descriptionDiv);
+                }
+            }
+        });
+    });
+}
+
+function lazyloadproductlistsuccess() {
+    setTimeout(getProductIds, 200);
+}
+
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("DOMContentLoaded", function() {
+    getProductIds();
+    let sortBySelect = document.querySelector("[data-sort-by-products]");
+    if (sortBySelect) {
+        sortBySelect.addEventListener("change", getProductIds);
+    }
+});
+ document.addEventListener("zp-event-search-success", getProductIds, false);
+    document.addEventListener("quickview:opened", getProductIds, false);
+</script>

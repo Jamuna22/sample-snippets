@@ -1,0 +1,44 @@
+<style>
+
+[data-theme-content-container] .zpcontainer {
+  display: flex;
+  flex-direction: column
+}
+
+.filter-toggle {
+  background: transparent;
+  color: #000;
+  border: 1px solid;
+  padding: 6px
+}
+
+  .hidden {
+    display: none;
+  }
+
+</style>
+
+<script data-zs-snippet="Category Filter Toggle">
+  document.addEventListener("DOMContentLoaded", () => {
+    const filterContainer = document.querySelector("[data-zs-filter-container]");
+    const collectionContainer = document.querySelector(".theme-store-collection-container");
+
+    if (!filterContainer || !collectionContainer) return; 
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.textContent = "Show Filters";
+    toggleBtn.setAttribute("type", "button");
+    toggleBtn.style.marginBottom = "10px";
+    toggleBtn.classList.add = "filter-toggle";
+
+    collectionContainer.parentNode.insertBefore(toggleBtn, collectionContainer);
+
+    filterContainer.classList.add("hidden");
+
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = filterContainer.classList.toggle("hidden");
+      toggleBtn.textContent = isHidden ? "Show Filters" : "Hide Filters";
+    });
+  });
+</script>
+

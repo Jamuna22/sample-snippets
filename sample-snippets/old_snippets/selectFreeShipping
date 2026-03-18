@@ -1,0 +1,53 @@
+<script type="application/javascript">
+
+  function selectFreeShipping() {
+    $X.get({
+      url: "/store-user/api/v1/organizations/meta",
+      handler: function () {
+        var res = JSON.parse(this.responseText);
+        if (res.status_code == 0) {
+          var currency_symbol = res.data.currency.currency_symbol;
+          var shipping_methods = document.getElementsByName("shipping");
+          var i;
+          for(i=0;i<shipping_methods.length;i++){
+            var parent = shipping_methods[i].parentElement.parentElement;
+            var shipping_cost=parent.getElementsByTagName('p')[0].firstChild.data;
+            shipping_cost = shipping_cost.replace(currency_symbol,"");
+            shipping_cost = shipping_cost.replace(/[^0-9\.]+/g,"");
+            if(shipping_cost == 0){
+              shipping_methods[i].click();
+              break;
+            }
+          }
+          if(i < shipping_methods.length){
+            for(var j=0;j<shipping_methods.length;j++){
+              if(j!=i){
+                var parent = shipping_methods[j].parentElement.parentElement;
+                if(parent){
+                  parent.style.display = "none";
+                }
+              }
+            }
+          }
+        }
+      }
+    })
+    
+  }
+
+  function addressSuccess(e) {
+    setTimeout(selectFreeShipping, 100);
+  }
+  
+  document.addEventListener("zs-event-address-success", addressSuccess, false);
+  
+  function pageOnLoad() {
+    if(window.zs_view == "checkout"){
+      selectFreeShipping();
+    }
+  }
+  
+  window.addEventListener("load", pageOnLoad);
+
+
+</script>

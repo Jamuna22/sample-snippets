@@ -1,0 +1,52 @@
+    @media (max-width:768px) {
+        /* These class should be applied to the section in site builder */
+        .zcs_retail_store_icon_section [data-element-type="column"] {
+            width: 25%;
+        }
+
+        .zcs_about_header_section [data-element-type="row"] > [data-element-type="column"]:nth-child(2){
+            width: 40%;
+            [data-element-type="heading"] span{
+                font-size: 25px!important;
+            }
+        }
+        .zcs_about_header_section [data-element-type="row"] > [data-element-type="column"]:nth-child(3){
+            width: 60%;
+        }
+
+        .zcs_team_section .zpelem-col [data-element-type="column"]{
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        .zcs_team_section .zcs-footer-image [data-element-type="image"] img{
+            width: 30px!important;
+            height: 30px!important;
+        }
+    }
+
+    @media (max-width:375px){
+        .zcs_about_header_section [data-element-type="row"] > [data-element-type="column"]:nth-child(2){
+            width: 40%;
+            [data-element-type="spacer"]{
+                display: none;
+            };
+            [data-element-type="heading"] span{
+                font-size: 14px!important;
+            };
+        }
+
+        .zcs_about_header_section [data-element-type="row"] > [data-element-type="column"]:nth-child(3){
+            width: 60%;
+        }
+
+        .zcs_team_section .zcs-footer-image [data-element-type="image"] img{
+            width: 20px!important;
+            height: 20px!important;
+        }
+
+        .zcs_retail_store_icon_section [data-element-type="column"] {
+            width: 50%;
+        }
+    }
+

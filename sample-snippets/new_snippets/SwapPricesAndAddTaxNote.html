@@ -1,0 +1,58 @@
+<script data-zs-snippet="snippet to swap prices and add GST note">
+  let productListObserver;
+
+  function handlePriceRendering() {
+    if (productListObserver) {
+      productListObserver.disconnect();
+    }
+
+    const sellingPrices = document.querySelectorAll('[data-zs-selling-price]');
+
+    sellingPrices.forEach((sellingPrice) => {
+      const parent = sellingPrice.parentElement;
+      const labelPrice = parent.querySelector('[data-zs-label-price]');
+
+      if (!sellingPrice.innerHTML.includes('Incl. GST')) {
+        sellingPrice.innerHTML += ' <small>(Incl. GST)</small>';
+      }
+
+      if (labelPrice) {
+        parent.insertBefore(labelPrice, sellingPrice);
+      }
+    });
+
+    const container = document.querySelector('[data-sort-by-products-target]');
+    if (container && productListObserver) {
+      productListObserver.observe(container, {
+        childList: true,
+        subtree: true
+      });
+    }
+  }
+
+  function setupProductListObserver() {
+    const container = document.querySelector('[data-sort-by-products-target]');
+    if (!container) return;
+
+    productListObserver = new MutationObserver(() => {
+      handlePriceRendering();
+    });
+
+    productListObserver.observe(container, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    handlePriceRendering();
+    setupProductListObserver();
+  });
+	document.addEventListener('zp-event-search-success', () => {
+    handlePriceRendering();
+   setupProductListObserver();
+  });
+  document.addEventListener('zs-event-get-products-list-success', handlePriceRendering);
+  document.addEventListener('quickview:opened', handlePriceRendering);
+  document.addEventListener('zp-event-recommended-products-loaded', handlePriceRendering);
+</script>

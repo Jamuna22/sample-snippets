@@ -1,0 +1,30 @@
+<script data-zs-snippet="Adds '+' to all filters without a count recursively" >
+document.addEventListener("DOMContentLoaded", () => {
+
+    function processLi(li) {
+        const textEl = li.querySelector(":scope > .theme-product-filter-text");
+        const countEl = li.querySelector(":scope > .theme-product-filter-count"); // only direct child
+
+        if (textEl && !countEl && !textEl.querySelector(".filter-plus")) {
+            const plus = document.createElement("span");
+            plus.textContent = "+";
+            plus.classList.add("filter-plus");
+            plus.setAttribute("aria-hidden", "true");
+            plus.setAttribute("role", "presentation");
+            textEl.appendChild(plus);
+        }
+
+        li.querySelectorAll(":scope > ul > li").forEach(childLi => processLi(childLi));
+    }
+
+    document.querySelectorAll("[data-zs-filter-container] .theme-product-filter-option-container > ul > li")
+        .forEach(li => processLi(li));
+
+});
+</script>
+<style>
+[data-zs-filter-container] .theme-product-filter-text {
+  display: flex;
+  gap: 10px
+}
+</style>

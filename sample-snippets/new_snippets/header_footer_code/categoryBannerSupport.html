@@ -1,0 +1,36 @@
+<script data-zs-snippet="Category Banner">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "category") return;
+
+  const categoryData = window.zs_category;
+  const categoryContainer = document.querySelector("[data-zs-category-id]");
+  const bannerImageUrl = categoryData?.images?.[0]?.url;
+
+  if (!categoryData || !bannerImageUrl || !categoryContainer) return;
+
+  const bannerWrapper = document.createElement("div");
+  bannerWrapper.className = "zs-category-banner-wrapper";
+
+  const bannerImage = document.createElement("img");
+  bannerImage.src = bannerImageUrl;
+  bannerImage.alt = categoryData.category_name || "Category Banner";
+  bannerImage.className = "zs-category-banner";
+
+  bannerWrapper.appendChild(bannerImage);
+  categoryContainer.insertBefore(bannerWrapper, categoryContainer.firstChild);
+});
+</script>
+<style>
+    .zs-category-banner-wrapper {
+  width: 100%;
+  overflow: hidden;
+}
+
+.zs-category-banner {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+</style>

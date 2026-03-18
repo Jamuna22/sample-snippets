@@ -1,0 +1,7 @@
+[data-theme-content-container] .theme-collection-sortby-section{
+    position: sticky;
+    top: 50px;
+    z-index: 99;
+    padding: 20px;
+    background: #f6f4f4;
+}

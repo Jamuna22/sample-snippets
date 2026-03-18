@@ -1,0 +1,22 @@
+<script>
+    let btnJson = {
+        buttonText: "← Back",
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      const backButton = document.createElement('button');
+      backButton.classList.add('theme-back-button', 'zpbutton-type-secondary', 'zpbutton-style-roundcorner'); // Add class for styling
+      backButton.style = 'float: right; padding-inline: 0.5rem;';
+      backButton.innerHTML = btnJson.buttonText; 
+    
+      backButton.addEventListener('click', () => {
+        window.history.back();
+      });
+    
+      const breadcrumbContainer = document.querySelector('.theme-product-page-breadcrumb .zpcontainer');
+      if (breadcrumbContainer) {
+        breadcrumbContainer.appendChild(backButton);
+      }
+    });
+</script>
+

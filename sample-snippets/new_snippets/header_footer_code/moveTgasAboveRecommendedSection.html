@@ -1,0 +1,20 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+        let themeTagContainer = document.querySelector(".theme-prod-tag-sku-details");
+        let recommendedSection = document.querySelector("[data-zs-product-details-recommended-section]");
+
+        if (themeTagContainer && recommendedSection) {
+            recommendedSection.parentNode.insertBefore(themeTagContainer, recommendedSection); 
+        }
+    }
+});
+
+</script>
+<style>
+.theme-tag-list-container{
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap
+}
+</style>

@@ -1,0 +1,10 @@
+<script>
+    let themePortal = document.querySelector("[data-theme-portal='zptheme-portal']");
+    let customButton = document.querySelector(".zs-custom-button");
+    if(themePortal && customButton){
+        themePortal.insertBefore(customButton, themePortal.firstChild);
+        themePortal.style.display = "flex";
+        customButton.style.marginInlineEnd = "20px";
+        themePortal.style.alignItems = "center";
+    }
+</script>

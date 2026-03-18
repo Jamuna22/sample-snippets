@@ -1,0 +1,44 @@
+<script data-zs-snippet>
+var userIconURL = "https://example.com/icon.png"; // Replace with your copy/share icon
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") { 
+        let shareContainer = document.querySelector(".zpsocial-share-container");
+
+        if (shareContainer) {
+            let copyButton = document.createElement("button");
+            copyButton.innerHTML = `<img src="${userIconURL}" alt="Copy URL" class="copy-icon">`;
+            copyButton.setAttribute("aria-label", "Copy product URL to clipboard");
+            copyButton.classList.add("copy-button"); 
+
+            function copyToClipboard() {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert("URL copied to clipboard!");
+                }).catch(err => {
+                   return;
+                });
+            }
+
+            copyButton.addEventListener("click", copyToClipboard);
+            shareContainer.appendChild(copyButton);
+        }
+    }
+});
+</script>
+
+<style>
+.copy-button {
+    cursor: pointer;
+    margin-left: 8px;
+    border: none;
+    background: none;
+    padding: 5px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.copy-icon {
+    width: 20px;
+    height: 20px;
+}
+
+</style>

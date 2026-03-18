@@ -1,0 +1,33 @@
+//Create a custom function in the Invoice module and set up a connection with Full Access. Replace "zc" with the appropriate connection name. Add this function to the Deluge code, then map it to a workflow in the Invoice module to trigger upon invoice creation.
+organizationID = organization.get("organization_id");
+info customer_payment.get("invoices");
+invoiceID = customer_payment.get("invoices").get(0).get("invoice_id");
+invoice = invokeurl
+[
+	url :"https://ecommerce.zoho.com/store/api/v1/invoices/" + invoiceID + "?organization_id=" + organizationID
+	type :GET
+	connection:"zc"
+];
+salesorder = invoice.get("invoice").get("salesorders").get(0);
+salesorderId = salesorder.get("salesorder_id");
+salesorderNumber = salesorder.get("salesorder_number");
+customerEmail = invoice.get("invoice").get("email");
+info salesorderId + salesorderNumber + customerEmail;
+invoicePdf = invokeurl
+[
+	url :"https://ecommerce.zoho.com/store/api/v1/invoices/" + invoiceID + "?accept=pdf&organization_id=" + organizationID
+	type :GET
+	connection:"zc"
+];
+html_content = "<html lang=\"en\">" + "<head>" + "<meta charset=\"UTF-8\">" + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" + "<title>Order Confirmation</title>" + "<style>" + "body { font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; margin: 0; padding: 20px; }" + ".container { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }" + "h1 { color: #4CAF50; font-size: 24px; text-align: center; }" + "p { font-size: 16px; line-height: 1.6; }" + ".button-container { text-align: center; margin: 20px 0; }" + ".button { background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; font-size: 16px; border-radius: 4px; }" + ".footer { text-align: center; font-size: 14px; color: #888; margin-top: 20px; }" + "</style>" + "</head>" + "<body>" + "<div class=\"container\">" + "<h1>Greetings from team.com!</h1>" + "<p>Thank you for your order.</p>" + "<p>Here is the PDF for your order - <strong>{{salesorderNumber}}</strong>.</p>" + "<p class=\"footer\">If you have any questions, feel free to reach out to our support team at <a href=\"mailto:support@team.com\">support@team.com</a>.</p>" + "<p class=\"footer\">Thank you for shopping with us!</p>" + "</div>" + "</body>" + "</html>";
+html_content = html_content.replaceFirst("{{salesorderNumber}}",salesorderNumber,true);
+sendmail
+[
+	from :zoho.adminuserid
+	to :customerEmail
+	subject :"Your Order Confirmation - " + salesorderNumber
+	message :html_content
+	Attachments :file:invoicePdf
+]
+info customerEmail;
+

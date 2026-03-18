@@ -1,0 +1,39 @@
+<script type="application/javascript">
+    function showMinimumQuantityRestriction(variants) {
+        let priceContainers = document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+
+        if (priceContainers.length === 1) {
+            priceContainers[0].style.display = "block";
+        }
+        priceContainers.forEach(container => {
+            let variantId = container.getAttribute("data-zs-variant-id");
+            let variant = variants.find(v => v.variant_id === variantId);
+
+            if (variant && variant.minimum_order_quantity > 0) {
+                let paragraphElem = document.createElement("p");
+                paragraphElem.style.fontSize = "14px";
+                paragraphElem.textContent = `Minimum Order Quantity: ${variant.minimum_order_quantity}`;
+                container.appendChild(paragraphElem);
+            }
+        });
+    }
+
+    function productPageOnLoad() {
+        if (window.zs_view == "product") {
+            let productId = zs_product.product_id;
+            getVariants(productId);
+        }
+    }
+
+    function getVariants(productId) {
+        $X.get({
+            url: `/zos-api/products/${productId}`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                let variants = res.product.variants;
+                showMinimumQuantityRestriction(variants);
+            }
+        });
+    }
+    window.addEventListener("load", productPageOnLoad);
+</script>

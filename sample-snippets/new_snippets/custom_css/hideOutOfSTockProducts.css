@@ -1,0 +1,5 @@
+  /* Only for products not variants */
+  
+  [data-zs-product-id]:has(.theme-out-of-stock-button),[data-zs-product-id]:has(.theme-ribbon-stock){
+        display: none !important;
+    }

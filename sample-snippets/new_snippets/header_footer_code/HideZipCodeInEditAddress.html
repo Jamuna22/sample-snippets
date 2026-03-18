@@ -1,0 +1,10 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+      if(window.location.pathname === "/account/profile"){
+        let postalCode = document.querySelector('[data-validate="postal_code"]').closest(".zpmo-address-form-field");
+        if(postalCode){
+        postalCode.style.display = "none";
+      }
+    }
+    })
+</script>

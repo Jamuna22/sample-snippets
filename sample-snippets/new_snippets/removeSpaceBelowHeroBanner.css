@@ -1,0 +1,5 @@
+@media(max-width:768px){
+.zpcontent-container.hero-container{
+    min-height:200px !important;
+}
+}

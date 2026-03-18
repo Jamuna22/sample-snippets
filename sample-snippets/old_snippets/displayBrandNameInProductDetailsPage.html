@@ -1,0 +1,41 @@
+<style>
+	[brand]{
+		padding-bottom: 5px;
+	}
+</style>
+<script type="application/javascript">
+
+	/* Snippet to show brand name in product details page */
+	function displayBrandNameInProductDetailsPage() {
+        var target_attribute_name = "data-zs-pricing-container"; //Can be changed as per user requirement
+		function addBrandElement(elem, brand_name) {
+			var brand_elem = document.createElement("div");
+			brand_elem.classList.add("theme-product-name");
+			brand_elem.innerHTML = "<b>Brand : </b>" + brand_name;
+			brand_elem.setAttribute("brand", "");
+			//elem.style.textDecoration = "none";
+			elem.appendChild(brand_elem);
+		}
+
+		function showBrandInProductPage() {
+			var productContainer = document.querySelectorAll("[data-zs-product-id]");
+			var variants = window.zs_product.variants;
+			var target_container = productContainer[0].querySelectorAll("[" + target_attribute_name +"]");
+			for (var i = 0; i < target_container.length; i++) {
+				var brand = window.zs_product.brand;
+				if (brand) {
+					addBrandElement(target_container[i], brand);
+				}
+			}
+		}
+
+		function productPageOnLoad() {
+			if (window.zs_view == "product") {
+				showBrandInProductPage();
+			}
+		}
+		window.addEventListener("load", productPageOnLoad);
+	}
+	displayBrandNameInProductDetailsPage();
+
+</script>

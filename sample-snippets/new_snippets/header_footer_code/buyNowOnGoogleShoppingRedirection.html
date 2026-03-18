@@ -1,0 +1,64 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function getQueryParam(param) {
+            let urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+        let itemId;
+        if (window.zs_view === "cart") {
+            itemId = getQueryParam("item_id");
+        }
+
+        function addToCart(itemId) {
+            if (!sessionStorage.getItem("itemAddedToCart")) {
+                let productElement = document.querySelector(`[data-zs-product-id]`);
+                let productId = productElement ? productElement.getAttribute('data-zs-product-id') : null;
+                if (!productElement || (productId && productId !== itemId)) {
+                    $X.post({
+                        url: '/storefront/api/v1/cart',
+                        bodyJSON: {
+                            "product_variant_id": itemId,
+                            "quantity": 1,
+                            "custom_fields": []
+                        },
+                        headers: zsUtils.getCSRFHeader(),
+                        handler: function () {
+                            try {
+                                let res = JSON.parse(this.responseText);
+                                if (res.error) {
+                                    fallbackApiCall(itemId);
+                                } else {
+                                    sessionStorage.setItem("itemAddedToCart", "true");
+                                    window.location.reload();
+                                }
+                            } catch (error) {
+                                fallbackApiCall(itemId);
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        function fallbackApiCall(itemId) {
+            $X.get({
+                url: `/storefront/api/v1/variants/${itemId}`,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+                        let productName = res.variant.product_name;
+                        let productId = res.variant.product_id;
+
+                        let redirectUrl = `/products/${productName}/${productId}?variant=${itemId}`;
+                        window.location.href = redirectUrl;
+                    } catch (error) {
+                        return;
+                    }
+                }
+            });
+        }
+        if (itemId) {
+            addToCart(itemId);
+        }
+    });
+</script>

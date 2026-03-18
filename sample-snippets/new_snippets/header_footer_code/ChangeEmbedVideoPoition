@@ -1,0 +1,27 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+        let tabContainer = document.querySelector("[data-zs-detail-tabs-tabcontents-container]");
+        let primarySection = document.querySelector("[data-zs-product-details-primary-section] .zpcontainer");
+
+        if (tabContainer && primarySection) {
+            let iframes = tabContainer.querySelectorAll("iframe");
+
+            iframes.forEach(iframe => {
+                let iframeClone = iframe.cloneNode(true); 
+                iframe.remove(); 
+                primarySection.appendChild(iframeClone); 
+            });
+        }
+    }
+});
+</script>
+<style>
+@media (max-width:767px){
+[data-zs-product-details-primary-section] iframe {
+    width: 100%;
+    height: 100%;
+}
+}
+</style>
+

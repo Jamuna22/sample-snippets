@@ -1,0 +1,73 @@
+<style>
+  #scroll-controls {
+    position: fixed;
+    left: 10px;
+    bottom: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #scroll-controls button {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 1px solid #000;
+    background: #f6ff00;
+    color: #000;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  #scroll-controls button:hover {
+    transform: scale(1.1);
+  }
+
+  #scroll-controls button.hidden {
+    display: none;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    let controls = document.createElement("div");
+    controls.id = "scroll-controls";
+
+    let topBtn = document.createElement("button");
+    topBtn.id = "scrollTopBtn";
+    topBtn.innerHTML = "↑";
+    topBtn.classList.add("hidden");
+
+    let bottomBtn = document.createElement("button");
+    bottomBtn.id = "scrollBottomBtn";
+    bottomBtn.innerHTML = "↓";
+
+    controls.append(topBtn, bottomBtn);
+    document.body.appendChild(controls);
+    let docHeight = document.documentElement.scrollHeight;
+    let toggleButtons = () => {
+      let scrollTop = window.scrollY;
+      let windowHeight = window.innerHeight;
+
+      scrollTop > 200
+        ? topBtn.classList.remove("hidden")
+        : topBtn.classList.add("hidden");
+
+      scrollTop + windowHeight >= docHeight - 10
+        ? bottomBtn.classList.add("hidden")
+        : bottomBtn.classList.remove("hidden");
+    };
+
+    topBtn.onclick = () => window.scrollTo({ top: 0 });
+    bottomBtn.onclick = () => window.scrollTo({ top: docHeight });
+
+    window.addEventListener("scroll", toggleButtons);
+    toggleButtons();
+  });
+</script>
+

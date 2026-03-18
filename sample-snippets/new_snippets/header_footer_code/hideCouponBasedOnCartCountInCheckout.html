@@ -1,0 +1,35 @@
+<script data-zs-snippet="hide coupon based on cart count">
+var couponConfig = {
+    minCartItems: 2, // Minimum items required in cart to apply the coupon
+    targetCouponCode: "R0BCKMSCQD30" // add coupon code here
+};
+
+function handleCouponVisibility() {
+    const itemCount = window?.zs_checkout?.line_items?.length || 0;
+    const wrapper = document.querySelector("#zs-order-summary-content");
+
+    if (!wrapper) return;
+
+    const isEligible = itemCount >= couponConfig.minCartItems;
+    wrapper.classList.toggle("hide-target-coupon", !isEligible);
+
+    if (!isEligible) {
+        const appliedCode = window?.zs_checkout?.coupon?.coupon_code;
+        const deleteBtn = document.querySelector("#zs-delete-coupon-code");
+
+        if (appliedCode === couponConfig.targetCouponCode && deleteBtn) {
+            deleteBtn.click();
+        }
+    }
+}
+
+document.addEventListener("zs-event-checkout-onload", handleCouponVisibility);
+document.addEventListener("zs-event-guest-login-success", handleCouponVisibility);
+</script>
+<style>
+#zs-order-summary-content.hide-target-coupon
+.theme-cart-details-availcoupon-list:has(#R0BCKMSCQD30) /* add the coupon code here */
+  {
+    display: none;
+}
+</style>

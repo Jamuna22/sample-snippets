@@ -1,0 +1,99 @@
+<style>
+    .zcs_variant_image {
+        display: flex !important;
+        align-items: center;
+        padding: 5px !important;
+        border-radius: 100px !important;
+    }
+
+    .zcs_variant_border {
+        border: none !important;
+    }
+
+    .zcs_variant_image img {
+        height: 30px;
+        width: 30px;
+        border-radius: 100px;
+    }
+</style>
+
+
+<script>
+    // Replace with required attribute name and folder name respectively
+    // Note: Image file names must be stored with variant name without extensions in the folder.
+    let attribute_name = 'Material';
+    let folderName = "PatternPics"
+
+    function insertImageForVariant() {
+        let selectedVariant = document.querySelector(`[data-zs-product-variant-container="` + attribute_name + `"]`);
+        let variants = selectedVariant.querySelectorAll('span.theme-product-variant');
+        if (variants) {
+            variants.forEach((variant) => {
+                let labelElement = variant.querySelector('label');
+                labelElement.classList.add('zcs_variant_image');
+                labelElement.classList.add('zcs_variant_border');
+                let variantImg = document.createElement('img');
+                let variantName = variant.querySelector('[data-zs-attribute-option]').getAttribute('data-text');
+                variantImg.src = "/"+ folderName +"/" + window.zs_product.product_id + "/" + variantName;
+                labelElement.appendChild(variantImg);
+                for (var i = 0; i < labelElement.childNodes.length; i++) {
+                    var childNode = labelElement.childNodes[i];
+
+                    // Check if the child node is a text node and remove it
+                    if (childNode.nodeType === Node.TEXT_NODE) {
+                        labelElement.removeChild(childNode);
+                    }
+                }
+            })
+        }
+
+    }
+
+    function labelBorder() {
+        function handleClick() {
+            if (this.classList.contains('chekedLabel')) {
+                this.classList.remove('zcs_variant_border');
+            } else {
+                this.classList.add('zcs_variant_border');
+            }
+            var uncheckedElements = document.querySelectorAll('[data-theme-variant-label]:not(.chekedLabel)');
+            uncheckedElements.forEach(function (element) {
+                element.classList.add('zcs_variant_border');
+            });
+        }
+
+        var elements = document.querySelectorAll('[data-theme-variant-label]');
+
+        elements.forEach(function (element) {
+            element.addEventListener('click', handleClick);
+        });
+    }
+
+    function displayColor() {
+        let displayElement = document.createElement('div');
+        let selectedVariant = document.querySelector(`[data-zs-product-variant-container="` + attribute_name + `"]`);
+        const colorLabels = selectedVariant.querySelectorAll('[data-theme-variant-label]');
+        colorLabels.forEach(label => {
+            label.addEventListener('mouseenter', function () {
+                const colorName = label.querySelector('[data-zs-attribute-option]');
+                const color = colorName.getAttribute('data-text');
+                displayElement.style.marginLeft = "8px";
+                displayElement.textContent = `${color}`;
+                label.appendChild(displayElement);
+            });
+            label.addEventListener('mouseleave', function () {
+                label.removeChild(displayElement);
+            });
+        });
+    }
+
+    function loadPage(){
+        if(zs_view === "product"){
+            insertImageForVariant();
+            labelBorder();
+            displayColor();
+        }
+    }
+
+    window.addEventListener('load', loadPage);
+</script>

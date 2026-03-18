@@ -1,0 +1,116 @@
+<style>
+    [hide_tag_element] {
+        display: none !important;
+    }
+
+    [show_tag_element] {
+        display: block !important;
+    }
+</style>
+
+<script>
+    function checkCartAndOrders(callback) {
+        checkCartCount(function (errorCart, cartCount) {
+            if (errorCart) {
+                return;
+            }
+            checkMyOrders(function (errorOrder, orderCount) {
+                if (errorOrder) {
+                    return 0;
+                }
+                callback(cartCount, orderCount);
+            });
+        });
+    }
+
+    function checkMyOrders(callback) {
+        $X.get({
+            url: window.origin + '/portaluser/orders?filterDate=3',
+            handler: function () {
+                if (this.status === 0) {
+                    var response = JSON.parse(this.responseText);
+                    var pendingOrdersCount = response.payload.salesorders_zos_response.salesorders.filter(function (order) {
+                        return order.order_status.toLowerCase() === 'pending';
+                    }).length;
+                    callback(null, pendingOrdersCount > 0 ? 1 : 0);
+                }
+                else {
+                    callback(null, 0);
+                }
+            },
+            errorHandler: function () {
+                callback("Failed to fetch orders", 0);
+            }
+        });
+    }
+
+    function checkCartCount(callback) {
+        $X.get({
+            url: window.origin + '/storefront/api/v1/cart',
+            handler: function () {
+                var response = JSON.parse(this.responseText);
+                callback(null, response.payload.count > 0 ? 1 : 0);
+            },
+            errorHandler: function () {
+                callback("Failed to fetch cart count", 0);
+            }
+        });
+    }
+
+    function hideCTA(ctaContainer, shouldHide) {
+        if (ctaContainer) {
+            if (shouldHide) {
+                ctaContainer.setAttribute("hide_tag_element", "");
+                ctaContainer.removeAttribute("show_tag_element");
+            } else {
+                ctaContainer.removeAttribute("hide_tag_element");
+                ctaContainer.setAttribute("show_tag_element", "");
+            }
+        }
+    }
+
+    function hideCTAInDetails() {
+        let ctaContainer = document.querySelector('[data-zs-add-to-cart]').parentElement;
+        hideCTA(ctaContainer, true);
+        hideCTAInList();
+    }
+
+    function hideCTAInList() {
+        var products_list = document.querySelectorAll("[data-zs-product-id]");
+        for (var i = 0; i < products_list.length; i++) {
+            var product_container = products_list[i];
+            var ctaContainer = product_container.querySelector("[data-zs-add-to-cart]");
+            hideCTA(ctaContainer, true);
+        }
+    }
+
+    function hideCTAInQuickView() {
+        let ctaContainer = document.querySelector('#product_quick_look [data-zs-add-to-cart]').parentElement;
+        checkCartAndOrders(function (cartCount, orderCount) {
+            hideCTA(ctaContainer, cartCount || orderCount);
+        });
+    }
+
+    function onPageLoad() {
+        if (window.zs_view === 'product') {
+            checkCartAndOrders(function (cartCount, orderCount) {
+                if (cartCount || orderCount) {
+                    hideCTAInDetails();
+                }
+            });
+        } else {
+            checkCartAndOrders(function (cartCount, orderCount) {
+                if (cartCount || orderCount) {
+                    hideCTAInList();
+                }
+            });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", onPageLoad);
+    document.addEventListener("zp-event-selected-variant", onPageLoad);
+    document.addEventListener("zp-event-add-to-cart-success", onPageLoad);
+    document.addEventListener("zs-event-get-products-list-success", onPageLoad);
+    document.addEventListener("zp-event-search-success", onPageLoad);
+    document.addEventListener("quickview:opened", hideCTAInQuickView);
+</script>

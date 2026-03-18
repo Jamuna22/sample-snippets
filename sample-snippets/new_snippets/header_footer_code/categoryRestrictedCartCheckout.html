@@ -1,0 +1,180 @@
+<script data-zs-snippet="Category-Restricted Cart & Checkout Payment">
+var categoryRestrictionConfig = {
+  restrictedCategoryId: "6174653000000106613",
+  restrictedCategoryName: "sunscreen",
+  hideOfflinePaymentOptions: false,
+  cartRestrictionMessage: "Only products from this category can be purchased together"
+};
+
+function insertCartRestrictionWarning() {
+  var cartTableEl = document.querySelector('[data-cart-table]');
+  if (!cartTableEl || document.getElementById("category-cart-warning")) return;
+
+  var warningElement = document.createElement("div");
+  warningElement.id = "category-cart-warning";
+  warningElement.style.cssText =
+    "margin:12px 0;padding:12px;border:1px solid #f5c542;background:#fff7e6;color:#8a5a00;";
+  warningElement.textContent = categoryRestrictionConfig.cartRestrictionMessage;
+
+  cartTableEl.parentNode.insertBefore(warningElement, cartTableEl);
+}
+
+function waitUntilCartItemsReady(callback, retries) {
+  retries = retries || 30;
+  var interval = setInterval(function () {
+    if (Array.isArray(window.zs_cart_items)) {
+      clearInterval(interval);
+      callback();
+    } else if (--retries <= 0) {
+      clearInterval(interval);
+    }
+  }, 100);
+}
+
+function removeItemsOutsideRestrictedCategory() {
+  if (!Array.isArray(window.zs_cart_items)) return;
+
+  for (var i = 0; i < window.zs_cart_items.length; i++) {
+    var cartItem = window.zs_cart_items[i];
+    if (
+      cartItem.category_id === categoryRestrictionConfig.restrictedCategoryId ||
+      cartItem.category === categoryRestrictionConfig.restrictedCategoryName
+    ) continue;
+
+    var removeButton = document.querySelector(
+      '[data-zs-product-id="' + cartItem.varaint_id + '"] .theme-cart-remove-button'
+    );
+
+    if (removeButton) {
+      insertCartRestrictionWarning();
+      removeButton.click();
+      return;
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view === "cart") {
+    waitUntilCartItemsReady(removeItemsOutsideRestrictedCategory);
+  }
+});
+
+document.addEventListener("zp-event-delete-from-cart-success", function () {
+  if (window.zs_view !== "cart") return;
+
+  setTimeout(function () {
+    waitUntilCartItemsReady(removeItemsOutsideRestrictedCategory);
+  }, 400);
+});
+
+function checkoutContainsInvalidCategory() {
+  return (
+    window.zs_checkout &&
+    Array.isArray(window.zs_checkout.line_items) &&
+    window.zs_checkout.line_items.some(function (item) {
+      return item.category_id !== categoryRestrictionConfig.restrictedCategoryId;
+    })
+  );
+}
+
+if (window.zs_view === "checkout" && checkoutContainsInvalidCategory()) {
+  setTimeout(function () {
+    window.location.href = "/cart";
+  }, 200);
+}
+
+function checkoutHasRestrictedCategoryProduct() {
+  return (
+    window.zs_checkout &&
+    Array.isArray(window.zs_checkout.line_items) &&
+    window.zs_checkout.line_items.some(function (item) {
+      return item.category_id === categoryRestrictionConfig.restrictedCategoryId;
+    })
+  );
+}
+
+function getActivePaymentMethod() {
+  return document.querySelector(
+    '.theme-checkout-payment-option input[type="radio"]:checked'
+  );
+}
+
+function isOrderReviewTabActive() {
+  var reviewTabEl = document.querySelector('[data-zs-checkout-nav-order-review]');
+  return reviewTabEl && reviewTabEl.classList.contains("active");
+}
+
+function enforcePaymentMethodRule() {
+  if (!isOrderReviewTabActive() || !checkoutHasRestrictedCategoryProduct()) return;
+
+  var selectedPaymentMethod = getActivePaymentMethod();
+  var needsReselection = false;
+
+  document.querySelectorAll('[data-zs-checkout-pg-option]').forEach(function (optionNode) {
+    var paymentWrapper = optionNode.closest('.theme-checkout-payment-option');
+    if (!paymentWrapper) return;
+
+    var onlineOption = optionNode.querySelector(
+      '.zs-choose-online-payment-option,#zs-choose-online-payment-option'
+    );
+    var offlineOption = optionNode.querySelector(
+      '.zs-choose-offline-payment-option,#zs-choose-offline-payment-option'
+    );
+
+    var shouldHide = categoryRestrictionConfig.hideOfflinePaymentOptions
+      ? offlineOption
+      : onlineOption;
+
+    paymentWrapper.style.display = shouldHide ? "none" : "block";
+
+    if (shouldHide && selectedPaymentMethod && paymentWrapper.contains(selectedPaymentMethod)) {
+      needsReselection = true;
+    }
+  });
+
+  if (!needsReselection) return;
+
+  var replacementSelector = categoryRestrictionConfig.hideOfflinePaymentOptions
+    ? '.zs-choose-online-payment-option,#zs-choose-online-payment-option'
+    : '.zs-choose-offline-payment-option,#zs-choose-offline-payment-option';
+
+  var replacementOption = document.querySelector(replacementSelector);
+  if (replacementOption) {
+    replacementOption.checked = true;
+    replacementOption.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
+
+var reviewTabObserverInitialized = false;
+
+function monitorOrderReviewTab() {
+  var reviewTabEl = document.querySelector('[data-zs-checkout-nav-order-review]');
+  if (!reviewTabEl || reviewTabObserverInitialized) return;
+
+  reviewTabObserverInitialized = true;
+
+  if (reviewTabEl.classList.contains("active")) {
+    enforcePaymentMethodRule();
+  }
+
+  new MutationObserver(function () {
+    if (reviewTabEl.classList.contains("active")) {
+      enforcePaymentMethodRule();
+    }
+  }).observe(reviewTabEl, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+}
+
+function handleCheckoutStateChange() {
+  monitorOrderReviewTab();
+  enforcePaymentMethodRule();
+}
+
+document.addEventListener("zs-event-checkout-onload", handleCheckoutStateChange);
+document.addEventListener("zs-event-address-success", handleCheckoutStateChange);
+document.addEventListener("zs-event-shipping-method-success", handleCheckoutStateChange);
+document.addEventListener("zs-event-toggle-online-offline-payment", handleCheckoutStateChange);
+</script>
+

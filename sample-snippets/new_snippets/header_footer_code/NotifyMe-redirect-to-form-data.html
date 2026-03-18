@@ -1,0 +1,45 @@
+<script>
+    var customText = "Notify Me";//button custom txt
+    var formPathName ="Details";//Form Name
+    var ProductNameLabel = "Product Name";// Label For product name
+    var SKULabel = "SKU";// label for sku
+    document.addEventListener("DOMContentLoaded", function(){
+        let price_container = document.querySelector("[data-zs-pricing-container]");
+        if (window.zs_view === 'product') {
+            let productname = zs_product.name; 
+            let SKU = zs_variant.sku;
+            let outOfStock = zs_product.is_out_of_stock;
+            if (outOfStock) {
+                let notifyMe = document.createElement("div");
+                notifyMe.textContent = `${customText}`;
+                notifyMe.classList.add("zs-notify-button");
+                price_container.insertAdjacentElement("afterend", notifyMe);
+                notifyMe.addEventListener("click", function() {
+                    redirectToForm(productname, SKU); 
+                });
+            }
+        }
+            if(window.location.pathname === `/${formPathName.toLowerCase()}`){
+                let name = sessionStorage.getItem('name');
+                let sku = sessionStorage.getItem('sku');
+                let productLabel = document.querySelector(`[data-field-label="${ProductNameLabel}"  ]`);
+                if(productLabel && name){
+                    productLabel.value = name;
+                }
+                let SKU = document.querySelector(`[data-field-label= "${SKULabel}" ]`);
+                if(SKU && sku){
+                    SKU.value = sku;
+                }
+        }
+       
+    });
+
+        function redirectToForm(name, sku){
+            sessionStorage.setItem('name', name);
+            sessionStorage.setItem('sku', sku);
+            window.location.href = window.location.origin + "/" + formPathName.toLowerCase();
+               
+        }
+
+       
+</script>

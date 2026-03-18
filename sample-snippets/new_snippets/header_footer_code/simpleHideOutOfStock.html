@@ -1,0 +1,15 @@
+<script>
+  function simpleHideOutOfStock(){
+    let products = document.querySelectorAll('[data-zs-product-id]');
+    products.forEach(product => {
+      let stock = product.querySelector('.theme-out-of-stock-button, .theme-out-of-stock');
+      if(stock){
+        product.style.display = 'none';
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', simpleHideOutOfStock);
+  document.addEventListener('zs-event-get-products-list-success', simpleHideOutOfStock);
+  document.addEventListener("zp-event-search-success", simpleHideOutOfStock);
+</script>

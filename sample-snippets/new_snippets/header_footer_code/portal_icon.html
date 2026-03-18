@@ -1,0 +1,16 @@
+<script>
+    function changeLoginIcon() {
+      const svgIcon = document.querySelector('[data-zs-drawer-open-button="portal"]');
+    
+      if (svgIcon) {
+      	const username = document.querySelector('.theme-portal-username');
+      	svgIcon.innerHTML = username.innerHTML === '' ?
+    	    `<img src="https://www.govrinda.com/icon/icon_monk_login.png" alt="Login" width="20" height="20" />` :
+    	    `<img src="https://www.govrinda.com/icon/icon_monk_user.png" alt="Profile" width="20" height="20" />`;
+        
+        svgIcon.style.width = "max-content";
+      }
+    }
+    
+    window.addEventListener('load', changeLoginIcon);
+</script>

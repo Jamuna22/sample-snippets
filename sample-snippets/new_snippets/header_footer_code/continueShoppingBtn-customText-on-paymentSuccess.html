@@ -1,0 +1,13 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        if(zs_view==='payment-status'){
+            let paymentButton = document.querySelector(".theme-payment-button");
+                let linkElements = paymentButton.getElementsByTagName('a');
+                for (var i = 0; i < linkElements.length; i++) {
+                    if (linkElements[i].textContent.trim() === 'Continue Shopping') {
+                        linkElements[i].textContent = "Back to Home";
+                    }
+                }
+        }
+    })
+</script>

@@ -1,0 +1,13 @@
+
+@media (max-width: 767px) {
+  .theme-content-area-inner {
+    position: relative;
+  }
+
+  [data-zs-product-details-breadcrumb-section] {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+  }
+}

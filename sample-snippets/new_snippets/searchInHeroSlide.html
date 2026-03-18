@@ -1,0 +1,16 @@
+<script>
+    //Kindly ask cx to add the element in hero slide and update the custom class name for the element as "zs-hero-search" and add this script in header code and add the css inside the style tags in custom css
+    document.addEventListener("DOMContentLoaded", function(){
+   let targetElement = document.querySelector('[data-search-cart-position-non-responsive] [data-zs-search-container]');
+   let heroSearchContainer = document.querySelector('.zs-hero-search');
+   
+   if (targetElement && heroSearchContainer) {
+       heroSearchContainer.appendChild(targetElement);
+   } 
+    });
+   </script>
+   <style>
+    .theme-mobile-header-nav-wrapper [data-zs-mobile-header-search] [data-zs-mobile-header-search-icon],[data-zs-search-close-icon],[data-banner-base-header] .theme-navigation-and-icons [data-zs-search-container]{
+    display: none !important
+}
+   </style>

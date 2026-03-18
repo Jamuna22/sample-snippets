@@ -1,0 +1,69 @@
+<script data-zs-snippet="snippet to reorder product in flimstrip">
+document.addEventListener('DOMContentLoaded', function () {
+  function reorderProductsByAPI() {
+    const blocks = document.querySelectorAll(
+      '.zprow [data-element-type="storecategory"][data-zs-category-id], ' +
+      '.zprow [data-element-type="storecollection"][data-zs-collection-id]'
+    );
+
+    if (!blocks.length) return;
+
+    blocks.forEach(el => {
+      const categoryId = el.getAttribute('data-zs-category-id');
+      const collectionId = el.getAttribute('data-zs-collection-id');
+
+      const firstProdBox = el.querySelector('.theme-prod-box');
+      if (!firstProdBox) return;
+      const container = firstProdBox.parentElement;
+
+      const isCategory = !!categoryId;
+      const id = categoryId || collectionId;
+      if (!id) return;
+
+      const url = isCategory
+        ? `api/product-list?sort_by=new&type=categories&id=${id}`
+        : `api/product-list?sort_by=new&type=collections&id=${id}`;
+
+      $X.get({
+        url,
+        handler() {
+          const res = JSON.parse(this.responseText);
+
+          const html = isCategory
+            ? res?.payload?.product_list_content
+            : res?.content;
+          if (!html) return;
+          container.innerHTML = html;
+          container.querySelectorAll('img[data-src]').forEach(img => {
+            if (!img.src) {
+              img.src = img.getAttribute('data-src');
+              img.style.display = 'block';
+            }
+          });
+        }
+      });
+    });
+  }
+
+  reorderProductsByAPI();
+});
+</script>
+<style>
+.zprow [data-element-type="storecategory"][data-zs-category-id]  :has(> [data-zs-product-id]),
+.zprow [data-element-type="storecollection"][data-zs-collection-id] :has(> [data-zs-product-id]) {
+  width: 100% !important;  
+  flex-wrap: nowrap; 
+  overflow-x: auto;    
+}
+
+.zprow [data-element-type="storecategory"][data-zs-category-id] [data-zs-product-id],
+.zprow [data-element-type="storecollection"][data-zs-collection-id] [data-zs-product-id] {
+  flex: 0 0 16%;
+}
+@media (max-width: 991px) {
+  .zprow [data-element-type="storecategory"][data-zs-category-id] [data-zs-product-id],
+  .zprow [data-element-type="storecollection"][data-zs-collection-id] [data-zs-product-id] {
+    flex: 0 0 50%;
+  }
+}
+</style>

@@ -1,0 +1,67 @@
+<script data-zs-snippet="Moving Message Bar">
+document.addEventListener('DOMContentLoaded', function() {
+    let isMobile = window.innerWidth <= 767;
+
+    let topbar = document.querySelector('[data-theme-topbar]');
+    let mobileNav = document.querySelector('.theme-mobile-header-nav-wrapper');
+
+    let messages = [
+        "Homemade Authentic Foods",
+        "Freshly Made Every Day",
+        "Fast & Safe Delivery"
+    ];
+
+    let bar = document.createElement('section');
+    bar.className = 'announcement-bar';
+    bar.setAttribute('aria-label', 'Announcement Messages');
+
+    let wrapper = document.createElement('div');
+    wrapper.className = 'announcement-wrapper';
+    wrapper.setAttribute('role', 'status');
+    wrapper.setAttribute('aria-live', 'polite');
+
+    messages.forEach(msg => {
+        let span = document.createElement('span');
+        span.className = 'announcement-message';
+        span.textContent = msg;
+        wrapper.appendChild(span);
+    });
+
+    bar.appendChild(wrapper);
+
+    if (isMobile && mobileNav) {
+        mobileNav.parentNode.insertBefore(bar, mobileNav);
+    } else if (!isMobile && topbar) {
+        topbar.parentNode.insertBefore(bar, topbar.nextSibling);
+    }
+
+    let index = 0;
+    let total = messages.length;
+
+    setInterval(() => {
+        index = (index + 1) % total;
+        wrapper.style.transform = `translateX(-${index * 100}%)`;
+    }, 3000);
+});
+</script>
+<style>
+.announcement-bar {
+    background: #4CAF50;
+    color: #fff;
+    font-size: 15px;
+    text-align: center;
+    padding: 8px 0;
+    overflow: hidden;
+}
+
+.announcement-wrapper {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+    will-change: transform;
+}
+
+.announcement-message {
+    min-width: 100%;
+}
+</style>
+

@@ -1,0 +1,200 @@
+<script>
+    var userData = {
+        thumbnailIndex: 5,// Set the thumbnail index to position your video among the product thumbnails.
+        customFieldLabelForVideo: "Video",// Create a video for the custom field type with a URL, add the custom field label here, and update the URL for the custom field value.
+        customFieldLabelForImg: "Image Path"// Create an image for the custom field type with a URL, add the custom field label here, and update the URL for the custom field value.
+    };
+    var imgSrc,videoElement;
+
+    function getMatchingCustomFields() {
+    let variantId = zs_variant.variant_id;
+    let variants = document.querySelectorAll("[data-custom-field-main-container] [data-variant-id]");
+
+    for (let variant of variants) {
+        if (variant.getAttribute("data-variant-id").trim() === variantId) {
+            let customFieldLabels = variant.querySelectorAll('[data-zs-customfield-label]');
+            
+            for (let element of customFieldLabels) {
+                if (element.textContent.trim() === userData.customFieldLabelForVideo.trim()) {
+                    variant.querySelector("[data-zs-customfield-container]").style.display = "none";
+                    videoElement = element;
+                } 
+                
+                if (element.textContent.trim() === userData.customFieldLabelForImg.trim()) {
+                    variant.querySelector("[data-zs-customfield-container]").style.display = "none";
+                    imgSrc = element.parentElement.querySelector("[data-zs-customfield-display-value]").textContent.trim();
+                }
+                
+                if (videoElement && imgSrc) {
+                    return videoElement;
+                }
+            }
+        } else{
+            return null;
+        }
+    }
+    return null;
+}
+
+
+    function showImageAndHideVideo(detailImg, detailVideo) {
+        if (detailImg) {
+            detailImg.style.display = 'flex';
+        }
+        if (detailVideo) {
+            detailVideo.style.display = 'none';
+        }
+    }
+
+    function showVideoAndHideImage(detailImg, detailVideo) {
+        if (detailImg) {
+            detailImg.style.display = 'none';
+        }
+        if (detailVideo) {
+            detailVideo.style.display = 'flex';
+        }
+    }
+
+    function handleVideoThumbnailClick(thumbnailContainer) {
+        if (thumbnailContainer) {
+            let thumbnails = thumbnailContainer.children;
+            let detailImg = document.querySelector("[data-zs-product-img-container] picture");
+            let detailVideo = document.querySelector("[data-zs-product-img-container] video");
+            for (let thumbnail of thumbnails) {
+                if (thumbnail.hasAttribute('data-zs-thumbnail-video')) {
+                    thumbnail.addEventListener('click', function () {
+                        showVideoAndHideImage(detailImg, detailVideo);
+                    });
+                } else {
+                    thumbnail.addEventListener('click', function () {
+                        showImageAndHideVideo(detailImg, detailVideo);
+                    });
+                }
+            }
+        }
+    }
+
+    function createVideo(cf_url) {
+        let videoUrlElement = cf_url.parentElement.querySelector("[data-zs-customfield-display-value]");
+        let videoUrl = videoUrlElement ? videoUrlElement.textContent.trim() : "";
+
+        if (!videoUrl) {
+            let existingVideo = document.querySelector('.thumbnail-video');
+            if (existingVideo) {
+                existingVideo.remove();
+            }
+            return null;
+        }
+
+        let videoElement = document.createElement('video');
+        videoElement.src = videoUrl;
+        videoElement.controls = true;
+        videoElement.style.maxWidth = '100%';
+        videoElement.style.width = '90%';
+        videoElement.classList.add("thumbnail-video");
+
+        let imgElement = document.querySelector('[data-zs-product-img-container] picture');
+        if (imgElement) {
+            imgElement.insertAdjacentElement("afterend", videoElement);
+        }
+
+        return videoElement;
+    }
+
+    function createVideoThumbnail() {
+        if (window.zs_view !== "product") return;
+        let cf_url = getMatchingCustomFields();
+
+        if (!cf_url) {
+            document.querySelectorAll('[data-zs-thumbnail-video], .thumbnail-video').forEach(element => element.remove());
+            let detailImg = document.querySelector("[data-zs-product-img-container] picture");
+            if (detailImg) {
+                detailImg.style.display = 'flex';
+            }
+            let firstThumbnail = document.querySelector("[data-thumbnail]");
+            if (firstThumbnail) {
+                firstThumbnail.click();
+            }
+
+        } else {
+            createVideo(cf_url);
+
+            let thumbnailContainer = document.querySelector("[data-theme-thumbnail-container]");
+            if (!thumbnailContainer) return;
+
+            let videoThumbnailExists = thumbnailContainer.querySelector("[data-zs-thumbnail-video]");
+            if (videoThumbnailExists) return;
+
+            let thumbnailLength = thumbnailContainer.children.length;
+            let prevIndex = userData.thumbnailIndex - 1;
+
+            if (prevIndex < 0 || prevIndex >= thumbnailLength) {
+                prevIndex = thumbnailLength - 1;
+            }
+
+            let nextThumbnail = thumbnailContainer.children[prevIndex];
+            let videoThumbnail = nextThumbnail.cloneNode(true);
+            videoThumbnail.setAttribute("data-zs-thumbnail-video", "");
+
+            if (prevIndex < thumbnailLength - 1) {
+                nextThumbnail.insertAdjacentElement("beforebegin", videoThumbnail);
+            } else {
+                thumbnailContainer.appendChild(videoThumbnail);
+            }
+
+            let pictureElement = videoThumbnail.querySelector("img");
+            if (pictureElement) {
+                pictureElement.src = imgSrc;
+                pictureElement.setAttribute("data-image-resolution", imgSrc);
+                pictureElement.setAttribute("data-src", imgSrc);
+
+                let videoplay = document.createElement("div");
+                videoplay.innerHTML = "&#9658;"; // Play icon
+                videoplay.classList.add("play-icon");
+                pictureElement.insertAdjacentElement("afterend", videoplay);
+            }
+
+            handleVideoThumbnailClick(thumbnailContainer);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", createVideoThumbnail);
+    document.addEventListener("zp-event-selected-variant", function () {
+        setTimeout(createVideoThumbnail, 300);
+    });
+
+</script>
+<style>
+    .thumbnail-video {
+        height: 350px;
+    }
+
+    @media(max-width:768px) {
+        .thumbnail-video {
+            height: 200px;
+        }
+    }
+
+    [data-zs-thumbnail-video] {
+        position: relative;
+        display: inline-block;
+    }
+
+    [data-zs-thumbnail-video] .play-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: .6rem;
+        color: white;
+        background-color: #00000080;
+        padding: .2rem .4rem;
+        border-radius: 50%;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    [data-zs-product-img-container] video {
+        display: none;
+    }
+</style>

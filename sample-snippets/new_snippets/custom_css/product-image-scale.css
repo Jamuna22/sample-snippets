@@ -1,0 +1,28 @@
+/* Increase product size in product's details */
+.theme-product-detail-image-inner picture {
+    height: 100% !important;
+}
+
+/* Make the actual image fill entire container */
+.theme-product-detail-image-inner picture img {
+    width: 100% !important;
+    object-fit: fill !important;
+}
+
+/* Green color when hover on customer reviews */
+.zs-customer-review [data-element-type="column"]:hover .zs-reviewed-product {
+    background: #d9fada !important;
+}
+
+/* Green color divider */
+::-webkit-scrollbar-thumb {
+    background: #7fba41 !important;
+}
+::-webkit-scrollbar-track {
+    border: 1px solid #A8DC74 !important;
+}
+
+/* Green color recommended Section */
+[data-zs-product-details-recommended-section] {
+    background: #c2daaa80;
+}

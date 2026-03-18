@@ -1,0 +1,40 @@
+<script>
+    var customBtnText = "Contact Us";// your btn txt
+    var customBtnLink = "";// redirection url
+    document.addEventListener("DOMContentLoaded", function(){
+        let addToCartElem = document.querySelectorAll("[data-zs-add-to-cart]");
+        if(addToCartElem && addToCartElem.length > 0){
+            addToCartElem.forEach(addToCartElem=>{
+                addcustomBtn(addToCartElem);
+            })
+        }
+        if(window.zs_product === "product"){
+            let addToCartElem = document.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+            if(addToCartElem){
+                addcustomBtn(addToCartElem);
+            }
+        }
+        function addcustomBtn(addToCartElem){
+            var classes = addToCartElem.className.split(' ');
+            let customBtn = document.createElement("div");
+            for (var i = 0; i < classes.length; i++) {
+                if(classes[i]){
+                    customBtn.classList.add(classes[i]);
+                    customBtn.classList.add("zs-custom-btn");
+                }
+            }
+            customBtn.textContent = customBtnText;
+            customBtn.style.margin = "5px 0";
+            customBtn.addEventListener("click", function(){
+                    window.location.href = customBtnLink;
+            })
+            addToCartElem.insertAdjacentElement("afterend", customBtn);
+        }
+    })
+</script>
+<style>
+    .zs-custom-btn{
+        position: relative;
+        z-index: 9;
+    }
+</style>

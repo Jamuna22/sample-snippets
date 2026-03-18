@@ -1,0 +1,45 @@
+<script>
+    var errorMessageText = "Only one item can be purchased at a time. Please remove additional items.";
+    function updateCartRestrictions() {
+        if (window.zs_view === "cart") {
+            var cartItems = document.querySelectorAll('[data-cart-item]');
+            var checkoutButton = document.querySelector('[data-zs-checkout]');
+
+            var errorMessage = document.querySelector('.error-message');
+            if (!errorMessage) {
+                errorMessage = document.createElement('div');
+                errorMessage.classList.add('error-message');
+                errorMessage.style.color = 'red';
+                errorMessage.style.marginBottom = '10px';
+
+                var cartTable = document.querySelector('[data-cart-table]');
+                cartTable.parentNode.insertBefore(errorMessage, cartTable);
+            }
+
+            var visibleItems = Array.from(cartItems).filter(function (item) {
+                return getComputedStyle(item).display !== 'none';
+            });
+
+            if (visibleItems.length > 1) {
+                checkoutButton.disabled = true;
+                errorMessage.style.display = 'block';
+                errorMessage.textContent = errorMessageText;
+            } else if (visibleItems.length === 1) {
+                checkoutButton.disabled = false;
+                errorMessage.style.display = 'none';
+            } else {
+                checkoutButton.disabled = true;
+                errorMessage.style.display = 'block';
+                errorMessage.textContent = 'Your cart is empty. Please add items to proceed.';
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updateCartRestrictions();
+
+        document.addEventListener('zp-event-delete-from-cart-success', function () {
+            updateCartRestrictions();
+        });
+    });
+</script>

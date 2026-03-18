@@ -1,0 +1,44 @@
+<script>
+    let desiredStates = [
+        "Auvergne-Rhône-Alpes",
+        "Bourgogne-Franche-Comté",
+        "Bretagne",
+        "Centre-Val de Loire",
+        "Corse",
+        "Grand Est",
+        "Hauts-de-France",
+        "Île-de-France",
+        "Normandie",
+        "Nouvelle-Aquitaine",
+        "Occitanie",
+        "Pays de la Loire",
+        "Provence-Alpes-Côte d'Azur"
+    ];
+    let normalizedStates = desiredStates.map(state => state.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "-"));
+    function filterStates(selectElementId) {
+        let selectElement = document.getElementById(selectElementId);
+        if (selectElement) {
+            let options = selectElement.querySelectorAll('option');
+            options.forEach(option => {
+                let optionText = option.text.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "-");
+                if (!normalizedStates.includes(optionText)) {
+                    option.style.display = 'none';
+                } else {
+                    option.style.display = 'block';
+                }
+            });
+        }
+    }
+
+    function initialLoad() {
+        if (window.zs_view === "checkout") {
+            filterStates('zs-shipping-address-states');
+            filterStates('zs-billing-address-states');
+        }
+    }
+
+    document.addEventListener("zs-event-checkout-onload", initialLoad);
+    document.addEventListener("zs-event-guest-login-success", initialLoad);
+    document.addEventListener("zs-event-change-address", initialLoad);
+    document.addEventListener("zs-event-add-address-form", initialLoad);
+</script>

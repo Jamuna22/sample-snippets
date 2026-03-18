@@ -1,0 +1,132 @@
+/* Snippet to add JOIN WAITLIST button for out of stock product in product details and product list */
+
+<script type = "application/javascript">
+var button_link = "http://www.google.com";
+var button_text = "Join Waitlist";
+function productPageOnLoad(){
+    var prod_id = window.zs_product.product_id;
+    var prod_parent_container = document.querySelector("[data-zs-product-id='"+prod_id+"']");
+    var price_container_array = prod_parent_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+    var classname = "zpbutton zpbutton-type-primary zpbutton-size-md";
+    var addtocart_button = document.querySelector("[data-zs-add-to-cart]");
+    var nostock_cart_element = document.querySelector("[data-nostock-cart-add]");
+    var main_container;
+    if(addtocart_button){
+        classname = addtocart_button.className;
+    }
+    if(nostock_cart_element){
+        main_container = nostock_cart_element.parentElement.parentElement; 
+    }else{
+        var price_container_array = prod_parent_container.querySelector("[data-zs-pricings][data-zs-variant-id]");
+        if(price_container_array){
+            var price_container_parent = price_container_array.parentElement;
+            if(price_container_parent){
+                main_container = price_container_parent.parentElement;
+            }
+        }
+    }
+    /* Adding join waitlist button in product details */
+    if(main_container){
+        var divelement = addJoinWaitListElement(main_container,classname);
+        if(window.zs_product.has_variants || (!window.zs_product.has_variants && !window.zs_product.is_out_of_stock)){
+            divelement.style.display = "none";
+        }
+        divelement.style.paddingTop = "10px";
+        divelement.style.paddingBottom = "10px";
+        divelement.style.margin = "auto";
+    }
+    attributeSelect();
+    document.addEventListener("zp-event-attribute-selected", attributeSelect, false);
+    document.addEventListener("zp-event-attribute-group-invalid", attributeSelect, false);
+    setTimeout(addJoinWaitList,2000);
+}
+
+function attributeSelect(){
+    var queryString = window.location.search;
+    var urlParams = new URLSearchParams(queryString);
+    var variant_id = urlParams.get('variant');
+    if(!variant_id){
+        var price_container_array =  document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        for(var i=0; i< price_container_array.length; i++) {
+            var variants = window.zs_product.variants;
+            if(price_container_array[i].style.display == "none"){
+            continue;
+            }else{
+                variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+                break;
+            }
+        }
+    }
+    var variants = window.zs_product.variants;
+    for(var i=0;i<variants.length;i++){
+        if(variants[i].variant_id == variant_id && variants[i].is_out_of_stock){
+            if(document.querySelector("[join-waitlist]")){
+                document.querySelector("[join-waitlist]").style.display = "";
+            }
+            return;
+        }
+    }
+    if(document.querySelector("[join-waitlist]")){
+        document.querySelector("[join-waitlist]").style.display = "none";
+    }
+}
+
+function addJoinWaitList(){
+    /* Adding join waitlist Button in product list */
+    var products = document.querySelectorAll("[data-zs-product-id]");
+    products.forEach(function(product){
+        var addToCartElement = product.querySelector("[data-zs-add-to-cart]");
+        var outOfStockElement = product.querySelector(".theme-out-of-stock-button");
+        var className = "zpbutton zpbutton-type-primary zpbutton-size-sm";
+        if(!addToCartElement && outOfStockElement && !product.querySelector("[join-waitlist]")){
+            /* Specifically for product list 8 and product list 9 */
+            var elem = product.querySelector(".theme-product-list-quantity-addcart");
+            if(elem){
+                var divelement = addJoinWaitListElement(elem,className);
+                divelement.className = "theme-product-button-area";
+            }else{
+                /* Adding join waitlist element during image hover of product list */
+                var joinWaitlistElem = outOfStockElement.cloneNode(true);
+                joinWaitlistElem.innerHTML = "<span>"+button_text+"</span>";
+                joinWaitlistElem.href = button_link;
+                joinWaitlistElem.setAttribute("join-waitlist","");
+                outOfStockElement.parentElement.appendChild(joinWaitlistElem);
+            }
+        }
+    });
+}
+
+function addJoinWaitListElement(container,className){
+    var divelement = document.createElement("div");
+    divelement.setAttribute("join-waitlist","");
+    var anchorelement = document.createElement("a");
+    anchorelement.href = button_link;
+    anchorelement.className = className;
+    anchorelement.innerHTML = "<span>"+button_text+"</span>";
+    divelement.appendChild(anchorelement);
+    if(container){
+        container.appendChild(divelement);
+    }
+    return divelement;
+}
+
+function lazyProductSuccess(){
+    setTimeout(addJoinWaitList,500);
+}
+
+function searchProductSuccess(){
+    setTimeout(addJoinWaitList,200);
+}
+
+function pageOnLoad() {
+    if(window.zs_view == "product"){
+        productPageOnLoad();
+    }else if(window.zs_view != "search-products"){
+        addJoinWaitList();
+    }
+}
+
+document.addEventListener("zs-event-get-products-list-success", lazyProductSuccess, false);
+document.addEventListener("zp-event-search-success", searchProductSuccess, false);
+window.addEventListener("load", pageOnLoad);
+</script>

@@ -1,0 +1,68 @@
+<script type = "text/javascript">
+
+/** Snippet to change price to a text , hide cart icon,add to cart and quantity **/
+
+var navigate_url = "https://www.yellowbrickroute.com/contact";
+var changeText = "Call For Price";
+
+function replaceProductPriceToText(){
+    /** Replacing Product price **/
+    var sellingPriceElem = document.querySelectorAll('[data-zs-selling-price]');
+    changePriceElem(sellingPriceElem);
+
+    var retailPriceElem = document.querySelectorAll('[data-zs-label-price]');
+    changePriceElem(retailPriceElem);
+
+    /** Hiding Add to Cart, Cart icon and quantity element **/
+    hideAddToCartAndQuantity();
+    
+    if (window.zs_view == "product"){
+        setTimeout(replaceProductPriceToText, 1000);
+    }
+}
+
+function changePriceElem(priceElements){
+    for (i = 0; i < priceElements.length; i++) {
+        if(priceElements[i].parentElement){
+            priceElements[i].parentElement.innerHTML = "<span class=" + priceElements[i].className + "><a href=" + navigate_url + ">"+ changeText + "</a></span>";
+        }
+    }
+}
+
+function hideAddToCartAndQuantity(){
+    /** Hiding Add to cart **/
+    var addToCartElem = document.querySelectorAll('[data-zs-add-to-cart]');
+    _hideParentElem(addToCartElem);
+
+    /** Hiding view cart **/
+    var viewcart = document.querySelectorAll('[data-zs-view-cart]');
+    viewcart[0].style.display = 'none';
+
+    /** Hiding quantity **/
+    var quantitydiv = document.querySelectorAll('[data-nostock-quantity]')
+    _hideParentElem(quantitydiv);
+    var quantity1div = document.querySelectorAll('[data-zs-quantity]')
+    _hideParentElem(quantity1div);
+}
+
+function _hideParentElem(_elem){
+    for (i = 0; i < _elem.length; i++) {
+        _elem[i].parentElement.style.display = 'none'
+    }
+}
+
+function lazyloadproductlistsuccess(){
+    setTimeout(replaceProductPriceToText, 1000);
+}
+
+document.addEventListener("zp-event-attribute-selected", replaceProductPriceToText, false);
+document.addEventListener("zp-event-add-to-cart-success", replaceProductPriceToText, false);
+document.addEventListener("zp-event-attribute-group-invalid", replaceProductPriceToText, false);
+
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", replaceProductPriceToText, false);
+document.addEventListener("quickview:opened", replaceProductPriceToText, false);
+
+window.addEventListener("load", replaceProductPriceToText);
+
+</script>

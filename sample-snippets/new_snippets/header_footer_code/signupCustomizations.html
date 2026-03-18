@@ -1,0 +1,122 @@
+<script data-zs-snippet="Sign up customizations">
+    const bannerContent = {
+      imageUrl: "https://example.com/banner.jpg", // Replace with your image URL
+      heading: "Sign Up for Updates",// Replace with your title
+      description: "Stay informed with the latest news and exclusive member-only offers."
+    };
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view !== "sign_up") return;
+
+    const portalHeader = document.querySelector('[data-portal-header]');
+    if (portalHeader) {
+      portalHeader.style.display = "none";
+    }
+
+    const signupFormElement = document.querySelector('.theme-portal-form-container');
+    if (!signupFormElement) return;
+
+    const signupSection = document.createElement("section");
+    signupSection.className = "signup-section-wrapper";
+    signupSection.setAttribute("role", "region");
+    signupSection.setAttribute("aria-label", "Signup form section with banner");
+
+    const bannerWrapper = document.createElement("div");
+    bannerWrapper.className = "signup-banner";
+    bannerWrapper.setAttribute("role", "presentation");
+
+    bannerWrapper.innerHTML = `
+      <figure class="signup-banner-figure">
+        <img src="${bannerContent.imageUrl}" alt="Promotional banner for signup" class="signup-banner-image" />
+        <figcaption class="signup-banner-content">
+          <h2 class="signup-banner-title">${bannerContent.heading}</h2>
+          <p class="signup-banner-description">${bannerContent.description}</p>
+        </figcaption>
+      </figure>
+    `;
+
+    signupFormElement.parentNode.insertBefore(signupSection, signupFormElement);
+    signupSection.appendChild(bannerWrapper);
+    signupSection.appendChild(signupFormElement);
+  });
+</script>
+<style>
+    .signup-section-wrapper {
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+}
+
+.signup-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 2rem;
+}
+
+.signup-banner-figure {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.signup-banner-figure *{
+  color: #fff
+}
+
+.theme-portal-form-container {
+  margin: 0;
+  background: #fff;
+  padding: 20px
+}
+
+.signup-banner-image {
+  height: auto;
+  border-radius: 8px;
+}
+
+.signup-banner-content {
+  max-width: 600px;
+}
+
+.signup-banner-title {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.signup-banner-description {
+  font-size: 1rem;
+  margin: 0;
+}
+
+[data-zs-mobile-content-wrap] {
+  background-image: url('https://static.zohocdn.com/zfcommerce/stock-images/images/gadgets-zs200006/zcstock-images-26.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+  .signup-section-wrapper {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .theme-portal-form-container {
+    margin: auto
+  }
+
+  .signup-banner-figure {
+    flex-direction: column;
+  }
+
+  .signup-banner-image {
+    max-width: 100%;
+  }
+}
+</style>

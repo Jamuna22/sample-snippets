@@ -1,0 +1,30 @@
+<script>
+  function categoryImage() {
+    if( window.zs_view === 'category' ) {
+      let image = window.zs_category.images[0];
+      let descContainer = document.querySelector('[data-zs-category-name-description]');
+      if(descContainer) {
+        let wrappper = descContainer.parentElement;
+        let imgContainer = document.createElement('div');
+        imgContainer.classList.add('zpcol-md-6','zpcol-sm-12','theme-category-image');
+        let img = document.createElement('img');
+        img.setAttribute('alt', image.alternate_text);
+        img.setAttribute('data-placeholder-image', image.is_placeholder_image);
+        img.setAttribute('src', image.url);
+        imgContainer.appendChild(img);
+        wrappper.appendChild(imgContainer);
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', categoryImage);
+</script>
+
+<style>
+  .theme-category-image img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+</style>

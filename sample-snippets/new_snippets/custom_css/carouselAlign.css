@@ -1,0 +1,8 @@
+.zs-custom-section [data-element-type="carouselslide"] [data-element-type="box"]{
+    margin: 0 !important;
+}
+@media(max-width: 425px){
+   .zs-custom-section [data-element-type="carouselslide"] [data-element-type="box"]{
+    padding: 10px !important;
+} 
+}

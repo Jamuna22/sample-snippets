@@ -1,0 +1,29 @@
+ <script>
+    document.addEventListener("DOMContentLoaded", loadFunction);
+    function loadFunction(){
+        if(window.innerWidth >=992){
+        let moreMenu = document.querySelector("[data-zp-more-menu]");
+        if(moreMenu){
+            let moreMenuLists = moreMenu.querySelectorAll("li");
+            if(moreMenuLists){
+                let menuContainer = document.querySelector("[data-zs-menu-container]");
+                moreMenuLists.forEach(moreMenu=> {
+                menuContainer.appendChild(moreMenu);
+                })
+            }
+        }
+        }
+    }
+    window.addEventListener('resize', loadFunction);
+</script>
+<style>
+@media (min-width: 992px){
+[data-megamenu-content-container] .zpcontainer {
+    flex: auto !important;
+    margin: 0 45px; 
+} 
+[data-zp-more-menu] a{
+    display: none !important;
+}
+}
+</style>

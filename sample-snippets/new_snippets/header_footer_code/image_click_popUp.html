@@ -1,0 +1,161 @@
+//For Image Grid
+<style>
+        /*  popup overlay */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease-in-out;
+
+        }
+        
+
+        /* popup container */
+        .popup {
+            display: none;
+            background: #fff;
+            padding: 20px;
+            max-width: 80%;
+            max-height: 80%;
+            overflow: auto;
+            border-radius: 8px;
+            z-index: 999999;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+.overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.popup.active {
+    display: flex;
+    opacity: 1;
+    transform: scale(1);
+}
+
+/*close button */
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 20px;
+    color: #fff;
+}
+
+.hidden {
+    display: none;
+}
+
+.pop-up-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+</style>
+<script>
+    //Fill the Data set
+    var popupData = [
+        { imageSrc: '', text: '' },
+        { imageSrc: '/new-page/1redraspberryleaf.png', text: 'Description for Image', link: '', linkText:'Link'},
+        { imageSrc: '/new-page/4moringa.png', text: 'Description for Image', link: '', linkText:'' },
+        { imageSrc: '/new-page/7shatavari.png', text: 'Description for Image', link: '', linkText:'' },
+        { imageSrc: '/new-page/10punarva.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/13manjishtha.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/2chomomile.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/5cinnamon.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/8fennel.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/11shankpushpi.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/14spearmint.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/3nettle.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/6amla.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/9peppermint.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/12celery.png', text: 'Description for Image', link: '', linkText:'' },
+        { imageSrc: '/new-page/15fenugreek.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/16cumin.png', text: 'Description for Image ', link: '', linkText:''},
+        { imageSrc: '/new-page/17cardomom.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/18tulsi.png', text: 'Description for Image ', link: '', linkText:'' },
+        { imageSrc: '/new-page/19ginger.png', text: 'Description for Image ', link: '', linkText:'' }
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var triggers = document.querySelectorAll('.zpimage');
+        triggers.forEach(function(trigger, index) {
+            trigger.addEventListener('click', function(event) {
+                event.stopPropagation();
+                showPopup(popupData[index]);
+            });
+        });
+
+    });
+    
+
+    function showPopup(data) {
+     
+        var overlay = document.createElement('div');
+        overlay.className = 'overlay';
+        overlay.onclick = hidePopup;
+
+        // popup container
+        var popup = document.createElement('div');
+        popup.className = 'popup';
+
+        //close button element
+        var closeBtn = document.createElement('div');
+        closeBtn.className = 'close';
+        closeBtn.innerHTML = '&times;';
+        closeBtn.onclick = hidePopup;
+
+        //popUpContent
+        let popUpContent = document.createElement('div');
+        popUpContent.classList.add('pop-up-content');
+        
+        //image element
+        var popupImage = document.createElement('img');
+        popupImage.src = data.imageSrc;
+        popupImage.alt = 'Popup Image';
+
+        //text element
+        var popupText = document.createElement('p');
+        popupText.textContent = data.text;
+
+        //link
+        var popupLink = document.createElement('a');
+        popupLink.href = data.link;
+        popupLink.textContent = data.linkText;
+     
+        // Append elements to the DOM
+        popup.appendChild(closeBtn);
+        popup.appendChild(popupImage);
+        popup.appendChild(popUpContent);
+        popUpContent.appendChild(popupText);
+        popUpContent.appendChild(popupLink);
+        overlay.appendChild(popup);
+        document.body.appendChild(overlay);
+
+        // Display the overlay and popup
+        popup.classList.add('active');
+        overlay.classList.add('active');
+    }
+
+    function hidePopup() {
+        // Remove the overlay
+        var overlay = document.querySelector('.overlay');
+        if (overlay) {
+            overlay.classList.remove('active');
+            document.body.removeChild(overlay);
+        }
+    }
+</script>
+

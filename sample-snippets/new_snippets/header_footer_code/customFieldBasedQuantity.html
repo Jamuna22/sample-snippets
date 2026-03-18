@@ -1,0 +1,56 @@
+<script>
+    var infoJson = {
+        widthLabel:"Width",
+        heightLabel: "Height"
+    }
+    function validateInputsAndCalculateArea() {
+    let width = 0, height = 0;
+
+    let customFieldContainers = document.querySelectorAll('[data-zs-customfield-container]');
+
+    customFieldContainers.forEach(function (container) {
+        let label = container.querySelector('[data-label]');
+        let labelText = label.getAttribute('data-label');
+
+        let inputValue = container.querySelector('input').value;
+
+        if (labelText === widthLabel) {
+            width = parseFloat(inputValue) || 0;
+        } else if (labelText === heightLabel) {
+            height = parseFloat(inputValue) || 0;
+        }
+    });
+
+    if (isNaN(width) || isNaN(height) || width <= 0 || height <= 0) {
+        return;
+    }
+
+    let totalArea = (width * height) / 144; // total area in square feet (conversion from square inches to square feet by dividing by 144)
+
+    let sellingPriceElement = document.querySelector('[data-zs-selling-price]');
+    let pricePerSqFt = parseFloat(sellingPriceElement.getAttribute('data-zs-selling-price'));
+
+    if (isNaN(pricePerSqFt)) {
+        return;
+    }
+
+    let quantityElement = document.querySelector('[data-zs-quantity]');
+    if (quantityElement) {
+        let roundedArea = Math.round(totalArea);
+        quantityElement.value = roundedArea;
+        quantityElement.setAttribute('readonly', true);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    let widthInput = document.querySelector(`[data-zs-customfield-container] [data-label="${infoJson.widthLabel}"]`);
+    let heightInput = document.querySelector(`[data-zs-customfield-container] [data-label="${infoJson.heightLabel}"]`);
+
+    if (widthInput && heightInput) {
+        widthInput.addEventListener('input', validateInputsAndCalculateArea);
+        heightInput.addEventListener('input', validateInputsAndCalculateArea);
+    }
+});
+
+</script>

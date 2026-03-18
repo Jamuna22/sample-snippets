@@ -1,0 +1,141 @@
+<style>
+  #pickup-tab,
+  #shipping-tab {
+    display: none;
+  }
+</style>
+
+<script>
+  const pickupConfig = {
+    collectionId: "5579372000000312039",
+    restrictPickupIfMatch: false,   // true = hide pickup tab if match
+    restrictShippingIfMatch: true   // true = hide shipping tab if match
+  };
+
+  let collectionVariantIds = [];
+  let pickupTabElement = null;
+  let pickupOptionsElement = null;
+  let shippingTabElement = null;
+  let shippingMethodsElement = null;
+
+  function fetchAllCollectionProducts(collectionId, callback) {
+    let currentPage = 1;
+    let allProducts = [];
+
+    function fetchPage(page) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          const response = JSON.parse(this.responseText);
+          const products = response?.payload?.collection?.products || [];
+          const pagination = response?.payload?.pagination;
+
+          allProducts = allProducts.concat(products);
+          if (pagination?.has_more_page) {
+            fetchPage(page + 1);
+          } else {
+            callback(allProducts);
+          }
+        }
+      });
+    }
+
+    fetchPage(currentPage);
+  }
+
+  function getVariantIdsFromProducts(products) {
+    return products.flatMap(product =>
+      product.variants?.map(variant => variant.variant_id) || []
+    );
+  }
+
+  function updateTabVisibility({ restrictIfMatch, tabElement, optionsElement, variantIdsToCheck }) {
+    const lineItems = zs_checkout?.line_items || [];
+    const hasMatchingItem = lineItems.some(item =>
+      variantIdsToCheck.includes(item.item_id)
+    );
+
+    const shouldShow = restrictIfMatch ? !hasMatchingItem : hasMatchingItem;
+
+    if (tabElement) {
+      tabElement.style.display = shouldShow ? "block" : "none";
+      tabElement.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+      if (shouldShow) {
+        tabElement.removeAttribute("hidden");
+      } else {
+        tabElement.setAttribute("hidden", "true");
+      }
+    }
+
+    if (optionsElement) {
+      optionsElement.style.display = shouldShow ? "block" : "none";
+      optionsElement.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+      if (shouldShow) {
+        optionsElement.removeAttribute("hidden");
+      } else {
+        optionsElement.setAttribute("hidden", "true");
+      }
+    }
+  }
+
+  function handlePickupAndShippingCheck() {
+    if (collectionVariantIds.length === 0) {
+      fetchAllCollectionProducts(pickupConfig.collectionId, products => {
+        collectionVariantIds = getVariantIdsFromProducts(products);
+        applyVisibilityChecks();
+      });
+    } else {
+      applyVisibilityChecks();
+    }
+  }
+
+  function applyVisibilityChecks() {
+    pickupTabElement = pickupTabElement || document.getElementById("pickup-tab");
+    pickupOptionsElement = pickupOptionsElement || document.getElementById("pickup-options");
+    shippingTabElement = shippingTabElement || document.getElementById("shipping-tab");
+    shippingMethodsElement = shippingMethodsElement || document.getElementById("shipping-methods");
+
+    updateTabVisibility({
+      restrictIfMatch: pickupConfig.restrictPickupIfMatch,
+      tabElement: pickupTabElement,
+      optionsElement: pickupOptionsElement,
+      variantIdsToCheck: collectionVariantIds
+    });
+
+    updateTabVisibility({
+      restrictIfMatch: pickupConfig.restrictShippingIfMatch,
+      tabElement: shippingTabElement,
+      optionsElement: shippingMethodsElement,
+      variantIdsToCheck: collectionVariantIds
+    });
+  }
+
+  function watchShippingSectionAndRun(callback) {
+    const shippingSection = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+    if (!shippingSection) return;
+
+    if (shippingSection.classList.contains('active')) {
+      callback();
+      return;
+    }
+
+    let throttleTimeout;
+
+    const observer = new MutationObserver(() => {
+      if (throttleTimeout) return;
+      throttleTimeout = setTimeout(() => {
+        throttleTimeout = null;
+        if (shippingSection.classList.contains('active')) {
+          observer.disconnect();
+          callback();
+        }
+      }, 50);
+    });
+
+    observer.observe(shippingSection, { attributes: true });
+  }
+
+  document.addEventListener('zs-event-checkout-onload', () => {
+    watchShippingSectionAndRun(handlePickupAndShippingCheck);
+  });
+</script>

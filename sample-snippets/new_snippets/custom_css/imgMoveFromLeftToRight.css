@@ -1,0 +1,17 @@
+.zs-custom-section{
+    width: 100%; 
+}
+
+.zs-custom-section [data-element-type="row"] {
+    animation: moveSlide 7s linear infinite;
+}
+
+@keyframes moveSlide {
+    from {
+        transform: translateX(100%); 
+    }
+    to {
+        transform: translateX(-100%);
+    }
+}
+

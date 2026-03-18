@@ -1,0 +1,177 @@
+<script data-zs-snippet="Quote with CRM Form">
+  let userInput = {
+    zcs_formUrl: "https://success.zohoecommerce.com/details",//page URl
+    zcs_product_name_label: "Details",//Product Name Label
+    zcs_product_url_label: "Description",// Product Link Label
+    zcs_button_label: "Enquiry Now",// Button Label
+    zcs_user_name: "Last Name",//User Name
+    zcs_user_email: "Email"
+  };
+
+  function addEnquiryButton(product) {
+    let cartBtn = product.querySelector("[data-zs-add-to-cart]");
+    if (!cartBtn || product.querySelector(".enquiry-now-btn")) return;
+
+    let enquiryBtn = cartBtn.cloneNode(true);
+    enquiryBtn.textContent = userInput.zcs_button_label;
+    enquiryBtn.classList.add("enquiry-now-btn");
+    enquiryBtn.style.backgroundColor = "#007bff";
+    enquiryBtn.style.color = "#fff";
+
+    cartBtn.style.display = "none";
+    cartBtn.insertAdjacentElement("afterend", enquiryBtn);
+
+    enquiryBtn.addEventListener("click", (e) => {
+      let productName = "", productLink = "";
+
+      let productBox = e.target.closest(".theme-prod-box[data-zs-product-id]");
+      let detailBox = document.querySelector("[data-zs-product-details-primary-section][data-zs-product-id]");
+
+      if (detailBox && !productBox) {
+        productName = window.zs_product.name;
+        productLink = window.location.origin + window.zs_product.url;
+      } else if (productBox) {
+        let nameElem = productBox.querySelector(".theme-product-name a, .theme-prod-name a");
+        let nameText = productBox.querySelector(".theme-product-name, .theme-prod-name");
+        productLink = nameElem ? nameElem.href : "";
+        productName = nameText ? nameText.textContent.trim() : "";
+      }
+
+      sessionStorage.setItem("zcs_product_name", productName);
+      sessionStorage.setItem("zcs_product_url", productLink);
+      window.open(userInput.zcs_formUrl, "_blank");
+    });
+  }
+
+function initEnquiryButtons(event) {
+  if (event?.type === "quickview:opened") {
+    let product = document.querySelector("#product_quick_look [data-zs-product-id]");
+    if (product) addEnquiryButton(product);
+  } else {
+    let products = document.querySelectorAll("[data-zs-product-id]");
+    products.forEach(addEnquiryButton);
+  }
+
+  function prefillZCSForm() {
+    let productName = sessionStorage.getItem("zcs_product_name");
+    let productUrl = sessionStorage.getItem("zcs_product_url");
+
+   const cleanLabel = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "").trim();
+
+const fillByLabel = (labelText, value) => {
+  let targetLabel = cleanLabel(labelText);
+
+  let labels = document.querySelectorAll(".zcwf_row label");
+  labels.forEach(label => {
+    let cleaned = cleanLabel(label.textContent);
+    if (cleaned === targetLabel) {
+      let row = label.closest(".zcwf_row");
+      if (row) {
+        let input = row.querySelector("input, textarea");
+        if (input) {
+          input.value = value;
+          input.setAttribute("readonly", "true");
+          input.style.backgroundColor = "#e9ecef";
+          input.style.pointerEvents = "none";
+        }
+      }
+    }
+  });
+};
+
+
+    if (productName) fillByLabel(userInput.zcs_product_name_label, productName);
+    if (productUrl) fillByLabel(userInput.zcs_product_url_label, productUrl);
+  }
+
+  function clearZCSStorageOnSubmit() {
+    let submitBtn = document.getElementById("formsubmit");
+    if (submitBtn) {
+      submitBtn.addEventListener("click", () => {
+        sessionStorage.removeItem("zcs_product_name");
+        sessionStorage.removeItem("zcs_product_url");
+      });
+    }
+  }
+  
+let cachedUser = null;
+
+function fetchAndPrefillUserData() {
+ let currentDomain = window.location.hostname;
+    let formDomain = new URL(userInput.zcs_formUrl).hostname;
+    if (currentDomain !== formDomain) return;
+  if (!window.isLoggedInUser || cachedUser) return;
+
+  $X.get({
+    url: "/portaluser/getCurrentPortalUser",
+    handler: function () {
+      try {
+        let res = JSON.parse(this.responseText);
+        let user = res?.current_user || null;
+        if (user) {
+          cachedUser = user; 
+          prefillUserField(user.user, user.emailid);
+        }
+      } catch (err) {
+        console.error("Error parsing user data:", err);
+      }
+    }
+  });
+}
+
+function prefillUserField(userName, userEmail) {
+  const cleanLabel = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "").trim();
+
+  const fillByLabel = (labelText, value) => {
+    const targetLabel = cleanLabel(labelText);
+
+    let labels = document.querySelectorAll(".zcwf_row label");
+    labels.forEach(label => {
+      let currentLabel = cleanLabel(label.textContent);
+      if (currentLabel === targetLabel) {
+        let row = label.closest(".zcwf_row");
+        if (row) {
+          let input = row.querySelector("input, textarea");
+          if (input) {
+            input.value = value;
+            input.setAttribute("readonly", "true");
+            input.style.backgroundColor = "#e9ecef";
+            input.style.pointerEvents = "none";
+          }
+        }
+      }
+    });
+  };
+
+  fillByLabel(userInput.zcs_user_name, userName);
+  fillByLabel(userInput.zcs_user_email, userEmail);
+}
+
+
+
+  function lazyloadproductlistsuccess() {
+    setTimeout(initEnquiryButtons, 1000);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initEnquiryButtons();
+    prefillZCSForm();
+    setTimeout(fetchAndPrefillUserData, 500);
+    clearZCSStorageOnSubmit();
+  });
+  document.addEventListener("DOMContentLoaded", initEnquiryButtons, false);
+  document.addEventListener("zp-event-attribute-selected", initEnquiryButtons, false);
+  document.addEventListener("zp-event-add-to-cart-success", initEnquiryButtons, false);
+  document.addEventListener("zp-event-attribute-group-invalid", initEnquiryButtons, false);
+  document.addEventListener("pricelist:afterLoad", initEnquiryButtons, false);
+  document.addEventListener("zp-event-recommended-products-loaded", initEnquiryButtons, false);
+  document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+  document.addEventListener("zp-event-search-success", initEnquiryButtons, false);
+  document.addEventListener("quickview:opened", initEnquiryButtons, false);
+  document.addEventListener("zp-event-recommended-products-loaded", initEnquiryButtons);
+</script>
+<style>
+  [data-zs-view-cart] {
+    display: none
+  }
+</style>

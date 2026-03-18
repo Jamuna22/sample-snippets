@@ -1,0 +1,54 @@
+<script>
+    let userAccessRules = {
+        "regularCustomer": {
+            restrictedUrls: ["https://example.com/restrict1", "https://example.com/restrict3"],
+            redirectUrl: "https://example.com/regularcustomer-redirect"
+        },
+        "vipCustomer": {
+            restrictedUrls: ["https://success.zohoecommerce.com/categories/gradients/5579372000000171011"],
+            redirectUrl: "https://example.com/vipcustomer-redirect"
+        },
+        "wholesaleCustomer": {
+            restrictedUrls: ["https://example.com/restrict2"],
+            redirectUrl: "https://example.com/wholesale-redirect"
+        },
+
+        "default": {
+            restrictedUrls: [],
+            redirectUrl: ""
+        },
+        "guestUser": {
+            restrictedUrls: [],
+            redirectUrl: ""
+        }
+    };
+
+    async function enforceAccessRestrictions() {
+        try {
+            let response = await fetch("/portaluser/userProfile");
+            let userData = await response.json();
+
+            let userRole = userData.payload.contact_person_details.designation?.toLowerCase() || "default";
+            let accessSettings = userAccessRules[userRole] || userAccessRules["default"];
+            let currentPageUrl = window.location.href;
+
+            if (accessSettings.restrictedUrls.includes(currentPageUrl)) {
+                document.body.innerHTML = "<h1>Access Restricted</h1>";
+                setTimeout(() => {
+                    window.location.href = accessSettings.redirectUrl;
+                }, 1000);
+            }
+        } catch (error) {
+            let guestAccessSettings = userAccessRules["guestUser"];
+            if (guestAccessSettings.restrictedUrls.includes(window.location.href)) {
+                document.body.innerHTML = "<h1>Access Restricted</h1>";
+                setTimeout(() => {
+                    window.location.href = guestAccessSettings.redirectUrl;
+                }, 1000);
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", enforceAccessRestrictions);
+</script>
+

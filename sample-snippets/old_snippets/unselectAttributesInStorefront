@@ -1,0 +1,17 @@
+<script type="application/javascript">
+
+  function unselectAttributes(){
+    var urlParams = new URLSearchParams(window.location.search);
+    if(urlParams.get("variant") == null){
+      resetSelect(document);
+    }
+  }
+  
+  function unselectAttributesOnLoad() {
+    if(window.zs_view == "product") {
+        unselectAttributes();
+        setTimeout(unselectAttributes, 500);
+    }
+  }
+  window.addEventListener("load", unselectAttributesOnLoad);
+</script>

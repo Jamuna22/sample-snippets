@@ -1,0 +1,32 @@
+<script>
+    var sitename = "";//Replace the url want to redirect
+    
+    function cartContinueShopping(){
+        if(zs_view==='cart'){
+            let continueShopping = document.querySelector("[data-zs-continue-shopping]");
+            redirection(continueShopping);
+        }
+    }
+
+    function paymentContinueShopping(){
+        if(zs_view === 'payment-status'){
+            let continueShopping = document.querySelector(".theme-payment-button");
+             redirection(continueShopping);
+        }
+    }
+
+    function redirection(continueShopping){
+        if(continueShopping){
+            continueShopping.addEventListener("click", function(e){
+            e.preventDefault();
+            window.location.href = sitename;
+        })
+        }
+    }
+    document.addEventListener("DOMContentLoaded", function(){
+                cartContinueShopping();
+                paymentContinueShopping();
+
+    } );
+
+</script>

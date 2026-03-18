@@ -1,0 +1,119 @@
+<script>
+    var userConfig = [
+        {
+            mobileView:2,//number of images to show in mobile view
+            laptop:3,//number of images to show in laptop view
+            desktop:6//number of images to show in desktop view
+        }
+    ]
+    document.addEventListener("DOMContentLoaded", function () {
+        let customSection = document.querySelector(".zs-custom-section [data-element-type='column']");
+        let images = document.querySelectorAll(".zs-custom-section [data-element-type='image']");
+
+        let nextButton = document.createElement("button");
+        if (nextButton) {
+            nextButton.textContent = ">";
+            nextButton.classList.add("zs-next-button");
+            customSection.appendChild(nextButton);
+        }
+
+        let prevButton = document.createElement("button");
+        if (prevButton) {
+            prevButton.textContent = "<";
+            prevButton.classList.add("zs-prev-button");
+            customSection.appendChild(prevButton);
+        }
+
+        let currentIndex = 0;
+
+        let initiallyVisible = window.innerWidth < 768 ? userConfig.laptop : userConfig.desktop;
+         initiallyVisible = window.innerWidth < 475 ? userConfig.mobileView : userConfig.laptop;
+
+        images.forEach((image, index) => {
+            if (index < initiallyVisible) {
+                image.classList.add("active");
+            } else {
+                image.classList.remove("active");
+            }
+        });
+
+        nextButton.addEventListener("click", function () {
+            if (images.length > 0) {
+                images.forEach((image) => image.classList.remove("active"));
+
+                currentIndex = (currentIndex + 1) % images.length;
+
+                for (let i = 0; i < initiallyVisible; i++) {
+                    let indexToShow = (currentIndex + i) % images.length;
+                    images[indexToShow].classList.add("active");
+                }
+            }
+        });
+        prevButton.addEventListener("click", function () {
+            if (images.length > 0) {
+                images.forEach((image) => image.classList.remove("active"));
+
+                currentIndex = (currentIndex - 1) % images.length;
+
+                for (let i = 0; i < initiallyVisible; i++) {
+                    let indexToShow = (currentIndex + i) % images.length;
+                    images[indexToShow].classList.add("active");
+                }
+            }
+        });
+    });
+</script>
+<style>
+    .zs-custom-section [data-element-type="image"] {
+        display: none;
+    }
+
+    .zs-custom-section [data-element-type="column"] {
+        display: flex;
+        justify-content: space-between;
+        align-items: center
+    }
+
+    .zs-custom-section [data-element-type="row"] {
+        height: 200px
+    }
+
+
+    .zs-custom-section [data-element-type="image"].active {
+        display: block;
+    }
+
+    .zs-next-button,
+    .zs-prev-button {
+        margin-top: 10px;
+        padding: 5px 10px;
+        cursor: pointer;
+    }
+
+    .zs-custom-section {
+        display: flex;
+    }
+
+    .zs-next-button,
+    .zs-prev-button {
+        position: absolute;
+        margin-top: 10px;
+        padding: 5px 10px;
+        cursor: pointer;
+        align-self: flex-end;
+        background: #000;
+        border-radius: 50%;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .zs-next-button {
+        right: 0
+    }
+
+    .zs-prev-button {
+        left: 0
+    }
+</style>
+
+

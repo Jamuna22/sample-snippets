@@ -1,0 +1,12 @@
+<script data-zs-snippet="delete wishlist item on add to cart from wishlist page">
+  document.addEventListener("DOMContentLoaded", function() {
+    if (window.zs_view == "wishlist") {
+      document.addEventListener("zp-event-add-to-cart-success", function(e){
+        let removeButton = document.querySelector('[data-zs-delete-wishlist][data-zs-product-variant-id="' + e.detail.productId + '"]');
+        if (removeButton) {
+          removeButton.click();
+        }
+      });
+    }
+  });
+</script>

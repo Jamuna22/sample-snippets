@@ -1,0 +1,10 @@
+@media (min-width: 1200px){
+  .theme-collection-section .zpcontainer {
+      width: 1440px;
+}
+}
+@media (min-width: 992px){
+  .theme-productfilter-enable .theme-product-ratio .theme-product-list-style-02 .theme-product-image-container {
+    height: 255px;
+}
+}

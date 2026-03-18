@@ -1,0 +1,68 @@
+<script>
+    var configJSON = {
+        customCheckBoxLabel: "Is design Required?",
+        customFields: ["Mand1", "Sub"],
+        ifChecked: "show", // if customCheckBox is checked show/hide custom fields
+    };
+    var customCheckBox;
+    function initializeCustomFields() {
+        customCheckBox = document.createElement('input');
+        customCheckBox.type = 'checkbox';
+        customCheckBox.id = 'mycustomCheckBox';
+
+        var label = document.createElement('label');
+        label.textContent = configJSON.customCheckBoxLabel;
+
+        var checkboxContainer = document.createElement('div');
+        checkboxContainer.classList.add("custom-checkbox-container");
+        checkboxContainer.appendChild(customCheckBox);
+        checkboxContainer.appendChild(label);
+
+        var pricingContainer = document.querySelector('[data-zs-pricing-container]');
+        if (pricingContainer) {
+            pricingContainer.appendChild(checkboxContainer);
+        }
+        customCheckBox.addEventListener('change', changeCustomFieldsVisibility);
+    }
+
+    function changeCustomFieldsVisibility() {
+        var current_variant_id = window.zs_variant.variant_id;
+        var customFields = document.querySelectorAll('[data-label]');
+        customFields.forEach(function (customField) {
+            if (configJSON.customFields.includes(customField.getAttribute('data-label'))) {
+                var variantId = customField.closest('[data-variant-id]');
+                if (variantId) {
+                    if (variantId.getAttribute('data-variant-id') === current_variant_id) {
+                        if (configJSON.ifChecked === "show") {
+                            variantId.style.display = customCheckBox.checked ? 'block' : 'none';
+                        } else if (configJSON.ifChecked === "hide") {
+                            variantId.style.display = customCheckBox.checked ? 'none' : 'block';
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.zs_view === "product") {
+            initializeCustomFields();
+            changeCustomFieldsVisibility();
+        }
+    });
+    document.addEventListener("zp-event-attribute-selected",  function(){
+        setTimeout(changeCustomFieldsVisibility,400);
+    });
+</script>
+<style>
+    .custom-checkbox-container {
+        margin-top: 20px;
+    }
+
+    .custom-checkbox-container input {
+        margin-right: 5px;
+        width: 15px;
+        height: 15px;
+    }
+</style>

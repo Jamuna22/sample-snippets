@@ -1,0 +1,64 @@
+<script>
+    function portalPopup() {
+        let portalbuttons = document.querySelectorAll('.theme-portal-content');
+        portalbuttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                event.preventDefault();
+                event.stopPropagation();
+                let link = button.querySelector('a').getAttribute('href');
+                let portalContainer = document.createElement('div');
+                portalContainer.classList.add('zcs_portal_popup');
+                let portalIframe = document.createElement('iframe');
+                let closeButton = document.createElement('button');
+                closeButton.innerText = 'Close';
+                portalContainer.appendChild(closeButton);
+                portalIframe.setAttribute('src', link);
+                portalContainer.appendChild(portalIframe);
+                let target = document.querySelector('[data-theme-content-container]');
+                target.insertAdjacentElement('beforebegin', portalContainer);
+                closeButton.addEventListener('click', () => {
+                    portalContainer.remove();
+                })
+            })
+        })
+    }
+
+    document.addEventListener('DOMContentLoaded', portalPopup);
+
+
+</script>
+
+<style>
+    .zcs_portal_popup {
+        position: fixed;
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: center;
+        align-items: center;
+        background: #fff;
+        z-index: 999;
+        top: 50%;
+        left: 50%;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 5px 5px 20px 20px rgba(0, 0, 0, 0.2);
+        transform: translate(-50%, -50%);
+        height: 75vh;
+
+        iframe {
+            height: 100%;
+            border: 0px;
+        }
+
+        button {
+            width: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 30px;
+            border-radius: 8px;
+            margin-block-start: 24px;
+            background: #ff5b5b;
+        }
+    }
+</style>

@@ -1,0 +1,18 @@
+<script data-zs-snippet="Auto Click Next Image on Mobile - Product View">
+  document.addEventListener("DOMContentLoaded", function () {
+    const isProductPage = window.zs_view === "product";
+    const isMobileDevice = window.innerWidth <= 768;
+
+    if (isProductPage && isMobileDevice) {
+      const clickInterval = 3000; // time in ms
+
+      setInterval(() => {
+        const nextImageButton = document.querySelector('[onclick="showNextImage()"]');
+        if (nextImageButton) {
+          nextImageButton.click();
+        }
+      }, clickInterval);
+    }
+  });
+</script>
+

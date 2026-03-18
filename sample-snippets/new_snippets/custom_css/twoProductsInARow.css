@@ -1,0 +1,5 @@
+@media (max-width: 767px) {
+    .zs-category [data-element-type="column"]{
+    width : 50% !important;
+   }
+}

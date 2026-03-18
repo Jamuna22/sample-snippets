@@ -1,0 +1,29 @@
+<script>
+function appendFlag () {
+    const currencyFlags = {
+        "INR": "in",
+        "AED": "ae",
+        "EUR": "eu",
+        "GBP": "gb",
+        "SGD": "sg",
+        "USD": "us"
+    };
+
+    document.querySelectorAll("[data-theme-currency-list]").forEach(item => {
+        const currencyCode = item.getAttribute("data-zs-currency-code");
+        if (currencyCode && currencyFlags[currencyCode]) {
+            item.style.paddingLeft = "25px"; 
+            item.style.backgroundImage = `url(https://flagcdn.com/w40/${currencyFlags[currencyCode]}.png)`;
+            item.style.backgroundSize = "20px 15px";
+            item.style.backgroundRepeat = "no-repeat";
+            item.style.backgroundPosition = "left center";
+        }
+    });
+}
+document.addEventListener("DOMContentLoaded", appendFlag);
+</script>
+<style>
+.theme-currency-option-container ul {
+	width : 70px;
+}
+</style>

@@ -1,0 +1,19 @@
+<script data-zs-snippet="Add logo and caption in menu slider">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.innerWidth > 991) return; 
+
+  const nameCaptionBlock = document.querySelector(".theme-site-name-caption.theme-site-title-caption-space");
+  const mobileHeaderSlider = document.querySelector(".theme-mobile-header-slide-header .theme-mobile-header-logo");
+
+  if (!nameCaptionBlock || !mobileHeaderSlider) return;
+
+  const clonedCaption = nameCaptionBlock.cloneNode(true);
+  mobileHeaderSlider.insertAdjacentElement("afterend", clonedCaption);
+});
+</script>
+<style>
+  [data-zs-mobile-header-slide-wrapper] .theme-site-caption {
+  font-size: 12px;
+  line-height: 1.1;
+}
+</style>

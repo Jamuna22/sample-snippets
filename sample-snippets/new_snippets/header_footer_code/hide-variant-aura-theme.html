@@ -1,0 +1,59 @@
+<style>
+.attribute-disabled {
+    pointer-events: none;
+    opacity: 0.1;
+}
+</style>
+<script data-zs-snippet="hide unavailable variants for above dom structure">
+    function hideUnavailableVariants() {
+        if (!window.zs_product || !Array.isArray(zs_product.variants)) return;
+        const validVariants = zs_product.variants.filter(v => v && v.is_available_for_purchase);
+        const selectedValues = {};
+        document.querySelectorAll('[data-custom-select-value]').forEach(selectedOption => {
+            let container = selectedOption.closest('[data-zs-product-variant-container]');
+            if (!container) return;
+            selectedValues[container.getAttribute('data-zs-product-variant-container')] = selectedOption.textContent.trim();
+        });
+
+        const attributeContainers = Array.from(document.querySelectorAll('[data-custom-select-option-container]'));
+        attributeContainers.forEach( container => {
+            let attributeName = container.closest('[data-zs-product-variant-container]')?.getAttribute('data-zs-product-variant-container');
+
+            const options = Array.from(container.querySelectorAll('[data-zs-attribute-option]'));
+            let hasValidSelected = false;
+            let firstValidLabel = null;
+
+            options.forEach(opt => {
+                const optionValue = opt.getAttribute('data-value').trim();
+
+                const isValid = validVariants.some(variant =>
+                    variant.options.every(o => {
+                        if (o.name === attributeName) {
+                            return o.value === optionValue;
+                        }
+                        if (selectedValues[o.name]) {
+                            return o.value === selectedValues[o.name];
+                        }
+                        return true;
+                    })
+                );
+
+                opt.classList.toggle('attribute-disabled', !isValid);
+
+                if (isValid && !firstValidLabel) {
+                    firstValidLabel = opt;
+                }
+
+                if (isValid && selectedValues[attributeName] === optionValue) {
+                    hasValidSelected = true;
+                }
+            });
+            if (!hasValidSelected && firstValidLabel) {
+                firstValidLabel.click();
+            }
+        })
+    }
+    document.addEventListener('zp-event-attribute-selected', () => {
+        setTimeout(hideUnavailableVariants, 100);
+    });
+</script>

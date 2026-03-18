@@ -1,0 +1,81 @@
+<script data-zs-snippet="Alert message for stock">
+  const alertMessageSuffix = "Hurry Up";
+
+  function renderLowStockAlert() {
+    if (!window.zs_variant.stock_available || window.zs_variant.stock_available > 2) return;
+    // user can change the stock minimum value to show alert message as default given 2
+    const alertIcon = document.createElement('span');
+    alertIcon.className = "low-stock-icon";
+    alertIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-484.5 0.5 512 512"><path d="M-228.9 32.3c30.3 0 59.6 5.9 87.2 17.6 26.7 11.3 50.6 27.4 71.2 48s36.7 44.5 48 71.2c11.7 27.6 17.6 56.9 17.6 87.2s-5.9 59.6-17.6 87.2c-11.3 26.7-27.4 50.6-48 71.2s-44.5 36.7-71.2 48c-27.6 11.7-56.9 17.6-87.2 17.6s-59.6-5.9-87.2-17.6c-26.7-11.3-50.6-27.4-71.2-48s-36.7-44.5-48-71.2c-11.7-27.6-17.6-56.9-17.6-87.2s5.9-59.6 17.6-87.2c11.3-26.7 27.4-50.6 48-71.2s44.5-36.7 71.2-48c27.6-11.7 56.9-17.6 87.2-17.6m0-32c-141.4 0-256 114.6-256 256s114.6 256 256 256 256-114.6 256-256S-87.6.3-228.9.3z"/><circle cx="-228.8" cy="381.6" r="41.7"/><path d="M-206.3 287.8c-.8 5.7-4.6 13.6-8.7 17.7l1.1-1.1c-8.1 8.1-21.3 8.1-29.4 0l1.1 1.1c-4-4-7.9-11.9-8.7-17.7 0 0-16.6-126.3-19.5-156.4-2.8-18.2 16.5-41.7 41.7-41.7 25 0 44.5 23.4 41.7 41.7-2.7 30.7-19.3 156.4-19.3 156.4z"/></svg>';
+    // user can change the svg as per their need
+    const cartButtonContainer = document.querySelector('[data-nostock-cart-add] .theme-product-quantity-cart-container');
+
+    const alertContainer = document.createElement('div');
+    alertContainer.id = "low-stock-alert";
+
+    const stockInfoContainer = document.createElement('div');
+    stockInfoContainer.className = "low-stock-info";
+
+    const alertMessage = document.createElement('span');
+    alertMessage.className = "low-stock-message";
+    alertMessage.innerHTML = `Only <span class="alert-count-color">${window.zs_variant.stock_available}</span> left in the stock. ${alertMessageSuffix}`;
+
+    const stockCountText = document.createElement('span');
+    stockCountText.className = "low-stock-count";
+    stockCountText.innerHTML = `<span class="alert-count-color">${window.zs_variant.stock_available}</span> left`;
+
+    stockInfoContainer.append(alertIcon, stockCountText);
+    alertContainer.append(stockInfoContainer, alertMessage);
+
+    cartButtonContainer.prepend(alertContainer);
+  }
+
+  function updateLowStockAlret(lowStockConatiner) {
+    lowStockConatiner.querySelectorAll('.alert-count-color').forEach(element => {
+      element.textContent = window.zs_variant.stock_available;
+    });
+  }
+
+  function delayOnVarient() {
+    if (window.zs_view !== 'product') return;
+    setTimeout(() => {
+      let lowStockConatiner = document.getElementById('low-stock-alert');
+      if (lowStockConatiner) {
+        updateLowStockAlret(lowStockConatiner);
+      } else {
+        renderLowStockAlert();
+      }
+    }, 300)
+  }
+
+  document.addEventListener('zp-event-selected-variant', delayOnVarient);
+  document.addEventListener('DOMContentLoaded', delayOnVarient);
+</script>
+<style>
+  #low-stock-alert,
+  .low-stock-info {
+    margin-block-end: 20px;
+    font-weight: 800;
+  }
+
+  .low-stock-info {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .low-stock-icon {
+    padding-right: 2px;
+  }
+
+  .low-stock-icon svg {
+    width: 20px;
+    /* width of the image can be changed */
+    fill: black;
+    /* color of the image can be changed */
+  }
+
+  .alert-count-color {
+    color: red;
+  }
+</style>

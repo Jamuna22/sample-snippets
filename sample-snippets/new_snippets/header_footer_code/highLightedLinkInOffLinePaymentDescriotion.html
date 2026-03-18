@@ -1,0 +1,28 @@
+<script>
+function removeOuterQuotesFromPre() {
+    if (window.zs_view === "checkout") {
+        let preElement = document.querySelector(".theme-format-text");
+        if (preElement) {
+            let divElement = document.createElement("div");
+            divElement.className = "theme-format-text"; 
+            let updatedContent = preElement.innerHTML.trim(); 
+            if (updatedContent.startsWith('"') && updatedContent.endsWith('"')) {
+                updatedContent = updatedContent.slice(1, -1);
+            }
+
+            updatedContent = updatedContent.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
+
+            updatedContent = updatedContent.replace(/(https?:\/\/[^\s]+)/g, function(url) {
+                return `<a href="${url}" target="_blank" style="text-decoration: underline; color: blue;">${url}</a>`;
+            });
+
+            divElement.innerHTML = updatedContent; 
+            preElement.replaceWith(divElement); 
+        }
+    }
+}
+
+document.addEventListener("DOMContentLoaded", removeOuterQuotesFromPre);
+document.addEventListener("zs-event-shipping-method-success", removeOuterQuotesFromPre);
+document.addEventListener("zs-event-checkout-onload", removeOuterQuotesFromPre);
+</script>

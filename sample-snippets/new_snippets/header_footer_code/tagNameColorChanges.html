@@ -1,0 +1,27 @@
+<script>
+    document.addEventListener("DOMContentLoaded", changeRibbonColor);
+    function changeRibbonColor() {
+        let ribbonBadges = document.querySelectorAll(".zcs-ribbon-text");
+        if (ribbonBadges && ribbonBadges.length > 0) {
+            ribbonBadges.forEach(ribbonBadge => {
+                let text = ribbonBadge.textContent.trim().toLowerCase();
+                switch (text) {
+                    case "mac":
+                        ribbonBadge.style.backgroundColor = '#030386';
+                        break;
+                    case "refurbished":
+                        ribbonBadge.style.backgroundColor = "#0a880a";
+                        break;
+                    case "used":
+                        ribbonBadge.style.backgroundColor = "#12beba";
+                        break;
+                    case "new":
+                        ribbonBadge.style.backgroundColor = "#eca208";
+                        break;
+                    default:
+                        break;
+                }
+            });
+        }
+    }
+</script>

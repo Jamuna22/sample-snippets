@@ -1,0 +1,101 @@
+<script data-zs-snippet="snippet to add custom text based on collection on list and details">
+  const config = {
+    collectionId: "6318244000000432007",
+    customText: "Limited time deal"
+  };
+
+  const collectionProductIds = new Set();
+  let isCollectionFetched = false;
+  let isFetching = false;
+
+  function createCustomTextElement() {
+    const el = document.createElement("div");
+    el.className = "zs-limited-time-offer";
+    el.textContent = config.customText;
+    return el;
+  }
+
+  function fetchCollection() {
+    if (isCollectionFetched || isFetching) {
+      addCustomTextToListPage();
+      addCustomTextToDetailsPage();
+      return;
+    }
+    isFetching = true;
+    fetchCollectionPage(1);
+  }
+
+  function fetchCollectionPage(page) {
+    try {
+      $X.get({
+        url: `${window.origin}/storefront/api/v1/collections/${config.collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          const json = JSON.parse(this.responseText) || {};
+          const { collection, pagination } = json.payload || {};
+          if (collection?.products?.length) {
+            collection.products.forEach(p => {
+              if (p?.product_id) {
+                collectionProductIds.add(p.product_id);
+              }
+            });
+          }
+          if (pagination?.has_more_page) {
+            fetchCollectionPage(pagination.current_page + 1);
+            return;
+          }
+          isCollectionFetched = true;
+          isFetching = false;
+          addCustomTextToListPage();
+          addCustomTextToDetailsPage();
+        }
+      });
+    } catch (e) {
+    }
+  }
+
+  function addCustomTextToListPage() {
+    document.querySelectorAll(".theme-prod-box").forEach(productBox => {
+      const productId = productBox.getAttribute("data-zs-product-id");
+      if (!productId || !collectionProductIds.has(productId)) return;
+
+      const qtyAddCart = productBox.querySelector(".theme-product-list-quantity-addcart");
+      if (!qtyAddCart || productBox.querySelector(".zs-limited-time-offer")) return;
+
+      qtyAddCart.insertAdjacentElement("beforebegin", createCustomTextElement());
+    });
+  }
+
+  function addCustomTextToDetailsPage() {
+    if (window.zs_view !== "product" || !window.zs_product?.product_id) return;
+
+    const productId = zs_product.product_id;
+    if (!collectionProductIds.has(productId)) return;
+
+    const pricingContainer = document.querySelector(
+      "[data-zs-product-details-primary-section] [data-zs-pricing-container]"
+    );
+    if (!pricingContainer || pricingContainer.parentElement.querySelector(".zs-limited-time-offer")) return;
+
+    pricingContainer.insertAdjacentElement("afterend", createCustomTextElement());
+  }
+    function fetchCollectionWithDelay() {
+      setTimeout(fetchCollection, 150);
+    }
+    
+    document.addEventListener("DOMContentLoaded", fetchCollectionWithDelay);
+    document.addEventListener("zs-event-get-products-list-success", fetchCollectionWithDelay);
+    document.addEventListener("zp-event-search-success", fetchCollectionWithDelay);
+    document.addEventListener("zp-event-recommended-products-loaded", fetchCollectionWithDelay);
+
+</script>
+<style>
+  .zs-limited-time-offer{
+    background: #BD1034;
+    width: max-content;
+    padding: 5px 6px;
+    color: white;
+    border-radius: 5px;
+    font-size: 14px;
+    margin-block: 4px;
+  }
+</style>

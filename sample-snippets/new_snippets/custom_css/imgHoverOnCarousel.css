@@ -1,0 +1,12 @@
+.zs-section [data-element-type="image"] {
+    transition: transform 0.3s ease; 
+    transform-origin: center center;
+}
+
+.zs-section [data-element-type="image"]:hover {
+    transform: scale(1.2); 
+}
+
+.zpcarousel-container .zpcarousel-content-container {
+    overflow: visible;
+}

@@ -1,0 +1,182 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let zcs_variantsStock = zs_product.variants
+            .filter(variant => !variant.is_out_of_stock)
+            .map(option => option.options);
+        let zcs_stockMap = {};
+
+    let firstVariantContainer = document.querySelector('[data-zs-product-variant-container]');
+    let allVariantContainers = document.querySelectorAll('[data-zs-product-variant-container]');
+
+    if (firstVariantContainer) {
+        let firstOptions = firstVariantContainer.querySelectorAll('[data-zs-attribute-option]');
+
+        firstOptions.forEach(option => {
+            option.addEventListener('change', function() {
+                if (this.checked) {
+                    allVariantContainers.forEach(otherContainer => {
+                        if (otherContainer !== firstVariantContainer) {
+                            const otherOptions = otherContainer.querySelectorAll('[data-zs-attribute-option]');
+                            otherOptions.forEach(otherOption => {
+                                otherOption.checked = false; 
+                                otherOption.classList.add('blur-option');
+                                setTimeout(() => {
+                                    const label = otherOption.closest('label');
+                                    if (label && label.classList.contains('chekedLabel')) {
+                                        label.classList.remove('chekedLabel'); 
+                                    }
+                                }, 300); 
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    }
+        let zcs_checkedLabel = document.querySelectorAll('.chekedLabel');
+        let zcs_input = [];
+        let zcs_attributes = zs_product.attributes;
+
+        zcs_attributes.forEach(attribute => {
+            zcs_input.push(attribute.id);
+        });
+
+        let zcs_label = {};
+
+        zcs_input.forEach((input, index) => {
+            let itemsInput = document.querySelectorAll(`input[name="${input}"]`);
+            zcs_label[index] = Array.from(itemsInput).map(label => label.parentElement);
+        });
+
+        zcs_variantsStock.forEach((element) => {
+            let [zcs_Label1, zcs_Label2, zcs_Label3] = element.map(option => option.value.trim());
+            if (!zcs_stockMap[zcs_Label1]) {
+                zcs_stockMap[zcs_Label1] = {};
+            }
+            if (!zcs_stockMap[zcs_Label1][zcs_Label2]) {
+                zcs_stockMap[zcs_Label1][zcs_Label2] = [zcs_Label3];
+            } else if (!zcs_stockMap[zcs_Label1][zcs_Label2].includes(zcs_Label3)) {
+                zcs_stockMap[zcs_Label1][zcs_Label2].push(zcs_Label3);
+            }
+        });
+
+        function selectNearestVisible(label) {
+            let sibling = label.parentElement.parentElement.nextElementSibling;
+
+            while (sibling) {
+                let visibleLabel = sibling.querySelector('label');
+                if (visibleLabel && visibleLabel.parentElement.style.display === 'block') {
+                    visibleLabel.click();
+                    return;
+                }
+                sibling = sibling.nextElementSibling;
+            }
+
+            sibling = label.parentElement.parentElement.previousElementSibling;
+
+            while (sibling) {
+                let visibleLabel = sibling.querySelector('label');
+                if (visibleLabel && visibleLabel.parentElement.style.display === 'block') {
+                    visibleLabel.click();
+                    return;
+                }
+                sibling = sibling.previousElementSibling;
+            }
+        }
+
+        zcs_label[0].forEach(zcs_Label1 => {
+            const dataText1 = zcs_Label1.querySelector('input').getAttribute('data-text').trim();
+
+            if (zcs_stockMap[dataText1]) {
+                zcs_Label1.parentElement.style.display = "block";
+            } else {
+                zcs_Label1.parentElement.style.display = "none";
+                selectNearestVisible(zcs_Label1);
+            }
+
+            if (zcs_label[1]) {
+                zcs_label[1].forEach(zcs_Label2 => {
+                    const dataText2 = zcs_Label2.querySelector('input').getAttribute('data-text').trim();
+
+                    if (zcs_stockMap[dataText1] && zcs_stockMap[dataText1][dataText2]) {
+                        zcs_Label2.parentElement.style.display = "block";
+                    } else {
+                        zcs_Label2.parentElement.style.display = "none";
+                        selectNearestVisible(zcs_Label2);
+                    }
+
+                    if (zcs_label[2]) {
+                        zcs_label[2].forEach(zcs_Label3 => {
+                            const dataText3 = zcs_Label3.querySelector('input').getAttribute('data-text').trim();
+
+                            if (zcs_stockMap[dataText1] && zcs_stockMap[dataText1][dataText2] &&
+                                zcs_stockMap[dataText1][dataText2].includes(dataText3)) {
+                                zcs_Label3.parentElement.style.display = "block";
+                            } else {
+                                zcs_Label3.parentElement.style.display = "none";
+                                selectNearestVisible(zcs_Label3);
+                            }
+                        });
+                    }
+                });
+            }
+
+            zcs_label[0].forEach(zcs_Label1 => {
+                zcs_Label1.addEventListener('change', function () {
+                    const dataText1 = zcs_Label1.querySelector('input').getAttribute('data-text').trim();
+
+                    if (zcs_stockMap[dataText1]) {
+                        zcs_Label1.parentElement.style.display = "block";
+
+                        if (zcs_label[1]) {
+                            zcs_label[1].forEach(zcs_Label2 => {
+                                const dataText2 = zcs_Label2.querySelector('input').getAttribute('data-text').trim();
+
+                                if (zcs_stockMap[dataText1][dataText2]) {
+                                    zcs_Label2.parentElement.style.display = "block";
+                                    
+                                    if (zcs_label[2]) {
+                                        zcs_label[2].forEach(zcs_Label3 => {
+                                            const dataText3 = zcs_Label3.querySelector('input').getAttribute('data-text').trim();
+
+                                            if (zcs_stockMap[dataText1][dataText2].includes(dataText3)) {
+                                                zcs_Label3.parentElement.style.display = "block";
+                                            } else {
+                                                zcs_Label3.parentElement.style.display = "none";
+                                                selectNearestVisible(zcs_Label3);
+                                            }
+                                        });
+                                    }
+                                } else {
+                                    zcs_Label2.parentElement.style.display = "none";
+
+                                    if (zcs_label[2]) {
+                                        zcs_label[2].forEach(zcs_Label3 => {
+                                            zcs_Label3.parentElement.style.display = "none";
+                                            selectNearestVisible(zcs_Label3);
+                                        });
+                                    }
+                                }
+                            });
+                        }
+                    } else {
+                        zcs_Label1.parentElement.style.display = "none";
+
+                        if (zcs_label[1]) {
+                            zcs_label[1].forEach(zcs_Label2 => {
+                                zcs_Label2.parentElement.style.display = "none";
+                                
+                                if (zcs_label[2]) {
+                                    zcs_label[2].forEach(zcs_Label3 => {
+                                        zcs_Label3.parentElement.style.display = "none";
+                                        selectNearestVisible(zcs_Label3);
+                                    });
+                                }
+                            });
+                        }
+                    }
+                });
+            });
+        });
+    });
+</script>

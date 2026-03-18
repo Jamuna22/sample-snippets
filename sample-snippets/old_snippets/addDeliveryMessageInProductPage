@@ -1,0 +1,104 @@
+<script type = "application/javascript" >
+
+/* Snippet to add delivery message in product details page */
+
+var stock_available_delivery_message = "Product qualifies for free next day delivery";
+var out_of_stock_delivery_message = "Product delivers in 3-5 business days";
+
+function addDeliveryMessageInProductPage() {
+    var product_id = window.zs_product.product_id;
+    var product_container = document.querySelector("[data-zs-product-id='" + product_id + "']");
+    var addtocart_button = product_container.querySelectorAll("[data-zs-add-to-cart]");
+    /* Adding div for delivery message */
+    if (addtocart_button[0] && !document.getElementById("delivery-message-container")) {
+        var elem1 = document.createElement("div");
+        elem1.style.background = "#FFF9EA";
+        elem1.style.textAlign = "center";
+        elem1.style.border = "1px solid #ffe39e";
+        elem1.style.display = 'none';
+        elem1.id = "delivery-message-container";
+        elem1.style.margin = "auto";
+        elem1.style.marginTop = "5px";
+        var paragraph_elem = document.createElement("P");
+        paragraph_elem.style.padding = "3px";
+        paragraph_elem.style.color = "black";
+        paragraph_elem.style.margin = "3px";
+        paragraph_elem.id = "delivery-message-inner-container";
+        elem1.appendChild(paragraph_elem);
+        var parent = addtocart_button[0].parentElement.parentElement;
+        if (parent) {
+            parent.appendChild(elem1);
+        }
+    }
+    attributeSelect();
+    if (window.zs_product.has_variants) {
+        document.addEventListener("zp-event-attribute-selected", attributeSelect, false);
+        document.addEventListener("zp-event-add-to-cart-success", hideErrorContainer, false);
+        document.addEventListener("zp-event-attribute-group-invalid", attributeSelect, false);
+    }
+}
+
+function attributeSelect(e) {
+    if (document.getElementById("delivery-message-container")) {
+        hideErrorContainer();
+    } else {
+        return;
+    }
+
+    var target_element = null;
+    if (e && e.detail && e.detail.target) {
+        target_element = e.detail.target;
+    }
+    var product_id = window.zs_product.product_id;
+    var product_container = target_element ? target_element.closest("[data-zs-product-id]") : document.querySelector("[data-zs-product-id='" + product_id + "']");
+    if (product_container) {
+        product_id = product_container.getAttribute("data-zs-product-id");
+        if (product_id == window.zs_product.product_id) {
+            var price_container_array = product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+            for (var i = 0; i < price_container_array.length; i++) {
+                var variants = window.zs_product.variants;
+                if (price_container_array[i].style.display == "none") {
+                    continue;
+                }
+                var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+                for (var j = 0; j < variants.length; j++) {
+                    if (variants[j].variant_id == variant_id) {
+                        if (variants[j].stock_available > 0) {
+                            displayErrorContainer(stock_available_delivery_message);
+                        } else if (!variants[j].is_out_of_stock) {
+                            displayErrorContainer(out_of_stock_delivery_message);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+function hideErrorContainer() {
+    if (document.getElementById("delivery-message-container")) {
+        document.getElementById("delivery-message-container").style.display = 'none';
+    }
+}
+
+function displayErrorContainer(message) {
+    var delivery_message_container = document.getElementById("delivery-message-container");
+    if (delivery_message_container) {
+        delivery_message_container.style.display = '';
+        var delivery_message_inner_container = document.getElementById("delivery-message-inner-container");
+        if (delivery_message_inner_container) {
+            delivery_message_inner_container.innerText = message;
+        }
+    }
+}
+
+function productPageOnLoad() {
+    if (window.zs_view == "product") {
+        addDeliveryMessageInProductPage();
+    }
+}
+
+window.addEventListener("load", productPageOnLoad);
+
+</script>

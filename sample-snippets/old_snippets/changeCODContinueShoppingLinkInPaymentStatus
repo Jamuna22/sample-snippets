@@ -1,0 +1,39 @@
+<script type = "application/javascript" >
+
+/* Snippet to change the href of Continue Shopping button in COD payment success page */
+
+var cod_continue_shopping_link = "/";
+var cod_continue_shopping_text = "PAY COD";
+
+function changeCODContinueShoppingLinkInPaymentStatus() {
+    if (window.payment_mode == "cash_on_delivery") {
+        changeContinueShoppingLink(cod_continue_shopping_link, cod_continue_shopping_text);
+    } else {
+        changeContinueShoppingLink("/");
+    }
+}
+
+function changeContinueShoppingLink(link, innerText) {
+    var payment_button = document.querySelector(".theme-payment-button");
+    if (payment_button) {
+        var anchor_element = payment_button.getElementsByTagName("a");
+        if (anchor_element[0]) {
+            if(innerText && innerText != ""){
+                anchor_element[0].innerText = innerText;
+            }
+            anchor_element[0].href = link;
+        }
+    }
+}
+
+
+function pageOnLoad() {
+    if (window.zs_view == "payment-status") {
+        changeCODContinueShoppingLinkInPaymentStatus();
+    }
+}
+
+window.addEventListener("load", pageOnLoad);
+setTimeout(pageOnLoad,75);
+
+</script>

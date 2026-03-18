@@ -1,0 +1,23 @@
+<script type="application/javascript">
+  function removeHigherRangePrice() {
+    var products_list = document.querySelectorAll("[data-zs-product-id]");
+    for(var i=0; i<products_list.length; i++) {
+      var product_container = products_list[i];
+      var price_elms = product_container.querySelectorAll("[data-zs-selling-price]");
+      if(price_elms.length == 2) {
+        var higher_range_elm = price_elms[1];
+        higher_range_elm.style.display = "none";
+        var parent_container = higher_range_elm.parentElement;
+        parent_container.removeChild(higher_range_elm.previousSibling);
+      }
+    }
+  }
+
+ function getProductsResponse() {
+   setTimeout(removeHigherRangePrice, 1000);
+ }
+
+ document.addEventListener("zs-event-get-products-list-success", getProductsResponse, false);
+
+ setTimeout(removeHigherRangePrice, 1000);
+</script> 

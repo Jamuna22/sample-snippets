@@ -1,0 +1,27 @@
+<script>
+    var stockAvailableLabel = "Stock Available";
+    function showStockInDetailsPage(){
+        if(window.zs_view === "product" && zs_variant.stock_available>0){
+            let availableStock = zs_variant.stock_available+ zs_product.unit;
+            if(document.querySelector('.theme-stock-available')){
+              document.querySelector('.theme-stock-available').textContent = stockAvailableLabel+":" + availableStock;
+            } else {
+                let stockDiv = document.createElement('div');
+            stockDiv.classList.add('theme-stock-available');
+            stockDiv.style.marginTop ="20px";
+            stockDiv.textContent = stockAvailableLabel +":" + availableStock;
+            let pricingContainer = document.querySelector("[data-zs-pricing-container]");
+            if(pricingContainer){
+                pricingContainer.appendChild(stockDiv);
+            }
+            }
+        }
+    }
+    function lazyload() {
+        setTimeout(showStockInDetailsPage, 300);
+    }
+    document.addEventListener("DOMContentLoaded", showStockInDetailsPage);
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(lazyload, 200);
+    });
+</script>

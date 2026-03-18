@@ -1,0 +1,23 @@
+<script>
+window.onload = function(){
+	var isProductDetailsPage = window.location.pathname.includes("products");
+	if(isProductDetailsPage){
+		setTimeout(function (){
+			var jsonld = JSON.parse(document.querySelector('script[type="application/ld+json"]').innerText);
+			var hasnoreview = null;
+			jsonld.filter(isProduct).forEach(function (productJsonLd){
+			            if(productJsonLd.review && productJsonLd.review.length == 0){
+			                hasnoreview = true;
+			            }
+			        });
+
+		    function isProduct(value){
+		        return value['@type'] == "Product"; //No I18N
+		    }
+		    if(hasnoreview != null && hasnoreview){
+		    	var summary = document.querySelector("[data-comments-summary]").style.display = "none";
+		    }
+		},3000);
+	}
+}
+</script>

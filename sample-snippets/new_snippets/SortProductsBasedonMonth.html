@@ -1,0 +1,92 @@
+<script>
+  function reorderProductsByMonth() {
+    if (window.zs_view !== "category") {
+      return;
+    }
+
+    const monthOrder = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+    const monthMap = new Map(monthOrder.map((month, index) => [month, index]));
+
+    // Get all product items on the page
+    const productItems = Array.from(document.querySelectorAll("[data-zs-product-id]"));
+
+    if (productItems.length === 0) {
+        return;
+    }
+    
+    // Get the common parent container
+    const container = productItems[0].parentElement;
+
+    if (!container) {
+      return;
+    }
+
+    const monthProducts = [];
+    const otherProducts = [];
+
+    productItems.forEach((item) => {
+      // Find the element containing the name and extract the text
+      const nameElement = item.querySelector("[data-zs-product-name]");
+      const productName = nameElement ? nameElement.textContent.trim() : "";
+
+      let isMonthProduct = false;
+      let monthName = null;
+
+      // Check if the product name starts with a month name
+      for (const month of monthOrder) {
+        // Check for month followed by a common separator (space, dash, colon) or end of string
+        const regex = new RegExp(`^${month}\\s*[:-]?`, "i");
+        if (regex.test(productName)) {
+          isMonthProduct = true;
+          monthName = month;
+          break;
+        }
+      }
+
+      if (isMonthProduct) {
+        monthProducts.push({
+          item: item,
+          monthIndex: monthMap.get(monthName),
+        });
+      } else {
+        // Push the item to the 'other' list, preserving its original relative order
+        otherProducts.push(item);
+      }
+    });
+
+    // 1. Sort the month-named products chronologically (January=0, February=1, etc.)
+    monthProducts.sort((a, b) => a.monthIndex - b.monthIndex);
+
+    // 2. Combine the sorted lists
+    const reorderedItems = [
+      ...monthProducts.map((p) => p.item),
+      ...otherProducts
+    ];
+
+    // 3. Reflect the new order in the website's DOM
+    // Use a DocumentFragment for efficient bulk DOM manipulation
+    const fragment = document.createDocumentFragment();
+    reorderedItems.forEach((item) => {
+      fragment.appendChild(item);
+    });
+
+    // Append the reordered products back to the container, which effectively replaces the old order
+    container.appendChild(fragment);
+  }
+
+  // Execute the function
+  document.addEventListener("DOMContentLoaded", reorderProductsByMonth, false);
+</script>

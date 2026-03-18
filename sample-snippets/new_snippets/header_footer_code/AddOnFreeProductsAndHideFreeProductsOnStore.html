@@ -1,0 +1,150 @@
+<script data-zs-snippet="The gift addOn based range and to hide the free gift products on store">
+  // need to add price range and variant id of the products to be added as free product on cart.
+  const cartValueBasedCharge = [{ min: 799, max: 998, variantId: "2537540000031626090" }, { min: 999, max: 20000, variantId: "2537540000031626109" }];
+
+  function handleCartValueBasedCharge() {
+    if (zs_view !== "cart") return;
+    if (!Array.isArray(window.zs_cart_items)) return;
+
+    const cartSubtotalEl = document.querySelector('[data-zs-cart-subtotal]');
+    if (!cartSubtotalEl) return;
+
+    const subtotalText = cartSubtotalEl.textContent.trim();
+    const numericPart = subtotalText.replace(/[^0-9.]/g, '').replace(/^\.*/, '');
+    let subtotal = Math.floor(parseFloat(numericPart));
+
+
+    if (isNaN(subtotal)) return;
+
+    const giftItems = window.zs_cart_items.filter(item =>
+      cartValueBasedCharge.some(g => g.variantId === item.varaint_id)
+    );
+
+    if (!subtotal) {
+      giftItems.forEach(() => {
+        const itemEl = document.querySelector(`[data-zs-product-id="${item.varaint_id}"]`);
+        const removeBtn = itemEl?.querySelector('[data-zs-delete]');
+        removeBtn?.click();
+      })
+      return;
+    }
+
+    const matchedGift = cartValueBasedCharge.find(
+      r => subtotal > r.min && subtotal <= r.max
+    );
+
+    giftItems.forEach(item => {
+      const shouldRemove = !matchedGift || item.varaint_id !== matchedGift.variantId;
+
+      if (shouldRemove) {
+        const itemEl = document.querySelector(
+          `[data-zs-product-id="${item.varaint_id}"]`
+        );
+        const removeBtn = itemEl?.querySelector('[data-zs-delete]');
+        removeBtn?.click();
+      }
+    });
+
+
+    const correctGift = giftItems.find(
+      item => item.varaint_id === matchedGift?.variantId
+    );
+
+
+    if (correctGift && correctGift.quantity > 1) {
+      const itemEl = document.querySelector(
+        `[data-zs-product-id="${correctGift.varaint_id}"]`
+      );
+      const qtyInput = itemEl?.querySelector('[data-zs-quantity]');
+      if (qtyInput) {
+        qtyInput.value = 1;
+        qtyInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
+
+    if (!correctGift && matchedGift) {
+      $X.post({
+        url: '/storefront/api/v1/cart',
+        bodyJSON: {
+          product_variant_id: matchedGift.variantId,
+          quantity: 1,
+          custom_fields: []
+        },
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+          const res = JSON.parse(this.responseText);
+          if (res.status_message === 'success') {
+            sessionStorage.setItem("cartUpdated", "true");
+            location.reload();
+          }
+        }
+      });
+    }
+  }
+
+  // To hide the free gift products on store
+  function applyHideProbBoxClass() {
+    const variantIds = new Set(cartValueBasedCharge.map((x) => x.variantId));
+    const targetClass = window.zs_view === "cart" ? "hide-cart-box" : "hide-prob-box";
+
+    const productContainer = document.querySelectorAll("[data-zs-product-id]");
+    productContainer.forEach((productEl) => {
+      const productId = String(productEl.getAttribute("data-zs-product-id") || "");
+      let shouldHide = false;
+
+      if (productId && variantIds.has(productId)) {
+        shouldHide = true;
+      }
+
+      if (!shouldHide) {
+        const innerVariants = productEl.querySelectorAll("[data-zs-variant-id]");
+        for (let i = 0; i < innerVariants.length; i++) {
+          const vid = String(innerVariants[i].getAttribute("data-zs-variant-id") || "");
+          if (variantIds.has(vid)) {
+            shouldHide = true;
+            break;
+          }
+        }
+      }
+
+      productEl.classList.remove("hide-prob-box", "hide-cart-box");
+      if (shouldHide) {
+        productEl.classList.add(targetClass);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(handleCartValueBasedCharge, 500);
+  });
+
+  document.addEventListener("zp-event-update-to-cart-success", () => {
+    setTimeout(handleCartValueBasedCharge, 500);
+  });
+
+  document.addEventListener("zp-event-delete-from-cart-success", () => {
+    setTimeout(handleCartValueBasedCharge, 500);
+  });
+
+  // To hide the free gift products on store
+  document.addEventListener("DOMContentLoaded", applyHideProbBoxClass);
+  document.addEventListener("zs-event-get-products-list-success", applyHideProbBoxClass);
+  document.addEventListener("zp-event-search-success", applyHideProbBoxClass);
+</script>
+<style>
+  .hide-prob-box.theme-prod-box,
+  .theme-search-product-card.theme-prod-box,
+  .hide-prob-box[data-zs-product-details-primary-section] .theme-product-quantity-cart-area[data-nostock-cart-add] {
+    display: none !important;
+  }
+
+  .hide-cart-box[data-cart-item] {
+    pointer-events: none !important;
+  }
+
+  .hide-cart-box[data-cart-item] .theme-cart-qty,
+  .hide-cart-box[data-cart-item] .theme-cart-item-remove {
+    opacity: .3 !important;
+  }
+</style>

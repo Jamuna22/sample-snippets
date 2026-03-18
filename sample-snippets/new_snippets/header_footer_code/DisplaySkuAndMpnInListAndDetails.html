@@ -1,0 +1,154 @@
+<script data-zs-snippet="Show SKU & MPN in List and Details">
+let fetchedProductDetails = [];
+let fetchedProductIds = new Set();
+let isFetching = false;
+let debounceTimer;
+
+function debounceGetProductIds() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => getProductIds(), 200);
+}
+
+function getProductIds(container = document) {
+    if (isFetching) return;
+
+    const products = Array.from(container.querySelectorAll("[data-zs-product-id]"));
+    if (products.length === 0) return;
+
+    const productIds = products.map(p => p.getAttribute("data-zs-product-id"));
+    getProductDetails(productIds);
+}
+
+function getProductDetails(productIds) {
+    const idsToFetch = productIds.filter(id => !fetchedProductIds.has(id));
+    const idsCached = productIds.filter(id => fetchedProductIds.has(id));
+
+    fetchedProductDetails.forEach(product => {
+        if (idsCached.includes(product.product_id)) {
+            appendIdentifiers(product);
+        }
+    });
+
+    if (idsToFetch.length === 0) return;
+
+    isFetching = true;
+    const groups = [];
+
+    while (idsToFetch.length > 0) {
+        groups.push(idsToFetch.splice(0, 15));
+    }
+
+    const fetchNextGroup = () => {
+        if (groups.length === 0) {
+            isFetching = false;
+            return;
+        }
+
+        const ids = groups.shift();
+        $X.get({
+            url: `${window.origin}/zos-api/products?product_ids=${ids.join(",")}`,
+            handler: function () {
+                try {
+                    const res = JSON.parse(this.responseText);
+
+                    if (Array.isArray(res.products)) {
+                        fetchedProductDetails = fetchedProductDetails.concat(res.products);
+                        res.products.forEach(appendIdentifiers);
+                    }
+
+                    ids.forEach(id => fetchedProductIds.add(id));
+                } catch (err) {
+                    console.error("Product API error:", err);
+                } finally {
+                    fetchNextGroup();
+                }
+            }
+        });
+    };
+
+    fetchNextGroup();
+}
+
+function appendIdentifiers(product) {
+    if (!product?.variants) return;
+
+    product.variants.forEach(variant => {
+        const variantId = variant.variant_id;
+        const sku = variant.sku;
+        const mpn = variant.part_number;
+
+        if (!variantId) return;
+
+        const elements = document.querySelectorAll(`
+            [data-zs-pricings][data-zs-variant-id="${variantId}"],
+            [data-zs-pricings][data-zs-product-variant-id="${variantId}"]
+        `);
+
+        if (elements.length > 0) {
+            elements.forEach(el => addIdentifiers(el, sku, mpn));
+        } else {
+            document.querySelectorAll(`[data-zs-product-id="${product.product_id}"]`)
+                .forEach(container => {
+                    const pricingContainer = container.querySelector("[data-zs-pricing-container]");
+                    if (pricingContainer) addIdentifiers(pricingContainer, sku, mpn);
+                });
+        }
+    });
+}
+
+function addIdentifiers(targetElement, sku, mpn) {
+    // SKU
+    if (sku && !closestQuery(targetElement, ".sku")) {
+        const el = document.createElement("div");
+        el.className = "sku";
+        el.textContent = `SKU: ${sku}`;
+        targetElement.insertAdjacentElement("afterend", el);
+    }
+
+    // MPN
+    if (mpn && !closestQuery(targetElement, ".mpn")) {
+        const el = document.createElement("div");
+        el.className = "mpn";
+        el.textContent = `MPN: ${mpn}`;
+        targetElement.insertAdjacentElement("afterend", el);
+    }
+}
+
+function closestQuery(el, selector) {
+    return el.closest(selector) || el.parentNode.querySelector(selector);
+}
+
+const events = [
+    "zs-event-get-products-list-success",
+    "zp-event-search-success",
+    "zp-event-add-to-cart-success",
+    "zp-event-attribute-group-invalid",
+    "pricelist:afterLoad",
+    "zp-event-recommended-products-loaded",
+    "zp-event-attribute-selected"
+];
+
+events.forEach(evt => {
+    document.addEventListener(evt, debounceGetProductIds, false);
+});
+
+document.addEventListener("quickview:opened", () => {
+    const quickView = document.querySelector("#product_quick_look");
+    if (quickView) getProductIds(quickView);
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    getProductIds();
+
+    const sorter = document.querySelector("[data-sort-by-products]");
+    if (sorter) sorter.addEventListener("change", debounceGetProductIds);
+});
+</script>
+<style>
+.sku,
+.mpn {
+    font-size: 14px;
+    color: #444;
+    margin-top: 10px;
+}
+</style>

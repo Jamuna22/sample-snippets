@@ -1,0 +1,91 @@
+<script data-zs-snippet="snippet to bypass guest/login page in checkout">
+  let current_user = null;
+  let user_data_fetched = false;
+  let api_call_initiated = false;
+  let is_signed_user = false;
+
+  function getCurrentUserData() {
+    const resp = JSON.parse(this.responseText);
+    current_user = resp.current_user?.user;
+
+    is_signed_user = current_user && current_user !== "null";
+    user_data_fetched = true;
+
+    if (!is_signed_user) {
+      triggerGuestLogin();
+    }
+  }
+
+  function checkUserStatus() {
+    if (!user_data_fetched && !api_call_initiated) {
+      api_call_initiated = true;
+      $X.get({
+        url: '/portaluser/getCurrentPortalUser',
+        handler: getCurrentUserData
+      });
+    } else if (user_data_fetched && !is_signed_user) {
+      triggerGuestLogin();
+    }
+  }
+
+  function triggerGuestLogin() {
+    const guestLoginBtn = document.getElementById("zs-guest-login");
+    const signinWrap = document.getElementById("zs-theme-checkout-signin-wrap");
+
+    if (guestLoginBtn && signinWrap) {
+
+      signinWrap.classList.add('hide');
+      const loader = document.createElement('div');
+      loader.className = 'zs-custom-loader visible';
+      document.body.appendChild(loader);
+      guestLoginBtn.click();
+
+      document.addEventListener('zs-event-guest-login-success', function onSuccess() {
+        signinWrap.classList.remove('loading');
+        loader.remove();
+        document.removeEventListener('zs-event-guest-login-success', onSuccess);
+      });
+    } 
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.zs_view === "checkout") {
+      checkUserStatus();
+    }
+  });
+</script>
+<style>
+#zs-theme-checkout-signin-wrap.hide {
+  display: none !important;
+}
+
+.zs-custom-loader {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  inset: 0;
+  background-color: white;
+  z-index: 999;
+}
+
+.zs-custom-loader::before {
+  content: '';
+  width: 40px;
+  height: 40px;
+  border: 4px solid #ccc;
+  border-top-color: #000;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.zs-custom-loader.visible {
+  display: flex !important;
+}
+</style>

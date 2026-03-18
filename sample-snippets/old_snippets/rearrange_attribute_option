@@ -1,0 +1,40 @@
+<script type="application/javascript">
+
+  function setFlexItemOrder(attribute_option_value, flex_item_order, attribute_container) {
+    console.log(attribute_option_value);
+    var attribute_option_elm = attribute_container.querySelector("[data-text='"+attribute_option_value+"']");
+    var attribute_option = attribute_option_elm.parentElement.parentElement;
+    attribute_option.style.order = flex_item_order;
+  }
+
+  function rearrangeAttributeOptions(attribute_container) {
+    var attribute_options = attribute_container.children;
+    var attribute_option_values = [];
+    var attribute_option_values_map = {};
+    for(var i=0; i<attribute_options.length; i++) {
+      var attribute_option = attribute_options[i];
+      var attribute_option_elm = attribute_option.querySelector("[data-zs-attribute-option]");
+      var attribute_option_raw_value = attribute_option_elm.getAttribute("data-text");
+      var attribute_option_value = parseFloat(attribute_option_raw_value);
+      attribute_option_values.push(attribute_option_value);
+      attribute_option_values_map[attribute_option_value] = attribute_option_raw_value;
+    }
+    attribute_option_values.sort((a,b) => a-b);
+    for(var i=0; i<attribute_option_values.length; i++) {
+      setFlexItemOrder(attribute_option_values_map[attribute_option_values[i]],i+1, attribute_container);
+    }
+  }
+
+  function productPageCheck() {
+    if(window.zs_view == "product") {
+      /*
+       * Size (Metres)
+       */
+      var attribute_container = document.querySelector("[data-zs-attribute-select][data-zs-attribute-name='Size (Metres)']");
+      rearrangeAttributeOptions(attribute_container);
+    }
+  }
+
+  setTimeout(productPageCheck, 1000);
+  
+</script>

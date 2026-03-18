@@ -1,0 +1,6 @@
+@media(max-width: 992px){
+  .mobile-small-tomato {
+    width: 50%;
+    margin-inline: auto;
+  }
+}

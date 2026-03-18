@@ -1,0 +1,13 @@
+[data-zs-submenu-container] li a{
+  border-radius: 0 !important;
+}
+
+.theme-product-box-content {
+  margin: 0 10px 10px 0 !important;
+}
+
+@media(max-width: 991px) {
+  .zsslider-arrows-container {
+    display: block !important;
+  }
+}

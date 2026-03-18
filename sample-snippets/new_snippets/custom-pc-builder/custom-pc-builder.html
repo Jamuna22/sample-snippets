@@ -1,0 +1,564 @@
+<style>
+.custom-pc-builder{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;max-width:1200px;margin:0 auto;padding:28px 24px;color:#1f2937;line-height:1.5;-webkit-font-smoothing:antialiased}
+.custom-pc-builder .builder-layout{display:flex;width:100%;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.custom-pc-builder .builder-layout .builder-left{flex:1;min-width:280px}
+.custom-pc-builder .builder-layout .builder-right{flex:1;min-width:280px}
+.custom-pc-builder h1{font-size:1.75rem;font-weight:700;margin:0 0 6px;letter-spacing:-0.02em}
+.custom-pc-builder .tagline{color:#6b7280;margin:0 0 28px;font-size:1rem}
+.custom-pc-builder .review-section{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:24px;margin-bottom:0;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.custom-pc-builder .review-section h2{font-size:1.125rem;font-weight:600;margin:0 0 16px;color:#374151}
+.custom-pc-builder .review-section .cabinet-image-container{margin-bottom:20px;min-height:180px;display:none;text-align:center;flex-direction:column}
+.custom-pc-builder .review-section .cabinet-image-container.visible{display:flex}
+.custom-pc-builder .cabinet-image-container img{max-width:100%;max-height:280px;object-fit:contain;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.custom-pc-builder .cabinet-image-container .cabinet-selected-name{margin-top:10px;font-weight:600;font-size:1rem;color:#374151}
+.custom-pc-builder .review-placeholder{color:#9ca3af;margin:0 0 12px;font-size:.9375rem}
+.custom-pc-builder .build-summary-table{width:100%;border-collapse:collapse;margin-top:12px;border-radius:8px;overflow:hidden}
+.custom-pc-builder .build-summary-table th,.custom-pc-builder .build-summary-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #e5e7eb}
+.custom-pc-builder .build-summary-table th{font-weight:600;background:#f1f5f9;color:#475569;font-size:.9375rem}
+.custom-pc-builder .build-summary-table tbody tr:last-child td{border-bottom:none}
+.custom-pc-builder .component-block{margin-bottom:26px;padding-bottom:24px;border-bottom:1px solid #e5e7eb;display:none;transition:opacity .2s ease}
+.custom-pc-builder .component-block.visible{display:block}
+.custom-pc-builder .component-block:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.custom-pc-builder .component-block h3{font-size:1.0625rem;font-weight:600;margin:0 0 12px;color:#374151}
+.custom-pc-builder .cascade-fields{margin-top:8px}
+.custom-pc-builder .cascade-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.custom-pc-builder .cascade-row-variant{margin-top:12px}
+.custom-pc-builder .cascade-row select{min-width:140px;max-width:220px;padding:10px 12px;font-size:.9375rem;border:1px solid #d1d5db;border-radius:8px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.custom-pc-builder .cascade-row-variant select{min-width:100%;max-width:100%;width:100%;box-sizing:border-box}
+.custom-pc-builder .cascade-row select:hover,.custom-pc-builder .cascade-row-variant select:hover{border-color:#9ca3af}
+.custom-pc-builder .cascade-row select:focus,.custom-pc-builder .cascade-row-variant select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.custom-pc-builder .cascade-row .cascade-label,.custom-pc-builder .cascade-row-variant .cascade-label{font-size:0.8125rem;color:#6b7280;margin-bottom:4px;font-weight:500}
+.custom-pc-builder .cascade-row .cascade-group,.custom-pc-builder .cascade-row-variant .cascade-group{display:flex;flex-direction:column}
+.custom-pc-builder .cascade-row-variant .cascade-group{flex:1;min-width:0;max-width:100%}
+.custom-pc-builder select{width:100%;max-width:400px;padding:10px 12px;font-size:.9375rem;border:1px solid #d1d5db;border-radius:8px;background:#fff;transition:border-color .15s ease}
+.custom-pc-builder select:focus{outline:none;border-color:#2563eb}
+.custom-pc-builder .yes-no-row{display:flex;align-items:center;gap:20px;margin-top:10px}
+.custom-pc-builder .yes-no-row label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.9375rem;color:#4b5563;transition:color .15s ease}
+.custom-pc-builder .yes-no-row label:hover{color:#111827}
+.custom-pc-builder .yes-no-row input[type=radio]{width:18px;height:18px;accent-color:#2563eb;cursor:pointer}
+.custom-pc-builder .add-more-mods{margin-top:12px}
+.custom-pc-builder .add-more-mods button{background:#fff;border:1px dashed #9ca3af;color:#6b7280;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:.875rem;transition:border-color .15s ease,color .15s ease}
+.custom-pc-builder .add-more-mods button:hover{border-color:#4b5563;color:#374151}
+.custom-pc-builder .add-to-cart-block{margin-top:36px;padding:28px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.custom-pc-builder .total-price{font-size:1.5rem;font-weight:700;margin:0 0 18px;color:#1f2937;letter-spacing:-0.02em}
+.custom-pc-builder .add-to-cart-btn{display:inline-block;padding:14px 28px;font-size:1rem;font-weight:600;color:#fff;background:#2563eb;border:none;border-radius:8px;cursor:pointer;margin-bottom:12px;transition:background .2s ease,transform .1s ease}
+.custom-pc-builder .add-to-cart-btn:hover{background:#1d4ed8}
+.custom-pc-builder .add-to-cart-btn:active,.custom-pc-builder .save-pdf-print-btn:active{transform:scale(.98)}
+.custom-pc-builder .add-to-cart-btn:disabled{background:#94a3b8;cursor:not-allowed;transform:none}
+.custom-pc-builder .add-to-cart-btn:focus{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.3)}
+.custom-pc-builder .warranty-text,.custom-pc-builder .shipping-text{font-size:.875rem;color:#6b7280;margin:0 0 6px}
+.custom-pc-builder .save-pdf-print-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:12px 20px;font-size:.9375rem;font-weight:600;color:#fff;background:#6B21A8;border:none;border-radius:8px;cursor:pointer;box-shadow:0 2px 6px rgba(107,33,168,.25);transition:background .2s ease,box-shadow .2s ease,transform .1s ease}
+.custom-pc-builder .save-pdf-print-btn:hover{background:#5B1A96;box-shadow:0 4px 12px rgba(107,33,168,.35)}
+.custom-pc-builder .save-pdf-print-btn:focus{outline:none;box-shadow:0 0 0 3px rgba(107,33,168,.3)}
+.custom-pc-builder .save-pdf-print-btn .printer-icon{width:20px;height:20px;fill:currentColor;flex-shrink:0}
+.custom-pc-builder .yes-no-cascade-wrap{display:none;margin-top:14px}
+.custom-pc-builder .yes-no-cascade-wrap.visible{display:block !important}
+.custom-pc-builder .skip-option{margin-left:12px;font-size:.875rem;color:#6b7280}
+.custom-pc-builder .skip-option a,.custom-pc-builder .choose-option a{color:#2563eb;cursor:pointer;text-decoration:none}
+.custom-pc-builder .skip-option a{transition:color .15s ease}
+.custom-pc-builder .skip-option a:hover{text-decoration:underline;color:#1d4ed8}
+.custom-pc-builder .choose-option{display:none;margin-left:12px;font-size:.875rem}
+.custom-pc-builder .choose-option.visible{display:inline}
+.custom-pc-builder .choose-option a:hover{text-decoration:underline}
+.custom-pc-builder .skip-dropdown-wrap{display:block}
+.custom-pc-builder .skip-dropdown-wrap.hidden{display:none !important}
+.custom-pc-builder .custom-mod-row{margin-top:10px;display:flex;gap:12px;align-items:flex-start}
+.custom-pc-builder .custom-mod-row{background:#fafbfc;border-radius:8px;padding:14px}
+.custom-pc-builder .custom-mod-row:not(:last-child){margin-bottom:14px;border-bottom:1px dashed #d1d5db;padding-bottom:14px}
+.custom-pc-builder .custom-mod-row .cascade-fields{flex:1;min-width:0}
+.custom-pc-builder .custom-mod-row select{max-width:100%}
+.custom-pc-builder .remove-mod{padding:6px 14px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:6px;cursor:pointer;font-size:.8125rem;font-weight:500;transition:background .15s ease,border-color .15s ease}
+.custom-pc-builder .remove-mod:hover{background:#fee2e2;border-color:#fca5a5}
+.custom-pc-builder .loading{color:#9ca3af;font-size:.875rem}
+.custom-pc-builder .api-error{color:#b91c1c;font-size:.875rem;margin-top:6px}
+.custom-pc-builder .stock-status{font-size:.8125rem;color:#b91c1c;margin-top:4px;display:none}
+.custom-pc-builder .stock-status.visible{display:block}
+</style>
+
+<script>
+(function(){
+  "use strict";
+  /* ========== CUSTOMER CONFIG (edit for each deployment) ========== */
+  var CUSTOMER_CONFIG = {
+    rootSelector: ".custom-pc",
+    collectionIds: {
+      cabinet: "323137000000415216",
+      processor: "323137000000415226",
+      motherboard: "323137000000415236",
+      graphics_card: "323137000000415246",
+      smps: "323137000000415256",
+      primary_storage: "323137000000415266",
+      secondary_storage: "323137000000415266",
+      optional_storage: "323137000000415266",
+      ram: "323137000000415276",
+      cooler: "323137000000415295",
+      custom_mod: "323137000000415315",
+      operating_system: "323137000000415305"
+    },
+    order: ["cabinet","processor","motherboard","graphics_card","smps","primary_storage","secondary_storage","optional_storage","ram","cooler","custom_mod","operating_system"],
+    steps: [
+      { key: "cabinet", type: "cascade", title: "Cabinet" },
+      { key: "processor", type: "cascade", title: "Processor" },
+      { key: "motherboard", type: "cascade", title: "Motherboard" },
+      { key: "graphics_card", type: "cascade", title: "Graphics Card", skipLink: true },
+      { key: "smps", type: "cascade", title: "SMPS" },
+      { key: "primary_storage", type: "cascade", title: "Primary Storage" },
+      { key: "secondary_storage", type: "yesno_cascade", title: "Secondary Storage", subLabel: null },
+      { key: "optional_storage", type: "yesno_cascade", title: "Optional Storage", subLabel: null },
+      { key: "ram", type: "cascade", title: "RAM" },
+      { key: "cooler", type: "yesno_cascade", title: "Cooler", subLabel: "(Stock cooler included. Add another)" },
+      { key: "custom_mod", type: "custom_mod", title: "Custom Mod" },
+      { key: "operating_system", type: "cascade", title: "Operating System", optional: true }
+    ],
+    clearOnCabinetChange: ["processor","motherboard","graphics_card","smps","primary_storage","secondary_storage","optional_storage","ram","cooler","custom_mod","operating_system"],
+    cabinetKey: "cabinet"
+  };
+  /* ========== End CUSTOMER CONFIG ========== */
+
+  var CONFIG = { rootSelector: CUSTOMER_CONFIG.rootSelector || ".custom-pc", collectionIds: CUSTOMER_CONFIG.collectionIds};
+  var ORDER = CUSTOMER_CONFIG.order;
+  var STEP_LABELS = {}; CUSTOMER_CONFIG.steps.forEach(function(s) { STEP_LABELS[s.key] = s.title; });
+  var CASCADE_LIST = CUSTOMER_CONFIG.steps.filter(function(s) { return s.type === "cascade"; }).map(function(s) { return { key: s.key, title: s.title, skipLink: !!s.skipLink }; });
+  var YESNO_LIST = CUSTOMER_CONFIG.steps.filter(function(s) { return s.type === "yesno_cascade"; }).map(function(s) { return { key: s.key, title: s.title, name: s.name || s.key, sub: s.subLabel != null ? s.subLabel : null }; });
+  var CASCADE_KEYS = CUSTOMER_CONFIG.steps.filter(function(s) { return s.type === "cascade"; }).map(function(s) { return s.key; });
+  var YESNO_KEYS = CUSTOMER_CONFIG.steps.filter(function(s) { return s.type === "yesno_cascade"; }).map(function(s) { return s.key; });
+  var CLEAR_ON_CABINET = CUSTOMER_CONFIG.clearOnCabinetChange || ORDER.slice(1);
+  function getStep(key) { for (var i = 0; i < CUSTOMER_CONFIG.steps.length; i++) if (CUSTOMER_CONFIG.steps[i].key === key) return CUSTOMER_CONFIG.steps[i]; return null; }
+
+  var cache = {}, variantToProduct = {}, state = { selected: {}, total: 0, rows: [], customModCount: 1, graphicsSkipped: false, previousCabinetValue: "" };
+
+  function collectionUrl(cid, page) { return "/storefront/api/v1/collections/" + cid + "?per_page=200&page=" + (page || 1); }
+  function fetchCollectionProducts(collectionId) {
+    if (!collectionId) return Promise.resolve({ products: [], byBrand: {} });
+    if (cache[collectionId]) return Promise.resolve(cache[collectionId]);
+    var all = [], page = 1;
+    function next() {
+      return fetch(collectionUrl(collectionId, page), { credentials: "same-origin" }).then(function(r) { return r.json(); }).then(function(json) {
+        var col = (json.payload || {}).collection || {}, products = col.products || [], pag = (json.payload || {}).pagination || {};
+        all = all.concat(products);
+        if (pag.has_more_page) { page++; return next(); }
+        cache[collectionId] = buildProductHierarchy(all);
+        return cache[collectionId];
+      }).catch(function() { return { products: [], byBrand: {} }; });
+    }
+    return next();
+  }
+  function buildProductHierarchy(products) {
+    var byBrand = {}, list = [];
+    products.forEach(function(p) {
+      var brand = (p.brand_name || p.brand || "Other").trim() || "Other", name = p.product_name || p.name || "";
+      var img = (p.images && p.images[0] && p.images[0].url) ? p.images[0].url : (p.primary_image && p.primary_image.url) ? p.primary_image.url : (p.image_url || "");
+      var variants = p.variants || p.variant_products || [];
+      var productOutOfStock = !!p.is_out_of_stock;
+      if (variants.length === 0) variants = [{ variant_id: p.product_id, price: p.price || p.selling_price || 0, variant_name: "", is_out_of_stock: productOutOfStock }];
+      var rec = { product_id: p.product_id, product_name: name, brand_name: brand, image_url: img, is_out_of_stock: productOutOfStock, variants: variants.map(function(v) {
+        var vid = v.variant_id || v.item_id || "", price = Number(v.price) || Number(v.selling_price) || Number(v.variant_price) || 0;
+        var available = (v.available_stock != null ? Number(v.available_stock) : (v.available_sale_stock != null ? Number(v.available_sale_stock) : (v.actual_available_stock != null ? Number(v.actual_available_stock) : (v.stock_on_hand != null ? Number(v.stock_on_hand) : NaN))));
+        var variantOutOfStock = productOutOfStock || (isFinite(available) && available <= 0);
+        variantToProduct[vid] = { product_name: name, brand_name: brand, image_url: img, is_out_of_stock: variantOutOfStock };
+        return { variant_id: vid, price: price, variant_name: v.variant_name || "", is_out_of_stock: variantOutOfStock };
+      }) };
+      list.push(rec);
+      if (!byBrand[brand]) byBrand[brand] = [];
+      byBrand[brand].push(rec);
+    });
+    return { products: list, byBrand: byBrand };
+  }
+  function buildOption(v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; return o; }
+  function idFor(key) { return "component-" + key.replace(/_/g, "-"); }
+  function getRoot() { return document.getElementById("custom-pc-builder-root"); }
+  function refreshAndVisibility() { refreshSummary(); updateProgressiveVisibility(); }
+  function resetModelVariant(ms, vs) { if (ms) { ms.innerHTML = ""; ms.appendChild(buildOption("", "-- Select Model --")); } if (vs) { vs.innerHTML = ""; vs.appendChild(buildOption("", "-- Select Variant --")); } }
+  function getVariantValue(vid, price, label) { return vid + "\u241F" + (price || 0) + "\u241F" + (label || ""); }
+  function parseVariantValue(val) { if (!val) return {}; var p = val.split("\u241F"); return { variantId: p[0], price: parseInt(p[1], 10) || 0, label: p.slice(2).join("\u241F") || p[2] || "" }; }
+  function cascadeFieldsHTML(key, setName) {
+    var pre = idFor(key);
+    return "<div class=\"cascade-fields\"><div class=\"cascade-row\"><div class=\"cascade-group\"><span class=\"cascade-label\">Brand</span><select id=\""+pre+"-brand\" data-component=\""+key+"\" data-cascade=\"brand\"></select></div><div class=\"cascade-group\"><span class=\"cascade-label\">Model / Series</span><select id=\""+pre+"-model\" data-component=\""+key+"\" data-cascade=\"model\"></select></div></div><div class=\"cascade-row-variant\"><div class=\"cascade-group\"><span class=\"cascade-label\">Variant</span><select id=\""+pre+"-variant\" "+(setName ? "name=\""+key+"\" " : "")+"data-component=\""+key+"\" data-cascade=\"variant\"></select><div class=\"stock-status\" data-stock-status-for=\""+key+"\"></div></div></div></div>";
+  }
+  function cascadeBlockHTML(key, title, skipLink) {
+    var skip = skipLink ? "<span class=\"skip-option\"><a href=\"#\">Skip Graphics Card</a></span><span class=\"choose-option\"><a href=\"#\">Choose Graphics Card</a></span>" : "", wrapClass = skipLink ? "skip-dropdown-wrap" : "";
+    return "<div class=\"component-block\" data-step=\""+key+"\"><h3>"+title+skip+"</h3><div class=\""+wrapClass+"\">"+cascadeFieldsHTML(key, true)+"</div><span class=\"loading\"></span><div class=\"api-error\"></div></div>";
+  }
+  function yesNoBlockHTML(stepKey, title, name, subLabel) {
+    var sub = subLabel ? " <span style=\"font-size:0.9rem;color:#666\">"+subLabel+"</span>" : "";
+    return "<div class=\"component-block\" data-step=\""+stepKey+"\"><h3>"+title+sub+"</h3><div class=\"yes-no-row\"><label><input type=\"radio\" name=\""+name+"\" value=\"no\" checked> No</label><label><input type=\"radio\" name=\""+name+"\" value=\"yes\"> Yes</label></div><div class=\"yes-no-cascade-wrap\">"+cascadeFieldsHTML(stepKey, false)+"</div><span class=\"loading\"></span><div class=\"api-error\"></div></div>";
+  }
+  function modRowCascadeHTML(index) {
+    var pre = "component-custom-mod-row-" + index;
+    return "<div class=\"cascade-fields\"><div class=\"cascade-row\"><div class=\"cascade-group\"><span class=\"cascade-label\">Brand</span><select id=\""+pre+"-brand\" data-cascade=\"brand\"></select></div><div class=\"cascade-group\"><span class=\"cascade-label\">Model / Series</span><select id=\""+pre+"-model\" data-cascade=\"model\"></select></div></div><div class=\"cascade-row-variant\"><div class=\"cascade-group\"><span class=\"cascade-label\">Variant</span><select id=\""+pre+"-variant\" data-component=\"custom_mod\" data-cascade=\"variant\"></select><div class=\"stock-status\" data-stock-status-for=\"custom_mod\"></div></div></div></div>";
+  }
+  function populateCascadeFromCache(key, brandSel, modelSel, variantSel) {
+    var cid = CONFIG.collectionIds[key], data = cache[cid];
+    if (!cid || !data) return;
+    var brands = Object.keys(data.byBrand || {}).sort();
+    brandSel.innerHTML = ""; brandSel.appendChild(buildOption("", "-- Select Brand --")); brands.forEach(function(b) { brandSel.appendChild(buildOption(b, b)); });
+    modelSel.innerHTML = ""; modelSel.appendChild(buildOption("", "-- Select Model --"));
+    variantSel.innerHTML = ""; variantSel.appendChild(buildOption("", "-- Select Variant --"));
+  }
+  function onBrandChange(key, brandSel, modelSel, variantSel) {
+    var cid = CONFIG.collectionIds[key], brand = brandSel.value;
+    resetModelVariant(modelSel, variantSel);
+    if (!cid || !cache[cid] || !brand) return;
+    (cache[cid].byBrand && cache[cid].byBrand[brand] || []).forEach(function(p) { modelSel.appendChild(buildOption(p.product_id, p.product_name)); });
+  }
+  function onModelChange(key, brandSel, modelSel, variantSel) {
+    var cid = CONFIG.collectionIds[key], productId = modelSel.value;
+    if (variantSel) { variantSel.innerHTML = ""; variantSel.appendChild(buildOption("", "-- Select Variant --")); }
+    if (!cid || !cache[cid] || !productId) return;
+    var product = (cache[cid].products || []).filter(function(p) { return String(p.product_id) === String(productId); })[0];
+    if (!product || !product.variants) return;
+    product.variants.forEach(function(v) {
+      var label = product.brand_name + " - " + product.product_name + (v.variant_name ? " - " + v.variant_name : ""), val = getVariantValue(v.variant_id, v.price, label);
+      var opt = buildOption(val, v.price > 0 ? label + " - \u20B9" + v.price: label);
+      if (v.is_out_of_stock) opt.setAttribute("data-out-of-stock","true");
+      variantSel.appendChild(opt);
+    });
+  }
+
+  function updateStockStatusForSelect(selectEl) {
+    if (!selectEl) return;
+    var statusEl = selectEl.parentElement ? selectEl.parentElement.querySelector(".stock-status") : null;
+    if (!statusEl) return;
+    if (!selectEl.value) {
+      statusEl.textContent = "";
+      statusEl.classList.remove("visible");
+      return;
+    }
+    var opt = selectEl.options[selectEl.selectedIndex];
+    var isOut = opt && opt.getAttribute("data-out-of-stock") === "true";
+    if (isOut) {
+      statusEl.textContent = "Currently out of stock";
+      statusEl.classList.add("visible");
+    } else {
+      statusEl.textContent = "";
+      statusEl.classList.remove("visible");
+    }
+  }
+
+  function getSelectedVariantIdsAndTotal() {
+    var ids = [], total = 0, rows = [], root = getRoot();
+    if (!root) return { variantIds: ids, total: total, rows: rows };
+    CASCADE_KEYS.forEach(function(key) {
+      var vs = root.querySelector("#" + idFor(key) + "-variant"), v = vs && vs.value;
+      if (!v) return;
+      var p = parseVariantValue(v);
+      if (p.variantId) { ids.push(p.variantId); total += p.price; rows.push({ label: p.label || STEP_LABELS[key], price: p.price }); }
+    });
+    YESNO_KEYS.forEach(function(name) {
+      var r = root.querySelector('input[name="' + name + '"]:checked');
+      if (!r || r.value !== "yes") return;
+      var sel = root.querySelector("#" + idFor(name) + "-variant") || root.querySelector("#" + idFor(name));
+      if (sel && sel.value) { var p = parseVariantValue(sel.value); if (p.variantId) { ids.push(p.variantId); total += p.price; rows.push({ label: p.label || STEP_LABELS[name], price: p.price }); } }
+    });
+    root.querySelectorAll("[data-mod-index]").forEach(function(rowEl) {
+      var s = rowEl.querySelector("select[data-component=\"custom_mod\"]");
+      if (s && s.value) { var p = parseVariantValue(s.value); if (p.variantId) { ids.push(p.variantId); total += p.price; rows.push({ label: p.label || STEP_LABELS.custom_mod, price: p.price }); } }
+    });
+    state.selected = ids; state.total = total; state.rows = rows;
+    return { variantIds: ids, total: total, rows: rows };
+  }
+
+  function getListOfOtherSelectedComponents(root) {
+    var list = [];
+    CLEAR_ON_CABINET.forEach(function(key) {
+      var step = getStep(key);
+      if (!step) return;
+      if (key === "graphics_card" && state.graphicsSkipped) return;
+      if (step.type === "yesno_cascade") { var r = root.querySelector('input[name="' + (step.name || key) + '"]:checked'); if (r && r.value === "yes") { var v = root.querySelector("#" + idFor(key) + "-variant") || root.querySelector("#" + idFor(key)); if (v && v.value) list.push(STEP_LABELS[key]); } return; }
+      if (step.type === "custom_mod") { var mr = root.querySelector('input[name="custom_mod"]:checked'); if (mr && mr.value === "yes" && root.querySelectorAll("#custom-mod-container select[data-component=\"custom_mod\"]").length > 0) list.push(STEP_LABELS[key]); return; }
+      var v = root.querySelector("#" + idFor(key) + "-variant"); if (v && v.value) list.push(STEP_LABELS[key]);
+    });
+    return list;
+  }
+
+  function clearAllSelectionsExceptCabinet(root) {
+    CLEAR_ON_CABINET.forEach(function(key) {
+      var step = getStep(key);
+      if (!step) return;
+      if (step.type === "cascade") {
+        var b = root.querySelector("#" + idFor(key) + "-brand"), m = root.querySelector("#" + idFor(key) + "-model"), v = root.querySelector("#" + idFor(key) + "-variant");
+        if (b) b.value = ""; resetModelVariant(m, v);
+        if (key === "graphics_card") { state.graphicsSkipped = false; var gw = root.querySelector("[data-step=\"graphics_card\"] .skip-dropdown-wrap"), cl = root.querySelector("[data-step=\"graphics_card\"] .choose-option"), so = root.querySelector("[data-step=\"graphics_card\"] .skip-option"); if (gw) gw.classList.remove("hidden"); if (cl) cl.classList.remove("visible"); if (so) so.style.display = ""; if (CONFIG.collectionIds.graphics_card && cache[CONFIG.collectionIds.graphics_card] && b && m && v) populateCascadeFromCache("graphics_card", b, m, v); }
+      } else if (step.type === "yesno_cascade") {
+        var name = step.name || key, rn = root.querySelector('input[name="' + name + '"][value="no"]'); if (rn) rn.checked = true;
+        var pre = idFor(key), vs = root.querySelector("#" + pre + "-variant"), ss = root.querySelector("#" + pre); var sel = vs || ss; if (sel) sel.value = "";
+        var bs = root.querySelector("#" + pre + "-brand"), ms = root.querySelector("#" + pre + "-model"); if (bs) bs.value = ""; resetModelVariant(ms, vs);
+      } else if (step.type === "custom_mod") {
+        var mn = root.querySelector('input[name="custom_mod"][value="no"]'); if (mn) mn.checked = true;
+        var mc = root.querySelector("#custom-mod-container"); if (mc) { mc.innerHTML = ""; mc.style.display = "none"; }
+        var amw = root.querySelector("#add-more-mods-wrap"); if (amw) amw.style.display = "none";
+      }
+    });
+  }
+
+  function clearAllStockStatus(root) {
+    if (!root) return;
+    root.querySelectorAll(".stock-status").forEach(function(el) {
+      el.textContent = "";
+      el.classList.remove("visible");
+    });
+  }
+
+  function refreshSummary() {
+    var out = getSelectedVariantIdsAndTotal(), root = getRoot(); if (!root) return;
+    var ph = root.querySelector("#review-placeholder"), tbl = root.querySelector("#build-summary-table"), body = root.querySelector("#build-summary-body"), totalEl = root.querySelector("#total-price"), btn = root.querySelector("#custom-pc-add-to-cart"), empty = out.rows.length === 0;
+    if (ph) ph.style.display = empty ? "block" : "none"; if (tbl) tbl.style.display = empty ? "none" : "table";
+    if (body && !empty) { body.innerHTML = ""; out.rows.forEach(function(r) { var tr = document.createElement("tr"); tr.innerHTML = "<td>" + (r.label || "") + "</td><td>\u20B9" + (r.price || 0) + "</td>"; body.appendChild(tr); }); }
+    if (totalEl) totalEl.textContent = "INR " + (out.total || 0).toLocaleString("en-IN"); if (btn) btn.disabled = out.variantIds.length === 0 || out.variantIds.every(function(id) { return !id; });
+  }
+  function handleCabinetVariantChange(o, wrap) {
+    var root = getRoot(); if (!root) return { cancel: false, skipVisibility: false };
+    var newVal = o.variantSel.value, prevVal = state.previousCabinetValue, switching = newVal && prevVal && newVal !== prevVal;
+    if (switching) { var others = getListOfOtherSelectedComponents(root); if (others.length > 0) { if (!confirm("Changing the cabinet will clear the following selections that may be incompatible:\n\n\u2022 " + others.join("\n\u2022 ") + "\n\nDo you want to continue?")) { o.variantSel.value = prevVal; return { cancel: true, skipVisibility: false }; } clearAllSelectionsExceptCabinet(root); clearAllStockStatus(root); } }
+    state.previousCabinetValue = newVal || ""; updateCabinetImage(); return { cancel: false, skipVisibility: !newVal };
+  }
+  function wireCascadeListeners(key, o, wrap) {
+    var cabinetKey = CUSTOMER_CONFIG.cabinetKey || ORDER[0];
+    o.brandSel.addEventListener("change", function() { onBrandChange(key, o.brandSel, o.modelSel, o.variantSel); refreshAndVisibility(); });
+    o.modelSel.addEventListener("change", function() { onModelChange(key, o.brandSel, o.modelSel, o.variantSel); refreshAndVisibility(); });
+    o.variantSel.addEventListener("change", function() { var skip = false; if (key === cabinetKey) { var r = handleCabinetVariantChange(o, wrap); if (r.cancel) return; skip = r.skipVisibility; } updateStockStatusForSelect(o.variantSel); refreshSummary(); if (!skip) updateProgressiveVisibility(); });
+  }
+
+  function updateCabinetImage() {
+    var root = getRoot(); if (!root) return;
+    var cabinetKey = CUSTOMER_CONFIG.cabinetKey || ORDER[0];
+    var container = root.querySelector(".cabinet-image-container"), vs = root.querySelector("#" + idFor(cabinetKey) + "-variant"), hasVal = vs && vs.value;
+    if (container) container.classList.toggle("visible", !!hasVal); if (!hasVal) return;
+    var parsed = parseVariantValue(vs.value), info = variantToProduct[parsed.variantId];
+    var img = root.querySelector(".cabinet-image-container img"), nameEl = root.querySelector(".cabinet-selected-name");
+    if (img) { img.src = (info && info.image_url) ? info.image_url : ""; img.alt = info ? info.product_name : ""; img.style.display = info && info.image_url ? "block" : "none"; }
+    if (nameEl) nameEl.textContent = parsed.label || (info ? info.product_name : STEP_LABELS[cabinetKey] || "Cabinet");
+  }
+
+  function addToCart(callback) {
+    var variantIds = state.selected.filter(function(id) { return id; });
+    if (variantIds.length === 0) { if (callback) callback(new Error("No valid variants")); return; }
+    var index = 0;
+    if (typeof $X !== "undefined" && typeof zsUtils !== "undefined") {
+      $X.post({
+        url: "/store-user/api/v1/cart/bulkAddProductToCart",
+        bodyJSON: {
+          variants: variantIds.map(function(vid) {
+            return { variant_id: vid, quantity: 1};
+          })
+        },
+        headers: zsUtils.getCSRFHeader(),
+        handler: function() {
+          try {
+            var res = JSON.parse(this.responseText);
+            if (res.status_code === "0" || res.status_message === "success") {
+              if (typeof callback === "function") callback(null);
+              try { document.dispatchEvent(new Event("zp-event-add-to-cart-success")); } catch (e) {}
+            } else {
+              if (callback) callback(new Error(res.message || "Add to cart failed"));
+            }
+          } catch (e) {
+            if (callback) callback(e);
+          }
+        }
+      });
+    } else {
+      if (typeof callback === "function") callback(new Error("Cart API unavailable"));
+    }
+  }
+
+  function isStepComplete(stepKey, root) {
+    var step = getStep(stepKey); if (!step) return false;
+    if (step.type === "cascade") {
+      if (step.optional) return true;
+      if (stepKey === "graphics_card") { var gv = root.querySelector("#" + idFor(stepKey) + "-variant"); return state.graphicsSkipped || !!(gv && gv.value); }
+      var v = root.querySelector("#" + idFor(stepKey) + "-variant"); return v && v.value;
+    }
+    if (step.type === "yesno_cascade") { var radio = root.querySelector('input[name="' + (step.name || stepKey) + '"]:checked'); if (!radio || radio.value === "no") return true; var v = root.querySelector("#" + idFor(stepKey) + "-variant") || root.querySelector("#" + idFor(stepKey)); return v && v.value; }
+    if (step.type === "custom_mod") { var radio = root.querySelector('input[name="custom_mod"]:checked'); if (!radio || radio.value === "no") return true; var sel = root.querySelectorAll("#custom-mod-container select[data-component=\"custom_mod\"]"); for (var s = 0; s < sel.length; s++) if (sel[s].value) return true; return false; }
+    return false;
+  }
+  function updateProgressiveVisibility() {
+    var root = getRoot(); if (!root) return;
+    var cabinetKey = CUSTOMER_CONFIG.cabinetKey || ORDER[0];
+    var completed = {}; for (var i = 0; i < ORDER.length; i++) completed[ORDER[i]] = isStepComplete(ORDER[i], root);
+    var cabSel = root.querySelector("#" + idFor(cabinetKey) + "-variant"), cabEmpty = !cabSel || !cabSel.value;
+    var anyAfter = false; if (cabEmpty) for (var k = 1; k < ORDER.length; k++) { if (ORDER[k] !== "cabinet" && completed[ORDER[k]]) { anyAfter = true; break; } }
+    for (var j = 0; j < ORDER.length; j++) {
+      var prevKey = j === 0 ? null : ORDER[j - 1], prevComplete = !prevKey ? true : completed[prevKey];
+      if (prevKey === cabinetKey && cabEmpty && anyAfter) prevComplete = true;
+      var block = root.querySelector("[data-step=\"" + ORDER[j] + "\"]"); if (block) block.classList.toggle("visible", prevComplete);
+    }
+  }
+  function loadDropdown(key, brandSel, modelSel, variantSel, loadingEl, errorEl) {
+    var cid = CONFIG.collectionIds[key];
+    if (!cid) { if (loadingEl) loadingEl.textContent = ""; if (errorEl) errorEl.textContent = "Set collection ID for " + key; return; }
+    if (loadingEl) loadingEl.textContent = "Loading..."; if (errorEl) errorEl.textContent = "";
+    fetchCollectionProducts(cid).then(function() { if (loadingEl) loadingEl.textContent = ""; populateCascadeFromCache(key, brandSel, modelSel, variantSel); refreshAndVisibility(); }).catch(function() { if (loadingEl) loadingEl.textContent = ""; if (errorEl) errorEl.textContent = "Failed to load options."; });
+  }
+
+  function bindYesNoCascade(name, cascadeWrap, brandSel, modelSel, variantSel, root) {
+    var radios = root.querySelectorAll('input[name="' + name + '"]'); if (!radios.length || !cascadeWrap) return;
+    function toggle() {
+      var yes = root.querySelector('input[name="' + name + '"]:checked'), show = yes && yes.value === "yes";
+      if (show) { cascadeWrap.classList.add("visible"); cascadeWrap.style.setProperty("display", "block", "important"); } else { cascadeWrap.classList.remove("visible"); cascadeWrap.style.removeProperty("display"); if (brandSel) brandSel.value = ""; resetModelVariant(modelSel, variantSel); }
+      refreshAndVisibility();
+    }
+    radios.forEach(function(r) { r.addEventListener("change", toggle); }); toggle();
+  }
+
+  var CASCADE_LIST = [{ key: "cabinet", title: "Cabinet", skipLink: false }, { key: "processor", title: "Processor", skipLink: false }, { key: "motherboard", title: "Motherboard", skipLink: false }, { key: "graphics_card", title: "Graphics Card", skipLink: true }, { key: "smps", title: "SMPS", skipLink: false }, { key: "primary_storage", title: "Primary Storage", skipLink: false }, { key: "ram", title: "RAM", skipLink: false }, { key: "operating_system", title: "Operating System", skipLink: false }];
+  var YESNO_LIST = [{ key: "secondary_storage", title: "Secondary Storage", name: "secondary_storage", sub: null }, { key: "optional_storage", title: "Optional Storage", name: "optional_storage", sub: null }, { key: "cooler", title: "Cooler", name: "cooler", sub: "(Stock cooler included. Add another)" }];
+  var MOD_HTML = "<div class=\"component-block\" data-step=\"custom_mod\"><h3>Custom Mod</h3><div class=\"yes-no-row\"><label><input type=\"radio\" name=\"custom_mod\" value=\"no\" checked> No</label><label><input type=\"radio\" name=\"custom_mod\" value=\"yes\"> Yes</label></div><div id=\"custom-mod-container\" style=\"display:none\"></div><div class=\"add-more-mods\" id=\"add-more-mods-wrap\" style=\"display:none\"><button type=\"button\" id=\"add-more-mods-btn\">ADD MORE CUSTOM MODS</button></div><span class=\"loading\"></span><div class=\"api-error\"></div></div>";
+  var CART_HTML = "<div class=\"add-to-cart-block\"><div class=\"total-price\" id=\"total-price\">INR 0</div><button type=\"button\" class=\"add-to-cart-btn\" id=\"custom-pc-add-to-cart\" disabled>Add to Cart</button><p class=\"warranty-text\">Backed by a 3-year warranty</p><p class=\"shipping-text\">Pan India Shipping</p><button type=\"button\" class=\"save-pdf-print-btn\" id=\"download-config-pdf\" title=\"Save as PDF / Print\"><svg class=\"printer-icon\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z\"/></svg>Save as PDF / Print</button></div>";
+
+  function renderRoot() {
+    var root = document.querySelector(CONFIG.rootSelector);
+    if (!root) return null;
+    var wrap = document.createElement("div"); wrap.id = "custom-pc-builder-root"; wrap.className = "custom-pc-builder";
+    var flex = document.createElement("div"); flex.className = "builder-layout";
+    var leftCol = document.createElement("div"); leftCol.className = "builder-left";
+    leftCol.innerHTML = "<div class=\"review-section\"><div class=\"cabinet-image-container\"><img src=\"\" alt=\"\" style=\"display:none\"><div class=\"cabinet-selected-name\"></div></div><h2>Review Your Custom Build</h2><p id=\"review-placeholder\" class=\"review-placeholder\">No components selected yet. Start building your PC by selecting components below.</p><table class=\"build-summary-table\" id=\"build-summary-table\" style=\"display:none\"><thead><tr><th>Selected Model</th><th>Price</th></tr></thead><tbody id=\"build-summary-body\"></tbody></table></div>";
+    flex.appendChild(leftCol);
+    var form = document.createElement("form"); form.id = "custom-pc-form"; form.className = "builder-right";
+    var bodyParts = ["<h1>Custom Build your PC</h1><p class=\"tagline\">Every Part in Harmony. A PC That Simply Works.</p>"];
+    ORDER.forEach(function(key) {
+      var step = getStep(key); if (!step) return;
+      if (step.type === "cascade") bodyParts.push(cascadeBlockHTML(key, step.title, !!step.skipLink));
+      else if (step.type === "yesno_cascade") bodyParts.push(yesNoBlockHTML(key, step.title, key, step.subLabel != null ? step.subLabel : null));
+      else if (step.type === "custom_mod") bodyParts.push(MOD_HTML);
+    });
+    form.innerHTML = bodyParts.join("") + CART_HTML;
+    flex.appendChild(form); wrap.appendChild(flex); root.appendChild(wrap);
+    CASCADE_LIST.forEach(function(c) {
+      var block = form.querySelector("[data-step=\""+c.key+"\"]"), pre = idFor(c.key);
+      var o = { block: block, brandSel: form.querySelector("#"+pre+"-brand"), modelSel: form.querySelector("#"+pre+"-model"), variantSel: form.querySelector("#"+pre+"-variant"), skipWrap: c.skipLink ? block.querySelector(".skip-dropdown-wrap") : null, chooseLink: c.skipLink ? block.querySelector(".choose-option") : null, skipLink: c.skipLink ? block.querySelector(".skip-option a") : null };
+      loadDropdown(c.key, o.brandSel, o.modelSel, o.variantSel, block.querySelector(".loading"), block.querySelector(".api-error"));
+      wireCascadeListeners(c.key, o, wrap);
+      if (c.skipLink && o.skipWrap && o.chooseLink && o.skipLink) {
+        var skipOpt = block.querySelector(".skip-option");
+        o.skipLink.addEventListener("click", function(e) { e.preventDefault(); state.graphicsSkipped = true; o.skipWrap.classList.add("hidden"); o.chooseLink.classList.add("visible"); if (skipOpt) skipOpt.style.display = "none"; o.brandSel.value = ""; resetModelVariant(o.modelSel, o.variantSel); refreshAndVisibility(); });
+        o.chooseLink.querySelector("a").addEventListener("click", function(e) { e.preventDefault(); state.graphicsSkipped = false; o.skipWrap.classList.remove("hidden"); o.chooseLink.classList.remove("visible"); if (skipOpt) skipOpt.style.display = ""; populateCascadeFromCache(c.key, o.brandSel, o.modelSel, o.variantSel); updateProgressiveVisibility(); });
+      }
+    });
+    YESNO_LIST.forEach(function(y) {
+      var block = form.querySelector("[data-step=\""+y.key+"\"]"), cascadeWrap = block.querySelector(".yes-no-cascade-wrap");
+      var brandSel = form.querySelector("#"+idFor(y.key)+"-brand"), modelSel = form.querySelector("#"+idFor(y.key)+"-model"), variantSel = form.querySelector("#"+idFor(y.key)+"-variant");
+      loadDropdown(y.key, brandSel, modelSel, variantSel, block.querySelector(".loading"), block.querySelector(".api-error"));
+      brandSel.addEventListener("change", function() { onBrandChange(y.key, brandSel, modelSel, variantSel); refreshAndVisibility(); });
+      modelSel.addEventListener("change", function() { onModelChange(y.key, brandSel, modelSel, variantSel); refreshAndVisibility(); });
+      variantSel.addEventListener("change", function() { updateStockStatusForSelect(variantSel); refreshAndVisibility(); });
+      bindYesNoCascade(y.name, cascadeWrap, brandSel, modelSel, variantSel, form);
+    });
+
+    var modContainer = form.querySelector("#custom-mod-container"), addMoreWrap = form.querySelector("#add-more-mods-wrap"), addMoreBtn = form.querySelector("#add-more-mods-btn");
+    var modBlock = form.querySelector("[data-step=\"custom_mod\"]"), modLoadingEl = modBlock ? modBlock.querySelector(".loading") : null, modErrorEl = modBlock ? modBlock.querySelector(".api-error") : null;
+    function addOneModRow() {
+      var cid = CONFIG.collectionIds.custom_mod;
+      if (!cid) { if (modErrorEl) modErrorEl.textContent = "Set collection ID for custom_mod"; return; }
+      if (!cache[cid]) {
+        if (modLoadingEl) modLoadingEl.textContent = "Loading..."; if (modErrorEl) modErrorEl.textContent = "";
+        if (addMoreWrap) addMoreWrap.style.display = "none";
+        fetchCollectionProducts(cid).then(function() { if (modLoadingEl) modLoadingEl.textContent = ""; if (addMoreWrap) addMoreWrap.style.display = "block"; addOneModRow(); refreshAndVisibility(); }).catch(function() { if (modLoadingEl) modLoadingEl.textContent = ""; if (addMoreWrap) addMoreWrap.style.display = "block"; if (modErrorEl) modErrorEl.textContent = "Failed to load options."; });
+        return;
+      }
+      var index = modContainer.children.length;
+      var row = document.createElement("div");
+      row.className = "custom-mod-row";
+      row.setAttribute("data-mod-index", String(index));
+      row.innerHTML = modRowCascadeHTML(index);
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "remove-mod";
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", function() { row.remove(); refreshAndVisibility(); });
+      var pre = "component-custom-mod-row-" + index;
+      var brandSel = row.querySelector("#" + pre + "-brand"), modelSel = row.querySelector("#" + pre + "-model"), variantSel = row.querySelector("#" + pre + "-variant");
+      populateCascadeFromCache("custom_mod", brandSel, modelSel, variantSel);
+      brandSel.addEventListener("change", function() { onBrandChange("custom_mod", brandSel, modelSel, variantSel); refreshAndVisibility(); });
+      modelSel.addEventListener("change", function() { onModelChange("custom_mod", brandSel, modelSel, variantSel); refreshAndVisibility(); });
+      variantSel.addEventListener("change", function() { updateStockStatusForSelect(variantSel); refreshAndVisibility(); });
+      row.appendChild(removeBtn);
+      modContainer.appendChild(row);
+    }
+
+    form.querySelectorAll('input[name="custom_mod"]').forEach(function(r) {
+      r.addEventListener("change", function() {
+        var yes = form.querySelector('input[name="custom_mod"]:checked');
+        modContainer.style.display = yes && yes.value === "yes" ? "block" : "none";
+        addMoreWrap.style.display = modContainer.style.display;
+        if (yes && yes.value === "yes" && modContainer.children.length === 0) {
+          var cid = CONFIG.collectionIds.custom_mod;
+          if (cid && !cache[cid]) {
+            if (modLoadingEl) modLoadingEl.textContent = "Loading..."; if (modErrorEl) modErrorEl.textContent = "";
+            addMoreWrap.style.display = "none";
+            fetchCollectionProducts(cid).then(function() { if (modLoadingEl) modLoadingEl.textContent = ""; addMoreWrap.style.display = "block"; addOneModRow(); refreshAndVisibility(); }).catch(function() { if (modLoadingEl) modLoadingEl.textContent = ""; addMoreWrap.style.display = "block"; if (modErrorEl) modErrorEl.textContent = "Failed to load options."; });
+          } else {
+            addOneModRow();
+          }
+        }
+        if (yes && yes.value !== "yes") { if (modLoadingEl) modLoadingEl.textContent = ""; if (modErrorEl) modErrorEl.textContent = ""; }
+        refreshAndVisibility();
+      });
+    });
+    addMoreBtn.addEventListener("click", function(e) { e.preventDefault(); addOneModRow(); refreshAndVisibility(); });
+
+    wrap.addEventListener("change", refreshAndVisibility);
+    wrap.addEventListener("input", refreshSummary);
+
+    var atcBtn = wrap.querySelector("#custom-pc-add-to-cart");
+    if (atcBtn) {
+      atcBtn.addEventListener("click", function() {
+        atcBtn.disabled = true;
+        atcBtn.textContent = "Adding...";
+        addToCart(function(err) {
+          atcBtn.disabled = false;
+          atcBtn.textContent = "Add to Cart";
+          if (err) alert("Could not add some items to cart. Please try again.");
+          else window.location.href = "/cart";
+        });
+      });
+    }
+
+    var pdfBtn = wrap.querySelector("#download-config-pdf");
+    if (pdfBtn) {
+      pdfBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        var out = getSelectedVariantIdsAndTotal();
+        if (out.rows.length === 0) { alert("Select at least one component to download summary."); return; }
+        var rowsHtml = "";
+        out.rows.forEach(function(r) {
+          var component = (r.label || "").split(" - ")[0] || "";
+          var model = (r.label || "").replace(/^[^\-]+\s*-\s*/, "") || r.label || "";
+          rowsHtml += "<tr><td>" + (component || "").replace(/</g, "&lt;") + "</td><td>" + (model || "").replace(/</g, "&lt;") + "</td><td>\u20B9 " + (r.price || 0) + "</td></tr>";
+        });
+        var subtotal = out.total || 0;
+        var gstRate = 18;
+        var gstAmount = Math.round((subtotal / (1 + gstRate / 100)) * (gstRate / 100));
+        var subtotalExcl = subtotal - gstAmount;
+        var subtotalFormatted = "\u20B9 " + subtotalExcl.toLocaleString("en-IN");
+        var gstFormatted = "\u20B9 " + gstAmount.toLocaleString("en-IN");
+        var html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Custom Build Configuration</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#333;max-width:800px;margin:0 auto}.company{font-size:0.9rem;color:#555;margin-bottom:20px}.banner{background:#6B21A8;color:#fff;text-align:center;padding:12px 16px;font-weight:700;letter-spacing:0.02em;margin:20px 0 12px}.banner.grey{background:#374151;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:0}th,td{border:1px solid #ccc;padding:10px 12px;text-align:left}th{background:#e5e7eb;font-weight:600}.total-row{background:#f3f4f6;font-weight:700}.terms{margin-top:20px;font-size:0.875rem;color:#555}.terms dt{font-weight:600;margin-top:10px;color:#333}.terms dd{margin-left:0;margin-top:4px}@media print{body{padding:12px}.company,.banner{break-inside:avoid}</style></head><body><div class=\"company\"><strong>Custom PC Builder</strong><br>Date: " + (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" })) + "</div><div class=\"banner\">CUSTOM BUILD CONFIGURATION</div><table><thead><tr><th>Component</th><th>Model</th><th>Unit Price</th></tr></thead><tbody>" + rowsHtml + "</tbody><tfoot><tr><td colspan=\"2\">Subtotal</td><td>" + subtotalFormatted + "</td></tr><tr><td colspan=\"2\">GST (" + gstRate + "%)</td><td>" + gstFormatted + "</td></tr><tr class=\"total-row\"><td colspan=\"2\">Total Price</td><td>INR " + (out.total || 0) + "</td></tr></tfoot></table><div class=\"banner grey\">MACHINES COME WITH A 3 YEAR WARRANTY! PACKING AND TRANSIT INSURANCE CHARGES ARE APPLICABLE ON DELIVERY.</div><div class=\"banner\">QUOTATION TERMS AND CONDITIONS</div><dl class=\"terms\"><dt>Inclusive Pricing:</dt><dd>The total price quoted is inclusive of all applicable taxes and charges.</dd><dt>Validity of Quote:</dt><dd>The quoted price is subject to change and is valid only until the date stated on the quotation.</dd><dt>Component Availability:</dt><dd>The components listed in this quote are subject to availability at the time of purchase.</dd><dt>Custom Requirements:</dt><dd>Should you require specific components or customizations, please feel free to contact us.</dd><dt>Clarifications:</dt><dd>If you are unsure about any information provided in this quotation, do not hesitate to reach out for clarification.</dd></dl><p style=\"margin-top:16px;font-size:0.875rem;color:#666\">Use your browser&rsquo;s Print dialog and choose &ldquo;Save as PDF&rdquo; to save as PDF.</p></body></html>";
+        var win = window.open("", "_blank");
+        if (!win) { alert("Please allow pop-ups to open the configuration for printing or saving as PDF."); return; }
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(function() { win.print(); }, 150);
+      });
+    }
+
+    setTimeout(function() {
+      updateProgressiveVisibility();
+      var cabinetKey = CUSTOMER_CONFIG.cabinetKey || ORDER[0];
+      var firstBlock = wrap.querySelector("[data-step=\"" + cabinetKey + "\"]");
+      if (firstBlock) firstBlock.classList.add("visible");
+    }, 100);
+
+    return wrap;
+  }
+
+  function init() {
+    if (document.getElementById("custom-pc-builder-root")) return;
+    renderRoot();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>

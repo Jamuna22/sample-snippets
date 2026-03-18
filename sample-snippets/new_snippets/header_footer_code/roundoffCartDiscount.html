@@ -1,0 +1,37 @@
+<script data-zs-snippet="round-cart-discount">
+document.addEventListener("DOMContentLoaded", () => {
+    if (window.zs_view !== "cart") return;
+    updateCartDiscounts();
+});
+
+function updateCartDiscounts() {
+    const priceBlocks = document.querySelectorAll(
+        '[data-cart-item] .item-price:last-child'
+    );
+
+    priceBlocks.forEach(priceBlock => {
+        const discountSpan = findDiscountElement(priceBlock);
+        if (discountSpan) {
+            formatDiscount(discountSpan);
+        }
+    });
+}
+
+function findDiscountElement(container) {
+    return [...container.querySelectorAll('span')].find(span =>
+        [...span.attributes].some(attr =>
+            attr.name.startsWith('data-zs-product-discount-')
+        )
+    );
+}
+
+function formatDiscount(span) {
+    const raw = span.textContent.trim();
+    const value = parseFloat(raw);
+
+    if (!isNaN(value)) {
+        span.textContent = `${Math.round(value)}% Off`;
+    }
+}
+</script>
+

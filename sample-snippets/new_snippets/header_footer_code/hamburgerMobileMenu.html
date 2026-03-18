@@ -1,0 +1,158 @@
+<script type="text/javascript" data-zs-snippet title="Hamburger Mobile Menu">
+document.addEventListener("DOMContentLoaded", function() {
+  const searchContainer = document.querySelector(".theme-search-field-container-inner");
+  const mainNav = document.querySelector("[data-zs-menu-container]");
+  if (!searchContainer || !mainNav) return;
+
+  const hamburgerButton = document.createElement("button");
+  hamburgerButton.className = "hamburger-button";
+  hamburgerButton.setAttribute("aria-label", "Toggle mobile menu");
+  hamburgerButton.setAttribute("aria-controls", "mobile-menu-popup");
+  hamburgerButton.setAttribute("aria-expanded", "false");
+  hamburgerButton.innerHTML = "<span></span><span></span><span></span>";
+  searchContainer.insertBefore(hamburgerButton, searchContainer.firstChild);
+
+  const overlay = document.createElement("div");
+  overlay.className = "menu-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("id", "mobile-menu-popup");
+
+  const popup = document.createElement("div");
+  popup.className = "menu-popup";
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "close-menu-button";
+  closeButton.setAttribute("aria-label", "Close menu");
+  closeButton.innerHTML = "&times;";
+
+  const clonedNav = mainNav.cloneNode(true);
+  clonedNav.removeAttribute("data-zs-menu-container");
+  clonedNav.style.display = "block";
+
+  popup.appendChild(closeButton);
+  popup.appendChild(clonedNav);
+  overlay.appendChild(popup);
+  document.body.appendChild(overlay);
+
+  const openMenu = () => {
+    overlay.style.display = "flex";
+    hamburgerButton.setAttribute("aria-expanded", "true");
+    closeButton.focus();
+  };
+
+  const closeMenu = () => {
+    overlay.style.display = "none";
+    hamburgerButton.setAttribute("aria-expanded", "false");
+    hamburgerButton.focus();
+  };
+
+  hamburgerButton.addEventListener("click", openMenu);
+  closeButton.addEventListener("click", closeMenu);
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) closeMenu();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && overlay.style.display === "flex") closeMenu();
+  });
+
+  popup.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      const focusable = popup.querySelectorAll('a, button');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+});
+</script>
+<style>
+
+.theme-search-field-container-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  background: #f9f9f9;
+  border-bottom: 1px solid #ddd;
+}
+
+.hamburger-button {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 26px;
+  height: 18px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.hamburger-button span {
+  height: 3px;
+  width: 100%;
+  background: #333;
+  border-radius: 2px;
+}
+
+.menu-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.menu-popup {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.close-menu-button {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #333;
+}
+
+.close-menu-button:hover {
+  color: #000;
+}
+
+#mobile-menu-popup .theme-menu-selected a{
+  background-color: transparent;
+  font-weight: bold;
+  border-radius: 6px;
+  color: green;
+}
+
+@media (max-width: 768px) {
+  [data-zs-menu-container] {
+    display: none !important;
+  }
+  .hamburger-button {
+    display: flex;
+  }
+}
+</style>
+

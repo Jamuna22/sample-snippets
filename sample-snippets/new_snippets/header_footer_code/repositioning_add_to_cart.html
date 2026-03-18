@@ -1,0 +1,21 @@
+<script>
+    function repositionCartNearAccount(){
+        if (window.innerWidth <= 767){
+            let add_to_cart_elm = document.querySelector("[data-zs-view-cart]");
+            let header_topbar = document.querySelector(".theme-header .zpcontainer");
+            header_topbar.appendChild(add_to_cart_elm);
+        }
+    }
+    document.addEventListener("DOMContentLoaded",repositionCartNearAccount);
+    window.addEventListener('resize', repositionCartNearAccount);
+</script>
+<style>
+.theme-minicart-icon svg path {
+    fill: #000000;
+}
+
+.theme-minicart-icon svg {
+    width: 45px;
+    height: 30px;
+}
+</style>

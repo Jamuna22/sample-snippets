@@ -1,0 +1,305 @@
+<script data-zs-snippet="Dynamic Quanity based attachment custom field">
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.zs_view !== "product") return;
+
+  var ATTACHMENT_CUSTOM_FIELD_ID = "6174653000000922147";
+  var allowNativeAddToCart = false;
+
+  function getVariantId() {
+    if (window.zs_variant && zs_variant.variant_id)
+      return zs_variant.variant_id;
+
+    if (window.zs_product && zs_product.variants && zs_product.variants.length)
+      return zs_product.variants[0].variant_id;
+
+    return null;
+  }
+
+  function waitForVariant(callback, retries) {
+    retries = retries || 20;
+    var interval = setInterval(function () {
+      var variantId = getVariantId();
+      if (variantId) {
+        clearInterval(interval);
+        callback(variantId);
+      } else if (--retries <= 0) {
+        clearInterval(interval);
+      }
+    }, 100);
+  }
+
+  var quantityInputEl = document.querySelector('[data-zs-quantity]');
+  var addToCartButtonEl = document.querySelector('[data-zs-add-to-cart]');
+  var originalAttachmentInputEl = null;
+  var attachmentAccordionEl = null;
+  var attachmentLabelEl = null;
+  var baseLabel = "Attachment";
+
+  if (!quantityInputEl || !addToCartButtonEl) return;
+
+  var dynamicAttachmentWrapperEl = document.createElement("div");
+  dynamicAttachmentWrapperEl.className = "custom-attachment-wrapper";
+
+  function setupAttachmentForVariant(variantId) {
+    if (!variantId) return;
+
+    originalAttachmentInputEl = document.querySelector(
+      '[data-variant-id="' + variantId + '"] [data-zs-attachment-upload-custom-field-id="' + ATTACHMENT_CUSTOM_FIELD_ID + '"]'
+    );
+
+    if (!originalAttachmentInputEl) return;
+
+    attachmentAccordionEl = originalAttachmentInputEl.closest('[data-custom-field-accordion]');
+    attachmentLabelEl = originalAttachmentInputEl.previousElementSibling;
+
+    if (attachmentLabelEl && attachmentLabelEl.hasAttribute("data-zs-customfield-label")) {
+      baseLabel = attachmentLabelEl.textContent.trim();
+      attachmentLabelEl.style.display = "none";
+    }
+
+    originalAttachmentInputEl.style.display = "none";
+    originalAttachmentInputEl.disabled = true;
+
+    originalAttachmentInputEl.parentNode.insertBefore(
+      dynamicAttachmentWrapperEl,
+      originalAttachmentInputEl.nextSibling
+    );
+  }
+
+  waitForVariant(function (variantId) {
+    setupAttachmentForVariant(variantId);
+    syncAttachmentInputsWithQuantity();
+  });
+
+
+  document.addEventListener("zp-event-attribute-selected", function (e) {
+    var variantId = e && e.detail && e.detail.variantId;
+    if (!variantId) return;
+
+    setupAttachmentForVariant(variantId);
+    resetAttachmentState();
+  });
+
+  function resetAttachmentState() {
+    dynamicAttachmentWrapperEl.innerHTML = "";
+    syncAttachmentInputsWithQuantity();
+  }
+
+  function uploadAttachmentFile(file, inputEl) {
+    var cartId = getCookie("zcid");
+    var variantId = getVariantId();
+    if (!file || !variantId) return;
+
+    var formData = new FormData();
+    formData.append("document", file);
+    formData.append("variant_id", variantId);
+
+    if (cartId) formData.append("cart_id", cartId);
+    else formData.append("new_cart", "true");
+
+    var uploadUrl =
+      window.location.origin +
+      "/storefront/api/v1/cart/customfields/documents/upload/" +
+      ATTACHMENT_CUSTOM_FIELD_ID;
+
+    if (cartId) uploadUrl += "?cart_id=" + encodeURIComponent(cartId);
+
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", uploadUrl, true);
+    xhr.setRequestHeader("X-ZCSRF-TOKEN", "csrfp=" + getCookie("csrfc"));
+
+    xhr.onload = function () {
+      var res;
+      try { res = JSON.parse(xhr.responseText); } catch (e) { return; }
+
+      if (res?.data?.documents?.document_id) {
+        inputEl.setAttribute("data-uploaded", "true");
+        inputEl.setAttribute("data-document-id", res.data.documents.document_id);
+        var err = inputEl.parentNode.querySelector(".field-error");
+        if (err) err.remove();
+        addToCartButtonEl.disabled = false;
+        return;
+      }
+
+      showFieldError(inputEl, res?.data?.message || "File upload failed.");
+    };
+
+    xhr.onerror = function () {
+      showFieldError(inputEl, "Network error while uploading file.");
+    };
+
+    xhr.send(formData);
+  }
+
+  function showFieldError(inputEl, msg) {
+    inputEl.setAttribute("data-uploaded", "false");
+    var errEl = inputEl.parentNode.querySelector(".field-error");
+    if (!errEl) {
+      errEl = document.createElement("div");
+      errEl.className = "field-error";
+      inputEl.parentNode.appendChild(errEl);
+    }
+    errEl.textContent = msg;
+  }
+
+  function syncAttachmentInputsWithQuantity() {
+    var qty = parseInt(quantityInputEl.value, 10);
+    if (!qty || qty < 1) {
+      dynamicAttachmentWrapperEl.innerHTML = "";
+      return;
+    }
+
+    var current = dynamicAttachmentWrapperEl.querySelectorAll('input[type="file"]').length;
+
+    for (var i = current + 1; i <= qty; i++) {
+      var groupEl = document.createElement("div");
+      groupEl.className = "custom-attachment-group";
+
+      var labelEl = document.createElement("label");
+      labelEl.textContent = baseLabel + " " + i;
+
+      var fileInputEl = document.createElement("input");
+      fileInputEl.type = "file";
+      fileInputEl.setAttribute("data-uploaded", "false");
+
+      fileInputEl.addEventListener("change", function () {
+        if (this.files && this.files[0])
+          uploadAttachmentFile(this.files[0], this);
+      });
+
+      groupEl.appendChild(labelEl);
+      groupEl.appendChild(fileInputEl);
+      dynamicAttachmentWrapperEl.appendChild(groupEl);
+    }
+
+    while (dynamicAttachmentWrapperEl.querySelectorAll('input[type="file"]').length > qty) {
+      dynamicAttachmentWrapperEl.removeChild(dynamicAttachmentWrapperEl.lastChild);
+    }
+  }
+
+  function validateAllAttachmentsUploaded() {
+    var inputs = dynamicAttachmentWrapperEl.querySelectorAll('input[type="file"]');
+    var valid = true;
+
+    inputs.forEach(function (input) {
+      if (input.getAttribute("data-uploaded") !== "true") {
+        valid = false;
+        showFieldError(input, "Please upload a file");
+      }
+    });
+
+    return valid;
+  }
+
+  function collectAttachmentCustomFields() {
+    var inputs = dynamicAttachmentWrapperEl.querySelectorAll(
+      'input[type="file"][data-uploaded="true"]'
+    );
+
+    var fields = [];
+    inputs.forEach(function (input) {
+      var docId = input.getAttribute("data-document-id");
+      if (docId) {
+        fields.push({
+          customfield_id: ATTACHMENT_CUSTOM_FIELD_ID,
+          data_type: "attachment",
+          label: "Attach",
+          value: docId
+        });
+      }
+    });
+
+    return fields;
+  }
+
+  function addToCartWithAttachments(callback) {
+    $X.post({
+      url: "/storefront/api/v1/cart",
+      headers: zsUtils.getCSRFHeader(),
+      bodyJSON: {
+        product_variant_id: getVariantId(),
+        quantity: quantityInputEl.value || 1,
+        custom_fields: collectAttachmentCustomFields()
+      },
+      handler: function () {
+        var res = JSON.parse(this.responseText);
+        callback(res?.status_message === "success");
+      }
+    });
+  }
+
+  function shouldTriggerNativeAddToCart() {
+    if (!window.zs_variant || !zs_variant.variant_id) return false;
+
+    var mainContainer = document.querySelector('[data-custom-field-main-container]');
+    if (!mainContainer) return false;
+
+    var fields = mainContainer.querySelectorAll(
+      '[data-variant-id="' + zs_variant.variant_id + '"] [data-custom-field-id]'
+    );
+
+    for (var i = 0; i < fields.length; i++) {
+      var field = fields[i];
+      var fieldId = field.getAttribute("data-custom-field-id");
+
+      if (!fieldId || fieldId === ATTACHMENT_CUSTOM_FIELD_ID) continue;
+      if (field.value != null && field.value !== "") return true;
+    }
+
+    return false;
+  }
+
+  addToCartButtonEl.addEventListener("click", function (e) {
+    if (allowNativeAddToCart) return true;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+
+    if (!validateAllAttachmentsUploaded()) {
+      addToCartButtonEl.disabled = true;
+      if (attachmentAccordionEl) attachmentAccordionEl.setAttribute("open", "");
+      return false;
+    }
+
+    addToCartButtonEl.disabled = true;
+
+    addToCartWithAttachments(function (success) {
+      addToCartButtonEl.disabled = false;
+      if (!success) return;
+
+      resetAttachmentState();
+      document.dispatchEvent(new CustomEvent("zp-event-add-to-cart-success"));
+
+      if (shouldTriggerNativeAddToCart()) {
+        allowNativeAddToCart = true;
+        addToCartButtonEl.click();
+      }
+    });
+
+    return false;
+  }, true);
+
+  quantityInputEl.addEventListener("input", syncAttachmentInputsWithQuantity);
+  quantityInputEl.addEventListener("change", syncAttachmentInputsWithQuantity);
+
+  var incBtn = document.querySelector(".theme-quantity-increase");
+  var decBtn = document.querySelector(".theme-quantity-decrease");
+
+  if (incBtn) incBtn.addEventListener("click", function () {
+    setTimeout(syncAttachmentInputsWithQuantity, 0);
+  });
+
+  if (decBtn) decBtn.addEventListener("click", function () {
+    setTimeout(syncAttachmentInputsWithQuantity, 0);
+  });
+
+  document.addEventListener("zp-event-add-to-cart-success", function () {
+    allowNativeAddToCart = false;
+    addToCartButtonEl.disabled = false;
+  });
+
+});
+</script>
+

@@ -1,0 +1,12 @@
+.theme-sub-menu > li:first-child > a {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.theme-sub-menu > li:last-child > a {
+    border-radius: 0 0 15px 15px !important;
+}
+
+.theme-navigation-and-icons .theme-menu-area .theme-menu ul li ul li {
+    background:transparent;
+    border-radius: 15px;
+}  

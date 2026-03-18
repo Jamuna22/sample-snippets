@@ -1,0 +1,98 @@
+<script>
+    var custom_text = "More Colors";//can be changed
+    var category_ids = ["179879000000116849","179879000000170037"];//add the category ids here
+    function getCategories(){
+        if(window.zs_view === 'product' && zs_product && zs_product.category_id){
+            if(category_ids.includes(zs_product.category_id)){
+                let category_id = zs_product.category_id;
+                        $X.get({
+                        url: `/storefront/api/v1/categories/${category_id}`,
+                        handler:
+                        function () {
+                            var res = JSON.parse(this.responseText);
+                            showMoreColors(res);
+                        }
+                        });
+                    }
+            }
+    }
+
+function showMoreColors(res) {
+    let product_id = zs_product.product_id;
+    let categoryProducts = res.payload.category.products;
+    //Category Thumbnail
+    let categoryThumbnailContainer = document.createElement("div");
+    categoryThumbnailContainer.setAttribute("data-category-thumbnail-container", "");
+    categoryProducts.forEach(product => {
+        let categoryLink = document.createElement("a");
+        categoryLink.setAttribute("href", product.url);
+        let categoryThumbnail = document.createElement("div");
+        categoryThumbnail.classList.add("theme-category-thumbnail");
+        categoryThumbnail.setAttribute("data-thumbnail-category-id", product.category_id);
+        categoryThumbnail.setAttribute("data-thumbnail-category-img-id", product.documents[0] ? product.documents[0].document_id : ''); 
+        categoryThumbnail.setAttribute("data-thumbnail-product-id", product.product_id);
+        
+        if (product_id === product.product_id) {
+            categoryThumbnail.classList.add("theme-category-thumbnail-active");
+        }
+        let pictureElem = document.createElement("picture");
+        let categoryThumbnailImg = document.createElement("img");
+        categoryThumbnailImg.setAttribute("src", "");
+        if (product.documents && product.documents[0]) { 
+            categoryThumbnailImg.setAttribute("alt", product.documents[0].alter_text); 
+            let img_name = product.documents[0].name.replace(/ /g, '+');
+            let img_src = `/product-images/${img_name}/${product.documents[0].document_id}/300x300`;
+            let data_src = `/product-images/${img_name}/${product.documents[0].document_id}/1400x1400`;
+            categoryThumbnailImg.setAttribute("src", img_src);
+            categoryThumbnailImg.setAttribute("data-src", data_src);
+        }
+        pictureElem.appendChild(categoryThumbnailImg);
+        categoryThumbnail.appendChild(pictureElem);
+        categoryLink.appendChild(categoryThumbnail);
+        categoryThumbnailContainer.appendChild(categoryLink);
+    });
+
+    let variantsContainer = document.querySelector(".theme-product-varients-area");
+    if (!variantsContainer) {
+    variantsContainer = document.querySelector("[data-zs-pricing-container]");
+    }
+    let categoryThumbnailTitle = document.createElement("div");
+    categoryThumbnailTitle.classList.add("theme-category-thumbnail-title");
+    categoryThumbnailTitle.innerHTML = custom_text;
+    variantsContainer.insertAdjacentElement("afterend", categoryThumbnailTitle);
+    categoryThumbnailTitle.insertAdjacentElement("afterend", categoryThumbnailContainer);
+}
+
+window.addEventListener("DOMContentLoaded",getCategories);
+</script>
+<style>
+.theme-category-thumbnail{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width:75px;
+    height:85px;
+    padding: 10px;
+    margin-inline-end: 10px;
+    margin-block-end: 10px;
+
+}
+
+[data-category-thumbnail-container]{
+    display:flex;
+    flex-wrap: wrap;
+}
+
+.theme-category-thumbnail-active{
+    border: 1.5px solid #EC6438;
+}
+
+[data-category-thumbnail-container] img {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+}
+
+.theme-category-thumbnail-title{
+   margin-block-end: 15px;
+}
+</style>

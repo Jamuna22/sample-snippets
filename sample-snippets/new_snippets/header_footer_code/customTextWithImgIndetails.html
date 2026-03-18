@@ -1,0 +1,140 @@
+<style data-zs-snippet="Details page benefit cards (dynamic)">
+  .zs-details-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-block: 24px;
+    width: 100%;
+  }
+  .zs-details-benefit-card {
+    flex: 1;
+    min-width: 140px;
+    max-width: 240px;
+    padding: 16px;
+    background-color: #f0f9f9;
+    border-radius: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .zs-details-benefit-icon {
+    width: 40px;
+    height: 40px;
+    color: #0d9488;
+    flex-shrink: 0;
+  }
+  .zs-details-benefit-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+  .zs-details-benefit-text {
+    font-size: 13px;
+    line-height: 1.3;
+    color: #333;
+    margin: 0;
+  }
+  @media (max-width: 767px) {
+    .zs-details-benefits {
+      gap: 12px;
+      margin-block: 16px;
+    }
+    .zs-details-benefit-card {
+      min-width: calc(50% - 8px);
+      padding: 12px;
+    }
+    .zs-details-benefit-text {
+      font-size: 12px;
+    }
+  }
+</style>
+<script data-zs-snippet="Display benefit sections on details page (category-specific, dynamic count)">
+  var BENEFITS_CONTAINER_CLASS = 'zs-details-benefits';
+  var BENEFIT_CARD_CLASS = 'zs-details-benefit-card';
+  var BENEFIT_ICON_CLASS = 'zs-details-benefit-icon';
+  var BENEFIT_TEXT_CLASS = 'zs-details-benefit-text';
+
+  var DEFAULT_BENEFITS = [
+    'GST Invoice Save upto 5%',
+    '30 Days Replacement Policy',
+    '100% Original Products',
+    'Warranty as per brand'
+  ];
+
+ 
+  var CATEGORY_BENEFITS_BY_ID = {
+    '4245286000049398006': [
+      'GST Invoice Save upto 5%',
+      '30 Days Replacement Policy',
+      '100% Original Products',
+      'Warranty as per brand'
+    ],
+    '4245286000049398010': [
+      ' Save upto 5%',
+      '15 Days Replacement Policy',
+      '100% Original Products',
+      'Warranty as per brand'
+    ],
+    '4245286000049398007': DEFAULT_BENEFITS,
+    '4245286000049398008': DEFAULT_BENEFITS
+  };
+
+  var ICON_PERCENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" fill="none"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">%</text></svg>';
+  var ICON_BOX = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 8h-4V6c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 0h-4V6h4v2z" fill="currentColor"/></svg>';
+  var ICON_100 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" fill="none"/><text x="12" y="16" text-anchor="middle" font-size="8" font-weight="bold" fill="currentColor">100%</text></svg>';
+  var ICON_SHIELD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z" fill="currentColor"/></svg>';
+
+  var BENEFIT_ICONS = [ICON_PERCENT, ICON_BOX, ICON_100, ICON_SHIELD];
+
+  function getBenefitsForCategoryId(categoryId) {
+    if (!categoryId) return DEFAULT_BENEFITS;
+    var benefits = CATEGORY_BENEFITS_BY_ID[categoryId];
+    return benefits || DEFAULT_BENEFITS;
+  }
+
+  function createBenefitCard(benefitLabel, iconSvg) {
+    var benefitCardElement = document.createElement('div');
+    benefitCardElement.className = BENEFIT_CARD_CLASS;
+    var benefitIconContainer = document.createElement('div');
+    benefitIconContainer.className = BENEFIT_ICON_CLASS;
+    benefitIconContainer.setAttribute('aria-hidden', 'true');
+    benefitIconContainer.innerHTML = iconSvg;
+    var benefitTextElement = document.createElement('p');
+    benefitTextElement.className = BENEFIT_TEXT_CLASS;
+    benefitTextElement.textContent = benefitLabel;
+    benefitCardElement.appendChild(benefitIconContainer);
+    benefitCardElement.appendChild(benefitTextElement);
+    return benefitCardElement;
+  }
+
+  function injectDetailsBenefits() {
+    if (window.zs_view !== 'product' || !window.zs_product) return;
+    var tabSection = document.querySelector('[data-zs-product-details-primary-section] [data-nostock-cart-add]');
+    if (!tabSection || !tabSection.parentNode) return;
+    var existing = document.querySelector('.' + BENEFITS_CONTAINER_CLASS);
+    if (existing) return;
+
+    var categoryId = window.zs_product.category_id || '';
+    var benefitTexts = getBenefitsForCategoryId(categoryId);
+
+    if (benefitTexts.length === 0) return;
+
+    var benefitsContainer = document.createElement('div');
+    benefitsContainer.className = BENEFITS_CONTAINER_CLASS;
+    benefitsContainer.setAttribute('aria-label', 'Product benefits');
+
+    for (var i = 0; i < benefitTexts.length; i++) {
+      var benefitLabel = benefitTexts[i] || '';
+      var benefitIconSvg = BENEFIT_ICONS[i % BENEFIT_ICONS.length] || BENEFIT_ICONS[0];
+      if (!benefitLabel) continue;
+      benefitsContainer.appendChild(createBenefitCard(benefitLabel, benefitIconSvg));
+    }
+
+    tabSection.parentNode.insertBefore(benefitsContainer, tabSection);
+  }
+
+  document.addEventListener('DOMContentLoaded', injectDetailsBenefits);
+</script>
+

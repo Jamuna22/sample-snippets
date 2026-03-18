@@ -1,0 +1,14 @@
+<script data-zs-snippet="product-attribute-option-reirection">
+    var attributeText = "I Need Installation Information";// Replace with the text of the attribute option you want to redirect
+    var attributeredirectionUrl = "your-redirect-url";// Replace with the URL you want to redirect to
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+            let attributeOption = document.querySelector(`[data-zs-product-variant-container] [data-zs-attribute-option][data-text="${attributeText}"]`);
+            if (attributeOption) {
+                attributeOption.addEventListener("click", function () {
+                    window.location.href = attributeredirectionUrl;
+                });
+            }
+        }
+    });
+</script>

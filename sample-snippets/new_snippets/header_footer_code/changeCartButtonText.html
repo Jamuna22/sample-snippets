@@ -1,0 +1,10 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if(window.zs_view === "product"){
+        let cartButtonText = document.querySelector('[data-zs-product-details-section-container] [data-theme-cart-button-text]');
+        if (cartButtonText && cartButtonText.textContent.includes('+')) {
+            cartButtonText.textContent = cartButtonText.textContent.replace('+', '');
+        }
+        }
+    })
+</script>

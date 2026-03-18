@@ -1,0 +1,121 @@
+<script data-zs-snippet="snippet to display two popups with coupon code">
+  var sitename = "";
+  const popups = [
+    {
+      heading: "🎉 Limited Time Offer!",
+      message: "Shop for ₹1000 and get 10% cashback!",
+      coupon: "RA10"
+    },
+    {
+      heading: "🛍️ First Order Bonus!",
+      message: "For first order above ₹2000, get 20% off!",
+      coupon: "RA20"
+    }
+  ];
+  let headerContainer = null; 
+  
+  document.addEventListener("DOMContentLoaded", function () {
+    headerContainer = document.querySelector("[data-headercontainer]"); 
+
+    if (!sessionStorage.getItem("popupShown") && window.location.href === sitename) {
+      const popup1 = popups[0];
+      const popup2 = popups[1];
+
+      const content1 = `${popup1.message}<br><strong>Coupon code: ${popup1.coupon}</strong>`;
+      const content2 = `${popup2.message}<br><strong>Coupon code: ${popup2.coupon}</strong>`;
+
+      showPopup(popup1.heading, content1, function () {
+        showPopup(popup2.heading, content2, function () {
+          sessionStorage.setItem("popupShown", "true");
+        });
+      });
+    }
+  });
+
+  function showPopup(heading, content, onClose) {
+    if (!headerContainer) return;
+
+    let popUpElement = document.createElement("div");
+    let popUpContentElement = document.createElement("div");
+    let popUpHeadingElement = document.createElement("h4");
+    let popUpTextContentElement = document.createElement("p");
+    let popUpCloseElement = document.createElement("button");
+
+    popUpHeadingElement.innerHTML = heading;
+    popUpTextContentElement.innerHTML = content;
+    popUpCloseElement.textContent = "Close";
+
+    popUpElement.id = "pop-up-container";
+    popUpContentElement.classList.add("pop-up-content");
+    popUpHeadingElement.classList.add("pop-up-heading");
+    popUpTextContentElement.classList.add("pop-up-text");
+    popUpCloseElement.classList.add("pop-up-close");
+
+    headerContainer.insertAdjacentElement("afterend", popUpElement);
+
+    popUpElement.appendChild(popUpContentElement);
+    popUpContentElement.appendChild(popUpHeadingElement);
+    popUpContentElement.appendChild(popUpTextContentElement);
+    popUpContentElement.appendChild(popUpCloseElement);
+
+    popUpCloseElement.addEventListener("click", function () {
+      if (popUpElement && popUpElement.parentNode) {
+        popUpElement.parentNode.removeChild(popUpElement);
+        if (typeof onClose === "function") {
+          onClose();
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  #pop-up-container {
+    display: flex;
+    position: fixed;
+    z-index: 999;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .pop-up-content {
+    background: #7B1E1E;
+    color: #fff9e6;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    max-width: 450px;
+    width: 90%;
+    border: 3px solid #FFD700;
+    animation: popFadeIn 0.4s ease-out;
+  }
+
+  @keyframes popFadeIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .pop-up-heading {
+    margin: 10px 0 15px;
+    color: #FFD700;
+  }
+
+  .pop-up-close {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #FFD700;
+    color: #7B1E1E;
+    font-weight: bold;
+    border-radius: 20px;
+  }
+
+  .pop-up-close:hover {
+    background: #e0c200;
+  }
+</style>

@@ -1,0 +1,3 @@
+.zpmo-order-list-table-header .zpmo-order-list-table-cell:nth-child(2){
+    display: none;
+}

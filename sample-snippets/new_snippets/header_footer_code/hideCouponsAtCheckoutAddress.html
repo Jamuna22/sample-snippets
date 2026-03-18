@@ -1,0 +1,26 @@
+<script>
+      function hideCoupons() {
+        let couponsContainer = document.getElementById("zs-coupon-form");
+        if (couponsContainer) {
+            couponsContainer.style.display = "none";
+        }
+    }
+
+    function showCoupons() {
+        let couponsContainer = document.getElementById("zs-coupon-form");
+        if (couponsContainer) {
+            couponsContainer.style.display = "flex";
+        }
+    }
+    window.addEventListener("zs-event-checkout-onload", hideCoupons);
+    window.addEventListener("zs-event-guest-login-success", hideCoupons);
+    window.addEventListener("zs-event-change-address", hideCoupons);
+    window.addEventListener("zs-event-add-address-form", hideCoupons);
+    window.addEventListener("zs-event-add-address-success", showCoupons);
+    window.addEventListener("zs-event-address-success", showCoupons)
+</script>
+<style>
+    #zs-coupon-form{
+        display: none;
+    }
+</style>

@@ -1,0 +1,95 @@
+<style>
+    [hide_tag_element] {
+        display: none !important;
+    }
+</style>
+
+
+<script id="freeProductOnMinPrice">
+    let freeProdInfoJson = {
+        minimum_amount: 550, // Set minimum Amount
+        product_variant_id: "4790635000000231301",
+    };
+
+    function showBanner(callback) {
+        if (zs_view === 'cart') {
+            $X.get({
+                url: '/storefront/api/v1/cart',
+                headers: zsUtils.getCSRFHeader(),
+                handler: function () {
+                    let res = JSON.parse(this.responseText);
+                    let items = res.payload.items;
+                    let variantFound = items.some(function (item) {
+                        return item.variant_id === freeProdInfoJson.product_variant_id;
+                    });
+                    let freeItemSellPrice = 0;
+                    if (variantFound) {
+                        freeItemSellPrice = items.find(item => item.variant_id === freeProdInfoJson.product_variant_id).selling_price;
+                    }
+                    if (res.status_message == 'success') {
+                        if (res.payload.bcy_sub_total - freeItemSellPrice > freeProdInfoJson.minimum_amount && !variantFound) {
+                            callback(true);
+                        }
+                        else if (res.payload.bcy_sub_total - freeItemSellPrice < freeProdInfoJson.minimum_amount && variantFound) {
+                            let variantElement = document.querySelector('[data-zs-product-variant-id="' + freeProdInfoJson.product_variant_id + '"]');
+                            if (variantElement) {
+                                const deleteButton = variantElement.querySelector('.theme-cart-remove-button');
+                                if (deleteButton) {
+                                    setTimeout(function () {
+                                        deleteButton.click();
+                                    }, 500);
+                                }
+                            }
+                        }
+                        else {
+                            callback(false);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    function freeProductBanner() {
+        showBanner(function (result) {
+            if (result) {
+                addToCart();
+            } else {
+                if (document.getElementById('free-product-banner')) {
+                    document.getElementById('free-product-banner').style.display = 'none';
+                }
+            }
+        });
+
+        let containerElement = document.querySelector('.theme-cart-table-row[data-zs-product-id="' + freeProdInfoJson.product_variant_id + '"]');
+        if (containerElement) {
+            let inputElementsToDisable = containerElement.querySelectorAll('input[data-zs-quantity], .theme-cart-qty-inc-dec');
+            inputElementsToDisable.forEach(input => {
+                input.disabled = true;
+            });
+        }
+    }
+
+
+    function addToCart() {
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: { "product_variant_id": freeProdInfoJson.product_variant_id, "quantity": 1, "custom_fields": [] },
+            headers: zsUtils.getCSRFHeader(),
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                if (res.status_message == 'success') {
+                    setTimeout(function () {
+                        location.reload();
+                    }, 500);
+                }
+            }
+        });
+    }
+
+
+    document.addEventListener("DOMContentLoaded", freeProductBanner);
+    document.addEventListener("zp-event-add-to-cart-success", freeProductBanner);
+    document.addEventListener("zp-event-update-to-cart-success", freeProductBanner);
+    document.addEventListener("zp-event-delete-from-cart-success", freeProductBanner);
+</script>

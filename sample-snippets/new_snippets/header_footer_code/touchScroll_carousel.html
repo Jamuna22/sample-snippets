@@ -1,0 +1,56 @@
+<script>
+  function setupTouchScroll(container, leftSelector, rightSelector) {
+    const swipeThreshold = 30;
+    let touchStartX = 0, touchStartY = 0;
+    let touchEndX = 0, touchEndY = 0;
+
+    function handleGesture() {
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+
+      if (Math.abs(deltaX) > swipeThreshold && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (deltaX < 0) {
+          const rightArrow = container.closest(rightSelector) || document.querySelector(rightSelector);
+          if (rightArrow) rightArrow.click();
+        } else {
+          const leftArrow = container.closest(leftSelector) || document.querySelector(leftSelector);
+          if (leftArrow) leftArrow.click();
+        }
+      }
+    }
+
+    container.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    container.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      touchEndY = e.changedTouches[0].screenY;
+      handleGesture();
+    }, { passive: true });
+  }
+
+  // script for touch scroll in mobile-view. add carousel-touchscroll class to carousel for this effect
+  function initializeTouchCarousels() {
+    const carouselContainers = document.querySelectorAll('.carousel-touchscroll .zpcarousel-content-container');
+    carouselContainers.forEach(carousel => {
+      setupTouchScroll(carousel, '.zpcarousel-arrow-left', '.zpcarousel-arrow-right');
+    });
+  }
+
+  // script for touch scroll in product images in mobile view.
+  function observeImageCarouselTouchScroll() {
+    const lightboxClass = '.hb-lightbox__images';
+    const observer = new MutationObserver(() => {
+      const lightbox = document.querySelector(lightboxClass);
+      if (lightbox) setupTouchScroll(lightbox, '.hb-lightbox__arrow-nav.nav-left', '.hb-lightbox__arrow-nav.nav-right');
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.zs_view === 'product') observeImageCarouselTouchScroll();
+    initializeTouchCarousels();
+  });
+</script>

@@ -1,0 +1,61 @@
+// Custom function to sync custom field data from Sales Order to Customer details
+// Fetch Sales Order details
+organizationID = organization.get("organization_id");
+apiUrl = organization.get("api_root_endpoint");
+// Extract customer id from Sales Order
+customerId = salesorder.get("customer_id");
+// Get custom fields from Sales Order
+salesOrderCustomFields = salesorder.get("custom_fields");
+// Prepare a list to hold the custom fields to update in the customer
+customFieldsToUpdate = List();
+CustomersUrl = apiUrl + "/contacts/" + customerId + "?organization_id=" + organizationID;
+customerData = invokeurl
+	[
+		url :CustomersUrl
+		type :GET
+		connection:"zc"
+	];
+
+// Loop through custom fields and add relevant ones (by api_name) to the array as {customfield_id, value}
+for each field in salesOrderCustomFields
+{
+	fieldApiName = field.get("api_name");
+	fieldValue = field.get("value");
+	if(fieldApiName == "cf_company_name" || fieldApiName == "cf_vat_no")
+	{
+		// Get correct customfield_id from customerData using the api_name node
+		customerCustomFields = customerData.get("contact").get("custom_fields");
+		customerFieldId = null;
+		for each custField in customerCustomFields
+		{
+			if(custField.get("api_name") == fieldApiName)
+			{
+				customerFieldId = custField.get("customfield_id");
+				break;
+			}
+		}
+		if(fieldValue != null && customerFieldId != null)
+		{
+			customFieldMap = Map();
+			
+			customFieldMap.put("customfield_id",customerFieldId);
+			customFieldMap.put("value",fieldValue);
+			customFieldsToUpdate.add(customFieldMap);
+		}
+	}
+}
+// Prepare the fieldsToUpdate (main map to send)
+fieldsToUpdate = Map();
+fieldsToUpdate.put("custom_fields",customFieldsToUpdate);
+// Check portal status before updating
+if(fieldsToUpdate.size() > 0)
+{
+	updateCustomerResp = invokeurl
+	[
+		url :CustomersUrl
+		type :PUT
+		parameters:fieldsToUpdate.toString()
+		connection:"zc"
+		content-type:"application/json"
+	];
+}

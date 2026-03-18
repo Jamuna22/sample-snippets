@@ -1,0 +1,19 @@
+<script data-zs-snippet>
+var nonReturnableCategoryIds = [
+      "5579372000000089709", 
+      "5579892000000089709", 
+      "5579372000000975433"
+]; // Category IDs as strings
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.zs_view === "product") {
+    let currentCategoryId = zs_product.category_id;
+    if (nonReturnableCategoryIds.includes(currentCategoryId)) {
+      let nonReturnableLabel = document.querySelector('[data-zs-product-non-returnable]');
+      if (nonReturnableLabel) {
+        nonReturnableLabel.style.display = 'none';
+      }
+    }
+  }
+});
+</script>

@@ -1,0 +1,192 @@
+<script>
+    // Add New States Here with their Arabic translation
+    let statesOfLibya = [
+        {
+            "state_code": "AJ",
+            "state_name": "Ajdabiya",
+            "arabic_name": "اجدابيا"
+        },
+        {
+            "state_code": "BA",
+            "state_name": "Banghazi",
+            "arabic_name": "بنغازي"
+        },
+        {
+            "state_code": "BU",
+            "state_name": "Al Butnan",
+            "arabic_name": "البطنان"
+        },
+        {
+            "state_code": "BW",
+            "state_name": "Bani Walid",
+            "arabic_name": "بني وليد"
+        },
+        {
+            "state_code": "DR",
+            "state_name": "Darnah",
+            "arabic_name": "درنة"
+        },
+        {
+            "state_code": "GD",
+            "state_name": "Ghadamis",
+            "arabic_name": "غدامس"
+        },
+        {
+            "state_code": "GR",
+            "state_name": "Gharyan",
+            "arabic_name": "غريان"
+        },
+        {
+            "state_code": "GT",
+            "state_name": "Ghat",
+            "arabic_name": "غات"
+        },
+        {
+            "state_code": "HZ",
+            "state_name": "Al hizam al Akhdar",
+            "arabic_name": "الحزام الاخضر"
+        },
+        {
+            "state_code": "JA",
+            "state_name": "Al Jabal al Akhdar",
+            "arabic_name": "الجبل الأخضر"
+        },
+        {
+            "state_code": "JB",
+            "state_name": "Jaghbub",
+            "arabic_name": "الجغبوب"
+        },
+        {
+            "state_code": "JI",
+            "state_name": "Al Jifarah",
+            "arabic_name": "الجفارة"
+        },
+        {
+            "state_code": "JU",
+            "state_name": "Al Jufrah",
+            "arabic_name": "الجفرة"
+        },
+        {
+            "state_code": "KF",
+            "state_name": "Al Kufrah",
+            "arabic_name": "الكفرة"
+        },
+        {
+            "state_code": "MB",
+            "state_name": "Al Marqab",
+            "arabic_name": "المرقاب"
+        },
+        {
+            "state_code": "MI",
+            "state_name": "Misratah",
+            "arabic_name": "مصراتة"
+        },
+        {
+            "state_code": "MJ",
+            "state_name": "Al Marj",
+            "arabic_name": "المرج"
+        },
+        {
+            "state_code": "MQ",
+            "state_name": "Murzuq",
+            "arabic_name": "مرزق"
+        },
+        {
+            "state_code": "MZ",
+            "state_name": "Mizdah",
+            "arabic_name": "مزدة"
+        },
+        {
+            "state_code": "NL",
+            "state_name": "Nalut",
+            "arabic_name": "نالوت"
+        },
+        {
+            "state_code": "NQ",
+            "state_name": "An Nuqat al Khams",
+            "arabic_name": "النقطة الخمس"
+        },
+        {
+            "state_code": "QB",
+            "state_name": "Al Qubbah",
+            "arabic_name": "القبة"
+        },
+        {
+            "state_code": "QT",
+            "state_name": "Al Qatrun",
+            "arabic_name": "القطرون"
+        },
+        {
+            "state_code": "SB",
+            "state_name": "Sabha",
+            "arabic_name": "سبها"
+        },
+        {
+            "state_code": "SH",
+            "state_name": "Ash Shati'",
+            "arabic_name": "الشطي"
+        },
+        {
+            "state_code": "SR",
+            "state_name": "Surt",
+            "arabic_name": "سرت"
+        },
+        {
+            "state_code": "SS",
+            "state_name": "Sabratah Surman",
+            "arabic_name": "صبراتة صرمان"
+        },
+        {
+            "state_code": "TB",
+            "state_name": "Tarabulus",
+            "arabic_name": "طرابلس"
+        },
+        {
+            "state_code": "TM",
+            "state_name": "Tarhunah-Masallatah",
+            "arabic_name": "ترهونة - المسلاتة"
+        },
+        {
+            "state_code": "TN",
+            "state_name": "Tajura wa al Nawahi AlArba'",
+            "arabic_name": "تاجوراء والنواحي الأربع"
+        },
+        {
+            "state_code": "WA",
+            "state_name": "Al Wahah",
+            "arabic_name": "الواحة"
+        },
+        {
+            "state_code": "WD",
+            "state_name": "Wadi al Hayat",
+            "arabic_name": "وادي الحياة"
+        },
+        {
+            "state_code": "YJ",
+            "state_name": "Yafran-Jadu",
+            "arabic_name": "يفرن-جادو"
+        },
+        {
+            "state_code": "ZA",
+            "state_name": "Az Zawiyah",
+            "arabic_name": "الزاوية"
+        }
+    ]
+
+    function translateStates() {
+        if (window.zs_view === 'checkout') {
+            let states = document.getElementById('zs-shipping-address-states');
+            if (states) {
+                for (var i = 0; i < states.options.length; i++) {
+                    var option = states.options[i];
+                    var state = statesOfLibya.find(function (s) {
+                        return s.state_code === option.value;
+                    });
+                    if (state) {
+                        option.text = state.arabic_name;
+                    }
+                }
+            }
+        }
+    }
+</script>

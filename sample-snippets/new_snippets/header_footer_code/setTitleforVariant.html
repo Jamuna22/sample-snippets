@@ -1,0 +1,18 @@
+<script>
+    function setTitleforVariant(){
+        document.querySelectorAll('[data-zs-attribute-option]').forEach(input => {
+            let text = input.getAttribute('data-text');
+            if (text) {
+                let label = input.closest(`label`);
+                if (label) {
+                    label.title = text; 
+                }
+            }
+        });
+    }
+    document.addEventListener("DOMContentLoaded", function(){
+        if(window.zs_view === "product"){
+            setTitleforVariant();
+        }
+    });
+</script>

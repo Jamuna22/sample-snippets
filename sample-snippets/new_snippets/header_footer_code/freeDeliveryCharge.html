@@ -1,0 +1,49 @@
+<style>
+[zs-free-delivery]{
+    color : #ffffff;
+    background : #f04f36;
+    text-align : center;
+}
+</style>
+<script>
+    function freeDeliveryMessage(){
+        if(window.zs_view === 'cart'){
+            $X.get({
+                url: '/storefront/api/v1/cart',
+                headers: zsUtils.getCSRFHeader(),
+                handler: function() {
+                    let minimumAmount = 250;
+                    let res = JSON.parse(this.responseText);
+                    let cartPrice = res.payload.sub_total;
+                    let existingMessage = document.querySelector('.zs-free-delivery-content');
+
+                    if(cartPrice < minimumAmount){
+                        let shopForFreeDeliveryAmount = minimumAmount - cartPrice;
+                        if(existingMessage){
+                            existingMessage.style.display = 'block'; 
+                            existingMessage.textContent = `Shop for ${shopForFreeDeliveryAmount} for Free Delivery`;
+                        }
+                        else{
+                            let header = document.querySelector('[data-zs-savedamount-container]');
+                            let html = `<span class="zs-free-delivery-content">Shop for ${shopForFreeDeliveryAmount} for Free Delivery</span>`;
+                            const tempContainer = document.createElement('div');
+                            tempContainer.setAttribute("zs-free-delivery",'') ;
+                            
+                            tempContainer.innerHTML = html;
+                            header.insertAdjacentElement('afterend', tempContainer);
+                        }
+                    }
+                    else{
+                        if(existingMessage){
+                            existingMessage.style.display = 'none'; 
+                        }
+                    }
+
+                }
+            })
+        }
+    }
+    document.addEventListener("DOMContentLoaded",freeDeliveryMessage);
+    document.addEventListener("zp-event-update-to-cart-success",freeDeliveryMessage);
+    document.addEventListener("zp-event-delete-from-cart-success",freeDeliveryMessage);
+</script>

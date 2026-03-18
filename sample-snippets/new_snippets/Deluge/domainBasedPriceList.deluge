@@ -1,0 +1,38 @@
+allowedDomains = {"zohotest.com","zohopower.com"};
+allowedDomainsPriceListID = "6174653000000895085";
+otherDomainsPriceListId = "6174653000000748004";
+customerID = customer.get("contact_id");
+organizationID = organization.get("organization_id");
+getCustomerDetails = "https://ecommerce.zoho.com/store/api/v1/contacts/" + customerID + "?organization_id=" + organizationID;
+cxDetails = invokeurl
+[
+	url :getCustomerDetails
+	type :GET
+	connection:"zcfull"
+];
+cxEmail = cxDetails.get("contact").get("email");
+customersUrl = "https://ecommerce.zoho.com/store/api/v1/contacts/" + customerID + "?organization_id=" + organizationID;
+PriceListMap = Map();
+domain = "";
+if(!isNull(cxEmail) && cxEmail.contains("@"))
+{
+	domain = cxEmail.getSuffix("@").toLowerCase();
+}
+if(allowedDomains.contains(domain))
+{
+	PriceListMap.put("pricebook_id",allowedDomainsPriceListID);
+}
+else
+{
+	PriceListMap.put("pricebook_id",otherDomainsPriceListId);
+}
+setPriceList = invokeurl
+[
+	url :customersUrl
+	type :PUT
+	parameters:PriceListMap.toString()
+	connection:"zcfull"
+	content-type:"application/json"
+];
+info setPriceList;
+

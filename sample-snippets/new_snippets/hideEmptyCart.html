@@ -1,0 +1,14 @@
+<script>
+    document.addEventListener("zp-event-cart-count", isCartEmpty);
+    function isCartEmpty(cartCountEvent){
+        let cartCount = document.querySelector("[data-zs-view-cart-count]");
+        let cartIcon = document.querySelector("[data-zs-view-cart]");
+        if((cartCountEvent.detail.cart_count === 0)){
+            cartCount.style.display = "none";
+            cartIcon.style.display = "none";
+        } else {
+            cartCount.style.display = "block";
+            cartIcon.style.display = "block";
+        }
+    }
+</script>

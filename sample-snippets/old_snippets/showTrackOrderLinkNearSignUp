@@ -1,0 +1,25 @@
+<script type="application/javascript">
+
+	function showTrackOrder(){
+		var portal_container =  document.querySelectorAll(".theme-portal-container");
+		for(var i=0; i< portal_container.length; i++) {
+		    var sign_in_div = portal_container[i].firstElementChild;
+	        sign_in_div.style.paddingRight = "10px";
+	        sign_in_div.style.paddingLeft="10px";
+    		sign_in_div.style.borderLeft= "0.2px dotted #12364D";
+			var div = document.createElement('DIV');
+			div.className = "theme-portal-content";
+	        var a = document.createElement('a');
+	        var link = document.createTextNode("Track Order");
+	        a.appendChild(link);
+	        a.title = "Track Order";
+	        //Replace your websites track order URL below.
+	        a.href = "https://istore.zohocommerce.com/track-order";
+	        div.prepend(a);
+	        portal_container[i].prepend(div);
+	    }
+    }
+
+	window.addEventListener("load", showTrackOrder);
+
+</script>

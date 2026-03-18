@@ -1,0 +1,35 @@
+<style>
+    .theme-product-qty-and-add-cart {
+        input{
+            margin-inline-end:0!important;
+            display:flex;
+            justify-content:center;
+        }
+        justify-content:space-evenly!important;
+    }
+</style>
+<script>
+    function addInputFields() {
+        const decreaseInput = document.createElement('input');
+        const increaseInput = document.createElement('input');
+        decreaseInput.setAttribute('class', 'theme-quantity-decrease');
+        decreaseInput.setAttribute('onclick', 'decreaseCount(this)');
+        decreaseInput.setAttribute('type', 'button');
+        decreaseInput.setAttribute('value', '-');
+        increaseInput.setAttribute('class', 'theme-quantity-increase');
+        increaseInput.setAttribute('onclick', 'increaseCount(this)');
+        increaseInput.setAttribute('type', 'button');
+        increaseInput.setAttribute('value', '+');
+        const quantityElement = document.querySelector('[data-zs-quantity]');
+        if (quantityElement) {
+            quantityElement.parentNode.insertBefore(decreaseInput, quantityElement);
+            quantityElement.parentNode.insertBefore(increaseInput, quantityElement.nextSibling);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if(window.zs_view=='product'){
+            addInputFields();
+        }
+    });
+</script>

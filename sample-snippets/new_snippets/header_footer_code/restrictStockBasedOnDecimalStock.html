@@ -1,0 +1,133 @@
+<script>
+    let fetchedProductDetails = [];
+    let fetchedProductIds = new Set();
+    let processedProductIds = new Set();
+
+    function getProductIds() {
+        let allDisplayedProducts = Array.from(document.querySelectorAll("[data-zs-product-id]"));
+        if (allDisplayedProducts.length === 0) return;
+
+        let productIds = Array.from(new Set(allDisplayedProducts.map(product => product.getAttribute('data-zs-product-id'))));
+        if (productIds.length > 0) {
+            getProductDetails(productIds, allDisplayedProducts);
+        }
+    }
+
+    function getProductDetails(productIds, allDisplayedProducts) {
+        if (!Array.isArray(productIds)) return;
+
+        let idsToFetch = productIds.filter(id => !fetchedProductIds.has(id));
+        if (idsToFetch.length === 0) return;
+
+        while (idsToFetch.length > 0) {
+            let idGroup = idsToFetch.splice(0, 15);
+
+            $X.get({
+                url: `${window.origin}/zos-api/products?product_ids=${idGroup.join(',')}`,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+                        if (res.products && Array.isArray(res.products)) {
+                            fetchedProductDetails = [...fetchedProductDetails, ...res.products];
+                            res.products.forEach(product => {
+                                if (productIds.includes(product.product_id)) {
+                                    showAvailableStock(product, allDisplayedProducts);
+                                }
+                            });
+                        }
+                        idGroup.forEach(id => fetchedProductIds.add(id));
+
+                    } catch (error) {
+                        console.error("Failed to parse response:", error);
+                    }
+                }
+            });
+        }
+    }
+
+    function showAvailableStock(matchingProduct, allDisplayedProducts) {
+        allDisplayedProducts.forEach(displayedProduct => {
+            let displayedProductId = displayedProduct.getAttribute('data-zs-product-id');
+            let view = window.zs_view;
+
+            if (view === "product") {
+                let displayedVariantId = window.zs_variant?.variant_id;
+                let matchedVariant = matchingProduct.variants.find(variant => variant.variant_id === displayedVariantId);
+
+                if (matchedVariant) {
+                    addStockInfo(displayedProduct, matchedVariant.available_stock);
+                    processedProductIds.add(displayedVariantId);
+                }
+            } 
+            else if (displayedProductId === matchingProduct.product_id && !processedProductIds.has(displayedProductId)) {
+                let firstVariant = matchingProduct.variants[0];
+                addStockInfo(displayedProduct, firstVariant.available_stock);
+                processedProductIds.add(displayedProductId);
+            }
+        });
+    }
+
+    function addStockInfo(displayedProduct, availableStock) {
+        let outOfStockContainer = displayedProduct.querySelector("[data-zs-product-outofstock]");
+        let addToCart = displayedProduct.querySelector("[data-nostock-cart-add],[data-zs-add-to-cart]");
+        let ribbonArea = displayedProduct.querySelector(".theme-product-ribbon-area,.theme-out-of-stock-button,.theme-ribbon-stock");
+        
+        if (availableStock <= 0) {
+            if (outOfStockContainer) {
+                outOfStockContainer.innerHTML = `<span class="theme-prod-stock-info theme-prod-stock-details theme-prod-stock-space theme-out-of-stock">Out of stock</span>`;
+            }
+            if (addToCart) {
+                addToCart.style.display = "none";
+            }
+            if (ribbonArea) {
+                ribbonArea.textContent = "Out of Stock";
+                ribbonArea.style.display = "block";
+            }
+        } else {
+            if (outOfStockContainer) {
+                outOfStockContainer.innerHTML = "";
+            }
+            if (addToCart) {
+                addToCart.style.display = "";
+            }
+            if (ribbonArea) {
+                ribbonArea.style.display = "none";
+            }
+        }
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(getProductIds, 200);
+    }
+
+    function handleVariantChange() {
+        let displayedProduct = document.querySelector("[data-zs-product-id]");
+        if (!displayedProduct) return;
+
+        let productId = displayedProduct.getAttribute("data-zs-product-id");
+        let matchingProduct = fetchedProductDetails.find(product => product.product_id === productId);
+
+        if (matchingProduct) {
+            let displayedVariantId = window.zs_variant?.variant_id;
+            let matchedVariant = matchingProduct.variants.find(variant => variant.variant_id === displayedVariantId);
+
+            if (matchedVariant) {
+                addStockInfo(displayedProduct, matchedVariant.available_stock);
+            }
+        }
+    }
+
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("DOMContentLoaded", getProductIds);
+   document.addEventListener("zp-event-attribute-selected", function () {
+    setTimeout(handleVariantChange, 200); 
+}, false);
+
+    document.addEventListener("zp-event-add-to-cart-success", getProductIds, false);
+    document.addEventListener("zp-event-attribute-group-invalid", getProductIds, false);
+    document.addEventListener("pricelist:afterLoad", getProductIds, false);
+    document.addEventListener("zp-event-recommended-products-loaded", getProductIds, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("quickview:opened", lazyloadproductlistsuccess, false);
+</script>

@@ -1,0 +1,6 @@
+[data-megamenu-content-container] [data-zs-view-cart] svg path{
+   stroke: black;
+}
+[data-megamenu-content-container] [data-zs-view-wishlist] svg path{
+   stroke: black !important;
+}

@@ -1,0 +1,61 @@
+<style>
+.zs-vat-price-display {
+    margin-left: 6px;
+    color: #333;
+    font-weight: 600;
+}
+</style>
+
+<script data-zs-snippet="add vattax to product list and details">
+document.addEventListener("DOMContentLoaded", function () {
+
+    const vatSuffix = " (incl VAT)";
+
+    function addVAT(priceEl) {
+        const container = priceEl?.parentElement;
+        const priceAttr = priceEl?.getAttribute("data-zs-selling-price");
+
+        if (!priceEl || !container || !priceAttr || container.querySelector(".zs-vat-price-display")) return;
+
+        const priceText = priceEl.textContent.trim();
+        const currencyMatch = priceText.match(/[^0-9.,\s]+/);
+        const currency = currencyMatch ? currencyMatch[0] : "";
+
+        const vatPrice = (parseFloat(priceAttr) * 1.2).toFixed(2);
+
+        const vatEl = document.createElement("span");
+        vatEl.className = "zs-vat-price-display";
+        vatEl.textContent = `${currency}${vatPrice}${vatSuffix}`;
+        container.appendChild(vatEl);
+    }
+
+    function applyVATToListing() {
+        document.querySelectorAll(".theme-prod-box [data-zs-selling-price]").forEach(addVAT);
+    }
+
+    applyVATToListing();
+
+    if (window.zs_view === "product") {
+        const initialPrice = document.querySelector('[data-zs-product-primary-details] [data-zs-selling-price]');
+        addVAT(initialPrice);
+
+        document.addEventListener("zp-event-attribute-selected", function (event) {
+            const variantId = event?.detail?.variantId;
+            if (!variantId) return;
+
+            const priceEl = document.querySelector(
+                `[data-zs-pricings][data-zs-variant-id="${variantId}"] [data-zs-selling-price]`
+            );
+
+            addVAT(priceEl);
+        });
+    }
+
+    document.addEventListener("pricelist:afterLoad", applyVATToListing, false);
+    document.addEventListener("zp-event-recommended-products-loaded", applyVATToListing, false);
+    document.addEventListener("zs-event-get-products-list-success", applyVATToListing, false);
+    document.addEventListener("zp-event-search-success", applyVATToListing, false);
+
+});
+</script>
+

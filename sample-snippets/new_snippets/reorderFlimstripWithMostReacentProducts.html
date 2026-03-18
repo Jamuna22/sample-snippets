@@ -1,0 +1,38 @@
+<script data-zs-snippet="Reorders the filmstrip based on newly added products.">
+  document.addEventListener('DOMContentLoaded', function () {
+    function reorderProductsByAPI() {
+      const elements = document.querySelectorAll(
+        '.zprow [data-element-type="storecategory"][data-zs-category-id], .zprow [data-element-type="storecollection"][data-zs-collection-id]'
+      );
+
+      if (!elements.length) return;
+
+      elements.forEach((el) => {
+        const categoryId = el.getAttribute('data-zs-category-id');
+        const collectionId = el.getAttribute('data-zs-collection-id');
+        const isCategory = !!categoryId;
+        const id = categoryId || collectionId;
+
+        const url = isCategory
+          ? `/zos-api/products?category_id=${id}&sort_column=created_time&sort_order=D`
+          : `/zos-api/products?collection_id=${id}&sort_column=created_time&sort_order=D`;
+
+        $X.get({
+          url,
+          handler: function () {
+            const res = JSON.parse(this.responseText);
+            const orderedIds = res.products.map((p) => p.product_id);
+            const productElements = el.querySelectorAll('.theme-prod-box[data-zs-product-id]');
+            if (!productElements.length) return;
+
+            productElements.forEach((prod) => {
+              prod.style.order = orderedIds.indexOf(prod.dataset.zsProductId);
+            });
+          },
+        });
+      });
+    }
+    reorderProductsByAPI();
+  });
+</script>
+

@@ -1,0 +1,12 @@
+$X.get({
+	url : "/portaluser/userProfile",
+    handler : function() {
+    	var response = JSON.parse(this.responseText);
+		if(response.status_code == 0) {
+			var email_address =	response.payload.profile.email_address;
+			console.log(email_address);
+        } else {
+			console.log("User not present");
+        }
+    }
+});

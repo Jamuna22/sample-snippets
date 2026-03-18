@@ -1,0 +1,106 @@
+<script data-zs-snippet="Address restriction at checkout">
+const MAX_ADDRESS_CHARACTERS = 40;
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.zs_view !== "checkout") return;
+
+  function showValidationMessage(fieldElement, message) {
+    if (!fieldElement) return;
+    let messageElement = fieldElement.parentNode.querySelector(".address-error");
+
+    if (!messageElement) {
+      const errorElement = document.createElement("div");
+      const errorId = `${fieldElement.id || "address"}-error`;
+      errorElement.className = "address-error";
+      errorElement.id = errorId;
+      errorElement.textContent = message;
+      Object.assign(errorElement.style, {
+        color: "red",
+        fontSize: "13px",
+        marginTop: "4px",
+      });
+      fieldElement.setAttribute("aria-invalid", "true");
+      fieldElement.setAttribute("aria-describedby", errorId);
+      fieldElement.parentNode.appendChild(errorElement);
+    } else {
+      messageElement.textContent = message;
+    }
+  }
+
+  function removeValidationMessage(fieldElement) {
+    if (!fieldElement) return;
+    const messageElement = fieldElement.parentNode.querySelector(".address-error");
+    if (messageElement) messageElement.remove();
+    fieldElement.removeAttribute("aria-invalid");
+    fieldElement.removeAttribute("aria-describedby");
+  }
+
+  function countNonSpaceCharacters(value) {
+    return value.replace(/\s/g, "").length;
+  }
+
+  function toggleContinueButtonState() {
+    const continueButton = document.querySelector("[data-zs-checkout-continue-address]");
+    const shippingAddressField = document.querySelector("#checkout-shipping-address");
+    const billingAddressField = document.querySelector("#checkout-billing-address");
+
+    const isInvalid =
+      (shippingAddressField && countNonSpaceCharacters(shippingAddressField.value) > MAX_ADDRESS_CHARACTERS) ||
+      (billingAddressField && countNonSpaceCharacters(billingAddressField.value) > MAX_ADDRESS_CHARACTERS);
+
+    if (continueButton) {
+      continueButton.disabled = isInvalid;
+      continueButton.setAttribute("aria-disabled", String(isInvalid));
+    }
+  }
+
+  function attachAddressValidation(addressField) {
+    if (!addressField) return;
+    addressField.addEventListener("input", () => {
+      const characterCount = countNonSpaceCharacters(addressField.value);
+      if (characterCount > MAX_ADDRESS_CHARACTERS) {
+        showValidationMessage(
+          addressField,
+          `Address cannot exceed ${MAX_ADDRESS_CHARACTERS} non-space characters.`
+        );
+      } else {
+        removeValidationMessage(addressField);
+      }
+      toggleContinueButtonState();
+    });
+  }
+
+  function initializeAddressFieldValidation() {
+    const shippingAddressField = document.querySelector("#checkout-shipping-address");
+    const billingAddressField = document.querySelector("#checkout-billing-address");
+    attachAddressValidation(shippingAddressField);
+    attachAddressValidation(billingAddressField);
+  }
+
+  function observeAddressModalVisibility() {
+    const addressModalElement = document.querySelector(".theme-checkout-addnew-address");
+    if (!addressModalElement) {
+      setTimeout(observeAddressModalVisibility, 300);
+      return;
+    }
+
+    const modalObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "attributes" && mutation.attributeName === "class") {
+          const isModalVisible = addressModalElement.classList.contains("theme-show");
+          if (isModalVisible) {
+            initializeAddressFieldValidation();
+          } else {
+            document.querySelectorAll(".address-error").forEach((element) => element.remove());
+          }
+        }
+      }
+    });
+
+    modalObserver.observe(addressModalElement, { attributes: true });
+  }
+
+  observeAddressModalVisibility();
+});
+
+</script>

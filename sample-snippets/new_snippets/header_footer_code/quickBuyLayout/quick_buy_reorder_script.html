@@ -1,0 +1,405 @@
+<script>
+
+  /* START: MEESAGES/VALUES CONSTANTS */
+  var REORDER = "Re-order";
+  var REORDERING = "Re-ordering...";
+  var SHOW_ORDER = "Show Order";
+  var HIDE_ORDER = "Hide Order";
+  var ADD_TO_CART = "Add to cart";
+  var ADDING_TO_CART = "Adding to cart...";
+  /* END: MEESAGES/VALUES CONSTANTS */
+
+  /* START: ID CONSTANTS */
+  var LOGGED_OUT_ERROR = "logged-out-error";
+  var REORDER_CONTAINER = "reorder-container";
+  var REORDER_LIST_CONTAINER = "reorder-list-container";
+  var REORDER_DOM_TEMPLATE = "zs-reorder-dom-template";
+  /* END: ID CONSTANTS */
+
+  /* START: DATA ATTRIBUTE CONSTANTS */
+  var DATA_QUANTITY = "data-quantity";
+  var DATA_ORDER_RECORD = "data-zs-order-record";
+  var DATA_ORDER_PRODUCTS_TABLE = "data-zs-order-products-table";
+  var DATA_ORDER_PRODUCTS_RECORD = "data-zs-order-products-record";
+  var DATA_REORDER_PRODUCTS_LIST_CONTAINER = "data-reorder-products-list-container";
+
+  var DATA_ORDER_PRODUCTS_IMAGE = "data-zs-order-products-image";
+  var DATA_ORDER_PRODUCTS_NAME = "data-zs-order-products-name";
+  var DATA_ORDER_PRODUCTS_RATE = "data-zs-order-products-rate";
+  var DATA_ORDER_PRODUCTS_QUANTITY = "data-zs-order-products-quantity";
+  var DATA_ORDER_PRODUCTS_ACTIONS = "data-zs-order-products-actions";
+  var DATA_ORDER_PRODUCTS_BTN = "data-zs-order-products-btn";
+  var DATA_ORDER_PRODUCTS_BTN_TEXT = "data-zs-order-products-btn-text";
+
+  var DATA_ORDER_ID = "data-zs-order-id";
+  var DATA_ORDER_NUMBER = "data-zs-order-number";
+  var DATA_ORDER_DATE = "data-zs-order-date";
+  var DATA_ORDER_ITEMS_COUNT = "data-zs-order-items-count";
+  var DATA_ORDER_ACTIONS = "data-zs-order-actions";
+  var DATA_RE_ORDER_BTN = "data-zs-reorder-btn";
+  var DATA_RE_ORDER_BTN_TEXT = "data-zs-reorder-btn-text";
+  var DATA_SHOW_ORDER_BTN = "data-zs-show-order-btn";
+  var DATA_SHOW_ORDER_BTN_TEXT = "data-zs-show-order-btn-text";
+  /* END: DATA ATTRIBUTE CONSTANTS */
+
+  var order_line_items_mapping = {};
+
+  /* START: INIT METHODS */
+
+  function quickBuyReorderInit() {
+    checkUserStatus();
+  }
+
+  /* END: INIT METHODS */
+
+  /* START: PORTAL USER METHODS */
+
+  function checkUserStatus() {
+    $X.get({
+      url: "/portaluser/getCurrentPortalUser",
+      handler: checkUserStatusHandler
+    });
+  }
+
+  function checkUserStatusHandler() {
+    var res = JSON.parse(this.responseText);
+    var current_user = res.current_user;
+    var user = current_user.user;
+    var logged_out_error_container = document.getElementById(LOGGED_OUT_ERROR);
+    var reorder_container = document.getElementById(REORDER_CONTAINER);
+    if(user == "null") {
+      logged_out_error_container.style.display = BLOCK;
+      reorder_container.style.display = NONE;
+    } else {
+      logged_out_error_container.style.display = NONE;
+      reorder_container.style.display = BLOCK;
+      getOrdersList();
+    }
+  }
+
+  /* END: PORTAL USER METHODS */
+
+
+  /* START: SALES ORDER METHODS */
+
+  function getOrdersList() {
+    $X.get({
+      url: "/portaluser/orders?filterDate=12",
+      handler: getOrdersListHandler
+    });
+  }
+
+  function getOrdersListHandler() {
+    var res = JSON.parse(this.responseText);
+    var salesorders_zos_response = res.payload.salesorders_zos_response;
+    var salesorders = salesorders_zos_response.salesorders;
+
+    for(var i = 0; i < salesorders.length; i++) {
+      var order_obj = salesorders[i];
+      loadOrderRecord(order_obj);
+    }
+  }
+
+  function loadOrderRecord(order_obj) {
+    var reorder_list_container = document.getElementById(REORDER_LIST_CONTAINER);
+    var reorder_dom_template = document.getElementById(REORDER_DOM_TEMPLATE);
+    var order_record_template_container = reorder_dom_template.querySelector("[" + DATA_ORDER_RECORD + "]");
+    var order_record_container = order_record_template_container.cloneNode(true);
+
+    /* START: SET ORDER ID */
+    order_record_container.setAttribute(DATA_ORDER_ID, order_obj.salesorder_id);
+    /* END: SET ORDER ID */
+
+    /* START: SET ORDER NUMBER */
+    var order_number_elm = order_record_container.querySelector("[" + DATA_ORDER_NUMBER + "]");
+    order_number_elm.innerText = order_obj.salesorder_number;
+    /* END: SET ORDER NUMBER */
+
+    /* START: SET ORDER DATE */
+    var order_date_elm = order_record_container.querySelector("[" + DATA_ORDER_DATE + "]");
+    order_date_elm.innerText = order_obj.date;
+    /* END: SET ORDER DATE */
+
+    var line_items = order_obj.line_items;
+    order_line_items_mapping[order_obj.salesorder_id] = line_items;
+
+    /* START: SET ORDER ITEMS COUNT */
+    var order_items_count_elm = order_record_container.querySelector("[" + DATA_ORDER_ITEMS_COUNT + "]");
+    order_items_count_elm.innerText = line_items.length;
+    /* END: SET ORDER ITEMS COUNT */
+
+    reorder_list_container.appendChild(order_record_container);
+
+
+    /* START: SET ORDER PRODUCTS TABLE */
+
+    var order_products_table_template = reorder_dom_template.querySelector("[" + DATA_ORDER_PRODUCTS_TABLE + "]");
+    var order_products_table = order_products_table_template.cloneNode(true);
+    /* START: SET ORDER ID */
+    order_products_table.setAttribute(DATA_ORDER_ID, order_obj.salesorder_id);
+    /* END: SET ORDER ID */
+    var order_products_list_container = order_products_table.querySelector("[" + DATA_REORDER_PRODUCTS_LIST_CONTAINER + "]");
+
+    /* END: SET ORDER PRODUCTS TABLE */
+
+    /* START: SET ORDER PRODUCTS RECORD */
+
+    for(var i = 0; i < line_items.length; i++) {
+      var line_item = line_items[i];
+      var product_id = line_item.product_id;
+      var variant_id = line_item.variant_id;
+      var image_document_id = line_item.image_document_id;
+      var image_name = line_item.image_name;
+      var name = line_item.name;
+      var rate = line_item.rate;
+      var quantity = line_item.quantity;
+
+      var order_products_record_template = reorder_dom_template.querySelector("[" + DATA_ORDER_PRODUCTS_RECORD + "]");
+      var order_products_record = order_products_record_template.cloneNode(true);
+
+      /* START: SET PRODUCT IMAGE */
+      if(image_document_id != "") {
+        var src_url = "/product-images/" + image_name + "/" + image_document_id + "/400x400";
+        var product_image_elm = order_products_record.querySelector("[" + DATA_ORDER_PRODUCTS_IMAGE + "]");
+        product_image_elm.setAttribute(SRC, src_url);
+      }
+      /* END: SET PRODUCT IMAGE */
+
+      /* START: SET PRODUCT ID */
+      order_products_record.setAttribute(DATA_PRODUCT_ID, product_id);
+      /* END: SET PRODUCT ID */
+
+      /* START: SET PRODUCT NAME */
+      var product_name_elm = order_products_record.querySelector("[" + DATA_ORDER_PRODUCTS_NAME + "]");
+      product_name_elm.innerText = name;
+      /* END: SET PRODUCT NAME */
+
+      /* START: SET PRODUCT RATE */
+      var product_rate_elm = order_products_record.querySelector("[" + DATA_ORDER_PRODUCTS_RATE + "]");
+      product_rate_elm.innerText = currency_obj.currency_symbol + getFormattedCurrency(rate, currency_obj.currency_code);
+      /* END: SET PRODUCT RATE */
+
+      /* START: SET PRODUCT QUANTITY */
+      var product_quantity_container = order_products_record.querySelector("[" + DATA_ORDER_PRODUCTS_QUANTITY + "]");
+      var product_quantity_elm = product_quantity_container.querySelector("[" + DATA_QUANTITY + "]");
+      product_quantity_elm.value = quantity;
+      /* END: SET PRODUCT QUANTITY */
+
+      /* START: SET VARIANT_ID IN ADD_TO_CART BUTTON */
+      var products_add_to_cart_btn = order_products_record.querySelector("[" + DATA_ORDER_PRODUCTS_BTN + "]");
+      products_add_to_cart_btn.setAttribute(DATA_VARIANT_ID, variant_id);
+      products_add_to_cart_btn.setAttribute(DATA_PRODUCT_VARIANT_ID, variant_id);
+      /* END: SET VARIANT_ID IN ADD_TO_CART BUTTON */
+
+      order_products_list_container.appendChild(order_products_record);
+    }
+
+    /* END: SET ORDER PRODUCTS RECORD */
+
+    reorder_list_container.appendChild(order_products_table);
+
+  }
+
+  function reorderClick() {
+    var reorder_button = event.currentTarget;
+    var order_record_container = reorder_button.closest("[" + DATA_ORDER_ID + "]");
+    var reorder_button_text = reorder_button.querySelector("[" + DATA_RE_ORDER_BTN_TEXT + "]");
+    reorder_button_text.innerText = REORDERING;
+    var order_id = order_record_container.getAttribute(DATA_ORDER_ID);
+    var line_items = order_line_items_mapping[order_id];
+
+    if(line_items) {
+      var variants = [];
+
+      for(var i = 0; i < line_items.length; i++) {
+        var line_item = line_items[i];
+        var variant_id = line_item.variant_id;
+        var quantity = line_item.quantity;
+
+        var product_details = {};
+        product_details.variant_id = variant_id;
+        product_details.quantity = quantity;
+        variants.push(product_details);
+      }
+
+      var params = {};
+      params.variants = variants;
+      //cart.bulk(params);
+      bulkAddProductToCart(params, reorder_button_text);
+      //reorder_button_text.innerText = REORDER;
+    }
+  }
+
+  function showHideOrderClick() {
+    var show_hide_order_button = event.currentTarget;
+    var order_record_container = show_hide_order_button.closest("[" + DATA_ORDER_ID + "]");
+    var order_id = order_record_container.getAttribute(DATA_ORDER_ID);
+    var order_products_table = document.querySelector("[" + DATA_ORDER_PRODUCTS_TABLE + "][" + DATA_ORDER_ID + "='"+ order_id +"']");
+    if(order_products_table.style.display == BLOCK) {
+      order_products_table.style.display = NONE;
+      show_hide_order_button.innerText = SHOW_ORDER;
+    } else {
+      order_products_table.style.display = BLOCK;
+      show_hide_order_button.innerText = HIDE_ORDER;
+    }
+  }
+
+  /* END: SALES ORDER METHODS */
+
+
+  /* START: CART METHODS */
+
+  function orderProductAddToCart() {
+    var product_add_to_cart_button = event.currentTarget;
+    var order_products_record = product_add_to_cart_button.closest("[" + DATA_PRODUCT_ID + "]");
+    var product_quantity_elm = order_products_record.querySelector("[" + DATA_QUANTITY + "]");
+    var qty = product_quantity_elm.value;
+    var variant_id = product_add_to_cart_button.getAttribute(DATA_VARIANT_ID);
+    product_add_to_cart_button.innerText = ADDING_TO_CART;
+
+    var params = {
+      product_variant_id: variant_id,
+      quantity		  : qty
+    };
+
+    var cart_id = getUrlParam("cart_id", "");// No I18N
+    if(cart_id != ""){
+      params.cart_id = cart_id;
+    }
+
+    /* START: CLOSE DROP-DOWN MODAL OF SUCCESS & FAILURE */
+    closemessage();
+    /* END: CLOSE DROP-DOWN MODAL OF SUCCESS & FAILURE */
+
+    $X.post({
+      url: '/storefront/api/v1/cart', // No I18N
+      bodyJSON: params,
+      headers: zsUtils.getCSRFHeader(),
+      args: {
+        button: product_add_to_cart_button
+      },
+      handler: function(args) {
+        var res = JSON.parse(this.responseText);
+        args.button.innerText = ADD_TO_CART;
+        if ((res.payload && res.payload.items) || (res.cart_details && res.cart_details.items) ) {
+          var cartInfo = (res.payload) ? res.payload : res.cart_details;
+          updateCartSpanElement(cartInfo.items.length);
+          _deployCartCountEvent(cartInfo.items.length);
+
+          var addToCartSuccessEvent = new CustomEvent("zp-event-add-to-cart-success", {
+            detail: {
+              cart: cartInfo,
+              productId: "",
+              target: args.button,
+              view: window.zs_view || "store_page"
+            }
+          });
+          document.dispatchEvent(addToCartSuccessEvent);
+        } else {
+          if(res.error && res.error.code == CONST.BOOKS_API_RESPONSE.STOREFRONT_CUSTOM_FIELD_ERROR) {
+            res.cart_details = res.error;
+          }
+
+          var addToCartFailureEvent = new CustomEvent("zp-event-add-to-cart-failure", {
+            detail: {
+              response: res,
+              productId: "",
+              target: args.button,
+              view: window.zs_view || "store_page"
+            }
+          });
+          document.dispatchEvent(addToCartFailureEvent);
+        }
+      }
+    });
+
+
+  }
+
+  function bulkAddProductToCart(params, reorder_button_text) {
+
+    /* START: CLOSE DROP-DOWN MODAL OF SUCCESS & FAILURE */
+    closemessage();
+    /* END: CLOSE DROP-DOWN MODAL OF SUCCESS & FAILURE */
+
+    $X.post({
+			url: '/store-user/api/v1/cart/bulkAddProductToCart',
+			bodyJSON: params,
+			headers: zsUtils.getCSRFHeader(),
+			handler: function() {
+				var res = JSON.parse(this.responseText);
+				if(res.cart_details && res.cart_details.items) {
+					var cartInfo = res.cart_details;
+					updateCartSpanElement(cartInfo.items.length);
+					_deployCartCountEvent(cartInfo.items.length);
+          bulkAddSuccess();
+				} else {
+          bulkAddFailure(res.cart_details.message);
+        }
+        reorder_button_text.innerText = REORDER;
+			}
+		});
+  }
+
+  function bulkAddSuccess() {
+    var cartAddSuccess = document.querySelectorAll('[data-cart-add-success="theme-cart-add-success"]')[0];
+    var cartMsgFour = document.querySelectorAll('[data-theme-message-four]')[0];
+
+    addClass(cartAddSuccess,'theme-cart-success');
+    removeClass(cartAddSuccess,'theme-cart-success-remove');
+    if(cartMsgFour){
+      addClass(cartAddSuccess,'theme-cart-added-success');
+      removeClass(cartAddSuccess,'theme-cart-added-success-remove');
+    }
+
+    var nameContianer = document.querySelectorAll('[data-cart-add-success-prod-name="theme-cart-add-success-prod-name"]')[0];
+
+    if(nameContianer){
+      nameContianer.innerHTML = "Bulk products &nbsp;";
+    }
+  }
+
+  function bulkAddFailure(cartResponse) {
+    var cartAddFailure = document.querySelectorAll('[data-cart-add-failure="theme-cart-add-failure"]')[0];
+    var cartMsgFour = document.querySelectorAll('[data-theme-message-four]')[0];
+
+    addClass(cartAddFailure,'theme-cart-failure');
+    removeClass(cartAddFailure,'theme-cart-failure-remove');
+    if(cartMsgFour){
+      addClass(cartAddFailure,'theme-cart-added-failure');
+      removeClass(cartAddFailure,'theme-cart-added-failure-remove');
+    }
+
+    var cartFailureDetail = document.querySelectorAll('[data-theme-failure-reason="theme-failure-reason"]')[0];
+    cartFailureDetail.innerHTML = cartResponse+" &nbsp;";
+  }
+
+  /* END: CART METHODS */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  window.addEventListener(QUICK_BUY_EVENT_TYPE.LOAD, quickBuyReorderInit);
+
+</script>

@@ -1,0 +1,59 @@
+<script data-zs-snippet="snippet to hide menu items for guest users">
+    const itemsToHide = [
+        "Terms and Conditions",
+        "page name" // add menu name as required 
+    ];
+
+    let current_user = "null",
+        user_data_fetched = false,
+        api_call_initiated = false,
+        is_signed_user = false;
+
+    function checkUserStatus() {
+        if (window.is_portal_site && !user_data_fetched) {
+            if (!api_call_initiated) {
+                api_call_initiated = true;
+                $X.get({
+                    url: '/portaluser/getCurrentPortalUser',
+                    handler: getCurrentUserData
+                });
+            }
+        } else if(current_user == "null") {
+            processMenuItems();
+        }
+    }
+
+    function getCurrentUserData() {
+      
+      let { user } = JSON.parse(this.responseText).current_user || {};
+      current_user = user || "null";
+      user_data_fetched = true;
+      is_signed_user = current_user !== "null";
+      processMenuItems();
+    }
+
+    function processMenuItems() {
+        const menuItems = document.querySelectorAll('[data-zs-menu-container] .theme-menu-name[data-theme-menu-name]');
+
+        menuItems.forEach((menuItem) => {
+            const itemName = menuItem.getAttribute('data-theme-menu-name')?.trim().toLowerCase();
+            if (!itemName) return;
+          
+            const shouldHide = itemsToHide.some(name => name.toLowerCase() === itemName);
+            if (!shouldHide) return;
+
+            const li = menuItem.closest("li");
+            if (!li) return;
+
+            if (!is_signed_user) {
+              if (!li.hasAttribute("zshide_menu")) {
+              	li.setAttribute("zshide_menu", "");
+            	}
+            } else if (li.hasAttribute("zshide_menu")) {
+                li.removeAttribute("zshide_menu");
+            }
+        });
+    }
+
+    window.addEventListener("load", checkUserStatus);
+</script>

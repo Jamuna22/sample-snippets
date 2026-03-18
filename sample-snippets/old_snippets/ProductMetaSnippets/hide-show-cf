@@ -1,0 +1,30 @@
+function hideShowCF(){
+        var queryString=window.location.search;
+        var variantId = /variant=([^&]+)/.exec(queryString)[1];
+        if(window.XMLHttpRequest){
+                httpReq = new XMLHttpRequest();
+        } else{
+                httpReq = new ActiveXObject("Microsoft.XMLHTTP");
+        }
+        httpReq.onreadystatechange = function(){
+                if(httpReq.readyState ==4){
+                        if(httpReq.status == 200){
+                                var response = JSON.parse(this.responseText);
+                                if(response.status_code == 0) {
+                                        var payload = response.payload;
+                                        var isCFNeeded = payload.data.CF;
+                                        console.log(isCFNeeded);
+                                        if(isCFNeeded){
+                                                document.getElementsByClassName("theme-custom-field-main-container")[0].style.display="block";
+                                        }else{
+                                                document.getElementsByClassName("theme-custom-field-main-container")[0].style.display="none";
+                                        }
+                                }
+                        }
+                }
+        }
+        httpReq.open("GET", "/storefront/api/v1/variant/"+variantId+"/meta?meta_key=hasCF");
+        httpReq.send();
+
+}
+document.addEventListener("zp-event-attribute-selected", hideShowCF, false);

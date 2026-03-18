@@ -1,0 +1,16 @@
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    let topBarInfoSection = document.querySelector("[data-topbarinfo-position]");
+    let messageContent = document.querySelector(".zs-message-text");
+    
+    if (topBarInfoSection && messageContent) {
+        topBarInfoSection.insertAdjacentElement("afterend", messageContent);
+    }
+});
+</script>
+<style>
+    .zs-message-text{
+        width: 400px;
+        margin: auto;
+    }
+</style>

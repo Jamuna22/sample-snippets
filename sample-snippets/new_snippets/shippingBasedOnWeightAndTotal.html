@@ -1,0 +1,95 @@
+<script data-zs-snippet="Show shipping based on weight and cart total">
+  
+    const shippingRules = {
+        minAmountFreeShipping: 25000,
+        maxWeightFreeShipping: 5   // in kgs
+    };
+    const shippingOptions = {
+        free: ["another free shipping", "free shipping"],
+        paid: ["standard shipping"]
+    };
+    const weightConversion = {
+        kg: 1,
+        g: 0.001,
+        lb: 0.453592,
+        oz: 0.0283495
+    };
+
+    async function configureShippingByCart() {
+        if (!zs_cart_items.length) return;
+        const productIds = zs_cart_items.map(item => item.product_id).join(',');
+        const cartVariantMap = {};
+        zs_cart_items.forEach(item => {
+            cartVariantMap[item.varaint_id] = { quantity: item.quantity };
+        });
+        const totalAmount = zs_checkout?.total;
+        $X.get({
+            url: `/storefront/api/v1/products?product_ids=${productIds}&include=dimensions`,
+            handler: function () {
+                try {
+                    const res = JSON.parse(this.responseText);
+                    const products = res.payload?.products || [];
+                    let totalWeightKg = 0;
+
+                    products.forEach(product => {
+                        let productWeightKg = 0;
+                        (product.variants || []).forEach(variant => {
+                            const cartItem = cartVariantMap[variant.variant_id];
+                            if (cartItem) {
+                                const packageDetails = variant.package_details || {};
+                                const weight = packageDetails.weight || 0;
+                                const unit = packageDetails.weight_unit;
+                                if (unit && weightConversion[unit]) {
+                                    const weightKg = weight * weightConversion[unit];
+                                    productWeightKg += weightKg * cartItem.quantity;
+                                }
+                            }
+                        });
+                        totalWeightKg += productWeightKg;
+                    });
+                    const allowedShipping = getAllowedShipping(totalAmount, totalWeightKg).map(s => s.toLowerCase());
+                    document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list').forEach(shippingElement => {
+                        const shippingType = shippingElement.querySelector('label')?.textContent?.trim().toLowerCase();
+                        shippingElement.style.display = allowedShipping.includes(shippingType) ? "flex" : "none";
+                    });
+                    autoSelectFirstVisibleShippingMethod();
+                } catch {}
+            }
+        });
+    }
+
+    function getAllowedShipping(totalAmount, totalWeightKg) {
+        const { minAmountFreeShipping, maxWeightFreeShipping } = shippingRules;
+        if (totalAmount > minAmountFreeShipping && totalWeightKg < maxWeightFreeShipping) {
+            return [...shippingOptions.free];
+        } else if (totalAmount < minAmountFreeShipping && totalWeightKg > maxWeightFreeShipping) {
+            return [...shippingOptions.paid];
+        } else if (totalAmount > minAmountFreeShipping && totalWeightKg > maxWeightFreeShipping) {
+            return [...shippingOptions.free, ...shippingOptions.paid];
+        } else {
+            return [...shippingOptions.free, ...shippingOptions.paid];
+        }
+    }
+
+    function autoSelectFirstVisibleShippingMethod() {
+        setTimeout(() => {
+            const firstVisible = document.querySelector('#zs-shipping-methods-form .theme-checkout-list[style="display: flex;"] input[type="radio"]');
+            if (firstVisible) firstVisible.checked = true;
+        }, 300);
+    }
+
+    document.addEventListener("zs-event-checkout-onload", function () {
+        const shippingMethodsNav = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+        if (!shippingMethodsNav) return;
+
+        const observer = new MutationObserver(function (mutationsList) {
+            mutationsList.forEach(mutation => {
+                if (mutation.type === 'attributes' && mutation.attributeName === 'class' && shippingMethodsNav.classList.contains('active')) {
+                    configureShippingByCart();
+                }
+            });
+        });
+
+        observer.observe(shippingMethodsNav, { attributes: true });
+    });
+</script>

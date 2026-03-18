@@ -1,0 +1,11 @@
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.querySelector('[data-zs-product-id]:has(.theme-out-of-stock-button)')) {
+        const product = document.querySelector('[data-zs-product-id]:has(.theme-out-of-stock-button)');
+        const ribbon = product.querySelector('.theme-ribbon-stock');
+        const ribbonColor = window.getComputedStyle(ribbon).borderColor;
+        ribbon.innerHTML = 'Sold out';
+        ribbon.style.color = ribbonColor;
+    }
+});
+</script>

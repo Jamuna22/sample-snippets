@@ -1,0 +1,68 @@
+<script data-zs-snippet="snippet to add icons in the product detail">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "product") {
+    return;
+  }
+  const items = [
+      {
+        src: "",
+        text: "Guaranteed Replacements if Damaged"
+      },
+      {
+        src: "",
+        text: "Free Shipping above ₹499"
+      },
+      {
+        src: "",
+        text: "Loved by 2 Lakh+ Happy Customers"
+      }
+    ];
+  const addToCartButton = document.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+
+  if (addToCartButton) {
+
+    const iconContainer = document.createElement("div");
+    iconContainer.className = "zs-icon-container";
+
+    items.forEach(item => {
+      const iconDiv = document.createElement("div");
+      iconDiv.className = "zs-icon";
+
+      const iconImg = document.createElement("img");
+      iconImg.src = item.src;
+
+      const iconText = document.createElement("p");
+      iconText.className = "zs-icon-title";
+      iconText.textContent = item.text;
+
+      iconDiv.appendChild(iconImg);
+      iconDiv.appendChild(iconText);
+      iconContainer.appendChild(iconDiv);
+    });
+
+    addToCartButton.insertAdjacentElement("afterend", iconContainer);
+  }
+});
+</script>
+<style>
+      .zs-icon-container {
+        margin-top: 30px;
+        display: flex;
+        justify-content: space-evenly;
+    }
+    .zs-icon {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        width: 31%;
+        align-items: center;
+        gap: 8px;
+    }
+    .zs-icon img, 
+    .zs-icon svg {
+        width: 30px;
+    }
+    .zs-icon-title {
+        line-height: 1.5;
+    }
+</style>

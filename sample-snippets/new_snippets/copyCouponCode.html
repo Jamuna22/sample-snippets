@@ -1,0 +1,147 @@
+<script>
+    var popupHeading = "Up To 60% discount"; // popup heading
+    var popupContent = "Hurry Limited Time offer - Get yours today"; // popup content
+    var couponCode = "SAVE60"; // coupon code
+
+    document.addEventListener("DOMContentLoaded", function() {
+        if(window.zs_view != "catgeory") {
+            let popUpElement = document.createElement("div");
+            let popUpContentElement = document.createElement("div");
+            let popUpHeadingElement = document.createElement("h2");
+            let popUpTextContentElement = document.createElement("p");
+            let closeIcon = document.createElement("span");
+            let couponContainer = document.createElement("div");
+            let couponCodeElement = document.createElement("span");
+            let copyButton = document.createElement("button");
+            let copyIcon = document.createElement("span");
+
+            popUpHeadingElement.innerHTML = popupHeading;
+            popUpTextContentElement.innerHTML = popupContent;
+            closeIcon.innerHTML = "&times;"; 
+            couponCodeElement.textContent = couponCode;
+            copyIcon.innerHTML = "&#128203;";
+
+            popUpElement.id = "pop-up-container";
+            popUpContentElement.classList.add("pop-up-content");
+            popUpHeadingElement.classList.add("pop-up-heading");
+            popUpTextContentElement.classList.add("pop-up-text");
+            closeIcon.classList.add("pop-up-close");
+            couponContainer.classList.add("coupon-container");
+            couponCodeElement.classList.add("coupon-code");
+            copyButton.classList.add("copy-button");
+            copyIcon.classList.add("copy-icon");
+
+            let headerContainer = document.querySelector("[data-headercontainer]");
+            headerContainer.insertAdjacentElement("afterend", popUpElement);
+            popUpElement.appendChild(popUpContentElement);
+            popUpContentElement.appendChild(closeIcon);
+            popUpContentElement.appendChild(popUpHeadingElement);
+            popUpContentElement.appendChild(popUpTextContentElement);
+            popUpContentElement.appendChild(couponContainer);
+            couponContainer.appendChild(couponCodeElement);
+            couponContainer.appendChild(copyButton);
+            copyButton.appendChild(copyIcon);
+
+            // Close button event
+            closeIcon.addEventListener("click", closePopup);
+
+            function closePopup() {
+                var popupContainer = document.getElementById('pop-up-container');
+                if (popupContainer) {
+                    popupContainer.style.display = 'none';
+                }
+            }
+
+            copyButton.addEventListener("click", function() {
+                navigator.clipboard.writeText(couponCode).then(() => {
+                    copyButton.innerText = "Copied!";
+                    setTimeout(() => {
+                        copyButton.innerHTML = `${copyIcon.outerHTML}`; // Reset icon
+                    }, 1500);
+                }).catch(() => {
+                    alert("Failed to copy coupon code");
+                });
+            });
+        }
+    });
+</script>
+
+<style>
+    #pop-up-container {
+        display: flex;
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .pop-up-content {
+        background: #fff;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        text-align: center;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        position: relative;
+    }
+
+    .pop-up-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #888;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .pop-up-close:hover {
+        color: #000;
+    }
+
+    .coupon-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .coupon-code {
+        background-color: #f4f4f4;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        color: #333;
+        border: 1px solid #ddd;
+    }
+
+    .copy-button {
+        background-color: #4caf50;
+        color: #fff;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: background 0.3s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #45a049;
+    }
+
+    .copy-icon {
+        font-size: 16px;
+    }
+</style>

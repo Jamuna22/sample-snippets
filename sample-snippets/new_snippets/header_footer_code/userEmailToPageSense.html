@@ -1,0 +1,19 @@
+<script>
+    function getuserDetail(){
+        $X.get({
+            url: '/portaluser/getCurrentPortalUser',
+            handler: function () {
+                var response = JSON.parse(this.responseText);
+                if(response.status_message === "success"){
+                    if(response.current_user.user!== 'null'){
+                        let userEmail = response.current_user.emailid;
+                        window.pagesense = window.pagesense || [];
+                        window.pagesense.push(['identifyUser',userEmail ]);
+                    }
+                }
+            }
+        })
+    }
+    window.addEventListener('load', getuserDetail);
+
+</script>

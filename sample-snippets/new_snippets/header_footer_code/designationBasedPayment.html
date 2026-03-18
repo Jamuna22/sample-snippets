@@ -1,0 +1,121 @@
+<script>
+ let paymentOptionsByDesignation = {
+    // 🔹 Add additional user types below following the same structure.
+    // ⚠️ Do not rename or remove the "others" and "unloggedInUsers" labels.
+    // ⚠️ Do not remove keys: allPaymentsorCertain, allPaymentsShowOrHide, payments, showOrHide
+
+    "regularcustomer": {
+        // Payments available to regular customers
+        payments: ["Razorpay", "Cash on Delivery", "PayPal"], 
+        showOrHide: "show" // Show only the above payment options
+    },
+
+    "vipcustomer": {
+        // Payments available to VIP customers
+        payments: ["Credit Card", "Cash on Delivery", "PayPal", "Bank Transfer", "Pay Later"],
+        showOrHide: "show"
+    },
+
+    "WholesaleCustomer": {
+        // Payments available to wholesale customers
+        payments: ["Hand in Hand", "Stripe", "PayU", "Invoice"],
+        showOrHide: "show"
+    },
+
+    "InternationalCustomer": {
+        // Payments available to international customers
+        payments: ["Credit Card", "PayPal", "Digital Wallet", "Razorpay"],
+        showOrHide: "show"
+    },
+
+    "others": { 
+        // ⚠️ Do not change or remove this label
+        // Controls for users who don't fall under other categories
+        allPaymentsorCertain: "certain", // Control specific payment methods only
+        allPaymentsShowOrHide: "hide",  // Hide all if 'allPaymentsorCertain' was "all"; ignored here
+        payments: ["PayPal", "Razorpay"], // Only these payment methods will be shown or hidden
+        showOrHide: "show" // Show the above specified payment methods
+    },
+
+    "unloggedInUsers": { 
+        // ⚠️ Do not change or remove this label
+        // Controls for users who are not logged in
+
+        // 🔹 allPaymentsorCertain:
+        // - "all": applies control to all payment options
+        // - "certain": applies only to listed options in 'payments'
+        allPaymentsorCertain: "all",
+
+        // 🔹 allPaymentsShowOrHide:
+        // - Works only when 'allPaymentsorCertain' is "all"
+        // - "show": shows all payments
+        // - "hide": hides all payments
+        allPaymentsShowOrHide: "show",
+
+        // 🔹 payments:
+        // - Leave empty if 'allPaymentsorCertain' is "all"
+        // - Specify payments if using "certain"
+        payments: [],
+
+        // 🔹 showOrHide:
+        // - "show": to show the specified payment methods
+        // - "hide": to hide the specified payment methods
+        showOrHide: "show"
+    }
+};
+
+
+    async function fetchDesignation() {
+        try {
+            let response = await fetch("/portaluser/userProfile");
+            let data = await response.json();
+            return data.payload.contact_person_details.designation?.toLowerCase() || "others";
+        } catch (error) {
+            console.error("Error fetching designation:", error);
+            return "unloggedInUsers";
+        }
+    }
+
+    async function configurePaymentOptions() {
+        let designation = await fetchDesignation();
+        let userConfig = paymentOptionsByDesignation[designation] || paymentOptionsByDesignation["others"];
+
+        document.querySelectorAll('[data-zs-checkout-pg-option]').forEach(optionElement => {
+            let paymentType = optionElement.getAttribute('data-zs-checkout-pg-option');
+            let shouldDisplay = false;
+
+            if (userConfig.allPaymentsorCertain === "all") {
+                shouldDisplay = userConfig.allPaymentsShowOrHide === "show";
+            } else {
+                shouldDisplay = userConfig.payments.includes(paymentType) ? (userConfig.showOrHide === "show") : false;
+            }
+            optionElement.style.display = shouldDisplay ? "block" : "none";
+        });
+    }
+
+    function observeOrderReviewSection() {
+        let orderReviewElement = document.querySelector('[data-zs-checkout-nav-order-review]');
+        if (orderReviewElement) {
+            let observer = new MutationObserver(mutations => {
+                mutations.forEach(mutation => {
+                    if (mutation.type === 'attributes' && orderReviewElement.classList.contains('active')) {
+                        configurePaymentOptions();
+                    }
+                });
+            });
+            observer.observe(orderReviewElement, { attributes: true });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        observeOrderReviewSection();
+    });
+    document.addEventListener("zs-event-add-address-success", observeOrderReviewSection);
+    document.addEventListener("zs-event-address-success", observeOrderReviewSection);
+    document.addEventListener("zs-event-checkout-onload", observeOrderReviewSection);
+</script>
+<style>
+    [data-zs-checkout-pg-container-newflow] [data-zs-checkout-pg-option]{
+        display: none;
+    }
+</style>

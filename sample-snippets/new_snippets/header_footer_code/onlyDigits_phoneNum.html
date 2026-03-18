@@ -1,0 +1,23 @@
+<script>
+    function digitsInPhoneNumber() {
+      const elements = {
+        shippingPhone: document.getElementById('zs-shipping-telephone'),
+        billingPhone: document.getElementById('zs-billing-telephone'),
+      };
+    
+      if (elements.shippingPhone) {
+        elements.shippingPhone.value = elements.shippingPhone.value.replace(/\D/g, '');
+        elements.shippingPhone.addEventListener('input', () => { elements.shippingPhone.value = elements.shippingPhone.value.replace(/\D/g, ''); });
+      }
+    
+      if (elements.billingPhone) {
+        elements.billingPhone.value = elements.billingPhone.value.replace(/\D/g, '');
+        elements.billingPhone.addEventListener('input', () => { elements.billingPhone.value = elements.billingPhone.value.replace(/\D/g, ''); });
+      }
+    }
+    
+    ['zs-event-checkout-onload', 'zs-event-guest-login-success', 'zs-event-change-address'].forEach(event =>
+      document.addEventListener(event, digitsInPhoneNumber)
+    );
+    document.addEventListener('zs-event-add-address-success', () => setTimeout(digitsInPhoneNumber, 500));
+</script>

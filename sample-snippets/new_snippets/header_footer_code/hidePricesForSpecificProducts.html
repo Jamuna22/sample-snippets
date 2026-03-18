@@ -1,0 +1,136 @@
+<style>
+    [data-zs-selling-price],
+    [data-zs-label-price],
+    [data-zs-add-to-cart] {
+        display: none !important;
+    }
+
+    [hide_tag_element] {
+        display: none !important;
+    }
+
+    [show_tag_element] {
+        display: flex !important;
+    }
+</style>
+
+<script type="application/javascript">
+    /* Hide price and add to cart*/
+    var userData = {
+        canAddButtonForRate: true,// To show or hide the alternate button for add to cart and price
+        customText: "",//Text can be modified according to the need
+        navigateUrl: "",// Link to map for the alternate button
+        needCollectionHandling: false,// can be changed to true if need to hide or show item based on collection
+        collectionId: "",// Items in the given will be shown or hidden
+        collectionType: "hide",// Defines whether to "show" or "hide" items in the collection
+        hideQuantity: true
+    }
+    var is_collection_fetched = false, is_collection_fetching_initiated = false, cs_collections_data = [];
+    function checkCollectionAndShowData() {
+        if (is_collection_fetched) {
+            showOrHideItemData();
+        } else if (!is_collection_fetching_initiated) {
+            is_collection_fetching_initiated = true;
+            $X.get({
+                url: `${window.origin}/zos-api/products?show_in_storefront=true&status=active&collection_id=${userData.collectionId}`,//NO I18N
+                handler: function () {
+                    let { products } = JSON.parse(this.responseText) || {};
+                    cs_collections_data = products.map((product) => {
+                        return product.product_id;
+                    });
+                    is_collection_fetched = true;
+                    showOrHideItemData();
+                }
+            });
+        }
+    }
+
+    function showOrHideItemData() {
+        let itemsToHide = [];
+        itemsToHide.push("data-zs-selling-price", "data-zs-label-price");
+        itemsToHide.push("data-zs-add-to-cart");
+        if (userData.hideQuantity) {
+            itemsToHide.push("data-zs-quantity-container", "data-quantity");
+        }
+        itemsToHide.forEach(attribute => showHidePrices(attribute));
+    }
+
+
+    function showDataPricing() {
+        let attributesHidden = ['data-zs-selling-price', 'data-zs-label-price', 'data-zs-quantity-container', 'data-quantity', '"data-zs-add-to-cart'];
+        for (let attribute of attributesHidden) {
+            let elementCotainers = document.querySelectorAll(`[${attribute}]`);
+            for (let elementCotainer of elementCotainers) {
+                elementCotainer.setAttribute("show_tag_element", "");
+            }
+        }
+
+    }
+
+    function showHidePrices(attributeName) { // Shows or hides price for all the items
+        let elementsForProcessing = document.querySelectorAll(`[${attributeName}]`);
+        for (let element of elementsForProcessing) {
+            let productElementId = getProductElementId(element);
+            if (!productElementId) {
+                continue;
+            }
+            let elementCotainer = element.parentElement;
+            let isPriceElement = ['data-zs-selling-price', 'data-zs-label-price'].includes(attributeName);
+            let isCartElement = ['data-zs-add-to-cart'].includes(attributeName);
+            let isQuantity = ['data-zs-quantity-container'].includes(attributeName);
+            let isListQuantity = ['data-quantity'].includes(attributeName).parentNode;
+            if ((isPriceElement && element.parentElement.hasAttribute('data-zs-pricings')) || isCartElement || isQuantity || isListQuantity) { // To handle the price shown after seleting the variants in details page
+                elementCotainer = element;
+            }
+            let canHideElement = getCanShowOrHideElement(productElementId);
+            if (canHideElement) {
+                elementCotainer.setAttribute("hide_tag_element", "");
+                elementCotainer.removeAttribute("show_tag_element");
+                let loginElement = elementCotainer.parentElement.querySelector("[login-to-view-price]");
+                loginElement ? loginElement.removeAttribute("hide_tag_element") : '';
+            } else {
+                elementCotainer.setAttribute("show_tag_element", "");
+                elementCotainer.removeAttribute("hide_tag_element");
+                let loginElement = elementCotainer.parentElement.querySelector("[login-to-view-price]");
+                loginElement ? loginElement.setAttribute("hide_tag_element", "") : '';
+            }
+            if (userData.canAddButtonForRate && isPriceElement && canHideElement && !(elementCotainer.parentElement.querySelector(":scope > [login-to-view-price]"))) {
+                let anchor_tag = document.createElement("a");
+                anchor_tag.innerText = userData.customText;
+                anchor_tag.href = userData.navigateUrl;
+                anchor_tag.setAttribute("login-to-view-price", "");
+                elementCotainer.parentElement.appendChild(anchor_tag);
+            }
+        }
+    }
+
+    function getCanShowOrHideElement(productElementId) {
+        if (!userData.needCollectionHandling) {
+            return true;
+        } else if (userData.collectionType === "show") {
+            return is_collection_fetched ? !cs_collections_data.includes(productElementId) : true;
+        } else if (userData.collectionType === "hide") {
+            return is_collection_fetched ? cs_collections_data.includes(productElementId) : true;
+        }
+    }
+
+    function getProductElementId(element) {
+        let productIdElement = element ? element.closest("[data-zs-product-id]") : '';
+        return productIdElement ? productIdElement.getAttribute('data-zs-product-id') : '';
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(checkCollectionAndShowData, 1000);
+    }
+
+    document.addEventListener("zp-event-attribute-selected", checkCollectionAndShowData, false);
+    document.addEventListener("zp-event-add-to-cart-success", checkCollectionAndShowData, false);
+    document.addEventListener("zp-event-attribute-group-invalid", checkCollectionAndShowData, false);
+    document.addEventListener("pricelist:afterLoad", checkCollectionAndShowData, false);
+
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", checkCollectionAndShowData, false);
+    document.addEventListener("quickview:opened", checkCollectionAndShowData, false);
+
+    window.addEventListener("load", checkCollectionAndShowData);
+</script>

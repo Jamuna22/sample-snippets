@@ -1,0 +1,38 @@
+<script data-zs-snippet="snippet to hide percentage in checkout">
+  function hideTaxPercentage() {
+    document.querySelectorAll('#zs-tax-container .theme-cart-details-summary-list-item.theme-cart-details-summary-sub span')
+      .forEach(el => {
+        el.textContent = el.textContent.replace(/\s*\(\d+(\.\d+)?%\)/, '');
+      });
+  }
+
+  function setupCheckoutObserver() {
+    const stepsContainer = document.querySelector('.theme-checkout-head .theme-checkout-steps');
+    if (stepsContainer) {
+      const observer = new MutationObserver(mutations => {
+        mutations.forEach(mutation => {
+          if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+            const target = mutation.target;
+            if (target.classList.contains('active')) {
+              hideTaxPercentage();
+            }
+          }
+        });
+      });
+      stepsContainer.querySelectorAll('a').forEach(anchor => {
+        observer.observe(anchor, {
+          attributes: true,
+          attributeFilter: ['class']
+        });
+      });
+    }
+  }
+
+  document.addEventListener('zs-event-checkout-onload', () => {
+    hideTaxPercentage();
+    setTimeout(setupCheckoutObserver, 300);
+  });
+  document.addEventListener('zs-event-change-shipping-method', hideTaxPercentage);
+  document.addEventListener('zs-event-order-summary-details-show', hideTaxPercentage);
+  document.addEventListener('zs-event-toggle-online-offline-payment', hideTaxPercentage);
+</script>

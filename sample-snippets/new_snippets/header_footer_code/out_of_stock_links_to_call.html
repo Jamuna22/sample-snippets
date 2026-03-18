@@ -1,0 +1,39 @@
+<script>
+    var customText = "Notify Me";
+    var phoneNum = "12455";
+    document.addEventListener("DOMContentLoaded", function(){
+        let price_container = document.querySelector("[data-zs-pricing-container]");
+        if (zs_view === 'product') {
+            let productname = zs_product.name; 
+            let outOfStock = zs_product.is_out_of_stock;
+            if (outOfStock) {
+                let notifyMe = document.createElement("div");
+                notifyMe.textContent = `${customText}`;
+                notifyMe.classList.add("zs-notify-button");
+                price_container.insertAdjacentElement("afterend", notifyMe);
+                notifyMe.innerHTML = `<a href="tel:${phoneNum}">Contact Us</a>`;
+                notifyMe.addEventListener('mouseenter', function() {
+                    notifyMe.innerHTML = `<a href="tel:${phoneNum}">${phoneNum}</a>`;
+                });
+
+                notifyMe.addEventListener('mouseleave', function() {
+                    notifyMe.innerHTML = `<a href="tel:${phoneNum}">Contact Us</a>`;
+                });
+            }
+        }
+    });
+</script>
+<style>
+    .zs-notify-button{
+        width: 100px;
+        height: 30px;
+        margin: 20px 0;
+        padding: 5px;
+        background: #1d94f0;
+        color: #fff;
+    }
+</style>
+
+
+
+

@@ -1,0 +1,15 @@
+<script>
+  function selectInstockVariant() {
+    if (window.zs_view === 'product' && window.zs_variant.is_out_of_stock) {
+      let inStockOptions = window.zs_product.variants.filter(variant => variant.stock_available > 0)[0].options;
+      inStockOptions.forEach((option) => {
+        let attrOption = document.querySelector(`input[value="${option.id}"]`);
+        if (attrOption) {
+          attrOption.closest('[data-theme-variant-label]').click();
+        }
+      })
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', selectInstockVariant);
+</script>

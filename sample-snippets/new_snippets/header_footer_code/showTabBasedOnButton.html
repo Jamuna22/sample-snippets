@@ -1,0 +1,45 @@
+<script data-zs-snippet>
+      var detailToggleLabels = {
+        showDetails: "Show Product Info",
+        hideDetails: "Hide Product Info"
+      };
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+
+      let primarySection = document.querySelector("[data-zs-product-details-primary-section]");
+      let tabSection = document.querySelector("[data-zs-product-details-tab-section]");
+
+      if (primarySection && tabSection) {
+        let toggleBtn = document.createElement("button");
+        toggleBtn.textContent = detailToggleLabels.showDetails;
+        toggleBtn.className = "details-toggle-btn";
+        toggleBtn.style.marginTop = "1rem";
+
+        let isVisible = false;
+
+        toggleBtn.addEventListener("click", function () {
+          isVisible = !isVisible;
+          tabSection.style.display = isVisible ? "block" : "none";
+          toggleBtn.textContent = isVisible ? detailToggleLabels.hideDetails : detailToggleLabels.showDetails;
+        });
+
+        tabSection.style.display = "none";
+        primarySection.insertAdjacentElement("afterend", toggleBtn);
+      }
+    }
+  });
+</script>
+
+<style>
+.details-toggle-btn {
+  width: 150px;
+  margin-inline-start: 30px;
+  margin-block-end: 30px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #00a8ff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+</style>

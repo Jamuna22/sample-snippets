@@ -1,0 +1,13 @@
+<script>
+//Create a section to be displayed at the top in the site builder and assign it the class "zs-custom-section."
+document.addEventListener("DOMContentLoaded", function () {
+    let headerContainer = document.querySelector("[data-headercontainer]");
+    let customSection = document.querySelector(".zs-custom-section");
+
+    if (headerContainer && customSection) {
+        if (customSection.nextElementSibling !== headerContainer) {
+            headerContainer.parentNode.insertBefore(customSection, headerContainer);
+        }
+    }
+});
+</script>

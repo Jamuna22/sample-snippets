@@ -1,0 +1,10 @@
+<script>
+    document.addEventListener("DOMContentLoaded", appendingAddToCart);
+    function appendingAddToCart(){
+        if(window.zs_view === "product"){
+        let addToCartElem = document.querySelector("[data-zs-add-to-cart]");
+        let pricingsContainer = document.querySelector("[data-zs-pricing-container]");
+        pricingsContainer.insertAdjacentElement("afterend", addToCartElem);
+    }
+    }
+</script>

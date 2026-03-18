@@ -1,0 +1,55 @@
+<script data-zs-snippet="color-attribute-tooltip">
+document.addEventListener("DOMContentLoaded", () => {
+
+    if (window.zs_view !== "product") return;
+
+    const colorLabels = document.querySelectorAll(
+        '[data-zs-product-details-primary-section] [data-theme-color-label]'
+    );
+
+    if (!colorLabels.length) return;
+
+    const tooltip = document.createElement("div");
+    tooltip.id = "color-tooltip";
+    tooltip.className = "color-tooltip hidden";
+    document.body.appendChild(tooltip);
+
+    const showTooltip = (label, e) => {
+        const text = label.querySelector("[data-zs-attribute-option]")?.getAttribute("data-text") || "";
+        tooltip.textContent = text;
+        tooltip.classList.remove("hidden");
+        moveTooltip(e);
+    };
+
+    const moveTooltip = (e) => {
+        tooltip.style.top = `${e.clientY - 30 + window.scrollY}px`;
+        tooltip.style.left = `${e.clientX + 10 + window.scrollX}px`;
+    };
+
+    const hideTooltip = () => tooltip.classList.add("hidden");
+
+    colorLabels.forEach(label => {
+        label.addEventListener("mouseenter", (e) => showTooltip(label, e));
+        label.addEventListener("mousemove", moveTooltip);
+        label.addEventListener("mouseleave", hideTooltip);
+    });
+
+});
+</script>
+<style>
+#color-tooltip {
+    position: absolute;
+    padding: 4px 8px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    pointer-events: none;
+    z-index: 9999;
+}
+
+#color-tooltip.hidden {
+    display: none;
+}
+</style>

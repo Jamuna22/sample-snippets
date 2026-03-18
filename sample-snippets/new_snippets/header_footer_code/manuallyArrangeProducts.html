@@ -1,0 +1,41 @@
+<script>
+    // "category_id": [top_products_ids]
+    const reorderProducts = {
+        "1416281000000096624": ["1416281000000629272", "1416281000000096670"]
+    };
+
+    const applyReorderStyles = () => {
+    const page_categoryId = window.zs_category.category_id;
+
+    if (reorderProducts.hasOwnProperty(page_categoryId)) {
+        const productIds = reorderProducts[page_categoryId];
+
+        productIds.forEach((productId, index) => {
+        const orderValue = -(index + 1);
+        const productElement = document.querySelector(`[data-zs-product-id="${productId}"]`);
+        
+        if (productElement) {
+            productElement.style.order = orderValue;
+        }
+        });
+    }
+    };
+
+    document.addEventListener("zs-event-get-products-list-success", () => {
+    if (window.zs_view == "category") {
+        applyReorderStyles();
+    }
+    }, false);
+
+    window.addEventListener("load", () => {
+    if (window.zs_view == "category") {
+        applyReorderStyles();
+    }
+    });
+</script>
+<style>
+    .theme-produt-category-list-row .theme-product-box-container {
+		margin-block-start: 10px !important;
+    }
+</style>
+

@@ -1,0 +1,64 @@
+<style>
+    [data-zs-pricing-container], .theme-prod-price, .item-price, .theme-cart-price-label, 
+     [data-zs-cart-subtotal], [data-zs-savedamount-container], [data-zs-savedamount-container]{
+        display: none !important;
+    }
+</style>
+<script>
+    var zcs_formUrl = " "; //Put Customer's Form(Product Description) Url here.
+    var zcs_formDescriptionField = ' '; //Put Field Name for Product Quantity Description 
+    document.addEventListener('DOMContentLoaded', function () {
+
+        let zcs_addToCart = document.querySelector('[data-zs-add-to-cart]');
+        let zcs_prodContainer = document.querySelector('[data-theme-cart-button-text]');
+        if(zcs_prodContainer){
+            zcs_prodContainer.textContent = "Add to Quote";
+            zcs_prodContainer.addEventListener('click', function(){
+            document.querySelector('[data-theme-cart-button-loading]').innerHTML = "Adding to Quote";
+            document.querySelector('.theme-cart-success-to-cart').innerHTML="View Quote";
+            document.querySelector('.theme-cart-add-success-message-inner').lastChild.textContent = "Added to Quote";
+        })
+        }
+
+
+        let zcs_checkout = document.querySelector('.theme-checkout-button');
+        if(zcs_checkout){
+                zcs_checkout.textContent = "Request a Quote";
+            zcs_checkout.addEventListener('click', function(){
+                window.location.href = zcs_formUrl;
+        });
+        }
+
+        function productDescription(){
+            if(zcs_formUrl){
+            $X.get({
+            url: "/storefront/api/v1/checkout" ,
+            handler:
+            function () {
+            if(this.status === 200){
+                var res = JSON.parse(this.responseText);
+                console.log(res, "res");
+                orderDetails(res);
+            } else {
+                console.error("error in request");
+            }
+            }
+            });
+
+            function orderDetails(data){
+            let zcs_orderDetails = data.payload.checkout.order.cart.items;
+            let zcs_description = document.querySelector('[data-field-label="'+zcs_formDescriptionField+'"]');
+            let zcs_tableText ='';
+            zcs_orderDetails.forEach(item => {
+            zcs_tableText += `${item.name} - ${item.quantity}\n`;
+            });
+
+            zcs_description.textContent = zcs_tableText;
+            }    
+        }
+        }
+        window.addEventListener('load',function(){
+            productDescription();
+        });
+ });
+ </script>

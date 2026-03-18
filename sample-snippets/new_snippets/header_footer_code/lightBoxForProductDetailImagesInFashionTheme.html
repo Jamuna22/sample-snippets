@@ -1,0 +1,67 @@
+<script>
+    function showFullPageImage(url) {
+        let popup = document.createElement('div');
+        popup.className = 'fullscreen-popup';
+
+        let img = document.createElement('img');
+        img.src = url;
+
+        let closeButton = document.createElement('button');
+        closeButton.className = 'close-button';
+        closeButton.innerHTML = '&times;';
+        closeButton.addEventListener('click', () => {
+            popup.remove();
+        });
+
+        popup.appendChild(img);
+        popup.appendChild(closeButton);
+
+        document.body.appendChild(popup);
+    }
+
+    function getAllGridImages() {
+        if (window.zs_view === "product") {
+            document.querySelectorAll('[data-zs-product-img-container] img').forEach((image) => {
+                image.addEventListener('click', () => {
+                    let originalSrc = image.src;
+                    let updatedSrc = originalSrc.replace(/\/\d+x\d+/, '/1400x1400');
+                    showFullPageImage(updatedSrc);
+                });
+            });
+        }
+    }
+    document.addEventListener("DOMContentLoaded", getAllGridImages);
+
+</script>
+<style>
+.fullscreen-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.fullscreen-popup img {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 10px;
+}
+
+.fullscreen-popup .close-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 24px;
+  color: white;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+</style>

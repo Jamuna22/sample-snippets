@@ -1,0 +1,55 @@
+<script>
+    function addBackToTopButton() {
+        var backToTopButton = document.createElement('a');
+        backToTopButton.href = '#';
+        backToTopButton.innerText = 'Back to Top';
+        backToTopButton.classList.add("back-to-top-button");
+        backToTopButton.style.display = 'none';
+
+        document.body.appendChild(backToTopButton);
+
+        window.addEventListener('scroll', function () {
+            if (window.pageYOffset > 500) {
+                backToTopButton.style.display = 'block';
+            } else {
+                backToTopButton.style.display = 'none';
+            }
+        });
+
+        backToTopButton.addEventListener('click', function (e) {
+            e.preventDefault();
+            var targetElement = document.querySelector('[data-theme-content-container]');
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.zs_view === "category" || window.zs_view === "collection" || window.zs_view === "product" || window.zs_view === "search-products") {
+            addBackToTopButton();
+        }
+    });
+</script>
+<style>
+       .back-to-top-button {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #000;
+        color: #fff;
+        text-align: center;
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        transition: opacity 0.3s ease;
+    }
+
+    .back-to-top-button:hover {
+        background: #2a2929;
+        color: #fff;
+    }
+    </style>

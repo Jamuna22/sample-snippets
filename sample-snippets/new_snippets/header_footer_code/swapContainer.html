@@ -1,0 +1,18 @@
+<style>
+    [data-custom-field-main-container]{
+        margin-block-end:10px!important;
+        padding-block-end:5px!important;
+    }
+</style>
+
+<script>
+    function swapDet(){
+        if(zs_view === "product"){
+            let container = document.querySelector('.theme-short-desc-row');
+            let targetContainer = document.querySelector('.theme-product-variants-area');
+            targetContainer.insertAdjacentElement('afterend',container);
+        }
+    }
+
+    window.addEventListener('load',swapDet);
+</script>

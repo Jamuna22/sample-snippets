@@ -1,0 +1,27 @@
+<script data-zs-snippet>
+    var customFieldId = "5579372000001254009"; // Set the correct custom field ID
+    var controlledShippingMethods = ["Standard Shipping", "Air Track"]; // Shipping methods to control
+    function toggleShippingMethods() {
+        if (typeof zs_view === "undefined" || zs_view !== "checkout") return;
+        if (!Array.isArray(zs_checkout.custom_fields)) return;
+
+        let orderCustomField = zs_checkout.custom_fields.find(field => field.customfield_id === customFieldId);
+        if (!orderCustomField) return;
+
+        let shippingLabels = document.querySelectorAll('[data-zs-container-shipping-list] label');
+
+        shippingLabels.forEach(label => {
+            let methodName = label.textContent.trim();
+            let methodContainer = label.closest('.theme-checkout-list');
+
+            if (methodContainer && controlledShippingMethods.includes(methodName)) {
+                methodContainer.style.display = orderCustomField.value === true ? "" : "none";
+            }
+        });
+    }
+    function applyShippingMethodFilterWithDelay() {
+        setTimeout(toggleShippingMethods, 200);
+    }
+    document.addEventListener("zs-event-checkout-onload", toggleShippingMethods);
+    document.addEventListener("zs-event-address-success", applyShippingMethodFilterWithDelay);
+</script>

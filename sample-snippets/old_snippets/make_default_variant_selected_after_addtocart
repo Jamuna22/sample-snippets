@@ -1,0 +1,18 @@
+<script type="application/javascript">
+
+function makeVariantInUrlOrDefaultSelected() {
+	var selected_attributes = document.querySelectorAll("[data-zs-attribute-selected]");
+  for(var i = 0; i < selected_attributes.length; i++) {
+  	var selected_attribute = selected_attributes[i];
+      selected_attribute.click();
+  }
+}
+
+
+function addToCartSuccess(e) {
+  setTimeout(makeVariantInUrlOrDefaultSelected, 1000);
+}
+document.addEventListener("zp-event-add-to-cart-success", addToCartSuccess, false);
+
+
+</script>

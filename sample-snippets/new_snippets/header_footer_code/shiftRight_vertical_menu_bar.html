@@ -1,0 +1,24 @@
+<script>
+    var themeContainerIdentifier = "[data-theme-content-container]";
+    function shiftRight(){
+        let signInSignUpPortal = document.querySelector(".theme-vertical-navigation-portal");
+        let searchCart = document.querySelector(".theme-vertical-navigation-search-cart-container");
+        signInSignUpPortal.insertBefore(searchCart, signInSignUpPortal.firstChild);
+        let themeContainer = document.querySelector(`${themeContainerIdentifier}`);
+        themeContainer.insertBefore(signInSignUpPortal, themeContainer.firstChild);
+    }
+    document.addEventListener("load", shiftRight);
+</script>
+
+<style>
+    @media (min-width: 992px){
+        .theme-navigation-and-icons {
+            justify-content: end;
+
+        }
+        .theme-vertical-navigation-portal {
+            display: flex;
+            padding-right: 35px;
+        }
+    }
+</style>

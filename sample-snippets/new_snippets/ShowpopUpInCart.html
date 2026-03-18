@@ -1,0 +1,84 @@
+<script>
+    var popUpTitle = ""//popup heading;
+    var popUpText = "Unlock a 20% discount on your purchase when you spend Rs.200 or more."//popup Content;
+    var cartPrice;
+    document.addEventListener("DOMContentLoaded", function(){
+    if(window.zs_view === 'cart'){
+        $X.get({
+            url: "/storefront/api/v1/cart",
+            handler:
+            function () {
+                var res = JSON.parse(this.responseText);
+                cartPrice = res.payload.bcy_sub_total;
+                setTimeout(showPopup,2000);
+            }
+        });
+        console.log(cartPrice);
+
+        function showPopup(){
+            if(cartPrice < 200){
+                let popUpElement = document.createElement("div");
+                let popUpContent = document.createElement("div");
+                let popUpHeading = document.createElement("h2");
+                let popUpTextContent = document.createElement("p");
+                let popUpClose = document.createElement("button");
+                
+                popUpHeading.innerHTML = `${popUpTitle}`;
+                popUpTextContent.innerHTML = `${popUpText}`;
+                popUpClose.textContent = "close";// close button
+
+                popUpElement.id = "pop-up-container";
+                popUpContent.classList.add("pop-up-content");
+                popUpHeading.classList.add("pop-up-heading");
+                popUpTextContent.classList.add("pop-up-text");
+                popUpClose.classList.add("pop-up-close");
+
+                let headerContainer = document.querySelector("[data-headercontainer]");
+                headerContainer.insertAdjacentElement("afterend",popUpElement);
+                popUpElement.appendChild(popUpContent);
+                popUpContent.appendChild(popUpHeading);
+                popUpContent.appendChild(popUpTextContent);
+                popUpContent.appendChild(popUpClose);
+                popUpClose.addEventListener("click", closePopup);
+            }
+        }
+        }
+
+
+        function closePopup() {
+        // Hide the pop-up
+            var popupContainer = document.getElementById('pop-up-container');
+            if (popupContainer) {
+                popupContainer.style.display = 'none';
+                // Remove the pop-up container from the DOM
+                document.body.removeChild(popupContainer);
+            }
+        }
+    })
+</script>
+<style>
+    #pop-up-container {
+        display: block;
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .pop-up-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        text-align: center;
+    }
+</style>

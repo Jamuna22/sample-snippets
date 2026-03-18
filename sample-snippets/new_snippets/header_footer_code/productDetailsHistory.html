@@ -1,0 +1,8 @@
+<script>
+  if (window.zs_view === 'product') {
+    const originalPushState = history.pushState;
+    history.pushState = function (...args) {
+      console.trace('history.pushState called with:', args, originalPushState);
+    };
+  }
+</script>

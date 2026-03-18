@@ -1,0 +1,12 @@
+<script data-zs-snippet="Preserve Scroll Position When Returning to a Page">
+window.addEventListener('pagehide', () => {
+  sessionStorage.setItem('scrollPosition', window.scrollY);
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) { 
+    const saved = sessionStorage.getItem('scrollPosition');
+    if (saved) window.scrollTo(0, parseInt(saved, 10));
+  }
+});
+</script>

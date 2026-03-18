@@ -1,0 +1,44 @@
+<style>
+    #zsmsg-policy {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.3);
+    z-index: 500;
+    div {
+        position: absolute!important;
+        top: 50%!important;
+        left: 50%!important;
+        translate: -50% -50%!important;
+        max-width: 420px!important;
+        display: flex;
+        flex-direction: column;
+        .zpbutton-wrapper {
+            display: flex;
+            width: fit-content;
+            margin-inline-start: auto!important;
+            margin-inline-end: auto!important;
+        }
+    }
+}
+</style>
+
+<script>
+    function setMandatoryMessageBar() {
+        let messageBar = document.querySelector('#zsmsg-policy');
+        let acceptButton = messageBar.querySelector('.zpbutton-wrapper');
+        let body = document.querySelector('body');
+        if (messageBar) {
+            body.style.overflow = 'hidden';
+            if(acceptButton) {
+                acceptButton.addEventListener('click', function() {
+                    messageBar.style.display = 'none';
+                    body.style.overflow = 'auto';
+                });
+            }
+        }
+    }
+    document.addEventListener('DOMContentLoaded', setMandatoryMessageBar);
+</script>

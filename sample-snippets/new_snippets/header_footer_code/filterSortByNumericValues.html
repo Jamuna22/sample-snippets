@@ -1,0 +1,38 @@
+<script>
+var maxVisibleOptions = 5;
+document.addEventListener("DOMContentLoaded", function () {
+    let wrappers = document.querySelectorAll("[data-zs-filter-option-values-wrapper]");
+
+    wrappers.forEach(wrapper => {
+        let filterOptionContainers = Array.from(wrapper.querySelectorAll("[data-zs-filter-option-value-container]"));
+
+        let numberedOptions = filterOptionContainers.map(container => {
+            let optionElement = container.querySelector("[data-zs-filter-option-value-formatted]");
+            if (!optionElement) return null;
+
+            let rawValue = optionElement.getAttribute("data-zs-filter-option-value-formatted");
+            let number = null;
+
+            if (/^\d/.test(rawValue)) {
+                let match = rawValue.match(/^(\d+(?:\.\d+)?)/);
+                if (match) {
+                    number = parseFloat(match[1]);
+                }
+            }
+
+            return number !== null ? { number, container } : null;
+        }).filter(Boolean);
+
+        numberedOptions.sort((a, b) => b.number - a.number);
+
+        numberedOptions.forEach(({ container }) => {
+            wrapper.insertBefore(container, wrapper.firstChild);
+        });
+
+
+        numberedOptions.forEach(({ container }, index) => {
+            container.style.display = index < maxVisibleOptions ? "none" : "flex";
+        });
+    });
+});
+</script>

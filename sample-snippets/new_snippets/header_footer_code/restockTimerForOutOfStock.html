@@ -1,0 +1,74 @@
+<script>
+    //Date Format should be 2024-07-11
+
+    var customFieldLabel = "Date";//customField Label
+
+    function getMatchingCustomFields() {
+        let variantId = zs_variant.variant_id;
+        let variants = document.querySelectorAll("[data-custom-field-main-container] [data-variant-id]");
+        for (let variant of variants) {
+            if (variant.getAttribute("data-variant-id").trim() === variantId.trim()) {
+                variant.style.display = "none";
+                let customFieldLabels = variant.querySelectorAll('[data-zs-customfield-label]');
+                for (let element of customFieldLabels) {
+                    if (element.textContent.trim() === customFieldLabel.trim()) {
+                        return element;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    function startCountdown(futureDate, timer) {
+        if (window.existingCountdown) {
+            clearInterval(window.existingCountdown);
+        }
+        window.existingCountdown = setInterval(function () {
+            let now = new Date();
+            let distance = futureDate - now;
+            let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            timer.innerText = `Restock in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+            if (distance < 0) {
+                clearInterval(window.existingCountdown);
+                timer.innerText = "EXPIRED";
+            }
+        }, 1000);
+    }
+
+    function setTimer() {
+        if (window.zs_view === "product" && window.zs_variant.is_out_of_stock) {
+            let customFieldContainer = getMatchingCustomFields();
+            if (customFieldContainer) {
+                let deliveryDateElement = customFieldContainer.parentElement.querySelector('[data-zs-customfield-display-value]');
+                let deliveryDate = deliveryDateElement ? deliveryDateElement.textContent : null;
+                if (deliveryDate) {
+                    let futureDate = new Date((deliveryDate));
+                    let pricingContainer = document.querySelector('[data-zs-pricing-container]');
+                    if (pricingContainer) {
+                        let existingTimer = document.getElementById("timer");
+                        if (existingTimer) {
+                            startCountdown(futureDate, existingTimer);
+                        } else {
+                            let timer = document.createElement("div");
+                            timer.id = "timer";
+                            timer.style.color = "#EB4D5E";
+                            timer.style.marginBottom = "30px";
+                            pricingContainer.insertAdjacentElement("afterend", timer);
+                            startCountdown(futureDate, timer);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", setTimer);
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(setTimer, 100);
+    });
+
+</script>

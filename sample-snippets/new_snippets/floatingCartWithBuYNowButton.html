@@ -1,0 +1,263 @@
+<script data-zs-snippet="snippet to add floating cart with buynow button">
+document.addEventListener("DOMContentLoaded", function () {
+  
+    if (window.zs_view !== "product") 
+      return;
+  
+    let addToCart = document.querySelector("[data-zs-add-to-cart]");
+    let buyNow = document.querySelector("[buy-now-button]");
+    let productName = document.querySelector("[data-zs-product-name]");
+    let pricingElements = document.querySelectorAll("[data-zs-pricings]");
+    let footerContainer = document.querySelector(".theme-footer-area");
+    let qtyContainer = document.querySelector("[data-zs-quantity-container]");
+
+    function createStickyCartContainer() {
+        let stickyDiv = document.createElement("div");
+        stickyDiv.style.display = 'none';
+        stickyDiv.classList.add("theme-sticky-cart");
+        return stickyDiv;
+    }
+
+    function appendProductName(stickyDiv) {
+        if (productName) {
+            let productNameDiv = document.createElement("div");
+            productNameDiv.classList.add("theme-sticky-product-name");
+            productNameDiv.appendChild(productName.cloneNode(true));
+            stickyDiv.appendChild(productNameDiv);
+        }
+    }
+
+   function appendPricing(stickyDiv) {
+    let priceDiv = document.createElement("div");
+    priceDiv.classList.add("theme-sticky-prices");
+
+    pricingElements.forEach(pricingElement => {
+        if (window.getComputedStyle(pricingElement).display !== 'none') {
+            let sellingPriceEl = pricingElement.querySelector("[data-zs-selling-price]");
+            if (sellingPriceEl)  priceDiv.appendChild(sellingPriceEl.cloneNode(true));
+        }
+    });
+
+    stickyDiv.appendChild(priceDiv);
+}
+
+
+  function appendQuantity(stickyDiv) {
+    if (!qtyContainer) return;
+
+    const qtyDiv = document.createElement("div");
+    qtyDiv.classList.add("theme-sticky-quantity");
+
+    const stickyQty = qtyContainer.cloneNode(true);
+
+    const stickyDecBtn = stickyQty.querySelector(".theme-quantity-decrease");
+    const stickyIncBtn = stickyQty.querySelector(".theme-quantity-increase");
+    const stickyInput = stickyQty.querySelector("[data-zs-quantity]");
+
+    if (stickyDecBtn) stickyDecBtn.value = "-";
+    if (stickyIncBtn) stickyIncBtn.value = "+";
+
+    const originalInput = qtyContainer.querySelector("[data-zs-quantity]");
+    const originalDecBtn = qtyContainer.querySelector(".theme-quantity-decrease");
+    const originalIncBtn = qtyContainer.querySelector(".theme-quantity-increase");
+
+    if (stickyDecBtn && originalDecBtn) {
+        stickyDecBtn.addEventListener("click", () => originalDecBtn.click());
+    }
+    if (stickyIncBtn && originalIncBtn) {
+        stickyIncBtn.addEventListener("click", () => originalIncBtn.click());
+    }
+    if (stickyInput && originalInput) {
+        stickyInput.addEventListener("input", () => {
+            originalInput.value = stickyInput.value;
+        });
+    }
+    if (originalInput && stickyInput) {
+      originalInput.addEventListener("input", () => {
+          stickyInput.value = originalInput.value;
+      });
+  }
+
+    const syncAfterClick = () => {
+        if (stickyInput && originalInput) {
+            stickyInput.value = originalInput.value;
+        }
+    };
+    if (originalDecBtn) originalDecBtn.addEventListener("click", syncAfterClick);
+    if (originalIncBtn) originalIncBtn.addEventListener("click", syncAfterClick);
+
+    qtyDiv.appendChild(stickyQty);
+    stickyDiv.appendChild(qtyDiv);
+}
+
+    function appendCartButton(stickyDiv) {
+        let cartDiv = document.createElement("div");
+        cartDiv.classList.add("theme-sticky-cart-button");
+
+        if (addToCart) {
+            let stickyCartBtn = document.createElement("button");
+            stickyCartBtn.classList.add("zs-sticky-cart-btn");
+            stickyCartBtn.innerText = addToCart.innerText || "Add to Cart";
+
+            stickyCartBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                addToCart.click();
+            });
+
+            cartDiv.appendChild(stickyCartBtn);
+        }
+
+        if (buyNow) {
+            let stickyBuyNowBtn = document.createElement("button");
+            stickyBuyNowBtn.classList.add("zs-sticky-buynow-btn");
+            stickyBuyNowBtn.innerText = buyNow.innerText || "Buy Now";
+
+            stickyBuyNowBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                buyNow.click();
+            });
+
+            cartDiv.appendChild(stickyBuyNowBtn);
+        }
+
+        stickyDiv.appendChild(cartDiv);
+    }
+
+    function addFloatingCart() {
+        let stickyDiv = createStickyCartContainer();
+        appendProductName(stickyDiv);
+        appendPricing(stickyDiv);
+        appendQuantity(stickyDiv); 
+        appendCartButton(stickyDiv);
+
+        if (footerContainer) {
+            footerContainer.insertAdjacentElement("afterend", stickyDiv);
+        }
+
+        function isInViewport(elem) {
+            if (!elem) return false;
+            let rect = elem.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+
+        function toggleStickyCart() {
+            let isAddToCartVisible = isInViewport(addToCart);
+            let isBuyNowVisible = isInViewport(buyNow);
+
+            if (isAddToCartVisible || isBuyNowVisible) {
+                stickyDiv.style.display = 'none';
+            } else {
+                stickyDiv.style.display = 'flex';
+            }
+        }
+
+        function updatePricing() {
+            let priceDiv = document.querySelector(".theme-sticky-prices");
+            if (priceDiv) {
+                priceDiv.innerHTML = '';
+                pricingElements.forEach(pricingElement => {
+                    if (window.getComputedStyle(pricingElement).display !== 'none') {
+                        priceDiv.appendChild(pricingElement.cloneNode(true));
+                    }
+                });
+            }
+        }
+
+        window.addEventListener("scroll", toggleStickyCart);
+        window.addEventListener("resize", toggleStickyCart);
+
+        document.addEventListener("zp-event-attribute-selected", updatePricing);
+        document.addEventListener("zp-event-selected-variant", updatePricing);
+
+        toggleStickyCart();
+    }
+
+    function initStickyCart() {
+        buyNow = document.querySelector("[buy-now-button]"); 
+        addFloatingCart();
+    }
+
+    if (document.querySelector("[buy-now-button]")) {
+      initStickyCart();
+    } else {
+      let targetNode = document.querySelector("[data-zs-product-primary-details] .theme-prod-detail-entry-row");
+      if (targetNode) {
+        let observer = new MutationObserver(function (mutations, obs) {
+          if (document.querySelector("[buy-now-button]")) {
+            obs.disconnect();
+            initStickyCart();
+          }
+        });
+        observer.observe(targetNode, { childList: true, subtree: true });
+      } 
+    }
+});
+</script>
+
+<style>
+.theme-sticky-cart {
+    position: fixed; 
+    display: flex;
+    flex-direction: row;
+    bottom: 0;          
+    width: 100%;
+    background-color: #fff;
+    z-index: 999;    
+    padding: 15px 20px;
+    border-top: 1px solid #80808063;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.1);
+}
+
+
+@media (max-width: 768px) {
+    .theme-sticky-cart {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.zs-sticky-cart-btn,
+.zs-sticky-buynow-btn {
+    background: #2b8de3;
+    padding: 10px;
+    margin: 3px;
+    border-radius: 7px;  
+    color: #fff;
+    border: none;
+}
+.theme-sticky-cart [data-zs-quantity-container]{
+ display: flex;
+ border: 1px solid #e0dede;
+}
+.theme-sticky-cart [data-zs-quantity],
+.theme-sticky-cart .theme-quantity-spinner{
+ width: 50px;
+}
+.theme-sticky-quantity [data-zs-quantity] {
+  text-align: center;
+ border: none;
+}
+.theme-sticky-quantity .theme-quantity-decrease,
+.theme-sticky-quantity .theme-quantity-increase {
+color: #000;
+background: transparent;
+}
+.theme-sticky-cart [data-zs-product-name]{
+   max-width: 500px;
+}  
+  .theme-sticky-product-name h1 {
+        font-size: 18px;
+    }
+  .theme-sticky-prices [data-zs-selling-price]{
+      font-size: 20px;
+      font-weight: 600;
+  }
+  
+</style>

@@ -1,0 +1,33 @@
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  let container = document.querySelector(
+    ".theme-product-detail-column.theme-product-detail-varients-container"
+  );
+
+  if (!container) return;
+
+  let iframeSection = document.createElement("div");
+  iframeSection.className = "product-iframe-section";
+
+  iframeSection.innerHTML = `
+    <h3 id="iframe-title"></h3>
+    <div id="iframe-wrapper">
+      <iframe
+        id="iframeTarget"
+        src=""
+        loading="lazy"
+        frameborder="0"
+        allowfullscreen
+      ></iframe>
+    </div>
+  `;
+
+  container.appendChild(iframeSection);
+
+  let iframeTarget = iframeSection.querySelector("#iframeTarget");
+
+  if (!iframeTarget.getAttribute("src")) {
+    iframeSection.style.display = "none";
+  }
+});
+</script>

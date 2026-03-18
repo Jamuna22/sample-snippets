@@ -1,0 +1,104 @@
+<style>
+    .theme-product-ratio {
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+    }
+
+    .zprow{
+        display: flex;
+        flex-wrap: nowrap!important;
+    }
+
+    [data-zs-recommended-products] .theme-store-style-collection-row-07 {
+        display: flex;
+        width: 150%;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .slider-button {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background-color: #ebebeb;
+    padding: 5px 15px;
+    border-radius: 1px;
+    }
+
+    .prev-button {
+        left: 3px;
+    }
+
+    .next-button {
+        right: 18px;
+    }
+    .svg-icon-18px{
+    width:18px;
+    height:18px;
+    fill:#686868;
+  }
+
+</style>
+<script>
+    let sliderContainer; 
+    let prevButton;
+    let nextButton;
+    let allProductBoxes;
+    let filteredProductBoxes;
+    let numItems;
+    let currentIndex;
+    
+    function initializeSlider() {
+      if(zs_view === 'product'){
+        const recommendedProductsContainer = document.querySelector('[data-zs-recommended-products]');
+        const sliderContainer = recommendedProductsContainer.querySelector('.theme-store-style-collection-row-01');
+
+        prevButton = document.createElement('div');
+        nextButton = document.createElement('div');
+    
+        prevButton.className = 'slider-button prev-button';
+         prevButton.innerHTML = '<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" class="svg-icon-18px"><path d="M118.6,230.7L338.7,10.5c14-14,36.7-14,50.7,0c14,14,14,36.7,0,50.7L194.6,256l194.8,194.8c14,14,14,36.7,0,50.7 c-14,14-36.7,14-50.7,0L118.6,281.3c-7-7-10.5-16.2-10.5-25.3C108.1,246.8,111.6,237.7,118.6,230.7z"></path></svg>'; 
+        nextButton.className = 'slider-button next-button';
+        nextButton.innerHTML ='<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" class="svg-icon-18px"><path d="M394.1,230.7L174,10.5c-14-14-36.7-14-50.7,0c-14,14-14,36.7,0,50.7L317.9,256L123.1,450.8c-14,14-14,36.7,0,50.7 c14,14,36.7,14,50.7,0L394.1,281.3c7-7,10.5-16.2,10.5-25.3C404.6,246.8,401.1,237.7,394.1,230.7z"></path></svg>'; 
+    
+        document.querySelector('.theme-product-ratio').appendChild(prevButton);
+        document.querySelector('.theme-product-ratio').appendChild(nextButton);
+    
+        allProductBoxes = document.getElementsByClassName('theme-prod-box');
+    
+        filteredProductBoxes = Array.from(allProductBoxes).filter(element =>
+            element.hasAttribute('data-zs-product-id')
+        );
+    
+        numItems = filteredProductBoxes.length;
+        currentIndex = 4; 
+        prevButton.disabled = currentIndex === 4;
+
+        prevButton.addEventListener('click', () => {
+            currentIndex--;
+            if (currentIndex < 0) {
+                currentIndex = numItems ; 
+            }
+            updateSlider();
+        });
+
+             nextButton.addEventListener('click', () => {
+            currentIndex++;
+            if(currentIndex>=numItems){
+                currentIndex = 0;
+            }
+           
+            updateSlider();
+        });
+        function updateSlider() {
+        const translateX = -currentIndex * (100 / numItems);
+        sliderContainer.style.transform = `translateX(${translateX}%)`;
+        }
+        }}
+        setTimeout(initializeSlider, 2000);
+        document.addEventListener("DOMContentLoaded", initializeSlider);
+    
+    </script>

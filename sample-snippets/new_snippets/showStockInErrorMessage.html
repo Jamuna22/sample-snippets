@@ -1,0 +1,81 @@
+<script data-zs-snippet="show-available-stock-in-error-message">  
+function showStockInfoOnError(event, spanSelector, productId, variantId) {
+  const pinCode = 411030; 
+  let errorCode = event?.detail?.response?.error?.code; 
+
+  if (errorCode !== 9205) {
+    return;
+  }
+  
+  const message = 'Available stock';
+  const apiUrl = `/storefront/api/v1/getDeliveryAvailabilityStatus?ids=${productId}&type=3&postal_code=${pinCode}&provide_location_based_stock=true`;
+  $X.get({
+    url: apiUrl,
+    handler: function () {
+      try {
+        let data = JSON.parse(this.responseText);
+        let products = data?.payload?.products ?? [];
+        let stock = 'N/A';
+
+        for (let product of products) {
+          if (product.product_id === productId) {
+            let matchingVariant = product.variants.find(v => v.variant_id === variantId);
+            if (matchingVariant) {
+              stock = matchingVariant.stock_available;
+              break;
+            }
+          }
+        }
+
+        let errorSpan = document.querySelector(spanSelector);
+        if (errorSpan) {
+          errorSpan.textContent += ` (${message}: ${stock})`;
+        }
+
+      } catch (error) {
+        return;
+      }
+    }
+  });
+}
+
+document.addEventListener('zp-event-update-to-cart-failure', function (event) { 
+
+  let variantId = event?.detail?.productId;
+  const cartItem = zs_cart_items.find(item => item.varaint_id === variantId);
+  if (cartItem) {
+    let productId = cartItem.product_id;
+    showStockInfoOnError(event, '[data-theme-update-failure-reason="theme-update-failure-reason"]', productId, variantId);
+  }
+});
+
+document.addEventListener('zp-event-add-to-cart-failure', function (event) {
+  let productId;
+  let variantId;
+  
+  productId=event?.detail?.productId;
+  //product page
+  if (window.zs_view === "product") {
+    variantId = window.zs_variant.variant_id;
+}
+
+  else {
+    //quick view
+    const parentContainer = document.getElementById('product_quick_look');
+ 		if (parentContainer && parentContainer.children.length > 0) {
+    const variantElement = parentContainer.querySelector('[data-zs-product-variant-id]');
+    if (variantElement) {
+      variantId = variantElement.getAttribute('data-zs-product-variant-id');
+     }
+    }
+    else {//other pages
+      let productElement = document.querySelector(`[data-zs-product-id="${productId}"]`);
+      variantId = productElement.querySelector('[data-zs-product-variant-id]')?.getAttribute('data-zs-product-variant-id');
+   }
+}
+
+  if (productId && variantId) {
+    showStockInfoOnError(event, '[data-theme-failure-reason="theme-failure-reason"]', productId, variantId);
+  }
+});
+</script>

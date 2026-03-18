@@ -1,0 +1,107 @@
+<script>
+    var productId1 = "5579372000000101029"; // Replace with your first product ID
+    var productId2 = "5579372000000136003"; // Replace with your second product ID
+    var customMessage = "This tax is not accessible because you've selected the other tax.";
+
+    function handleProductAccess(forceUpdate = false) {
+        if (window.zs_view !== "cart" || forceUpdate) {
+            let cartState = localStorage.getItem("cartState");
+            if (cartState) {
+                let cartData = JSON.parse(cartState);
+                processCartData(cartData);
+            } else {
+                $X.get({
+                    url: '/storefront/api/v1/cart',
+                    handler: function () {
+                        let res = JSON.parse(this.responseText);
+                        localStorage.setItem("cartState", JSON.stringify(res.payload));
+                        processCartData(res.payload);
+                    }
+                });
+            }
+        }
+    }
+
+    function processCartData(cartData) {
+        if (cartData && cartData.line_items) {
+            let productInCart = false;
+
+            cartData.line_items.forEach(item => {
+                if (item.product_id === productId1 || item.product_id === productId2) {
+                    productInCart = true;
+                }
+            });
+
+            if (productInCart) {
+                let otherProductId = cartData.line_items.some(item => item.product_id === productId1)
+                    ? productId2
+                    : productId1;
+
+                disableProduct(otherProductId);
+
+                if (window.location.href.includes(otherProductId)) {
+                    let sectionContainer = document.querySelector('[data-zs-product-details-section-container] [data-zs-product-details-primary-section]');
+                    if (sectionContainer) {
+                        sectionContainer.style.pointerEvents = "none";
+                        sectionContainer.style.opacity = "0.5"; 
+                        alert(customMessage);
+                    }
+                }
+            } else {
+                enableProducts();
+            }
+        }
+    }
+
+    function disableProduct(productId) {
+        let productElem = document.querySelector(`.theme-prod-box[data-zs-product-id="${productId}"]`);
+        if (productElem) {
+            productElem.classList.add("disabled");
+            productElem.style.pointerEvents = "none";
+            productElem.style.opacity = "0.5"; 
+        }
+    }
+
+    function enableProducts() {
+        let products = document.querySelectorAll(`.theme-prod-box[data-zs-product-id="${productId1}"], .theme-prod-box[data-zs-product-id="${productId2}"]`);
+        products.forEach(productElem => {
+            productElem.classList.remove("disabled");
+            productElem.style.pointerEvents = "";
+            productElem.style.opacity = ""; 
+        });
+
+        let sectionContainer = document.querySelector('[data-zs-product-details-section-container] [data-zs-product-details-primary-section]');
+        if (sectionContainer) {
+            sectionContainer.style.pointerEvents = "";
+            sectionContainer.style.opacity = ""; 
+        }
+    }
+
+    document.addEventListener("zp-event-add-to-cart-success", function () {
+        $X.get({
+            url: '/storefront/api/v1/cart',
+            handler: function () {
+                let res = JSON.parse(this.responseText);
+                localStorage.setItem("cartState", JSON.stringify(res.payload)); 
+                handleProductAccess(true); 
+            }
+        });
+    });
+
+    document.addEventListener("zp-event-delete-from-cart-success", function () {
+        localStorage.removeItem("cartState"); 
+        enableProducts(); 
+    });
+
+    window.addEventListener("storage", function (event) {
+        if (event.key === "cartState") {
+            let cartData = JSON.parse(event.newValue);
+            processCartData(cartData); 
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        handleProductAccess(); 
+    });
+</script>
+

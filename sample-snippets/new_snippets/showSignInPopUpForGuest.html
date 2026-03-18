@@ -1,0 +1,16 @@
+  <script data-zs-snippet="show login popup for guest user">
+  
+  function attachLoginPopupListeners() {
+    const siginReqElements = document.querySelectorAll('.zs-show-login-popup');
+    siginReqElements.forEach(el => {
+      el.addEventListener('click', function(e) {
+        if (!window.isLoggedInUser) {
+          createLoginModal();
+           return;		   
+        }
+      });
+    });
+  }
+
+document.addEventListener('DOMContentLoaded', attachLoginPopupListeners);
+</script>

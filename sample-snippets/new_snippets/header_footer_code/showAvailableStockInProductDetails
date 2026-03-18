@@ -1,0 +1,36 @@
+<script type="application/javascript">
+function showAvailableStockInProductDetails(){
+  function showAvailableStock(){
+    var price_container_array =  document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+    if (price_container_array.length === 1) {
+      price_container_array[0].style.display = "block";
+    }
+    for(var i=0; i< price_container_array.length; i++) {
+      var variants = window.zs_product.variants;
+      var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+      for(var j = 0; j < variants.length; j++) {
+        if(variants[j].variant_id == variant_id) {
+          /* Adding div for available stock */
+          if(variants[j].stock_available > 0) {
+            var paragraph_elem = document.createElement("P");
+            paragraph_elem.style="font-size:14px;";
+            var text_elem = document.createTextNode("Stock Available : "+variants[j].stock_available); 
+            paragraph_elem.appendChild(text_elem);
+            price_container_array[i].appendChild(paragraph_elem);
+          }
+        }
+      }
+    }
+  }
+
+  function productPageOnLoad() {
+    if(window.zs_view == "product") {
+      showAvailableStock();
+    }
+  }
+
+  window.addEventListener("load", productPageOnLoad);
+}
+showAvailableStockInProductDetails();
+
+</script>

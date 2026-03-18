@@ -1,0 +1,15 @@
+@media (max-width: 991px) {
+  [data-zs-menu-container] .theme-sub-li-menu.theme-submenu-down-arrow::after {
+    content: "›" !important;
+  }
+
+  [data-zs-menu-container] .theme-sub-li-menu.theme-submenu-up-arrow::after {
+    content: "⌄" !important;
+    height: auto !important;
+  }
+
+  [data-zs-menu-container] .theme-sub-li-menu.theme-submenu-down-arrow:before,
+  [data-zs-menu-container] .theme-sub-li-menu.theme-submenu-up-arrow:before {
+    content: none !important;
+  }
+}

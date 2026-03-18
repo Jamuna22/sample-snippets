@@ -1,0 +1,89 @@
+<script data-zs-snippet="snippet to display terms and conditions in popup">
+document.addEventListener("DOMContentLoaded", function () {
+    var sitename = ""; // site url
+    var popupHeading = "Terms and conditions"; // popup heading
+    var footerClassName = "zsterms-and-conditions"; // footer class selector
+    var buttonText = "Accept"; // popup button text
+
+    if ((!sessionStorage.getItem("popupShown")) && window.location.href === sitename) {
+       const footerTextElement = document.querySelector("." + footerClassName);
+        if (!footerTextElement) return;
+
+        const footerText = footerTextElement.innerHTML.trim();
+        if (!footerText) return;
+
+        let popUpElement = document.createElement("div");
+        let popUpContentElement = document.createElement("div");
+        let popUpHeadingElement = document.createElement("h3");
+        let popUpTextElement = document.createElement("div");
+        let popUpCloseElement = document.createElement("button");
+
+        popUpHeadingElement.innerHTML = popupHeading;
+        popUpTextElement.innerHTML = footerText;
+        popUpCloseElement.textContent = buttonText;
+
+        popUpElement.id = "pop-up-container";
+        popUpContentElement.classList.add("pop-up-content");
+        popUpHeadingElement.classList.add("pop-up-heading");
+        popUpTextElement.classList.add("pop-up-text");
+        popUpCloseElement.classList.add("pop-up-close");
+
+        let headerContainer = document.querySelector("[data-headercontainer]");
+        if (!headerContainer) return;
+
+        headerContainer.insertAdjacentElement("afterend", popUpElement);
+        popUpElement.appendChild(popUpContentElement);
+        popUpContentElement.appendChild(popUpHeadingElement);
+        popUpContentElement.appendChild(popUpTextElement);
+        popUpContentElement.appendChild(popUpCloseElement);
+
+        popUpCloseElement.addEventListener("click", function closePopup() {
+            var popupContainer = document.getElementById('pop-up-container');
+            if (popupContainer) {
+                popupContainer.style.display = 'none';
+                document.body.removeChild(popUpElement);
+                sessionStorage.setItem("popupShown", "true");
+            }
+        });
+    }
+});
+</script>
+<style>
+   #pop-up-container {
+        display: flex;
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .pop-up-content {
+        background: #fff;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .pop-up-text {
+        font-size: 14px;
+        color: #333;
+        margin: 10px 0;
+    }
+
+    .pop-up-close {
+        margin-top: 10px;
+        padding: 5px 10px;
+        background-color: #000;
+        border-radius: 4px;
+    }
+
+</style>

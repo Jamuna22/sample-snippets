@@ -1,0 +1,30 @@
+<script>
+    var customtext = "Custom Text";
+    var additionalVariantText = "+1 more size available text";
+    function showCustomTextNextToPrice(){
+            let pricingContainer = document.querySelectorAll(".theme-prod-box [data-zs-pricing-container]");
+            pricingContainer.forEach(container => {
+                if(container.querySelector('.theme-custom-text')){
+                    return;
+                }
+                let customTextContainer = document.createElement('div');
+                customTextContainer.classList.add('theme-custom-text');
+                customTextContainer.style.marginTop ="20px";
+                customTextContainer.textContent = customtext;
+                container.insertAdjacentElement("beforebegin", customTextContainer);
+            });
+            document.querySelectorAll('.theme-additional-variants').forEach(element => {
+                element.textContent = additionalVariantText;
+            });
+    }
+    function lazyloadproductlistsuccess(){
+        setTimeout(showCustomTextNextToPrice, 300);
+    }
+    document.addEventListener("DOMContentLoaded", showCustomTextNextToPrice);
+    document.addEventListener("pricelist:afterLoad", showCustomTextNextToPrice, false);
+    document.addEventListener("zp-event-recommended-products-loaded",showCustomTextNextToPrice,false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("quickview:opened", showCustomTextNextToPrice, false);
+   
+</script>

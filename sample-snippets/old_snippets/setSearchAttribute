@@ -1,0 +1,10 @@
+<script> 
+function setSearchAttr() {
+    var search_element = document.querySelector('[data-zs-search-input]')
+    if(search_element) {
+        search_element.setAttribute('data-zs-search-query','name_contains:{0} OR sku_contains:{0}')
+   }
+}
+
+window.addEventListener("load", setSearchAttr);
+</script>

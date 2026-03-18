@@ -1,0 +1,25 @@
+<script title="Force invoice toggle and display tax details on checkout events">
+var INVOICE_ENFORCE_DELAY_MS = 300;
+
+function activateInvoiceToggle() {
+  setTimeout(function () {
+    var invoiceToggle = document.getElementById("zs-toggle-generate-inovice");
+    var taxDetailsContainer = document.getElementById("customer-tax-container"); 
+
+    if (!invoiceToggle || !taxDetailsContainer) { return; }
+
+    invoiceToggle.checked = true;
+    invoiceToggle.disabled = true;
+    taxDetailsContainer.style.display = "";
+
+  }, INVOICE_ENFORCE_DELAY_MS);
+}
+
+document.addEventListener("zs-event-address-success", activateInvoiceToggle, false);
+document.addEventListener("zs-event-change-address", activateInvoiceToggle, false);
+document.addEventListener("zs-event-add-address-success", activateInvoiceToggle, false);
+document.addEventListener("zs-event-guest-login-success", activateInvoiceToggle, false);
+document.addEventListener("zs-event-checkout-onload", function () {
+  if (window.zs_view === "checkout") { activateInvoiceToggle(); }
+});
+</script>

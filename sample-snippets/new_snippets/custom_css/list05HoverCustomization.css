@@ -1,0 +1,11 @@
+.theme-product-list-style-05 .theme-product-box-content::before{
+    background-color: #ff6b01!important;
+}
+
+.theme-product-list-style-05 .theme-product-button-area a {
+    color: #000;
+}
+
+.theme-product-list-style-05 .theme-product-button-area a [data-theme-cart-button-text] {
+    border-block-end: 1px solid #000
+}

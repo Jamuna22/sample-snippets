@@ -1,0 +1,172 @@
+<script>
+    let infoJson = {
+        "dropDownCustomFieldId": "4790635000000717001", // Enter the id of the multiline custom field
+        "conversionCustomFieldId": "", // Leave it empty if don't want to show conversion value
+        "showUnitNearPrice": true // property to control display of units near price
+    };
+
+    function createUOMSelect(container) {
+        const values = container.querySelectorAll('.theme-custom-field-value');
+        let selectHTML = '<div class="theme-custom-field-select-container"><select name="custom_uom_values" class="theme-custom-field-select"><option value selected>Choose an Option</option>';
+        values.forEach(valueElement => {
+            const value = valueElement.textContent.trim();
+            selectHTML += `<option value="${value}">${value}</option>`;
+        });
+        selectHTML += '</select></div>';
+
+        container.querySelector('[data-zs-customfield-label]').insertAdjacentHTML('afterend', selectHTML);
+        container.querySelectorAll('[data-zs-customfield-display-value]').forEach(label => {
+            label.style.display = 'none';
+        });
+    }
+
+    function setUom(details) {
+        let selectUomOptions = details.querySelector(`[data-zs-custom-field-display-id="${infoJson.dropDownCustomFieldId}"]`);
+        let selectedUom = details.querySelector(`[data-custom-field-id="${infoJson.conversionCustomFieldId}"]`);
+        let orgQty = details.querySelector('[data-zs-quantity-container]');
+        let pricingContainer = details.querySelector('[data-zs-pricing-container]');
+        let dummyQty = document.createElement('input');
+
+        // Ensure elements exist before proceeding
+        if (!selectUomOptions || !orgQty) return;
+
+        createUOMSelect(selectUomOptions);
+
+        dummyQty.style.display = 'none';
+        dummyQty.setAttribute('type', 'number');
+        dummyQty.setAttribute('data-custom-qty', '');
+        dummyQty.value = 1;
+
+        orgQty.insertAdjacentElement('afterend', dummyQty);
+
+        if (dummyQty) {
+            dummyQty.addEventListener('change', processConversion);
+        }
+
+        // Function to process the selected UOM and update the UI
+        function processConversion() {
+            const selectElement = selectUomOptions.querySelector('select');
+            if (!selectElement) return; // Ensure select element exists
+
+            let value = selectElement.value;
+            if (value !== "") {
+                orgQty.style.display = 'none';
+                dummyQty.style.display = 'block';
+
+                // Updating selected UOM
+                if (selectedUom) {
+                    selectedUom.value = `${dummyQty.value} x ${value}`;
+                }
+                let unit = value.split(" ")[1]?.toLowerCase() || "";
+                if (unit.includes('kg') || unit.includes('l')) {
+                    orgQty.querySelector('[data-zs-quantity]').value = parseFloat(value) * parseFloat(dummyQty.value);
+                } else {
+                    orgQty.querySelector('[data-zs-quantity]').value = (parseFloat(value) / 1000) * parseFloat(dummyQty.value);
+                }
+
+                // Show unit near price if enabled
+                if (infoJson.showUnitNearPrice && pricingContainer) {
+                    displayUnitNearPrice(unit, pricingContainer);
+                }
+            } else {
+                orgQty.style.display = 'flex';
+                dummyQty.style.display = 'none';
+                if (selectedUom) {
+                    selectedUom.value = "";
+                }
+                if (infoJson.showUnitNearPrice && pricingContainer) {
+                    pricingContainer.querySelector('.uom-label')?.remove();
+                }
+            }
+        }
+
+        function displayUnitNearPrice(unit, container) {
+            // Remove existing unit label if any
+            container.querySelector('.uom-label')?.remove();
+
+            // Determine the unit label
+            let unitLabel = "";
+            if (unit.includes('kg') || unit.includes('gm')) {
+                unitLabel = "per kg";
+            } else if (unit.includes('l') || unit.includes('ml')) {
+                unitLabel = "per l";
+            } else if (unit.includes('kg') && unit.includes('l')) {
+                unitLabel = "per kg/l";
+            }
+
+            if (unitLabel) {
+                // Add the unit label near the pricing container
+                const labelElement = document.createElement('span');
+                labelElement.className = 'uom-label';
+                labelElement.style.marginLeft = '8px';
+                labelElement.textContent = unitLabel;
+                container.appendChild(labelElement);
+            }
+        }
+
+        // Check and display the unit at page load if a value is pre-selected
+        function initializeLabelAtLoad() {
+            const selectElement = selectUomOptions.querySelector('select');
+            if (!selectElement) return;
+
+            // Find the first valid option with a value
+            let validOption = Array.from(selectElement.options).find(option => option.value && option.value.trim() !== "");
+
+            if (validOption) {
+                let unit = validOption.value.split(" ")[1]?.toLowerCase() || "";
+                if (infoJson.showUnitNearPrice && pricingContainer) {
+                    displayUnitNearPrice(unit, pricingContainer);
+                }
+            }
+        }
+
+
+        initializeLabelAtLoad(); // Call this to show the label at page load
+
+        // Event delegation: listen for changes on the document for dynamically created selects
+        document.addEventListener('change', function (event) {
+            if (event.target && event.target.matches('select[name="custom_uom_values"]')) {
+                processConversion();
+            }
+        });
+    }
+
+    function loadMethods() {
+        if (window.zs_view === 'product') {
+            setUom(document.querySelector(`[data-zs-product-id="${window.zs_product.product_id}"]`));
+        }
+    }
+
+    function quickViewOpen() {
+        let quickViewProduct = document.getElementById('product_quick_look');
+        setUom(quickViewProduct);
+
+        // Initialize label for quick view as well
+        const selectElement = quickViewProduct.querySelector(`select[name="custom_uom_values"]`);
+        if (selectElement && infoJson.showUnitNearPrice) {
+            let initialValue = selectElement.value;
+            let pricingContainer = quickViewProduct.querySelector('[data-zs-pricing-container]');
+            let unit = initialValue.split(" ")[1]?.toLowerCase() || "";
+            if (pricingContainer) {
+                displayUnitNearPrice(unit, pricingContainer);
+            }
+        }
+    }
+
+    document.addEventListener("quickview:opened", quickViewOpen, false);
+    document.addEventListener('DOMContentLoaded', loadMethods, false);
+</script>
+
+<style>
+    [data-custom-qty] {
+        width: 150px;
+        border: 1px solid #E7E7E7;
+        border-radius: 3px;
+        margin-block-end: 1rem;
+    }
+
+    [data-custom-qty]::-webkit-inner-spin-button,
+    [data-custom-qty]::-webkit-outer-spin-button {
+        opacity: 1;
+    }
+</style>

@@ -1,0 +1,30 @@
+<script data-zs-snippet="Add menu icons next to menu names">
+document.addEventListener("DOMContentLoaded", () => {
+  // Mapping of menu names to their corresponding icon URLs
+  const menuIconMap = {
+    "Home": "https://example.com/image-home.png",  // Icon for Home
+    "About": "https://example.com/image-about.png" // Icon for About
+    // Add more as needed
+  };
+
+  document.querySelectorAll('span[data-theme-menu-name]').forEach(menuNameSpan => {
+    const menuName = menuNameSpan.getAttribute('data-theme-menu-name');
+    const iconSrc = menuIconMap[menuName];
+    if (!iconSrc) return;
+
+    const nextSibling = menuNameSpan.nextElementSibling;
+    if (nextSibling && nextSibling.tagName === "IMG" && nextSibling.src === iconSrc) {
+      return;
+    }
+
+    const iconImage = document.createElement("img");
+    iconImage.src = iconSrc;
+    iconImage.alt = "";
+    iconImage.setAttribute("aria-hidden", "true");
+    iconImage.style.cssText = "width:20px;height:20px;margin-left:5px;vertical-align:middle";
+
+    menuNameSpan.insertAdjacentElement("afterend", iconImage);
+  });
+});
+</script>
+

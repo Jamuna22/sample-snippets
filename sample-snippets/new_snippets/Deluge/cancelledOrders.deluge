@@ -1,0 +1,78 @@
+
+salesorderID = salescancel.get("salesorder_id");
+organizationID = organization.get("organization_id");
+orderDetailsApiUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesorderID + "?organization_id=" + organizationID;
+orderDetailsResponse = invokeurl
+[
+	url :orderDetailsApiUrl
+	type :GET
+	connection:"zc"
+];
+info orderDetailsResponse;
+// Collect ordered line items
+orderStatus = orderDetailsResponse.get("salesorder").get("status");
+if(orderStatus == "pending")
+{
+	orderedLineItems = orderDetailsResponse.get("salesorder").get("line_items");
+	orderedLineItemMap = Map();
+	for each  item in orderedLineItems
+	{
+		itemId = item.get("line_item_id");
+		qty = item.get("quantity");
+		orderedLineItemMap.put(itemId,qty);
+	}
+	info "Ordered Items: " + orderedLineItemMap;
+	// Collect returned line items
+	salesReturns = orderDetailsResponse.get("salesorder").get("salesreturns");
+	salesReturnLineItemMap = Map();
+	for each  salesReturn in salesReturns
+	{
+		lineItems = salesReturn.get("line_items");
+		for each  returnItem in lineItems
+		{
+			itemId = returnItem.get("salesorder_item_id");
+			qty = returnItem.get("quantity");
+			salesReturnLineItemMap.put(itemId,qty);
+		}
+	}
+	info "Returned Items: " + salesReturnLineItemMap;
+	allMatched = false;
+	if(orderedLineItemMap.size() == salesReturnLineItemMap.size())
+	{
+		matchCount = 0;
+		for each  itemId in orderedLineItemMap.keys()
+		{
+			orderedQty = orderedLineItemMap.get(itemId);
+			returnedQty = salesReturnLineItemMap.get(itemId);
+			if(salesReturnLineItemMap.containKey(itemId) && orderedQty == returnedQty)
+			{
+				matchCount = matchCount + 1;
+			}
+		}
+		if(matchCount == orderedLineItemMap.size())
+		{
+			allMatched = true;
+		}
+	}
+	info "All Matched? " + allMatched;
+	// Void the order if all items are returned
+	if(allMatched == true)
+	{
+		reasonMap = Map();
+		reasonMap.put("reason","All line items are cancelled in this order");
+		cancelUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesorderID + "/status/void?organization_id=" + organizationID;
+		cancelResponse = invokeurl
+		[
+			url :cancelUrl
+			type :POST
+			parameters:reasonMap
+			connection:"zc"
+		];
+		info "Order cancelled successfully: " + cancelResponse;
+	}
+	else
+	{
+		info "Order not fully returned — skipping cancellation.";
+	}
+}
+

@@ -1,0 +1,123 @@
+<script data-zs-snippet="Auto Sync Extra Charge Based on Category Quantity">
+document.addEventListener("DOMContentLoaded", function () {
+
+  var config = {
+    extraChargeVariantId: "6174653000000199433",
+    categoryName: "LipBalms"
+  };
+
+  var categoryVariants = {};
+  var isCartInitialized = false;
+
+  function waitForCartData() {
+    var attempts = 20;
+
+    var intervalId = setInterval(function () {
+      if (Array.isArray(window.zs_cart_items)) {
+        clearInterval(intervalId);
+        rebuildCategoryVariants();
+        isCartInitialized = true;
+        syncExtraCharge();
+      } else if (--attempts <= 0) {
+        clearInterval(intervalId);
+      }
+    }, 200);
+  }
+
+  function rebuildCategoryVariants() {
+    categoryVariants = {};
+
+    window.zs_cart_items.forEach(function (item) {
+      if (item.category === config.categoryName) {
+        categoryVariants[item.varaint_id] = true;
+      }
+    });
+  }
+
+  function getExtraChargeQuantity() {
+    var qtyInput = document.querySelector(
+      `[data-zs-product-id="${config.extraChargeVariantId}"] input[data-zs-quantity]`
+    );
+    return Number(qtyInput?.value || 0);
+  }
+
+  function getTotalCategoryQuantity() {
+    var total = 0;
+
+    Object.keys(categoryVariants).forEach(function (variantId) {
+      var qtyEl = document.querySelector(
+        `[data-zs-product-id="${variantId}"] [data-zs-quantity]`
+      );
+      if (qtyEl) {
+        total += Number(qtyEl.getAttribute("data-zs-old_value") || 0);
+      }
+    });
+
+    return total;
+  }
+
+  function updateExtraCharge(quantity) {
+    $X.put({
+      url: "/storefront/api/v1/cart",
+      bodyJSON: {
+        product_variant_id: config.extraChargeVariantId,
+        quantity: Math.max(0, quantity)
+      },
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        location.reload();
+      }
+    });
+  }
+
+  function syncExtraCharge() {
+    if (!isCartInitialized) return;
+
+    var expectedQty = getTotalCategoryQuantity();
+    var currentQty = getExtraChargeQuantity();
+
+    if (expectedQty !== currentQty) {
+      updateExtraCharge(expectedQty);
+    }
+  }
+
+  function handleCartUpdate(e) {
+    if (!e.detail?.productId) return;
+
+    if (!categoryVariants[e.detail.productId]) return;
+
+    syncExtraCharge();
+  }
+
+  function handleCartDelete() {
+    if (!Array.isArray(window.zs_cart_items)) return;
+
+    rebuildCategoryVariants();
+    syncExtraCharge();
+  }
+
+  if (window.zs_view === "cart") {
+    waitForCartData();
+  }
+
+  document.addEventListener(
+    "zp-event-update-to-cart-success",
+    handleCartUpdate
+  );
+
+  document.addEventListener(
+    "zp-event-delete-from-cart-success",
+    handleCartDelete
+  );
+
+});
+</script>
+<style>
+    [data-zs-product-id="6318244000000413156"]{
+      display: none !important;
+  }
+  
+  .theme-cart-view-list:has(a[href*="6174653000000106535"]) {
+  display: none !Important;
+}
+</style>

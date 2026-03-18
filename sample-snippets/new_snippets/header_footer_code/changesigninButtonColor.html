@@ -1,0 +1,18 @@
+<script>
+function modifyIframeStyles() {
+      const iframe = document.querySelector(".signin-iframe");
+      if(iframe) {
+        const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+        const style = document.createElement("style");
+        style.innerHTML = `#nextbtn {background-color:#872222; }`;
+        if(iframeDocument) {        
+            iframeDocument.head.appendChild(style); 
+        }
+      }
+    }
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+   modifyIframeStyles()
+	},200)
+})
+</script>

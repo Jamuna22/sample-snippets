@@ -1,0 +1,34 @@
+<script data-zs-snippet="snippet to display cart text near cart icon">
+ document.addEventListener("DOMContentLoaded", function () {
+
+  const cartCountEl = document.querySelector('.theme-mini-cart [data-zs-view-cart-count]');
+  const icon = document.querySelector('.theme-mini-cart [data-zs-cart-icon]');
+
+   if ( !cartCountEl || !icon) return;
+
+  const cartText = document.createElement('span');
+  
+  const updateCartLabel = () => {
+    cartText.textContent = `Cart (${cartCountEl.textContent.trim() || '0'})`;
+  };
+  updateCartLabel();
+  
+  icon.insertAdjacentElement('afterend', cartText);
+
+  const observer = new MutationObserver(updateCartLabel);
+  observer.observe(cartCountEl, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+ }); 
+ </script>
+
+ <style>
+.theme-mini-cart{
+  display: flex;
+  align-items: center;
+  gap: 12px; 
+  width: max-content;  
+}
+ </style>    

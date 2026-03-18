@@ -1,0 +1,64 @@
+<script data-zs-snippet="hide quantity based on colletion ids">
+var collectionIds = [
+  '225301000087322225',
+  '225301000087322118'
+];
+
+
+function checkNext(index) {
+  if (index >= collectionIds.length) {
+    return;
+  }
+
+  const collectionId = collectionIds[index];
+
+  function fetchPage(page) {
+    $X.get({
+      url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+      handler: function () {
+        const res = JSON.parse(this.responseText);
+        const products = res.payload.collection.products;
+        const pagination = res.payload.pagination;
+
+        const exists = products.some(
+          p => p.product_id == window.zs_product.product_id
+        );
+        
+        console.log(exists,'test');
+
+        if (exists) {
+          hideQuantitySelector();
+          return;
+        }
+
+        // If more pages exist, fetch the next page of the same collection
+        if (pagination?.has_more_page) {
+          fetchPage(pagination.current_page + 1);
+          return;
+        }
+
+        // No more pages → move to next collection
+        checkNext(index + 1);
+      }
+    });
+  }
+
+  // Start from page 1 for each collection
+  fetchPage(1);
+}
+
+
+function hideQuantitySelector() {
+  var quantitySelector = document.querySelector('[data-zs-product-primary-details] [data-zs-quantity-container]');
+  if (quantitySelector) {
+    quantitySelector.setAttribute("hide_button", "");
+  }
+}
+
+// Start checking from first collection
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.zs_view === 'product') {
+   checkNext(0);
+  }
+});
+</script>

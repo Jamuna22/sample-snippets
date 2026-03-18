@@ -1,0 +1,12 @@
+.user-signup-form-container input[type='email'], .user-signup-form-container input[type="password"] {
+  background: #ffffff;
+}
+
+.user-signup-form-container input[type='email']:hover, .user-signup-form-container input[type="password"]:hover {
+  border: 1px solid #000000;
+}
+
+.signup-form-submit .signup-button {
+  background-color: #FEC84B;
+  color: #000000;
+}

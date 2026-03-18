@@ -1,0 +1,12 @@
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if(window.zs_view == 'signup'){
+        	let mandatory = document.querySelector(".za-companyname-container label");
+            mandatory.classList.remove("user-signup-field-mandatory");
+        	var companyNameInput = document.querySelector('input[name="r_address/2.company_name"]');
+        	if(companyNameInput){
+                  companyNameInput.value = ' ';
+            }
+        }
+    })
+</script>

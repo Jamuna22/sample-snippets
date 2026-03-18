@@ -1,0 +1,101 @@
+<style>
+    /* * Styles for Flexbox-based vertical alignment and spacing (gap). 
+     * The CSS pushes the button block to the bottom of the card.
+     */
+    
+    /* Core Flexbox layout for vertical stacking in the product card */
+    .theme-product-box-content {
+        display: flex;
+        flex-direction: column; 
+    }
+    
+    /* Details area must grow to fill space and stack contents vertically */
+    .theme-product-details-area {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1; 
+        gap: 10px; /* Applies vertical gap between major blocks */
+    }
+    
+    /* The key CSS to push the button block to the very bottom, solving one part of the vertical alignment */
+    .theme-product-list-addcart {
+        margin-top: auto; 
+    }
+    
+    /* Apply gap between title and price */
+    .theme-name-variants {
+        display: flex;
+        flex-direction: column;
+        gap: 5px; 
+    }
+
+</style>
+<script>
+    const TITLE_SELECTOR = '.theme-product-name';
+    let isCalculating = false;
+    
+    /**
+     * Finds the maximum natural width and height of all title containers
+     * and forces all titles to match those maximum dimensions.
+     */
+    function harmonizeTitleWidthAndHeight() {
+        if (isCalculating) return;
+        isCalculating = true;
+
+        // Use requestAnimationFrame for smoother visual updates during layout changes
+        window.requestAnimationFrame(() => {
+            const titleContainers = document.querySelectorAll(TITLE_SELECTOR); 
+
+            if (titleContainers.length === 0) {
+                isCalculating = false;
+                return;
+            }
+
+            let maxWidth = 0;
+            let maxHeight = 0;
+
+            // Phase A: Reset Dimensions
+            // Resetting is crucial for calculating the new "natural" size on resize
+            for (const container of titleContainers) {
+                container.style.width = '';
+                container.style.height = ''; 
+            }
+
+            // Phase B: Find Max Dimensions
+            for (const container of titleContainers) {
+                // Read properties
+                const currentWidth = container.offsetWidth;
+                const currentHeight = container.offsetHeight; 
+                
+                maxWidth = Math.max(maxWidth, currentWidth);
+                maxHeight = Math.max(maxHeight, currentHeight);
+            }
+
+            // Phase C: Apply Max Dimensions
+            const widthPx = maxWidth + 'px';
+            const heightPx = maxHeight + 'px';
+
+            for (const container of titleContainers) {
+                container.style.width = widthPx;
+                container.style.height = heightPx; // Forces uniform height for vertical alignment
+            }
+            
+            isCalculating = false;
+        });
+    }
+
+    // --- Event Listeners ---
+    
+    // Initial run immediately
+    harmonizeTitleWidthAndHeight();
+
+    // Run on page load 
+    window.addEventListener('load', harmonizeTitleWidthAndHeight);
+
+    // Debounced resize handler for performance 
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(harmonizeTitleWidthAndHeight, 100);
+    });
+</script>

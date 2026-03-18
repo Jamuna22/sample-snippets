@@ -1,0 +1,41 @@
+<style>
+  .hide-loyalty-custom-field {
+    display: none !important;
+  }
+</style>
+
+<script data-zs-snippet="Display loyalty points from custom field container in pricing container">
+  // Custom field display id of loyalty points
+  const LOYALTY_POINTS_CUSTOM_FIELD_ID = "3098887000011804029";
+  const PREFIX_LOYALTY_POINTS = "OR";
+  const POSTFIX_LOYALTY_POINTS = "points";
+  const HIDE_CUSTOM_FIELD_CLASS = "hide-loyalty-custom-field";
+
+  function updatePricingFromCustomFieldContainers() {
+    // 1. Query all custom field containers that have this custom field id
+    const customFieldContainers = document.querySelectorAll(`[data-zs-product-details-primary-section] [data-zs-custom-field-display-id="${LOYALTY_POINTS_CUSTOM_FIELD_ID}"]`);
+    const pricingContainer = document.querySelector('[data-zs-product-details-primary-section] [data-zs-pricing-container]');
+    if (!pricingContainer || !customFieldContainers.length) return;
+
+    customFieldContainers.forEach(cfContainer => {
+      const variantId = cfContainer.getAttribute("data-variant-id");
+      const loyaltyPoints = cfContainer.querySelector('[data-zs-customfield-display-value]');
+      if (!loyaltyPoints) return;
+
+      const sellingPrice = pricingContainer.querySelector(`[data-zs-variant-id="${variantId}"] [data-zs-selling-price]`);
+      if (!sellingPrice) return;
+      sellingPrice.textContent = `${sellingPrice.textContent} ${PREFIX_LOYALTY_POINTS} ${loyaltyPoints.textContent} ${POSTFIX_LOYALTY_POINTS}`;
+
+      // Hide the custom field container of loyalty points if you user dont want to hide the custom field container then remove the below line.
+      cfContainer.classList.add(HIDE_CUSTOM_FIELD_CLASS);
+    });
+  }
+
+  function productPageOnLoad(){
+    if (window.zs_view !== "product") return;
+    updatePricingFromCustomFieldContainers();
+  }
+
+  document.addEventListener("DOMContentLoaded", productPageOnLoad);
+  document.addEventListener("zp-event-multi-currency-loaded", productPageOnLoad);
+</script>

@@ -1,0 +1,32 @@
+<script type="application/javascript">
+    function reorder(){
+    var short_description = document.querySelector("[data-zs-product-short-description]");
+    var custom_fields = document.getElementsByClassName("theme-custom-field-main-container")[0];
+    var variant_row = document.getElementsByClassName("theme-product-varients-row")[0];
+    var social_share=document.getElementsByClassName("zpelement zpelem-socialshare")[0];
+    var cart_and_quantity = document.getElementsByClassName("theme-product-varients-row")[0]; 
+
+    if(short_description) {
+        short_description.parentElement.style.order=4;  
+    }
+    if(custom_fields) {
+        custom_fields.style.order=3;    
+    }  
+    if(variant_row){        
+        variant_row.style.order=1        
+    }    
+    if(social_share){
+        social_share.style.order=5;    
+    }
+    if(cartAndQuantity){
+        cartAndQuantity.style.order=2;
+    }
+ }
+function productPageOnLoad() {
+    if(window.zs_view == "product") {
+        reorder();
+    }
+  }
+  window.addEventListener("load", productPageOnLoad);
+
+</script>

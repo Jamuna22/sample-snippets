@@ -1,0 +1,26 @@
+[data-zs-product-primary-details] .theme-product-detail-container {
+  position: relative;
+}
+[data-zs-product-primary-details] .theme-tag-name-description{
+  padding-block-start: 45px !important;
+}
+[data-zs-product-primary-details] [data-zs-wishlist-element] {
+  position: absolute;
+  top: 8px;
+  left: 20px;
+  width: fit-content !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+[data-zs-product-primary-details] [data-zs-wishlist-element] svg {
+  display: block !important;
+  width: 30px;
+  height: 30px;
+}
+
+@media (min-width: 992px) {
+  [data-zs-product-primary-details] [data-zs-wishlist-element] {
+    left: 130px;
+  }
+}

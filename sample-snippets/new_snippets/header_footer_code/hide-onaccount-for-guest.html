@@ -1,0 +1,31 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        if(zs_view === "checkout"){
+            getUsers();
+        }
+    });
+        function getUsers(){
+        $X.get({
+                url: '/portaluser/getCurrentPortalUser',
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    checkSiginUsers(res.current_user.user);
+                }
+            })
+    }
+    function checkSiginUsers(user){
+            let onAccount = document.querySelector("[data-zs-checkout-pg-option='On Account']");
+                if(onAccount){
+                    if(user === "null" ){
+                        onAccount.style.display = "none";
+                    } else {
+                        onAccount.style.display = "block";
+                    }
+                }
+    }
+</script>
+<style>
+    [data-zs-checkout-pg-option='On Account']{
+        display: none;
+    }
+</style>

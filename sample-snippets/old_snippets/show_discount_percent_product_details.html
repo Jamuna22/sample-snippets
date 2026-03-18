@@ -1,0 +1,25 @@
+<script>
+  document.addEventListener("DOMContentLoaded", function(){
+var price_container_array =  document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+     for(var i=0; i< price_container_array.length; i++) {
+        var variants = window.zs_product.variants;
+        var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+        for(var j = 0; j < variants.length; j++) {
+           if(variants[j].variant_id == variant_id) {
+                /* Creating new p tag for showing discount */
+                if(variants[j].label_price > 0) {
+                  var discounted_price = window.zs_product.variants[j].label_price - window.zs_product.variants[j].selling_price;
+                  var discount_percent = (discounted_price/window.zs_product.variants[j].label_price) *100;
+                  discount_percent = discount_percent.toFixed(1);
+                  var paragraph_elem = document.createElement("P");
+                  paragraph_elem.style="margin: auto;font-size: initial;";
+                  var text_elem = document.createTextNode("Discount : "+discount_percent+"%"); 
+                  paragraph_elem.appendChild(text_elem);
+                  price_container_array[i].appendChild(paragraph_elem);
+                }
+            }
+        }
+    }
+  })
+
+</script>

@@ -1,0 +1,6 @@
+@media (min-width: 992px){
+  .theme-navigation-and-icons .theme-menu-area .theme-menu ul li ul ul {
+    height: 200px;
+    overflow-y: scroll;
+}
+}

@@ -1,0 +1,47 @@
+<script data-zs-snippet="Add Search Label Toggle">
+document.addEventListener("DOMContentLoaded", () => {
+  const LABEL_TEXT = "Search for category";
+
+  const searchButton = document.querySelector("[data-zs-search-icon]");
+  const searchContainer =
+    searchButton?.closest('[data-search="zptheme-search-container"]') ||
+    document.querySelector('[data-search="zptheme-search-container"]');
+
+  if (!searchButton || !searchContainer) return;
+
+  const svgIcon = searchButton.querySelector("svg");
+  if (!svgIcon) return;
+
+  let label = searchButton.querySelector(".search-category-label");
+  if (!label) {
+    label = document.createElement("span");
+    label.className = "search-category-label";
+    label.textContent = LABEL_TEXT;
+    label.setAttribute("aria-hidden", "false");
+    label.setAttribute("role", "text");
+    svgIcon.after(label);
+  }
+
+  searchButton.setAttribute("aria-label", LABEL_TEXT);
+  searchButton.setAttribute("role", "button");
+
+  const toggleLabelVisibility = () => {
+    const isOpen = searchContainer.classList.contains("theme-search-open");
+    label.style.display = isOpen ? "none" : "inline";
+    searchButton.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  toggleLabelVisibility();
+
+  const observer = new MutationObserver(toggleLabelVisibility);
+  observer.observe(searchContainer, { attributes: true, attributeFilter: ["class"] });
+});
+</script>
+<style>
+.search-category-label {
+  margin-left: 6px;
+  font-size: 14px;
+  color: #000;
+  display: inline;
+}
+</style>

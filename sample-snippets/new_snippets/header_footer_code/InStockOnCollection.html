@@ -1,0 +1,27 @@
+<style>
+  .hide-out-of-stock {
+    display: none !important;
+  }
+</style>
+<script data-zs-snippet="To show only instock products on specific collection">
+
+  const INSTOCK_COLLECTION_ID = "3190313000000033010"; // User Need to change this to the collection id with their own instock collection.
+  
+  function initInStockPageFilter() {
+    if (!window.zs_collection || window.zs_collection.id !== INSTOCK_COLLECTION_ID) return;
+    filterOutOfStockProducts();
+  }
+
+  function filterOutOfStockProducts() {
+    document.querySelectorAll("[data-zs-product-id]").forEach((product) => {
+      const isOutOfStock = product.querySelector(".theme-out-of-stock-button, .theme-ribbon-stock") !== null;
+      product.classList.toggle("hide-out-of-stock", isOutOfStock);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initInStockPageFilter);
+  document.addEventListener("zs-event-get-products-list-success", function () {
+    setTimeout(initInStockPageFilter, 500);
+  });
+</script>
+

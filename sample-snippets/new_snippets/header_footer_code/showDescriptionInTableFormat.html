@@ -1,0 +1,282 @@
+//Put a specification as list in Product Details
+<div id="product-table-list">
+<div class="page-head">
+<select id ="product-category-select"></select>
+<div id="pagination-buttons">
+    <div id="prev-button" class="pagination">&lt;</div>
+    <div id="page_num" class="pagination"></div>
+    <div id="next-button" class="pagination"> &gt;</div>
+</div>
+</div>
+<div id="table-container">
+<table id = "product-table"></table>
+</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+var product_category_select = document.getElementById("product-category-select");
+var product_table = document.getElementById("product-table");
+var current_page_number = 1;
+document.getElementById("page_num").innerText = current_page_number;
+var has_more_page;
+var selectedCategoryId;
+    function loadCategories(){
+        $X.get({
+                        url: `/storefront/api/v1/categories`,
+                        handler:
+                        function () {
+                            var res = JSON.parse(this.responseText);
+                            var categories = res.payload.categories;
+                            showCategories(categories);
+                        }
+    });
+
+    }
+  function showCategories(categories) {
+    categories.forEach(category => {
+        let option = document.createElement("option");
+        option.value = category.category_id; 
+        option.textContent = category.name;
+        product_category_select.appendChild(option);
+    });
+    if (product_category_select.options.length > 0) {
+    selectedCategoryId = product_category_select.options[0].value;
+    product_category_select.value = selectedCategoryId;
+    product_table.innerHTML = "";
+    getProductsBasedOnCategory(selectedCategoryId, current_page_number);
+}
+}
+
+    
+function getProductsBasedOnCategory(selectedCategoryId, current_page_number) {
+    $X.get({
+      url: "/storefront/api/v1/categories/"+selectedCategoryId+"?include_products=true&per_page=20&page="+current_page_number,
+      handler: function () {
+                        var res = JSON.parse(this.responseText);
+                        var categoryProducts = res.payload.category.products;
+                        has_more_page = res.payload.pagination.has_more_page;
+                        console.log(categoryProducts);
+                        setDataRecordList(categoryProducts);
+                    }
+    });
+  }
+
+function setDataRecordList(categoryProducts) {
+    let headers = ["Product Name", "Product Image"];
+
+    // Extract headers from the first product
+    let categoryProductWithLi = null;
+    for (let i = 0; i < categoryProducts.length; i++) {
+    let categoryProduct = categoryProducts[i];
+    
+    if (categoryProduct && categoryProduct.description !== null) {
+        let liCount = countLiElements(categoryProduct.description);
+        if (liCount > 1) {
+            categoryProductWithLi = categoryProduct;
+            break; 
+        }
+        }
+    }
+
+    if (categoryProductWithLi !== null) {
+        extractDescription(categoryProductWithLi.description, headers);
+    }
+
+    function countLiElements(description) {
+        let tempDiv = document.createElement("div");
+        tempDiv.innerHTML = description;
+        let liElements = tempDiv.querySelectorAll("li");
+        return liElements.length;
+    }
+   
+    headers.push("Rate");
+
+    // SET HEADER
+    let headerRow = document.createElement("tr");
+    headers.forEach(headerText => {
+        let headerCell = document.createElement("th");
+        headerCell.textContent = headerText;
+        headerRow.appendChild(headerCell);
+    });
+    product_table.appendChild(headerRow);
+
+    // SET ROWS
+    categoryProducts.forEach(product => {
+        let row = document.createElement("tr");
+
+        // SET PRODUCT NAME
+        let nameCell = document.createElement("td");
+        nameCell.textContent = product.name;
+        row.appendChild(nameCell);
+
+        // SET PRODUCT IMG
+        let imageCell = document.createElement("td");
+        let outerDiv = document.createElement("div");
+        let imgElement = document.createElement("img");
+        imgElement.src = product.images[0].url+"/400x400";
+        imgElement.setAttribute("width", "100");
+        imageCell.appendChild(outerDiv);
+        outerDiv.appendChild(imgElement);
+        row.appendChild(imageCell);
+
+        // Extract and set description rows
+        let descriptionRows = extractDescriptionRows(product.description);
+        if (descriptionRows.length === 0) {
+            let bodyCell = document.createElement("td");
+            bodyCell.textContent = "-";
+            bodyCell.setAttribute("colspan", headers.length -3); 
+            row.appendChild(bodyCell);
+        } else {
+            descriptionRows.forEach(rowText => {
+                let bodyCell = document.createElement("td");
+                bodyCell.textContent = rowText?rowText : "None";
+                row.appendChild(bodyCell);
+            });
+        }
+
+        //SET RATE
+        let rateCell = document.createElement("td");
+        rateCell.textContent = product.selling_price;
+        row.appendChild(rateCell);
+
+        product_table.appendChild(row);
+    });
+}
+
+function extractDescription(description, headers) {
+    let tempDiv = document.createElement("div");
+    tempDiv.innerHTML = description;
+    let liElements = tempDiv.querySelectorAll("li");
+    liElements.forEach(li => {
+        let parts = li.textContent.split(":");
+        if (parts.length > 1) {
+            headers.push(parts[0].trim());
+        }
+    });
+}
+
+function extractDescriptionRows(description) {
+    let tempDiv = document.createElement("div");
+    tempDiv.innerHTML = description;
+    let liElements = tempDiv.querySelectorAll("li");
+    let rows = [];
+    liElements.forEach(li => {
+        let parts = li.textContent.split(":");
+        if (parts.length > 1) {
+            rows.push(parts[1].trim());
+        }
+    });
+    return rows;
+}
+loadCategories();
+product_category_select.addEventListener("change", function() {
+        product_table.innerHTML = "";
+        selectedCategoryId = this.value; 
+        getProductsBasedOnCategory(selectedCategoryId, current_page_number); 
+});
+
+
+document.getElementById("prev-button").addEventListener("click", function() {
+    if (current_page_number > 1) {
+         current_page_number--; 
+         document.getElementById("page_num").innerText = current_page_number;
+        product_table.innerHTML = "";
+        getProductsBasedOnCategory(selectedCategoryId, current_page_number);
+}
+});
+
+document.getElementById("next-button").addEventListener("click", function() {
+    if (has_more_page) {
+        current_page_number++; 
+        document.getElementById("page_num").innerText = current_page_number;
+        product_table.innerHTML = "";
+        getProductsBasedOnCategory(selectedCategoryId, current_page_number);
+    }
+});
+
+});
+</script>
+<style>
+table {
+  border: 1px solid #dddddd; 
+  width: 100%;
+}
+
+#table-container{
+    max-height: 100vh;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+#product-table-list{
+    border: 1px solid;
+    padding: 20px;
+}
+
+#product-category-select{
+    height: 40px;
+    width: 300px;
+    margin-bottom: 40px;
+}
+
+#product-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+}
+
+#product-table th, #product-table td {
+    border: 1px solid #dddddd;
+    padding: 8px;
+    text-align: left;
+}
+
+#product-table th {
+    background-color: #f2f2f2;
+}
+
+#product-table td:first-child {
+    width: 200px;
+}
+
+
+#product-table td div {
+    width: 65px;
+    height: 75px;
+}
+
+#product-table td img {
+    width: 100%;
+    height: 100%;
+}
+
+#product-table [colspan] {
+    text-align: center;
+}
+
+.page-head{
+    display: flex;
+    justify-content: space-around;
+}
+
+.pagination {
+  width: 32px;
+  height:32px;
+  background: #d2cdcd;
+  color: #000;
+  text-align: center;
+}
+
+#pagination-buttons {
+    width: 200px;
+    display: flex;
+    justify-content: space-between;
+}
+
+@media(max-width: 768px){
+   #product-table {
+    border-collapse: collapse;
+    width: max-content;
+    font-size: 12px;
+}
+}
+</style>

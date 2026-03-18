@@ -1,0 +1,16 @@
+<script>
+    var linkToRedirect ="https://example.com";
+
+    function handleMessageBarClick() {
+    let messageBar = document.getElementById("zsmsg-policy");
+    if (messageBar) {
+        let messageBarButton = messageBar.querySelector(".zpbutton");
+        messageBarButton.addEventListener("click", function() {
+            window.open(linkToRedirect, '_blank');
+        });
+    }
+}
+document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(handleMessageBarClick, 200);
+});
+</script>

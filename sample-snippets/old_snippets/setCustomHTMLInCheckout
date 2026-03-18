@@ -1,0 +1,35 @@
+<script type="application/javascript">
+
+function setCustomHTMLInOrderReview() {
+  var html_str = '<table><tbody><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;width: 475.0pt;font-weight: 700;text-align: center;border: 0.5pt solid windowtext;background: rgb(254,74,76);" width="633" height="21" colspan="4">ALERT: Choose the right Payment Method to avoid Payment Gateway Convenience Fee.<br></td></tr><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;border: 0.5pt solid windowtext;"  height="21">&nbsp;<br></td><td style="border: 0.5pt solid windowtext;" >&nbsp;<br></td><td style="border: 0.5pt solid windowtext;" >&nbsp;<br></td><td style="border: 0.5pt solid windowtext;" >&nbsp;<br></td></tr><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;border: 0.5pt solid windowtext;font-weight: 700;text-align: center;background: rgb(217,217,217);" height="21">SL#<br></td><td style="border: 0.5pt solid windowtext;font-weight: 700;text-align: center;background: rgb(217,217,217);">Payment Options<br></td><td style="border: 0.5pt solid windowtext;font-weight: 700;text-align: center;background: rgb(217,217,217);" >Daily Limit<br></td><td style="border: 0.5pt solid windowtext;font-weight: 700;text-align: center;background: rgb(217,217,217);">Gateway Fee<br></td></tr><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;border: 0.5pt solid windowtext;text-align: center;"  height="21">1<br></td><td style="border: 0.5pt solid windowtext;" align="left">UPI<br></td><td style="border: 0.5pt solid windowtext;" align="left" >Rs.1,00,000<br></td><td style="border: 0.5pt solid windowtext;text-align: center;" >0.00%<br></td></tr><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;border: 0.5pt solid windowtext;text-align: center;"  height="21">2<br></td><td style="border: 0.5pt solid windowtext;" align="left">Net Banking<br></td><td style="border: 0.5pt solid windowtext;" align="left">Bank Limit<br></td><td style="border: 0.5pt solid windowtext;text-align: center;">Rs. 65<br></td></tr><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;border: 0.5pt solid windowtext;text-align: center;" height="21">3<br></td><td style="border: 0.5pt solid windowtext;" align="left">Debit Card<br></td><td style="border: 0.5pt solid windowtext;" align="left" >Card Set Limit<br></td><td style="border: 0.5pt solid windowtext;text-align: center;">1.16%<br></td></tr><tr style="height: 16.0pt;" height="21"><td style="height: 16.0pt;border: 0.5pt solid windowtext;text-align: center;" height="21">4<br></td><td style="border: 0.5pt solid windowtext;" align="left">Credit Card<br></td><td style="border: 0.5pt solid windowtext;" align="left">Card Set Limit<br></td><td style="border: 0.5pt solid windowtext;text-align: center;">2.38%<br></td></tr></tbody></table><br/>'
+
+  var new_elm = document.createElement("div");
+  new_elm.innerHTML = html_str;
+
+  var error_container = $D.getById("zs-make-payment-error-container");
+  if(error_container) {
+    var parent_elm = error_container.parentElement;
+    if(parent_elm) {
+        parent_elm.insertBefore(new_elm, error_container);
+    }
+  }
+}
+
+function shippingMethodSuccess(e) {
+  setTimeout(setCustomHTMLInOrderReview, 1000);
+}
+document.addEventListener("zs-event-shipping-method-success", shippingMethodSuccess, false);
+
+function couponSuccess(e) {
+  setTimeout(setCustomHTMLInOrderReview, 1000);
+}
+document.addEventListener("zs-event-coupon-success", couponSuccess, false);
+
+function checkoutPageOnLoad() {
+  if(window.zs_view == "checkout") {
+    setTimeout(setCustomHTMLInOrderReview, 1000);
+  }
+}
+checkoutPageOnLoad();
+
+</script>

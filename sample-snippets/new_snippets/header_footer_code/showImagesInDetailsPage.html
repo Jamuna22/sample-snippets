@@ -1,0 +1,44 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+          // Update your images and widths by replacing the URLs and values below
+        let showcaseImages = [
+            { src: "https://example.com/image1.jpg", width: 100 },
+            { src: "https://example.com/image2.jpg", width: 120 },
+            { src: "https://example.com/image3.jpg", width: 90 }
+        ];
+
+        const productSection = document.querySelector("[data-zs-product-details-primary-section]");
+        if (productSection) {
+            let imageContainer = document.createElement("div");
+            imageContainer.className = "zs-custom-image-container";
+
+            showcaseImages.forEach(image => {
+                let img = document.createElement("img");
+                img.src = image.src;
+                img.alt = "Product Image";
+                img.style.width = image.width + "px";
+                imageContainer.appendChild(img);
+            });
+
+            productSection.insertAdjacentElement("afterend", imageContainer);
+        }
+    }
+});
+</script>
+
+<style>
+.zs-custom-image-container {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 0;
+    border-top: 2px solid #000;
+    margin-top: 20px;
+}
+
+.zs-custom-image-container img {
+    height: auto;
+    border-radius: 5px;
+}
+</style>

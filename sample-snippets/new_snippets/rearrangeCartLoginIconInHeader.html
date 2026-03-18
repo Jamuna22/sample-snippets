@@ -1,0 +1,37 @@
+<script data-zs-snippet="snippet to rearrange the icons">
+  
+function rearrangeIcons() {
+    const iconWrapper = document.querySelector(".theme-mobile-header-icon-wrapper");
+
+    if (iconWrapper) {
+      const loginIcon = iconWrapper.querySelector('[data-zs-drawer-open-button="portal"]');
+      const cartIcon = iconWrapper.querySelector('[data-zs-view-cart]');
+
+      if (loginIcon && cartIcon) {
+        iconWrapper.insertBefore(loginIcon, cartIcon.nextSibling);
+      }
+    }
+
+    const groupContainer = document.querySelector("[data-theme-search-cart-group]");
+
+    if (groupContainer) {
+      const portalContainer = groupContainer.querySelector("[data-theme-portal-non-responsive]");
+      const cartIcon = groupContainer.querySelector("[data-zs-view-cart]");
+
+      if (portalContainer && cartIcon) {
+        groupContainer.insertBefore(cartIcon, portalContainer);
+      }
+    }
+  }
+  
+document.addEventListener("DOMContentLoaded", function () {
+    rearrangeIcons();
+  });
+</script>
+
+<style>
+.theme-mobile-header-icon[data-zs-drawer-open-button="portal"] {
+    padding-inline-start: 0px !important;
+    padding-inline-end: 16px !important;
+}
+</style>

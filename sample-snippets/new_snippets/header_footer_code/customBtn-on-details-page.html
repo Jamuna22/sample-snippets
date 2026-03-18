@@ -1,0 +1,19 @@
+<script>
+    var page_pathname = "";//Your page name
+    function makeAnOffer(){
+    if(window.zs_view === "product"){
+    let add_to_cart = document.querySelector("[data-zs-add-to-cart]");
+    if(add_to_cart){
+        let make_an_offer = document.createElement("div");
+            make_an_offer.classList.add('zpbutton', 'zpbutton-type-primary', 'zpbutton-size-md', 'zpbutton-style-oval', 'zpbutton-outline', 'theme-cart-button');
+            add_to_cart.insertAdjacentElement("afterend", make_an_offer);
+            make_an_offer.innerText = "Make an Offer";
+            make_an_offer.addEventListener("click", function(){
+                window.location.href = window.location.origin+`${page_pathname}`;
+            })
+        }
+    }
+    }
+document.addEventListener("DOMContentLoaded",makeAnOffer);
+</script>
+

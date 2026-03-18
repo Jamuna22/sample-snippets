@@ -1,0 +1,25 @@
+<script type = "application/javascript">
+
+/* Snippet to hide "Billing Address is same as Shipping Address" Toggle button in Checkout */
+
+function hideToggleBillingAddressContainer() {
+    var toggle_billing_address_container = document.getElementById("zs-toggle-billing-shipping") ? document.getElementById("zs-toggle-billing-shipping") : document.getElementById("zs-toggle-billing-shipping-in-list");
+    if (toggle_billing_address_container && toggle_billing_address_container.parentElement) {
+        toggle_billing_address_container.parentElement.style = "display:none !important;";
+    }
+}
+
+function CheckoutSuccessEvent(e) {
+    hideToggleBillingAddressContainer();
+    setTimeout(hideToggleBillingAddressContainer, 200);
+}
+
+document.addEventListener("zs-event-shipping-method-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-address-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-coupon-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-checkout-onload", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-change-shipping-method", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-add-address-success", CheckoutSuccessEvent, false);
+
+
+</script>

@@ -1,0 +1,19 @@
+<script type="application/javascript">
+
+function addMySubscriptions() {
+  var html_str = "<a target='_blank' href='https://subscriptions.zoho.com/portal/boxybite/'>My Subscriptions</a>";
+  var elem=document.createElement("li");
+  elem.innerHTML=html_str;
+  var username_dropdown_list = document.querySelector(".theme-username-dropdown-list");
+  if(username_dropdown_list){
+    username_dropdown_list.insertBefore(elem,username_dropdown_list.childNodes[1]);
+  }
+}
+
+function pageOnLoad(){
+  setTimeout(addMySubscriptions, 100);
+}
+
+pageOnLoad();
+
+</script>

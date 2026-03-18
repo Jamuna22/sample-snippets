@@ -1,0 +1,103 @@
+<script>
+    //Edit the Currency value before using this
+    let fetchedProductDetails = [];
+    let fetchedProductIds = new Set();
+    let processedProductIds = new Set();
+
+    function getProductIds() {
+        let allDisplayedProducts = Array.from(document.querySelectorAll(".theme-prod-box[data-zs-product-id]"));
+        if (allDisplayedProducts.length === 0) {
+            return;
+        }
+
+        let productIds = allDisplayedProducts.map(product => product.getAttribute('data-zs-product-id'));
+        getProductDetails(productIds, allDisplayedProducts);
+    }
+
+    function getProductDetails(productIds, allDisplayedProducts) {
+        let idsToFetch = productIds.filter(id => !fetchedProductIds.has(id));
+        let idsAlreadyFetched = productIds.filter(id => fetchedProductIds.has(id));
+
+        fetchedProductDetails.forEach(product => {
+            if (idsAlreadyFetched.includes(product.product_id)) {
+                addPriceListDetails(product, allDisplayedProducts);
+            }
+        });
+
+        if (idsToFetch.length === 0) {
+            return; 
+        }
+
+        while (idsToFetch.length > 0) {
+            let idGroup = idsToFetch.splice(0, 15);
+            $X.get({
+                url: `${window.origin}/zos-api/products?product_ids=${idGroup.join(',')}`,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+
+                        if (res.products && Array.isArray(res.products)) {
+                            fetchedProductDetails = fetchedProductDetails.concat(res.products);
+
+                            res.products.forEach(product => {
+                                addPriceListDetails(product, allDisplayedProducts);
+                            });
+                        }
+                        idGroup.forEach(id => fetchedProductIds.add(id));
+
+                    } catch (error) {
+                        console.error('Error parsing product details:', error);
+                    }
+                }
+            });
+        }
+    }
+
+    function addPriceListDetails(matchingProduct, allDisplayedProducts) {
+        allDisplayedProducts.forEach(displayedProduct => {
+            let displayedProductId = displayedProduct.getAttribute('data-zs-product-id');
+            if (displayedProductId === matchingProduct.product_id && !processedProductIds.has(displayedProductId)) {
+                let productVariant = matchingProduct.variants[0];
+                let priceBrackets = productVariant.price_brackets;
+
+                let priceListDetails = priceBrackets.map(bracket => {
+                    let startQuantity = bracket.start_quantity;
+                    let endQuantity = bracket.end_quantity;
+                    let price = bracket.pricebook_rate;
+
+                    if (endQuantity === 0 || endQuantity === "") {
+                        return `Buy above ${startQuantity} @ ₹${price.toFixed(2)} per item`;
+                    } else {
+                        return `Buy from ${startQuantity} to ${endQuantity} products @ ₹${price.toFixed(2)} per item`;
+                    }
+                });
+
+                let priceListDetailsString = priceListDetails.join(', ');
+                let priceBracketDiv = document.createElement('div');
+                priceBracketDiv.classList.add('price-list-details');
+                priceBracketDiv.innerHTML = priceListDetailsString;
+                displayedProduct.querySelector('.theme-product-box-inner').appendChild(priceBracketDiv);
+                processedProductIds.add(displayedProductId);
+            }
+        });
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(getProductIds, 200);
+    }
+
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", getProductIds, false);
+    document.addEventListener("zp-event-add-to-cart-success", getProductIds, false);
+    document.addEventListener("zp-event-attribute-group-invalid", getProductIds, false);
+    document.addEventListener("pricelist:afterLoad", getProductIds, false);
+    document.addEventListener("zp-event-recommended-products-loaded", getProductIds);
+    document.addEventListener("DOMContentLoaded", function () {
+        getProductIds();
+        let sortBySelect = document.querySelector("[data-sort-by-products]");
+        if (sortBySelect) {
+            sortBySelect.addEventListener("change", getProductIds);
+        }
+    });
+</script>
+

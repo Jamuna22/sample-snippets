@@ -1,0 +1,128 @@
+<script>
+    var config = {
+        collectionId: "", // Replace with your collectionId or leave it empty for all collections
+        customBtnText: "Contact Us", // Your button text
+        customBtnLink: "", // Redirection URL
+        applyCustomBtnToAllCollections: false // Set to true to apply to all collections or false to apply to specific collection
+    };
+
+    function getProducts() {
+        if (config.applyCustomBtnToAllCollections) {
+            applyCustomButtonToAllProducts();
+        } else {
+            fetchCollectionProducts();
+        }
+    }
+
+    function fetchCollectionProducts() {
+        $X.get({
+            url: `/storefront/api/v1/collections/${config.collectionId}`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                var Collectionproducts = res.payload.collection.products;
+                checkProduct(Collectionproducts);
+            }
+        });
+    }
+
+    function checkProduct(Collectionproducts) {
+        Collectionproducts.forEach(Collectionproduct => {
+            let productId = Collectionproduct.product_id;
+            let allProducts = document.querySelectorAll(".theme-prod-box");
+            if (allProducts && allProducts.length > 0) {
+                allProducts.forEach(product => {
+                    let currentproductId = product.getAttribute("data-zs-product-id");
+                    if (productId === currentproductId) {
+                        processProduct(product);
+                    }
+                });
+            }
+            if (window.zs_view === "product") {
+                handleProductView(productId);
+            }
+        });
+    }
+
+    function processProduct(product) {
+        let addToCartElem = product.querySelector("[data-zs-add-to-cart]");
+        if (addToCartElem && !product.querySelector(".zs-custom-btn")) {
+            addCustomBtn(addToCartElem);
+        }
+    }
+
+    function handleProductView(productId) {
+        let productSectionContainer = document.querySelector("[data-zs-product-details-section-container]");
+        if (productSectionContainer) {
+            let currentProduct = productSectionContainer.querySelector("[data-zs-product-id]");
+            let currentProductId = currentProduct.getAttribute("data-zs-product-id");
+            if (productId === currentProductId) {
+                let addToCartElem = productSectionContainer.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+                if (addToCartElem && !productSectionContainer.querySelector(".zs-custom-btn")) {
+                    addCustomBtn(addToCartElem);
+                }
+            }
+        }
+    }
+
+    function handleQuickView() {
+        let quickViewContainer = document.querySelector("#product_quick_look");
+        if (quickViewContainer) {
+            let addToCartElem = quickViewContainer.querySelector("[data-zs-add-to-cart]");
+            if (addToCartElem && !quickViewContainer.querySelector(".zs-custom-btn")) {
+                addCustomBtn(addToCartElem);
+            }
+        }
+    }
+
+    function applyCustomButtonToAllProducts() {
+        let allProducts = document.querySelectorAll(".theme-prod-box");
+        if (allProducts && allProducts.length > 0) {
+            allProducts.forEach(product => {
+                processProduct(product);
+            });
+        }
+        if (window.zs_view === "product") {
+            let productSectionContainer = document.querySelector("[data-zs-product-details-section-container]");
+            if (productSectionContainer) {
+                let addToCartElem = productSectionContainer.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+                if (addToCartElem && !productSectionContainer.querySelector(".zs-custom-btn")) {
+                    addCustomBtn(addToCartElem);
+                }
+            }
+        }
+    }
+
+    function addCustomBtn(addToCartElem) {
+        let customBtn = document.createElement("div");
+        let classes = addToCartElem.className.split(' ');
+        classes.forEach(cls => {
+            if (cls && !customBtn.classList.contains(cls)) {
+                customBtn.classList.add(cls);
+            }
+        });
+        customBtn.classList.add("zs-custom-btn"); 
+        customBtn.textContent = config.customBtnText;
+        customBtn.style.margin = "5px 0";
+        customBtn.addEventListener("click", function () {
+            window.location.href = config.customBtnLink;
+        });
+        addToCartElem.insertAdjacentElement("afterend", customBtn);
+    }
+
+
+    function lazyLoadProductListSuccess() {
+        setTimeout(getProducts, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", getProducts);
+    document.addEventListener("pricelist:afterLoad", getProducts, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyLoadProductListSuccess, false);
+    document.addEventListener("zp-event-search-success", getProducts, false);
+    document.addEventListener("quickview:opened", handleQuickView, false);
+</script>
+<style>
+    .zs-custom-btn {
+        position: relative;
+        z-index: 9;
+    }
+</style>

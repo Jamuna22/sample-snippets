@@ -1,0 +1,174 @@
+<script>
+// Charged product must be a single product. To get its variant_id on the product details page, use the following in the browser console: zs_product.variants[0].variant_id
+// Each entry defines a range (min to max) and the corresponding product variant to be added as a charge.
+// You can modify the min/max values or variantId as needed.
+const cartValueBasedCharge = [
+  { min: 0, max: 10, variantId: "5579372000000168597" },
+  { min: 10, max: 100, variantId: "5579372000000168597" },
+  { min: 100, max: 200, variantId: "5579372000000903045" },
+  { min: 200, max: 500, variantId: "5579372000000168597" },
+  { min: 2000, max: 3000, variantId: "5579372000000136005" }
+];
+
+const customMessage = 'added as service/handling charge.';
+let chargedAmount;
+
+function handleCartValueBasedCharge() {
+  if (zs_view !== "cart") return;
+
+  if (sessionStorage.getItem("cartUpdated")) {
+    sessionStorage.removeItem("cartUpdated");
+    return;
+  }
+
+  const cartSubtotalEl = document.querySelector('[data-zs-cart-subtotal]');
+  if (!cartSubtotalEl) return;
+
+  const subtotalText = cartSubtotalEl.textContent.trim();
+  const numericPart = subtotalText.replace(/[^0-9.]/g, '').replace(/^\.*/, '');
+  let subtotal = Math.floor(parseFloat(numericPart));
+  if (isNaN(subtotal)) return;
+
+  let existingVariant = null;
+  let existingVariantPrice = 0;
+
+  if (Array.isArray(window.zs_cart_items)) {
+    existingVariant = window.zs_cart_items.find(item =>
+      cartValueBasedCharge.some(cvbc => cvbc.variantId === item.varaint_id)
+    );
+    if (existingVariant) existingVariantPrice = existingVariant.price || 0;
+  }
+
+  if (existingVariant) {
+    subtotal = Math.floor(subtotal - existingVariantPrice);
+  }
+
+  const matched = cartValueBasedCharge.find(range => subtotal > range.min && subtotal <= range.max);
+  if (!matched) return;
+
+  if (existingVariant && existingVariant.varaint_id === matched.variantId) {
+    showExtraChargeMessage(existingVariantPrice);
+    return;
+  }
+
+  function removeCartItem(callback) {
+    if (!existingVariant) {
+      callback();
+      return;
+    }
+    const item = document.querySelector(`[data-zs-product-id="${existingVariant.varaint_id}"]`);
+    if (item) {
+      const removeBtn = item.querySelector('[data-zs-delete]');
+      if (removeBtn) {
+        removeBtn.click();
+        setTimeout(callback, 300);
+        return;
+      }
+    }
+    callback();
+  }
+
+  function addToCartItem() {
+    $X.post({
+      url: '/storefront/api/v1/cart',
+      bodyJSON: {
+        product_variant_id: matched.variantId,
+        quantity: 1,
+        custom_fields: []
+      },
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        const res = JSON.parse(this.responseText);
+        if (res.status_message === 'success') {
+          sessionStorage.setItem("cartUpdated", "true");
+          location.reload();
+        }
+      }
+    });
+  }
+
+  removeCartItem(addToCartItem);
+}
+
+function showExtraChargeMessage(amount) {
+  if (!amount || amount <= 0) return;
+
+  chargedAmount = amount;
+  const noteText = `Note: ₹${chargedAmount} ${customMessage}`;
+
+  const subtotalEl = document.querySelector('[data-zs-cart-subtotal]');
+  if (subtotalEl && subtotalEl.parentElement) {
+    const existingNote = subtotalEl.parentElement.querySelector(".extra-charge-note");
+    if (existingNote) existingNote.remove();
+
+    const note = document.createElement("div");
+    note.className = "extra-charge-note";
+    note.style.cssText = "font-size: 13px; color: #d9534f; margin-top: 4px;";
+    note.textContent = noteText;
+    subtotalEl.parentElement.insertAdjacentElement("afterend", note);
+  }
+
+  if (zs_view === "checkout") {
+    const summaryEl = document.querySelector('.theme-cart-details-summary-main');
+    if (summaryEl) {
+ const existingNote = document.querySelector(".extra-charge-note");
+if (existingNote) {
+  existingNote.textContent = noteText; 
+} else {
+  const note = document.createElement("div");
+  note.className = "extra-charge-note";
+  note.style.cssText = "font-size: 13px; color: #d9534f; margin-top: 4px;";
+  note.textContent = noteText;
+  summaryEl.insertAdjacentElement("afterend", note);
+}
+
+    }
+  }
+}
+
+const checkoutSteps = document.querySelector('.theme-checkout-steps');
+if (checkoutSteps) {
+  const observer = new MutationObserver(mutations => {
+    for (const mutation of mutations) {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+        checkActiveStepAndShowNote();
+      }
+    }
+  });
+
+  const liElements = checkoutSteps.querySelectorAll('li');
+  liElements.forEach(li => observer.observe(li, { attributes: true }));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    handleCartValueBasedCharge();
+  }, 500);
+});
+
+ function displayCheckoutExtraChargeNote() {
+  if (zs_view === "checkout" && Array.isArray(window.zs_cart_items)) {
+    const existing = window.zs_cart_items.find(item =>
+      cartValueBasedCharge.some(cvbc => cvbc.variantId === item.varaint_id)
+    );
+    if (existing) showExtraChargeMessage(existing.price || 0);
+  }
+}
+
+document.addEventListener("zs-event-checkout-onload", displayCheckoutExtraChargeNote);
+
+document.addEventListener("zs-event-change-address", () => {
+  setTimeout(displayCheckoutExtraChargeNote, 300);
+});
+document.addEventListener("zs-event-address-success", () => {
+  setTimeout(displayCheckoutExtraChargeNote, 300);
+});
+
+document.addEventListener("zs-event-shipping-method-success", () => {
+  setTimeout(displayCheckoutExtraChargeNote, 300);
+});
+
+document.addEventListener("zp-event-update-to-cart-success", () => {
+  setTimeout(handleCartValueBasedCharge, 500);
+});
+</script>

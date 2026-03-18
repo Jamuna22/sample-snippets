@@ -1,0 +1,52 @@
+<script data-zs-snippet>
+    var customBtnText = "Contact Us"; // Custom button text
+    var customBtnLink = ""; // Redirection URL
+
+    function checkAndAppendCustomButton() {
+        if (window.zs_view === "product") {
+            let outOfStockElem = document.querySelector("[data-zs-product-outofstock]");
+            if (!outOfStockElem) return;
+            let existingCustomBtn = outOfStockElem.querySelector(".zs-custom-btn");
+            if (existingCustomBtn) return;
+            if (window.zs_variant && window.zs_variant.is_out_of_stock) {
+                let customBtn = document.createElement("button");
+                customBtn.classList.add("zs-custom-btn");
+                customBtn.textContent = customBtnText;
+                customBtn.addEventListener("click", function () {
+                    window.location.href = customBtnLink;
+                });
+                outOfStockElem.appendChild(customBtn);
+            }
+        }
+    }
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        checkAndAppendCustomButton();
+
+        document.addEventListener("zp-event-attribute-selected", function () {
+            setTimeout(checkAndAppendCustomButton, 300);
+        });
+    });
+</script>
+
+<style>
+    .zs-custom-btn {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background-color: #ff5a5f;
+        border: none;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .zs-custom-btn:hover {
+        background-color: #e04e53;
+    }
+</style>
+

@@ -1,0 +1,42 @@
+html, body {
+  background: #000 !important;
+}
+
+[role='button']:hover,
+[role='button']:hover [data-custom-select-value] {
+  background: #4d4d4d !important;
+}
+
+[data-zs-menu-container] *,
+.theme-minicart-icon {
+  background-color: transparent !important;
+}
+
+.theme-minicart-icon:hover {
+  background-color: transparent !important;
+}
+
+input, textarea, option {
+  background: #000000 !important;
+  border: 2px solid #ffa70085 !important;
+}
+
+section, article, div, nav, main, aside,
+header, footer {
+  background: #000 !important;
+}
+
+.card, .box, .panel, .widget, .modal, .popup,
+table, th, td {
+  background: #111 !important;
+  border-color: #555 !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: 1px solid #666 !important;
+}
+
+.theme-mobile-header-nav-wrapper .theme-minicart-icon svg path,
+.theme-mobile-header-nav-wrapper .theme-mobile-header-search-icon path {
+  fill: white !important;
+}

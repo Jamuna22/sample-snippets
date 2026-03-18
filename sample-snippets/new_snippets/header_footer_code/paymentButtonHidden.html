@@ -1,0 +1,14 @@
+   <style>
+            #zs-order-summary-content {
+                visibility: hidden;
+            }
+        </style>
+        <script>
+            function togglepayment() {
+                setTimeout(function() {
+                    let orderSummaryContent = document.querySelector('#zs-order-summary-content');
+                    orderSummaryContent.style.visibility = "visible";
+                }, 200)
+            }
+            document.addEventListener("zs-event-shipping-method-success", togglepayment);
+        </script>

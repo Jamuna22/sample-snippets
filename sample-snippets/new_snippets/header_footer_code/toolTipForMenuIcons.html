@@ -1,0 +1,55 @@
+<script data-zs-snippet="Tool Tip for menu icons">
+  document.addEventListener('DOMContentLoaded', function initIconTooltips() {
+    if (window.innerWidth < 992) return;
+    const iconTooltipMap = [
+      { selector: '[data-zs-search-icon]',   label: 'Search'     },
+      { selector: '.theme-wishlist-icon',  label: 'Wishlist'   },
+      { selector: '.theme-portal-login',      label: 'My Account' },
+      { selector: '[data-zs-cart-icon]',      label: 'View Cart'  },
+      { selector: '.theme-quote-icon',        label: 'View Quote' },
+    ];
+
+    const tooltipEl = document.createElement('div');
+    tooltipEl.className = 'icon-tooltip';
+    document.body.appendChild(tooltipEl);
+
+    function showIconTooltip(targetEl, label) {
+      tooltipEl.textContent = label;
+      tooltipEl.classList.add('icon-tooltip--visible');
+      const rect = targetEl.getBoundingClientRect();
+      tooltipEl.style.left = rect.left + rect.width / 2 + window.scrollX + 'px';
+      tooltipEl.style.top  = rect.top - tooltipEl.offsetHeight - 8 + window.scrollY + 'px';
+    }
+
+    function hideIconTooltip() {
+      tooltipEl.classList.remove('icon-tooltip--visible');
+    }
+
+    iconTooltipMap.forEach(function bindTooltipToIcon({ selector, label }) {
+      const iconEl = document.querySelector(selector);
+      if (!iconEl) return console.warn('Icon Tooltip: element not found →', selector);
+      iconEl.addEventListener('mouseenter', function() { showIconTooltip(iconEl, label); });
+      iconEl.addEventListener('mouseleave', hideIconTooltip);
+      iconEl.addEventListener('focus',      function() { showIconTooltip(iconEl, label); });
+      iconEl.addEventListener('blur',       hideIconTooltip);
+    });
+
+  });
+</script>
+<style>
+.icon-tooltip {
+        position: absolute;
+        background: #111;
+        color: #fff;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      .icon-tooltip.icon-tooltip--visible { opacity: 1; }
+      </style>

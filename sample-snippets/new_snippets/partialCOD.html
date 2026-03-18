@@ -1,0 +1,214 @@
+<script src="https://unpkg.com/qrcode-generator/qrcode.js"></script>
+<script data-zs-snippet="snippet for partial COD">
+var transactionDetails = {
+  upiId: "sample@ibl",
+  uploadFileLabel: "Payment proof",
+  transactionIdLabel: "Transaction details",
+  offline_mode_name: ["COD"],
+  trans_id_mandatory: false,
+  upload_file_mandatory: true,
+  min_order_amount : 2000, // Minimum amount required for advance payment
+  advance_percentage : 39//advance percentage
+};
+
+var getFile, transactionId, offlinePaymentMethods, paymentCustomField;
+var qrCode = document.createElement('div');
+var offlineMode, amount, currency;
+var offlineSelected = false;
+
+function initialLoad() {
+  paymentCustomField = document.querySelector('[payment_method_section] [data-zs-checkout-layout-group-name="paymentoption"]') || document.querySelector('.theme-checkout-payment-wrap');
+  
+  if (typeof zs_checkout !== 'undefined') {
+      offlinePaymentMethods = zs_checkout.offline_payment_methods;
+      currency = zs_checkout.currency_code;
+  }
+  
+  if (paymentCustomField) {
+      qrCode.id = 'qrcode';
+      qrCode.style.textAlign = 'center';
+      qrCode.style.margin = '15px 0';
+      paymentCustomField.insertBefore(qrCode, paymentCustomField.firstChild);
+      
+      addQRCode();
+  }
+}
+
+function getCustomField(container, labelText) {
+  for (let cf of container) {
+      let label = cf.querySelector('label');
+      if (label && label.textContent.trim() === labelText.trim()) {
+          return cf.querySelector("[data-salesorder-customfield-type='attachment']") || label.nextElementSibling;
+      }
+  }
+  return null;
+}
+
+function addQRCode() {
+  let checkoutPaymentCF = document.querySelectorAll("[data-zs-checkout-custom-fields-form-container] [data-zs-input-container]");
+  const upiContainer = document.querySelector('[payment_method_section] [data-zs-checkout-layout-group-name="paymentoption"]');
+  
+  getFile = getCustomField(checkoutPaymentCF, transactionDetails.uploadFileLabel);
+  transactionId = getCustomField(checkoutPaymentCF, transactionDetails.transactionIdLabel);
+  
+  const paymentInfo = detectPaymentOptions();
+  offlineSelected = paymentInfo.offlineSelected;
+  offlineMode = paymentInfo.offlineMode;
+  
+  if (offlineSelected) {
+      upiContainer.style.display = "block";
+      let amount = 0;
+      if (offlinePaymentMethods && Array.isArray(offlinePaymentMethods)) {
+          const method = offlinePaymentMethods.find(index => index.mode === offlineMode);
+          if (method) amount = method.total || 0;
+      } else {
+          const totalElement = document.querySelector('[data-zs-offline-mode="' + offlineMode + '"]');
+          if (totalElement) {
+              const amountStr = totalElement.getAttribute('data-zs-payment-total');
+              if (amountStr) amount = parseFloat(amountStr.replace(/[^0-9.]/g, ''));
+          }
+      }
+      
+      generateQRCode(amount);
+      checkPreferences();
+  } else {
+      upiContainer.style.display = "none";
+      if (getFile) getFile.removeAttribute("data-validate");
+      if (transactionId) transactionId.removeAttribute("data-validate");
+  }
+}
+
+function detectPaymentOptions() {
+  // Case 1: multiple payment options
+  const radioOptions = document.querySelectorAll('input.zs-choose-offline-payment-option');
+  
+  if (radioOptions && radioOptions.length > 0) {
+      for (let option of radioOptions) {
+          if (option.checked) {
+              const chargeName = option.getAttribute('data-zs-charge-name') || document.querySelector(`label[for="${option.id}"]`)?.textContent.trim();
+              
+              if (chargeName && transactionDetails.offline_mode_name.some(name => name && chargeName.includes(name))) {
+                  return {
+                      offlineSelected: true,
+                      offlineMode: parseInt(option.getAttribute('data-zs-offline-mode'))
+                  };
+              }
+          }
+      }
+  }
+  
+  // Case 2: single offline option
+  const onlyOfflinePaymentOption = document.getElementById('zs-choose-offline-payment-option_0');
+  if (onlyOfflinePaymentOption) {
+      const label = onlyOfflinePaymentOption.querySelector('label');
+      const chargeName = label ? label.textContent.trim() : onlyOfflinePaymentOption.textContent.trim();
+      
+      if (chargeName && transactionDetails.offline_mode_name.some(name => name && chargeName.includes(name))) {
+          return {
+              offlineSelected: true,
+              offlineMode: parseInt(onlyOfflinePaymentOption.getAttribute('data-zs-offline-mode'))
+          };
+      }
+  }
+  
+  // Alternative case for old flow
+  const paymentListContent = document.querySelector('.theme-checkout-payment-list-content[id^="zs-choose-offline-payment-option"]');
+  if (paymentListContent) {
+      const label = paymentListContent.querySelector('label');
+      const chargeName = label ? label.textContent.trim() : paymentListContent.textContent.trim();
+      
+      if (chargeName && transactionDetails.offline_mode_name.some(name => name && chargeName.includes(name))) {
+          return {
+              offlineSelected: true,
+              offlineMode: parseInt(paymentListContent.getAttribute('data-zs-offline-mode'))
+          };
+      }
+  }
+  
+  return { offlineSelected: false, offlineMode: null };
+}
+
+function calculateQRCodeVersion(dataLength) {
+  if (dataLength <= 25) return 4;
+  if (dataLength <= 66) return 6;
+  if (dataLength <= 98) return 8;
+  if (dataLength <= 134) return 10;
+  if (dataLength <= 177) return 12;
+  return 14;
+}
+
+function generateUpiUrl(upiId, amount, currency) {
+  return `upi://pay?pa=${encodeURIComponent(upiId.trim())}&pn=&mc=&tid=&tr=&tn=&am=${encodeURIComponent(amount)}&cu=${encodeURIComponent(currency)}`;
+}
+
+  function generateQRCode(amount) {
+  let partialAmount;
+  let instructionText;
+  const customFieldContainer = document.querySelectorAll('[data-zs-input-container]');
+  
+
+  if (amount < transactionDetails.min_order_amount) {
+      qrCode.innerHTML = `
+          <div style="margin-bottom: 15px;">
+              <h4>Cash on Delivery Available</h4>
+              <p>No advance payment required for orders below ₹${transactionDetails.min_order_amount - 1}.00.</p>
+          </div>
+      `;
+      customFieldContainer.forEach(el => el.style.display = 'none');
+      transactionDetails.upload_file_mandatory = false;
+      return;
+  } else {
+      partialAmount = (amount * (transactionDetails.advance_percentage / 100)).toFixed(2);
+      instructionText = `<h4>Scan to Pay ${transactionDetails.advance_percentage}% Advance</h4>`;
+      customFieldContainer.forEach(el => el.style.display = 'block');
+      transactionDetails.upload_file_mandatory = true;
+  }
+
+  try {
+      if (typeof qrcode !== 'function') {
+          qrCode.innerHTML = '<p style="color:red">QR Code generation failed</p>';
+          return;
+      }
+
+      let upiUrl = generateUpiUrl(transactionDetails.upiId, partialAmount, currency);
+      let qr = qrcode(calculateQRCodeVersion(upiUrl.length), 'L');
+      qr.addData(upiUrl);
+      qr.make();
+
+      qrCode.innerHTML = `
+          <div style="margin-bottom: 15px;">
+              ${instructionText}
+              <p>UPI ID: ${transactionDetails.upiId}</p>
+              <h3><strong>Amount: ${currency} ${partialAmount}</strong></h3>
+          </div>
+          ${qr.createImgTag(4)}
+          <div style="margin-top: 15px;">
+              <p>After payment, upload payment proof below</p>
+          </div>
+      `;
+  } catch (error) {
+      qrCode.innerHTML = '<p style="color:red">QR Code generation failed</p>';
+  }
+}
+
+
+function setValidationAttribute(element, isMandatory) {
+  if (!element) return;
+  if (isMandatory) element.setAttribute("data-validate", "required");
+  else element.removeAttribute("data-validate");
+}
+
+function checkPreferences() {
+  setValidationAttribute(transactionId, transactionDetails.trans_id_mandatory);
+  setValidationAttribute(getFile, transactionDetails.upload_file_mandatory);
+}
+
+document.addEventListener("zs-event-toggle-online-offline-payment", addQRCode);
+document.addEventListener("zs-event-checkout-onload", () => setTimeout(initialLoad, 300));
+document.addEventListener("zs-event-shipping-method-success", () => setTimeout(initialLoad, 500));
+</script>
+<style>
+    [payment_method_section] [data-zs-checkout-layout-group-name="paymentoption"]{
+        display: none;
+    }
+</style>

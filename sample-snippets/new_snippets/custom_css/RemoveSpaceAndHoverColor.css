@@ -1,0 +1,14 @@
+.zs-section-first-block{
+    padding-block-start: 0 !important;
+}
+.theme-product-box-container .theme-product-hover-properties{
+    background:rgba(255, 255, 255, 0) !important;
+    color: black;
+}
+
+.theme-product-box-container .theme-product-hover-properties svg{
+    fill: black;
+}
+.theme-product-box-container .theme-product-hover-properties a{
+    color: black !important;
+}

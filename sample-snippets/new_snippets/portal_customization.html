@@ -1,0 +1,117 @@
+<script>
+// Configuration JSON for signin/signup customization
+const signinSignupConfig = {
+    backgroundImage: "https://images.unsplash.com/photo-1732466307218-7f31ba88d90c?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1471.jpg",
+    signin: {
+        heading: "Welcome Back!",
+        subheading: "Sign in to continue your journey with us"
+    },
+    signup: {
+        heading: "Create Your Account",
+        subheading: "Join us today and start your amazing journey"
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if window.zs_view is signin or signup
+    if (window.zs_view === 'signin' || window.zs_view === 'signup') {
+        
+        // Apply background image to body
+        document.body.style.backgroundImage = `url("${signinSignupConfig.backgroundImage}")`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundRepeat = 'no-repeat';
+        document.body.style.minHeight = '100vh';
+        
+        // Query select the theme form container
+        const formContainer = document.querySelector('.theme-portal-form-container');
+        
+        if (formContainer) {
+            // Create a wrapper div for the flex container
+            const flexWrapper = document.createElement('div');
+            flexWrapper.style.display = 'flex';
+            flexWrapper.style.minHeight = '100vh';
+            flexWrapper.style.alignItems = 'center';
+            flexWrapper.style.justifyContent = 'space-between';
+            flexWrapper.style.padding = '20px';
+            flexWrapper.style.maxWidth = '1200px';
+            flexWrapper.style.margin = '0 auto';
+            
+            // Add responsive styles for mobile devices
+            const style = document.createElement('style');
+            style.textContent = `
+                @media (max-width: 768px) {
+                    .signin-signup-wrapper {
+                        flex-direction: column !important;
+                        justify-content: flex-start !important;
+                        padding: 10px !important;
+                    }
+                    .signin-signup-left,
+                    .signin-signup-right {
+                        flex: none !important;
+                        width: 100% !important;
+                        max-width: none !important;
+                    }
+                    .signin-signup-left {
+                        padding: 20px !important;
+                        margin-bottom: 20px !important;
+                    }
+                    .signin-signup-right {
+                        padding: 30px !important;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Add CSS classes for better targeting
+            flexWrapper.className = 'signin-signup-wrapper';
+            
+            // Create the left side container with heading and subheading
+            const leftContainer = document.createElement('div');
+            leftContainer.className = 'signin-signup-left';
+            leftContainer.style.flex = '1';
+            leftContainer.style.padding = '40px';
+            leftContainer.style.color = 'white';
+            leftContainer.style.textAlign = 'center';
+            
+            // Create heading using config
+            const heading = document.createElement('h1');
+            heading.textContent = signinSignupConfig[window.zs_view].heading;
+            heading.style.fontSize = '3rem';
+            heading.style.marginBottom = '20px';
+            heading.style.fontWeight = 'bold';
+            heading.style.textShadow = '2px 2px 4px rgba(0,0,0,0.5)';
+            
+            // Create subheading using config
+            const subheading = document.createElement('p');
+            subheading.textContent = signinSignupConfig[window.zs_view].subheading;
+            subheading.style.fontSize = '1.2rem';
+            subheading.style.opacity = '0.9';
+            subheading.style.lineHeight = '1.6';
+            subheading.style.maxWidth = '400px';
+            subheading.style.margin = '0 auto';
+            subheading.style.textShadow = '1px 1px 2px rgba(0,0,0,0.5)';
+            
+            // Append heading and subheading to left container
+            leftContainer.appendChild(heading);
+            leftContainer.appendChild(subheading);
+            
+            // Style the form container for RHS
+            formContainer.className = 'signin-signup-right';
+            formContainer.style.flex = '1';
+            formContainer.style.maxWidth = '400px';
+            formContainer.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+            formContainer.style.padding = '40px';
+            formContainer.style.borderRadius = '10px';
+            formContainer.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            
+            // Insert the flex wrapper before the form container
+            formContainer.parentNode.insertBefore(flexWrapper, formContainer);
+            
+            // Append both containers to the flex wrapper
+            flexWrapper.appendChild(leftContainer);
+            flexWrapper.appendChild(formContainer);
+        }
+    }
+});
+</script>

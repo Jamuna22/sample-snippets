@@ -1,0 +1,87 @@
+<script>
+    var startCountDown = true;
+    var isDeliveryDiffer = false; // If true, use the date from the custom field
+    var customFieldLabel = "Date"; // Label for the custom field
+    var customMessageTemplate = `Hurry! Fastest delivery by, {date}. Order within {hours} hrs {minutes} mins {seconds} secs.`;
+    var customerCutoffTime = "19:26"; // Customer-defined cutoff time in HH:MM format (24-hour clock)
+
+    function getCustomFieldDate() {
+        let variantId = zs_variant.variant_id;
+        let variants = document.querySelectorAll("[data-custom-field-main-container] [data-variant-id]");
+
+        for (let variant of variants) {
+            if (variant.getAttribute("data-variant-id").trim() === variantId.trim()) {
+                let customFieldLabels = variant.querySelectorAll('[data-zs-customfield-label]');
+
+                for (let element of customFieldLabels) {
+                    element.parentElement.style.display = "none";
+                    if (element.textContent.toLowerCase().trim() === customFieldLabel.toLowerCase().trim()) {
+                        return element.parentElement.querySelector("[data-zs-customfield-display-value]").textContent.trim();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    function getFastestDeliveryMessage() {
+        if (!startCountDown) {
+            return;
+        }
+
+        let currentDate = new Date();
+        let cutoffTimeParts = customerCutoffTime.split(":");
+        let cutoffDate = new Date(currentDate);
+        cutoffDate.setHours(cutoffTimeParts[0], cutoffTimeParts[1], 0, 0);
+
+        let deliveryDate = "";
+        if (isDeliveryDiffer) {
+            deliveryDate = getCustomFieldDate();
+        }
+
+        if (!deliveryDate) {
+            if (currentDate > cutoffDate) {
+                cutoffDate.setDate(cutoffDate.getDate() + 1);
+            }
+            let options = { day: "numeric", month: "long" };
+            deliveryDate = cutoffDate.toLocaleDateString(undefined, options);
+        }
+
+        let timeDifference = cutoffDate - currentDate;
+        let hoursUntilCutoff = Math.floor(timeDifference / (1000 * 60 * 60));
+        let minutesUntilCutoff = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+        let secondsUntilCutoff = Math.floor((timeDifference % (1000 * 60)) / 1000);
+
+        let message = customMessageTemplate
+            .replace("{date}", deliveryDate)
+            .replace("{hours}", hoursUntilCutoff)
+            .replace("{minutes}", minutesUntilCutoff)
+            .replace("{seconds}", secondsUntilCutoff);
+
+        let deliveryMessageElement = document.getElementById("deliveryMessage");
+        if (!deliveryMessageElement) {
+            deliveryMessageElement = document.createElement("div");
+            deliveryMessageElement.id = "deliveryMessage";
+            deliveryMessageElement.style.marginTop = "8px";
+
+            let pricingContainer = document.querySelector("[data-zs-pricing-container]");
+            if (pricingContainer) {
+                pricingContainer.insertAdjacentElement("afterend", deliveryMessageElement);
+            }
+        }
+
+        deliveryMessageElement.innerText = message;
+
+        setTimeout(getFastestDeliveryMessage, 1000);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        getFastestDeliveryMessage();
+    });
+</script>
+<style>
+    #deliveryMessage{
+    color: green
+}
+
+</style>

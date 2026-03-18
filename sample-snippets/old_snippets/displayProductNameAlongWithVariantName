@@ -1,0 +1,69 @@
+<script type = "application/javascript" >
+
+/* Snippet to display the product name along with variant name in product details page */
+
+var connector = " - ";
+
+function displayProductNameAlongWithVariant() {
+    attributeSelect();
+    if (window.zs_product.has_variants) {
+        document.addEventListener("zp-event-attribute-selected", attributeSelect, false);
+        document.addEventListener("zp-event-add-to-cart-success", attributeSelect, false);
+        document.addEventListener("zp-event-attribute-group-invalid", attributeSelect, false);
+    }
+}
+
+function attributeSelect(e) {
+    var product_id;
+    if(window.zs_product){
+        product_id = window.zs_product.product_id;
+    }
+    var target_element = null;
+    if(e && e.detail && e.detail.target){
+        target_element = e.detail.target;
+    }
+    var product_container = target_element ? target_element.closest("[data-zs-product-id]") : document.querySelector("[data-zs-product-id='" + product_id + "']");
+    if(product_container){
+        product_id = product_container.getAttribute("data-zs-product-id");
+        var price_container_array = product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        for (var i = 0; i < price_container_array.length; i++) {
+            var variants = window.zs_product.variants;
+            if (price_container_array[i].style.display == "none") {
+                continue;
+            }
+            if (window.zs_product && window.zs_product.product_id == product_id) {
+                var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+                var product_name = window.zs_product.name;
+                for (var j = 0; j < variants.length; j++) {
+                    if (variants[j].variant_id == variant_id) {
+                        for (var k = 0; k < variants[j].options.length; k++) {
+                            product_name += connector + variants[j].options[k].value;
+                        }
+                        break;
+                    }
+                }
+                changeproductname(product_container, product_name);
+            }
+        }
+    }
+}
+
+function changeproductname(main_container, product_name) {
+    if(main_container){
+        //var product_name_container = main_container.getElementsByTagName("h1");
+        var product_name_container = main_container.querySelectorAll("[data-zs-product-name]");
+        if(product_name_container[0]){
+            product_name_container[0].innerText = product_name;
+        }
+    }
+}
+
+function productPageOnLoad() {
+    if(window.zs_view == "product"){
+        displayProductNameAlongWithVariant();
+    }
+}
+
+window.addEventListener("load", productPageOnLoad);
+
+</script>

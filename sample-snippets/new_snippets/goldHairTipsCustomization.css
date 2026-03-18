@@ -1,0 +1,41 @@
+.zpmyorder-section .zpmo-navbar-container{
+    background-color: #814B0E;
+}
+.zpmo-navbar-container .zpmo-navtab-active a{
+    background: #723e2b !important;
+    outline: 1px solid #723e2b !important;
+}
+
+
+@media (min-width: 992px) {
+    [data-theme-search-cart-group] [data-zs-search-container] [data-zs-search]{
+        color: #814B0E !important;
+    }
+    
+    [data-theme-search-cart-group] [data-zs-search-container] .theme-search-field-container{
+        display: block !important;
+        left: -2px;
+        top:-1px !important;
+        width: 110% !important;
+        box-shadow: none !important;
+        border-block-start: none !important;   
+    }
+}
+
+
+[data-theme-content-container] [data-zs-product-details-section-container]{
+    padding-block: 20px;
+}
+
+[data-theme-content-container] [data-zs-product-variant-container]{
+    gap:5px !important;
+}
+
+[data-zs-product-primary-details]  .theme-product-detail-price-area{
+    padding-block:0px !important;
+}
+
+
+[data-zs-product-primary-details] [data-zs-pricings]{
+    border: none !important;
+}

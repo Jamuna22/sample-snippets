@@ -1,0 +1,67 @@
+<script type="application/javascript">
+
+    /* Snippet to append custom text with price in product list, product details(optional) and quick look page(optional)*/
+
+    var custom_message = "(INC GST)"; //can be changed
+    var include_product_details = true;
+    var include_quick_look_page = true;
+
+    function appendCustomTextWithPrice(product, attribute) {
+        var price_array = product.querySelectorAll("[" + attribute + "]");
+        price_array.forEach(function (price) {
+            if (price.getAttribute("custom_text") == null || price.innerText.indexOf(custom_message) == -1) {
+                price.setAttribute("custom_text", "");
+                price.innerText += " " +custom_message;
+            }
+        });
+    }
+
+    function appendCustomTextWithPriceInProductList() {
+        var product_containers = document.querySelectorAll("[data-zs-product-id]");
+        var i = (window.zs_view == "product") ? 1 : 0;
+        for (; i < product_containers.length; i++) {
+            appendCustomTextWithPrice(product_containers[i], "data-zs-selling-price");
+        }
+    }
+
+    function appendCustomTextWithPriceInProductDetails() {
+        var product_container = document.querySelector("[data-zs-product-id]");
+        if (product_container) {
+            appendCustomTextWithPrice(product_container, "data-zs-selling-price");
+        }
+    }
+
+    function appendCustomTextWithPriceInQuickLook() {
+        if (include_quick_look_page) {
+            var quick_look_element = document.getElementById("product_quick_look");
+            if (quick_look_element) {
+                var product_container = quick_look_element.querySelector("[data-zs-product-id]");
+                if (product_container) {
+                    appendCustomTextWithPrice(product_container, "data-zs-selling-price");
+                }
+            }
+        }
+    }
+
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(appendCustomTextWithPriceInProductList, 500);
+    }
+
+    function appendCustomTextWithPriceInProductDetailsAndProductList() {
+        if (window.zs_view == "product") {
+            if (include_product_details) {
+                appendCustomTextWithPriceInProductDetails();
+            }
+            setTimeout(appendCustomTextWithPriceInProductList, 2000);
+        } else {
+            appendCustomTextWithPriceInProductList();
+        }
+    }
+
+    window.addEventListener("load", appendCustomTextWithPriceInProductDetailsAndProductList);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", appendCustomTextWithPriceInProductDetailsAndProductList, false);
+    document.addEventListener("quickview:opened", appendCustomTextWithPriceInQuickLook, false);
+    document.addEventListener("pricelist:afterLoad", appendCustomTextWithPriceInProductDetailsAndProductList, false);
+</script>

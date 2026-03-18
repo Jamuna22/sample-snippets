@@ -1,0 +1,23 @@
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let mobileTopBar = document.querySelector("[data-topbarinfo-position]");
+        let phoneNumber = document.querySelector("[data-zs-contact-phone-text]");
+        if (phoneNumber) {
+          let createAnchor = document.createElement("a");
+          createAnchor.href = "tel:" + phoneNumber.textContent;
+          createAnchor.textContent = phoneNumber.textContent;
+          createAnchor.classList.add("zs-contact-info");
+          mobileTopBar.appendChild(createAnchor);
+        }
+        });
+</script>
+<style>
+ @media all and (min-width: 992px) {
+  .zs-contact-info {
+    display : none;
+  }
+}
+</style>
+     
+

@@ -1,0 +1,7 @@
+[data-element-type="hero"]{
+    min-height:400px !important;
+}
+
+[data-element-type="heading"]{
+    margin-block-start:100px !important;
+}

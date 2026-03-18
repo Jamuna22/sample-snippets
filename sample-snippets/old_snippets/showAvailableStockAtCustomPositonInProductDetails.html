@@ -1,0 +1,65 @@
+<script>
+    /* Snippet to show stock_available in custom postion as per the requirement in product details page */
+
+    function showAvailableStockAtCustomPositonInProductDetailsPage() {
+        var target_attribute_name = "data-zs-quantity-container"; //Can be changed as per user requirement
+        var label_text = "Stock Available"; //Can be changed
+
+        function showAvailableStockInProductPage() {
+            var prod_id = window.zs_product.product_id;
+            var prod_parent_container = document.querySelector("[data-zs-product-id='" + prod_id + "']");
+            if (prod_parent_container && !prod_parent_container.querySelector("[stock_available]")) {
+                var target_attribute_container = prod_parent_container.querySelector("[" + target_attribute_name + "]");
+                if (target_attribute_container) {
+                    var paragraph_elem = document.createElement("P");
+                    paragraph_elem.setAttribute("stock_available", "");
+                    //paragraph_elem.style = "font-weight:bold;font-size:14px;";
+                    paragraph_elem.style.paddingBottom = "10px";
+                    if (!window.zs_product.has_variants && zs_product.variants[0].stock_available > 0) {
+                        var text_elem = document.createTextNode(label_text + " : " + zs_product.variants[0].stock_available);
+                        paragraph_elem.appendChild(text_elem);
+                    }
+                    target_attribute_container.after(paragraph_elem);
+                }
+            }
+        }
+
+        function attributeSelect(e) {
+            if (window.zs_view == "product" && e && e.detail && e.detail.productId && e.detail.productId == window.zs_product.product_id) {
+                showAvailableStockInProductPage();
+                var prod_id = window.zs_product.product_id;
+                var prod_parent_container = document.querySelector("[data-zs-product-id='" + prod_id + "']");
+                var sku_container = prod_parent_container.querySelector("[stock_available]");
+                if (sku_container && window.zs_product.has_variants) {
+                    sku_container.innerHTML = "";
+                }
+                if (e.detail.variantId && sku_container) {
+                    if (prod_parent_container) {
+                        var variants = window.zs_product.variants;
+                        for (var i = 0; i < variants.length; i++) {
+                            if (variants[i].variant_id == e.detail.variantId) {
+                                if (variants[i].stock_available > 0) {
+                                    var text_elem = document.createTextNode(label_text + " : " + variants[i].stock_available);
+                                    sku_container.appendChild(text_elem);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function showAvailableStock() {
+            if (window.zs_view == "product") {
+                showAvailableStockInProductPage();
+            }
+        }
+
+
+        window.addEventListener("load", showAvailableStock);
+        document.addEventListener("zp-event-attribute-selected", attributeSelect, false);
+        document.addEventListener("zp-event-add-to-cart-success", attributeSelect, false);
+        document.addEventListener("zp-event-attribute-group-invalid", attributeSelect, false);
+    }
+    showAvailableStockAtCustomPositonInProductDetailsPage();
+</script>

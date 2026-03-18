@@ -1,0 +1,39 @@
+<script type="application/javascript">
+
+  function makeMinPriceVariantSelected() {
+    if(window.zs_view == "product") {
+      var prod_id = window.zs_product.product_id;
+      var prod_parent_container =  document.querySelector("[data-zs-product-id='"+prod_id+"']");
+      var price_container_array =  prod_parent_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+      var min_price_var_id = "";
+      var min_price = "";
+      for(var i=0; i < price_container_array.length; i++) {
+        var cur_var_id = price_container_array[i].getAttribute("data-zs-variant-id");
+        if(cur_var_id != "-1") {
+          var price_elm = price_container_array[i].querySelector("[data-zs-selling-price]");
+          var raw_price = price_elm.getAttribute("data-zs-selling-price");
+          var cur_price = parseFloat(raw_price);
+          if((min_price == "") || (cur_price < min_price)) {
+            min_price = cur_price;
+            min_price_var_id = cur_var_id;
+          }
+        }
+       }
+       var variants_container = prod_parent_container.querySelector("[data-zs-variants]");
+       var variants_list = variants_container.options;
+       var attributes_list = null;
+       for(var j=0; j< variants_list.length; j++) {
+         if(variants_list[j].value == min_price_var_id) {
+           attributes_list = JSON.parse(variants_list[j].getAttribute("data-zs-attributes"));
+         }
+       }
+       for(var k=0; k< attributes_list.length; k++) {         
+         var attribute_elm = prod_parent_container.querySelector('[value="'+attributes_list[k]+'"]');
+         attribute_elm.click();
+       }
+    }
+  }
+
+  window.addEventListener("load", makeMinPriceVariantSelected);
+
+</script>

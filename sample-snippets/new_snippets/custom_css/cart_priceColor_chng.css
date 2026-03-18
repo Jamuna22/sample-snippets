@@ -1,0 +1,11 @@
+.theme-cart-selling-price {
+	color: green;
+}
+
+.theme-cart-label-price {
+	color: red;
+}
+
+.theme-cart-price-label span {
+	color: blue;
+}

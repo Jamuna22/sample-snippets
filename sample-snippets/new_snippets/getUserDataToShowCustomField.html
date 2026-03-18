@@ -1,0 +1,111 @@
+<script data-zs-snippet="Popup form to collect user data before showing the custom field attatchment.">
+document.addEventListener("DOMContentLoaded", function () {
+ 
+  const customFieldId = "6318244000000413200";
+  const formName = "Collect-custom-fields-details"; //Add form name with hyphens (no spaces); case-sensitive
+	const containers = document.querySelectorAll(`[data-zs-custom-field-display-id="${customFieldId}"]`);
+  if (!containers.length) return;
+  let clickedLink = null;
+  let overlay, popup, closeButton;
+  const formElement = document.querySelector("[data-element-type='lpform']");
+  if (!formElement) return;
+
+  containers.forEach(container => {
+    const link = container.querySelector("a");
+    if (link) link.addEventListener("click", handleClick, true);
+  });
+
+  const submitButton = formElement.querySelector("[type='submit']");
+  if (submitButton) {
+    submitButton.addEventListener("click", () => {
+      const formMsgElement = formElement.querySelector(`[data-form-link-name="${formName}"]`);
+      if (!formMsgElement) return;
+      const observer = new MutationObserver(() => {
+        const hasError = formElement.querySelector(".zpform-errormsg");
+        if (!hasError) {
+          hidePopup();
+          containers.forEach(container => {
+            const link = container.querySelector("a");
+            if (link) link.removeEventListener("click", handleClick, true);
+          });
+          if (clickedLink) {
+            clickedLink.click();
+            clickedLink = null;
+          }
+          observer.disconnect();
+        }
+      });
+      observer.observe(formMsgElement, { childList: true, subtree: true, characterData: true });
+    });
+  }
+  
+    function createPopup() {
+    overlay = document.createElement("div");
+    overlay.className = "custom-popup-overlay";
+    overlay.style.display = "none";
+    formElement.style.display = "block";
+    popup = document.createElement("div");
+    popup.className = "custom-popup";
+    popup.appendChild(formElement);
+    closeButton = document.createElement("span");
+    closeButton.className = "close";
+    closeButton.innerHTML = "&times;";
+    closeButton.addEventListener("click", hidePopup);
+    popup.appendChild(closeButton);
+    overlay.appendChild(popup);
+    document.body.appendChild(overlay);
+  }
+  
+    function showPopup() {
+      if (!overlay) {
+        createPopup(); 
+      }
+      overlay.style.display = "block";
+    }
+
+  function hidePopup() {
+    if (overlay) 
+      overlay.style.display = "none";
+  }
+
+  function handleClick(event) {
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clickedLink = link;
+    showPopup();
+  }
+});
+</script>
+
+<style>
+.custom-popup-overlay {
+  position: fixed;
+  inset: 0; 
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+}
+
+.custom-popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: 25px 35px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  max-width: 450px;
+}
+
+.custom-popup .close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+</style>

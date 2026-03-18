@@ -1,0 +1,26 @@
+<style>
+    .zpcontainer{
+    padding-block-start: 0px !important;
+}
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        var topbar = document.querySelector('[data-theme-topbar]');
+    let brandInfo = document.querySelector('[data-theme-branding-info]');
+    let headerTopBar = document.querySelector('[data-theme-topbar]');
+        function handleScroll() {
+            if (window.scrollY > 0) {
+            brandInfo.insertAdjacentElement("beforebegin", topbar);
+            topbar.style.opacity = '1';
+            } else {
+            headerTopBar.insertAdjacentElement("beforebegin", topbar);
+            topbar.style.opacity = '1';
+            }
+        }
+
+        window.addEventListener('scroll', handleScroll);
+
+        handleScroll();
+})
+   
+</script>

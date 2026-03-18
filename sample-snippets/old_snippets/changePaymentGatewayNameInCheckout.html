@@ -1,0 +1,21 @@
+<script type="application/javascript">
+    /* Snippet to change payment gateway name in checkout */
+    var old_gateway_name = "Card";
+    var new_gateway_name = "Carta"; //Can be changed
+
+    function changePaymentGatewayNameInCheckout() {
+        document.querySelectorAll("[data-zs-checkout-pg-option]").forEach(function (payment_option) {
+            var gateway_name = payment_option.getAttribute("data-zs-checkout-pg-option");
+            if (gateway_name == old_gateway_name) {
+                var payment_label_container = payment_option.querySelector("label");
+                if (payment_label_container) {
+                    payment_label_container.innerText = new_gateway_name;
+                }
+            }
+        });
+    }
+
+    document.addEventListener("zs-event-shipping-method-success", function () { setTimeout(changePaymentGatewayNameInCheckout, 300) }, false);
+    document.addEventListener("zs-event-coupon-success", function () { setTimeout(changePaymentGatewayNameInCheckout, 300) }, false);
+    document.addEventListener("zs-event-checkout-onload", function () { setTimeout(changePaymentGatewayNameInCheckout, 300) }, false);
+</script>

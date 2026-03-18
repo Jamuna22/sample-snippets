@@ -1,0 +1,21 @@
+<script type="application/javascript">
+  function showCustomTextBelowAddToCart() {
+    if(window.zs_view == "product") {
+      let prod_id = window.zs_product.product_id;
+      let prod_parent_container = document.querySelector("[data-zs-product-id='"+prod_id+"']");
+      let add_to_cart_elm = prod_parent_container.querySelector("[data-zs-add-to-cart]");
+      let add_to_cart_container = add_to_cart_elm.parentElement;      
+      let message_container = document.createElement("div");    
+      message_container.style = "padding-block-start: 12px;padding-block-end: 12px;padding-inline-start: 45px;padding-inline-end: 45px;display: flex;justify-content: center;";
+      let message_elem = document.createElement("a");
+      message_elem.target = "_blank";
+      message_elem.href = "https://www.paypal.com/it/webapps/mpp/paga-in-3-rate";
+      message_elem.style= "font-size: 100%;";
+      let text_elem = document.createTextNode("Paypal paga in tre rate. Scopri di più ");
+      message_elem.appendChild(text_elem);
+      message_container.appendChild(message_elem);
+      add_to_cart_container.appendChild(message_container);    
+    }
+  }
+  window.addEventListener("load", showCustomTextBelowAddToCart);
+</script>

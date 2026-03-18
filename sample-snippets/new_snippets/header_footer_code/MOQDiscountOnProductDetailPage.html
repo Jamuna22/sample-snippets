@@ -1,0 +1,40 @@
+<style>
+    [data-zs-pricings] .discount,
+    [data-zs-pricings] .min-order-quantity {
+        margin-block-start: 10px;
+        color: #000000;
+    }
+
+    [data-zs-pricings] .discount {
+        font-weight: 700;
+    }
+</style>
+<script>
+    function addDiscountAndMOQ() {
+        window.zs_product.variants.forEach((vairant) => {
+            let priceBlock = document.querySelector(`[data-zs-product-primary-details] .theme-product-detail-price-area[data-zs-variant-id="${vairant.variant_id}"]`);
+
+            let sellingPrice = vairant.selling_price;
+            let oldPrice = vairant.label_price;
+            if (oldPrice > sellingPrice) {
+                const discountPercentage = (((oldPrice - sellingPrice) / oldPrice) * 100).toFixed(2);
+                let productDiscount = document.createElement('div');
+                productDiscount.className = 'discount';
+                productDiscount.textContent = discountPercentage + '%';
+                priceBlock.appendChild(productDiscount);
+            }
+
+            if (vairant.minimum_order_quantity !== '') {
+                let moq = document.createElement('div');
+                moq.className = 'min-order-quantity';
+                moq.textContent = `Minimum order quantity: ${vairant.minimum_order_quantity}`
+                priceBlock.appendChild(moq);
+            }
+        })
+    }
+    document.addEventListener('DOMContentLoaded', ()=>{
+        if(window.zs_view === 'product') {
+            addDiscountAndMOQ();
+        }
+    });
+</script>

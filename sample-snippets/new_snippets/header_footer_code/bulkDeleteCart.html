@@ -1,0 +1,42 @@
+<script>
+    function bulkDelete() {
+        deleteButtons = document.querySelectorAll("[data-zs-delete]");
+
+        if (deleteButtons.length === 0) {
+            location.reload();
+            return;
+        }
+
+        let currentIndex = 0;
+
+        function deleteNext() {
+            if (currentIndex < deleteButtons.length) {
+                deleteButtons[currentIndex].click();
+                currentIndex++;
+                setTimeout(deleteNext, 1000);
+            } else {
+                location.reload();
+            }
+        }
+
+        deleteNext();
+    }
+
+
+    function addRemoveAllBtn() {
+        if (zs_view === "cart") {
+            let cartHeader = document.querySelector(".theme-cart-head");
+            let removeAll = document.createElement('div');
+            removeAll.classList.add("zcs_remove_bulk_from_cart");
+            removeAll.style.width = "100%";
+            let removeAllButton = document.createElement('button');
+            removeAllButton.className = "zpbutton zpbutton-type-link zpbutton-size-sm zpbutton-outline theme-cart-remove-button";
+            removeAllButton.textContent = "Remove All";
+            removeAllButton.onclick = bulkDelete;
+            removeAll.appendChild(removeAllButton);
+            cartHeader.insertAdjacentElement('afterend', removeAll);
+        }
+    }
+
+    window.addEventListener("load", addRemoveAllBtn)
+</script>

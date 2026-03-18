@@ -1,0 +1,76 @@
+<style>
+    [data-megamenu-content-container] .zpcontainer {
+        padding-block-start: 0 !important;
+    }
+
+    .marquee {
+        width: 100%;
+        height: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        background: #000;
+        color: #fff;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        position: relative;
+    }
+
+    .marquee span {
+        display: inline-block;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+        position: absolute;
+    }
+
+    .marquee span.visible {
+        opacity: 1;
+    }
+</style>
+
+<script>
+    const marqueeConfig = {
+        textArray: [
+            "Your Text 1",
+            "Your Text 2",
+            "Your Text 3",
+            "Your Text 4"
+        ],
+        slideDuration: 5000,
+        transitionDuration: 1000
+    };
+
+    document.addEventListener("DOMContentLoaded", addMarquee);
+
+    function addMarquee() {
+        let topBarElement = document.querySelector("[data-theme-topbar]");
+        if (topBarElement) {
+            let marquee = document.createElement("div");
+            topBarElement.insertAdjacentElement("afterend", marquee);
+            marquee.classList.add("marquee");
+
+            let marqueeText = document.createElement("span");
+            marquee.appendChild(marqueeText);
+
+            let currentIndex = 0;
+
+            function updateMarqueeText() {
+                marqueeText.classList.remove("visible");
+
+                setTimeout(() => {
+                    marqueeText.textContent = marqueeConfig.textArray[currentIndex];
+                    marqueeText.classList.add("visible");
+
+                    currentIndex = (currentIndex + 1) % marqueeConfig.textArray.length;
+                }, marqueeConfig.transitionDuration);
+            }
+
+            updateMarqueeText();
+
+            setInterval(updateMarqueeText, marqueeConfig.slideDuration);
+        }
+    }
+</script>
+

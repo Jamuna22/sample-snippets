@@ -1,0 +1,10 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        if(window.zs_view = "payment-status"){
+            let zs_order_id = window.zs_order.salesorder_id;
+           setTimeout(function(){
+            window.location.href = `https://augdepot.com/order?order_id=${zs_order_id}`;
+           },3000);
+        }
+    })
+</script>

@@ -1,0 +1,35 @@
+<script data-zs-snippet="snippet to display contact in header">
+function insertPhoneAfterLastMenuItem() {
+      const fullPhoneLi = document.querySelector('.theme-topbar-info a[href^="tel"]').closest('li');
+      const megaMenuContainer = document.querySelector('[data-zs-menu-container]');
+
+      if (fullPhoneLi && megaMenuContainer) {
+        const phoneLiClone = fullPhoneLi.cloneNode(true);
+        const phoneTextSpan = phoneLiClone.querySelector('a[href^="tel"] [data-zs-contact-phone-text]'); 
+        if (phoneTextSpan) {
+          phoneTextSpan.textContent = phoneTextSpan.textContent.trim();
+
+          const orangePhoneSVG = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          orangePhoneSVG.setAttribute("width", "16");
+          orangePhoneSVG.setAttribute("height", "16");
+          orangePhoneSVG.setAttribute("viewBox", "0 0 24 24");
+          orangePhoneSVG.style.verticalAlign = "middle";
+          orangePhoneSVG.style.marginRight = "6px";
+          orangePhoneSVG.innerHTML = `
+            <path fill="#FFA500" d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.21c1.21.49 2.53.76 3.88.76a1 1 0 011 1v3.5a1 1 0 01-1 1C10.07 21.5 2.5 13.93 2.5 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.35.27 2.67.76 3.88a1 1 0 01-.21 1.11l-2.2 2.2z"/>
+          `;
+
+          phoneTextSpan.prepend(orangePhoneSVG);
+          phoneTextSpan.style.fontWeight = "700";
+        }
+
+        phoneLiClone.style.padding = "10px 80px";
+        phoneLiClone.style.fontSize = "14px";
+
+        megaMenuContainer.appendChild(phoneLiClone);
+      }
+    }
+    
+      document.addEventListener('DOMContentLoaded', insertPhoneAfterLastMenuItem);
+</script>
+

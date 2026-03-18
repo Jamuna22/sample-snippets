@@ -1,0 +1,24 @@
+<script type="application/javascript">
+
+function showShippingCalculationInProgress() {
+  var html_str = "<h5 id='shipping_calculation_in_progress' style='color:red;text-align:center;border:2px solid red;'>Your Shipping amount is being calculated</h5>";
+
+  var order_summary_container = document.getElementById("zs-order-summary-content").firstChild;
+  var elem=document.createElement("div");
+  elem.innerHTML=html_str;
+  var shipping_amount_container = document.getElementById("zs-shipping-amount-container");
+  if(order_summary_container && shipping_amount_container.style.display == "none" && !document.getElementById("shipping_calculation_in_progress")){
+    order_summary_container.appendChild(elem);
+  }
+}
+
+function CheckoutSuccessEvent(e) {
+  setTimeout(showShippingCalculationInProgress, 500);
+}
+
+document.addEventListener("zs-event-shipping-method-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-address-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-coupon-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-checkout-onload", CheckoutSuccessEvent, false);
+
+</script>

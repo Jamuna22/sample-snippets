@@ -1,0 +1,31 @@
+<script type="application/javascript">
+
+/* Snippet to append Unit with price in product details page */
+
+var default_unit = "";
+
+function appendUnitWithPrice(product,attribute){
+	var price_array = product.querySelectorAll("["+attribute+"]");
+	price_array.forEach(function(price){
+		if(typeof(window.zs_product.unit) != "undefined" && window.zs_product.unit != ""){
+			price.innerText += " /" + window.zs_product.unit + " ";
+		}else if(default_unit != ""){
+			price.innerText += " /" + default_unit + " ";
+		}
+	});
+}
+
+function displayUnitInProductDetailsPage(){
+	var product = document.querySelector("[data-zs-product-id]");
+    appendUnitWithPrice(product,"data-zs-selling-price");
+	appendUnitWithPrice(product,"data-zs-label-price");
+}
+
+function productPageOnLoad() {
+  	if(window.zs_view == "product") {
+  		displayUnitInProductDetailsPage();
+  	}
+}
+window.addEventListener("load", productPageOnLoad);
+
+</script>

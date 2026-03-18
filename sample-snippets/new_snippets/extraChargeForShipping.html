@@ -1,0 +1,156 @@
+<script data-zs-snippet="snippet to add extra charge for a collection products with shipping">
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.zs_view !== "checkout") {
+    return;
+  }
+
+  const config = {
+    collectionId: "270430000000230091", //collection id
+    collectionName: "trendy-collection", //collection name
+    customerMessage: "Sample message", //sample message to display in the shipping
+    variantId: "270430000000149406" //variantid of product to be added
+  };
+
+  function fetchAllCollectionProducts(collectionId, collectionName, callback) {
+    let currentPage = 1;
+    let allProducts = [];
+
+    function fetchPage(page) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${collectionName}/${collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          const response = JSON.parse(this.responseText);
+          const products = response?.payload?.collection?.products || [];
+          const pagination = response?.payload?.pagination;
+
+          allProducts = allProducts.concat(products);
+          if (pagination?.has_more_page) {
+            fetchPage(page + 1);
+          } else {
+            callback(allProducts);
+          }
+        }
+      });
+    }
+
+    fetchPage(currentPage);
+  }
+
+
+  function addShippingCharge() {
+
+    function addShippingChargeProduct() {
+      if (sessionStorage.getItem("shippingChargeAdded") === "true") {
+        return; 
+      }
+
+      $X.post({
+        url: "/storefront/api/v1/cart",
+        bodyJSON: {
+          product_variant_id: config.variantId,
+          quantity: 1,
+          custom_fields: []
+        },
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+          const res = JSON.parse(this.responseText);
+          if (res.status_message === "success") {
+            sessionStorage.setItem("shippingChargeAdded", "true");
+          }
+        }
+      });
+    }
+
+    function removeShippingChargeProduct() {
+      if (sessionStorage.getItem("shippingChargeAdded") !== "true") {
+        return;
+      }
+
+      const cartId = zs_checkout.checkout_id;
+
+       $X.del({
+        url: "/storefront/api/v1/cart?product_variant_id=" + config.variantId,
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+          const res = JSON.parse(this.responseText);
+          if (res.status_message === "success") {
+            sessionStorage.removeItem("shippingChargeAdded");
+          }
+        }
+      });
+    }
+    
+    
+    function handleShippingTabCheck() {
+      const activeShippingTab = document.querySelector("#shipping-tab.active");
+      const activePickupTab = document.querySelector("#pickup-tab.active");
+
+      if (activeShippingTab) {
+        const selectedMethod = document.querySelector("[name='shipping']:checked");
+        if (selectedMethod) {
+          addShippingChargeProduct();
+        } 
+      }
+      if (activePickupTab) {
+        removeShippingChargeProduct();
+      }
+    }
+    
+    document.addEventListener("zs-event-shipping-method-selected", () => {
+      handleShippingTabCheck();
+      addShippingNote();
+    });
+    document.addEventListener("zs-event-change-shipping-method", () => {
+      handleShippingTabCheck();
+    });
+    const pickupShippingTab = document.getElementById("shipping-method-pickup-tab-container");
+      if (pickupShippingTab) {
+        pickupShippingTab.addEventListener("click", handleShippingTabCheck);
+      }
+    
+    const reviewOrderBtns = document.querySelectorAll("[data-open-review-order]");
+      if (reviewOrderBtns.length) {
+        reviewOrderBtns.forEach((btn) => {
+          btn.addEventListener("click", handleShippingTabCheck);
+        });
+      }
+
+  }
+  
+  function addShippingNote() {
+    const shippingFormEl = document.getElementById("zs-shipping-methods-form");
+    if (!shippingFormEl || document.getElementById("zs-shipping-note")) {
+      return;
+    }
+    const noteEl = document.createElement("div");
+    noteEl.id = "zs-shipping-note";
+    noteEl.textContent = config.customerMessage;
+
+    shippingFormEl.insertAdjacentElement("afterend", noteEl);
+  }
+
+  fetchAllCollectionProducts(config.collectionId, config.collectionName, (products) => {
+    
+    let collectionVariantIds = products.flatMap(product =>
+      product.variants?.map(variant => variant.variant_id) || []
+    );
+    const lineItems = zs_checkout?.line_items || [];
+    const hasCollectionItem = lineItems.some(item => collectionVariantIds.includes(item.item_id));
+    if (hasCollectionItem) {
+      addShippingCharge();
+    }
+  });
+
+});
+</script>
+<style>
+  #zs-shipping-note {
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid #ccc;
+  background: #fff7e6;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+}
+</style>

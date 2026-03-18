@@ -1,0 +1,29 @@
+<script type="application/javascript">
+
+  function showCustomMessageOnSuccessPage() {
+    if(window.zs_view == "payment-status") {
+      var pathname = window.location.pathname;
+      var paths = pathname.split("/");      
+      var checkout_id = paths[paths.length-1];
+      $X.get({
+      	url: "/api/paymentstatus/"+checkout_id,
+      	handler: function () {
+          var response = JSON.parse(this.responseText);
+          if (response.status_code == 0) {
+            var payload = response.payload;
+            var payments = payload.payment_status.payments[0];
+            var order_total = payments.amount;
+            if(order_total > 100) {
+              var thankyou_msg_container = document.querySelector(".theme-payment-thank-message");
+              if(!thankyou_msg_container) {return;}
+              var message_elm = thankyou_msg_container.children[0].children[0];
+              message_elm.innerHTML = message_elm.innerText + "<br/> dummy message about gift.";
+            }
+          }      		
+        } 
+      })
+    }
+  }
+
+  window.addEventListener("load", showCustomMessageOnSuccessPage);
+</script>

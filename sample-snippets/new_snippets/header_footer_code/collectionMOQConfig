@@ -1,0 +1,345 @@
+<script>
+    const collectionMOQConfig = {
+        collectionId: "4790635000000231407",
+        moq: 5,
+        additionalChargeProduct: "4790635000000231167"
+    };
+
+    let collectionProductIds = [];
+    async function fetchCollectionProducts() {
+        try {
+            const collectionId = collectionMOQConfig.collectionId;
+            const url = `${window.origin}/storefront/api/v1/collections/${collectionId}`;
+
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (data.payload && data.payload.collection && data.payload.collection.products) {
+                collectionProductIds = data.payload.collection.products.map(product => product.product_id);
+            }
+        } catch (error) {
+            // Silent error handling
+        }
+    }
+
+    function validateQuantity(productId, quantity) {
+        if (collectionProductIds.includes(productId)) {
+            if (quantity < collectionMOQConfig.moq) {
+                return {
+                    isValid: false,
+                    message: `Minimum order quantity for this product is ${collectionMOQConfig.moq}`,
+                    minQuantity: collectionMOQConfig.moq
+                };
+            }
+        }
+        return { isValid: true };
+    }
+
+    function applyMOQValidation() {
+        const productElements = document.querySelectorAll('[data-zs-product-id]');
+        let moqAppliedCount = 0;
+        let totalProductsCount = productElements.length;
+
+        productElements.forEach(element => {
+            const productId = element.getAttribute('data-zs-product-id');
+            const quantityField = element.querySelector('[data-zs-quantity]');
+            const addToCartBtn = element.querySelector('[data-zs-add-to-cart]');
+
+            if (collectionProductIds.includes(productId)) {
+                moqAppliedCount++;
+
+                if (quantityField && addToCartBtn) {
+                    quantityField.addEventListener('input', function () {
+                        const quantity = parseInt(this.value) || 0;
+                        const validation = validateQuantity(productId, quantity);
+
+                        if (!validation.isValid) {
+                            showQuantityError(element, validation.message);
+                            addToCartBtn.disabled = true;
+                            addToCartBtn.style.opacity = '0.5';
+                        } else {
+                            hideQuantityError(element);
+                            addToCartBtn.disabled = false;
+                            addToCartBtn.style.opacity = '1';
+                        }
+                    });
+
+                    quantityField.addEventListener('change', function () {
+                        const quantity = parseInt(this.value) || 0;
+                        const validation = validateQuantity(productId, quantity);
+
+                        if (!validation.isValid) {
+                            this.value = validation.minQuantity;
+                            addToCartBtn.disabled = false;
+                            addToCartBtn.style.opacity = '1';
+                            hideQuantityError(element);
+                        }
+                    });
+
+                    const quantityContainer = element.querySelector('[data-zs-quantity-container]');
+                    if (quantityContainer) {
+                        const siblingInputs = quantityContainer.querySelectorAll('input, select, textarea');
+                        siblingInputs.forEach(siblingInput => {
+                            if (siblingInput !== quantityField) {
+                                siblingInput.addEventListener('click', function () {
+                                    const currentQuantity = parseInt(quantityField.value) || 0;
+                                    const validation = validateQuantity(productId, currentQuantity);
+
+                                    if (!validation.isValid) {
+                                        quantityField.value = validation.minQuantity;
+                                        addToCartBtn.disabled = false;
+                                        addToCartBtn.style.opacity = '1';
+                                        hideQuantityError(element);
+                                    }
+                                });
+                            }
+                        });
+                    }
+
+                    const initialQuantity = parseInt(quantityField.value) || 0;
+                    const initialValidation = validateQuantity(productId, initialQuantity);
+                    if (!initialValidation.isValid) {
+                        quantityField.value = initialValidation.minQuantity;
+                    }
+                }
+            }
+        });
+    }
+
+    function showQuantityError(productElement, message) {
+        hideQuantityError(productElement);
+
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'moq-error-message';
+        errorDiv.style.cssText = 'color: #d32f2f; font-size: 12px; margin-top: 5px; font-weight: 500;';
+        errorDiv.textContent = message;
+
+        const quantityField = productElement.querySelector('[data-zs-quantity]');
+        if (quantityField) {
+            quantityField.parentNode.insertBefore(errorDiv, quantityField.nextSibling);
+        }
+    }
+
+    function hideQuantityError(productElement) {
+        const existingError = productElement.querySelector('.moq-error-message');
+        if (existingError) {
+            existingError.remove();
+        }
+    }
+
+    function applyCartPageMOQValidation() {
+        const cartItems = window.zs_cart_items;
+        if (!cartItems || !Array.isArray(cartItems)) {
+            return;
+        }
+
+        const variantToProductMap = {};
+        cartItems.forEach(item => {
+            if (item.varaint_id && item.product_id) {
+                variantToProductMap[item.varaint_id] = item.product_id;
+            }
+        });
+
+        const variantElements = document.querySelectorAll('[data-zs-product-id]');
+
+        variantElements.forEach(element => {
+            const variantId = element.getAttribute('data-zs-product-id');
+            const productId = variantToProductMap[variantId];
+
+            if (productId) {
+                if (collectionProductIds.includes(productId)) {
+                    const quantityField = element.querySelector('[data-zs-quantity]');
+                    if (quantityField) {
+                        const currentQuantity = parseInt(quantityField.value) || 0;
+
+                        if (currentQuantity < collectionMOQConfig.moq) {
+                            quantityField.value = collectionMOQConfig.moq;
+
+                            const inputEvent = new Event('keydown', { bubbles: true });
+                            quantityField.dispatchEvent(inputEvent);
+                        }
+
+                        addQuantityProtection(quantityField, productId, variantId);
+                    }
+                }
+                const additionalProductId = collectionMOQConfig.additionalChargeProduct;
+                const nonCollectionBelowMOQCount = cartItems.reduce((count, item) => {
+                    if (!collectionProductIds.includes(item.product_id)) {
+                        let variantElement = document.querySelector(`[data-zs-product-id="${item.varaint_id}"]`);
+                        let quantityField = variantElement.querySelector('[data-zs-quantity]');
+                        let quantity = parseInt(quantityField.value) || 0;
+                        if (quantity < collectionMOQConfig.moq) count++;
+                    }
+                    return count;
+                }, 0);
+
+                const additionalProductInCart = cartItems.find(item => item.product_id == additionalProductId);
+
+                if (nonCollectionBelowMOQCount > 0) {
+                    if (additionalProductInCart) {
+                        let additionalProdVariantId = additionalProductInCart.varaint_id;
+                        let additionalProdElem = document.querySelector(`[data-zs-product-id="${additionalProdVariantId}"]`);
+                        let additionalProdQuantityField = additionalProdElem.querySelector('[data-zs-quantity]');
+                        let additionalProdQuantity = parseInt(additionalProdQuantityField.value) || 0;
+                        if (additionalProdQuantity >= 1) {
+                            additionalProdQuantityField.value = nonCollectionBelowMOQCount;
+                            const inputEvent = new Event('keydown', { bubbles: true });
+                            additionalProdQuantityField.dispatchEvent(inputEvent);
+                        }
+                    }
+                    else {
+                        addAdditionalChargeProductToCart().then(() => {
+                            window.location.reload();
+                        }).catch(error => {
+                        });
+                    }
+                } else {
+                    if (additionalProductInCart) {
+                        deleteAdditionalProduct(additionalProductId);
+                    }
+                }
+            }
+        });
+    }
+
+    function addAdditionalChargeProductToCart() {
+        return new Promise((resolve, reject) => {
+            const additionalProductId = collectionMOQConfig.additionalChargeProduct;
+
+            if (!additionalProductId) {
+                reject(new Error('No additional charge product configured'));
+                return;
+            }
+
+            $X.get({
+                url: `/storefront/api/v1/products/${additionalProductId}`,
+                headers: zsUtils.getCSRFHeader(),
+                handler: function () {
+                    try {
+                        var res = JSON.parse(this.responseText);
+                        if (res.status_message === 'success' && res.payload && res.payload.product) {
+                            const product = res.payload.product;
+                            const variants = product.variants || [];
+
+                            if (variants.length > 0) {
+                                const firstVariantId = variants[0].variant_id;
+                                addProductToCartWithVariant(firstVariantId).then(resolve).catch(reject);
+                            } else {
+                                reject(new Error('No variants found for additional charge product'));
+                            }
+                        } else {
+                            reject(new Error('Failed to fetch additional product details'));
+                        }
+                    } catch (error) {
+                        reject(error);
+                    }
+                }
+            });
+        });
+    }
+
+    function addProductToCartWithVariant(variantId) {
+        return new Promise((resolve, reject) => {
+            const additionalProductId = collectionMOQConfig.additionalChargeProduct;
+
+            const params = {
+                "product_variant_id": variantId,
+                "quantity": 1,
+                "custom_fields": []
+            };
+
+            $X.post({
+                url: '/storefront/api/v1/cart',
+                bodyJSON: params,
+                headers: zsUtils.getCSRFHeader(),
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    if (res.status_message === 'success') {
+                        resolve(res);
+                    } else {
+                        reject(new Error('Failed to add additional charge product to cart'));
+                    }
+                }
+            });
+        });
+    }
+
+    function addQuantityProtection(quantityField, productId, variantId) {
+        let lastValidValue = parseInt(quantityField.value) || collectionMOQConfig.moq;
+
+        quantityField.addEventListener('input', function (e) {
+            const inputValue = this.value;
+            const numericValue = parseInt(inputValue) || 0;
+
+            if (numericValue < collectionMOQConfig.moq) {
+                if (lastValidValue >= collectionMOQConfig.moq) {
+                    this.value = lastValidValue;
+                } else {
+                    this.value = collectionMOQConfig.moq;
+                    lastValidValue = collectionMOQConfig.moq;
+                }
+
+                const inputEvent = new Event('input', { bubbles: true });
+                this.dispatchEvent(inputEvent);
+
+                e.preventDefault();
+                e.stopPropagation();
+            } else {
+                lastValidValue = numericValue;
+            }
+        });
+    }
+
+    function deleteAdditionalProduct(additionalProductId) {
+        const cartItems = window.zs_cart_items;
+        if (!cartItems || !Array.isArray(cartItems)) {
+            return;
+        }
+
+        const additionalProductItem = cartItems.find(item => item.product_id == additionalProductId);
+        const additionalProductVariantId = additionalProductItem.varaint_id;
+        const additionalProductElement = document.querySelector(`[data-zs-product-id="${additionalProductVariantId}"]`);
+        if (additionalProductElement) {
+            const deleteBtn = additionalProductElement.querySelector('[data-zs-delete]');
+            if (deleteBtn) {
+                deleteBtn.click();
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await fetchCollectionProducts();
+        if (window.zs_view === 'cart') {
+            applyCartPageMOQValidation();
+        }
+        else {
+            applyMOQValidation();
+        }
+    });
+    document.addEventListener('zp-event-add-to-cart-success', async (event) => {
+        const detail = event.detail;
+        const addedProductId = detail.productId;
+        const variantId = detail.target ? detail.target.getAttribute("data-zs-product-variant-id") : null;
+        const lineItems = detail.cart ? detail.cart.items : [];
+
+        let currentLineItem;
+        let addedQuantity = 1;
+
+        for (var lineItem of lineItems) {
+            if (lineItem.variant_id == variantId) {
+                currentLineItem = lineItem;
+                addedQuantity = currentLineItem.quantity;
+                break;
+            }
+        }
+
+        if (!collectionProductIds.includes(addedProductId) && addedQuantity < collectionMOQConfig.moq) {
+            try {
+                await addAdditionalChargeProductToCart();
+            } catch (error) {
+            }
+        }
+    });
+    document.addEventListener('zp-event-update-to-cart-success', applyCartPageMOQValidation);
+    document.addEventListener('zp-event-delete-from-cart-success', applyCartPageMOQValidation);
+</script>

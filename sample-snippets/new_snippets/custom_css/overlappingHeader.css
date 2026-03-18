@@ -1,0 +1,8 @@
+@media (max-width: 991px){
+body {
+    padding-top: 0 !important;
+}
+[data-zs-mobile-header-refine-wrapper]{
+    transform: translateY(-40%) !important;
+}
+}

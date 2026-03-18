@@ -1,0 +1,86 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mustache.js/3.1.0/mustache.js"></script>
+<div id="template" style="display:none">
+    <div class="zpcol-md-9 zpcol-sm-12 theme-blog-container-column" style="margin : auto;">
+        {{#blog_list}}
+        <div class="theme-blog-container" style = "padding : 10px">
+            <div class="theme-blog-part theme-blog-post-header-area theme-blog-heading-space">
+                <h3 class="theme-blog-heading" ><a href="{{link}}">{{title}}</a></h3>
+            </div>
+            <div class="theme-blog-post-details-area">
+                <div class="zptext zptext-align-left " data-editor="true">
+                    <p>{{{description}}}</p>
+                </div>
+            </div>
+            
+            <div class="theme-blog-part theme-blog-post-details" style = "display:flex;justify-content:space-between">
+                <div class="theme-blog-date-comment-count">
+                    <span class="theme-blog-date"> {{pubDate}} </span>
+				</div>
+				<div class="theme-blog-readmore">
+                	<a href="{{link}}" data-blogpost-heading="true">Read more</a>
+            	</div>
+			</div>
+           
+            </div>
+        {{/blog_list}}
+    </div>
+</div>
+<script>
+function renderList(list) {
+
+    var template = document.getElementById('template').innerHTML;
+    var rendered = Mustache.render(template, list);
+    let zcsBlog = document.getElementById('list')
+      zcsBlog.innerHTML = rendered;
+    if(window.zs_resource_url === '/'){
+        zcsBlog.setAttribute('zsblog','')
+        let underThis = document.querySelector('.theme-footer-area');
+        underThis.insertAdjacentHTML("beforebegin", zcsBlog.innerHTML);
+        zsblog.style.display = "block";
+    }
+}
+
+function getFeeds() {
+    $X.get({
+        url: '/blogs/feed',
+        handler: function() {
+            var result = this.responseText;
+            if (window.DOMParser) {
+                parser = new DOMParser();
+                xmlDoc = parser.parseFromString(result, "text/xml");
+            } else // Internet Explorer 
+            {
+                xmlDoc = new ActiveXObject("Microsoft.XMLDOM");
+                xmlDoc.async = false;
+                xmlDoc.loadXML(result);
+            }
+            var items = xmlDoc.getElementsByTagName('item');
+            renderList({ blog_list: itemsToJSON(items) })
+        }
+    });
+}
+
+function itemsToJSON(items) {
+    var blog_list = [];
+    for (var i = 0; i < items.length; i++) {
+        var blog_post_json = {};
+        var blog_post = items[i];
+        var children = blog_post.children;
+        for (var j = 0; j < children.length; j++) {
+            var tagName = children[j].tagName;
+            blog_post_json[tagName] = children[j].textContent;
+        }
+        blog_list.push(blog_post_json);
+         blog_list.sort(function (a, b) {
+            var dateA = new Date(a.pubDate);
+            var dateB = new Date(b.pubDate);
+            return dateB - dateA; 
+    });
+            blog_list = blog_list.slice(0, 5);
+
+    }
+    return blog_list;
+}
+document.addEventListener('DOMContentLoaded', getFeeds);
+</script>
+<div id="list" style="display : none" ></div>

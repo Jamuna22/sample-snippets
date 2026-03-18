@@ -1,0 +1,13 @@
+<script data-zs-snippet="Move svg after the span">
+document.addEventListener("DOMContentLoaded", () => {
+    if (window.zs_view === "product") {
+        document.querySelectorAll('[name="specification"] .theme-prod-content-summary span').forEach(span => {
+            const svg = span.querySelector('svg');
+            if (svg) {
+                span.after(svg);
+            }
+        });
+    }
+});
+</script>
+

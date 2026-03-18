@@ -1,0 +1,12 @@
+<script>
+    var buttonName = "Edit";
+    function changeText() {
+        setTimeout(function(){
+            let changeButton = document.querySelector("[data-zs-theme-change-address]");
+        if (changeButton) {
+            changeButton.innerText = buttonName;
+        }
+        },1000);
+    }
+    document.addEventListener("zs-event-address-success",changeText);
+</script>

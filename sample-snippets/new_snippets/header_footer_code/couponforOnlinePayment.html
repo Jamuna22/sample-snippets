@@ -1,0 +1,21 @@
+<script data-zs-snippet>
+    var targetCouponCode = "PREPAID25";
+    function hideOfflinePaymentOptions() {
+        setTimeout(() => {
+            if (window.zs_checkout && window.zs_checkout.coupon && window.zs_checkout.coupon.coupon_code === targetCouponCode) {
+                document.querySelectorAll(".zs-choose-offline-payment-option").forEach(option => {
+                    let paymentOption = option.closest("[data-zs-checkout-pg-option]");
+                    if (paymentOption) {
+                        paymentOption.style.display = "none";
+                    }
+                });
+            }
+        }, 200);
+    }
+
+    document.addEventListener("DOMContentLoaded", hideOfflinePaymentOptions);
+    document.addEventListener("zs-event-checkout-onload", hideOfflinePaymentOptions);
+    document.addEventListener("zs-event-shipping-method-success", hideOfflinePaymentOptions);
+    document.addEventListener("zs-event-coupon-success", hideOfflinePaymentOptions);
+    document.addEventListener("zs-event-coupon-error", hideOfflinePaymentOptions);
+</script>

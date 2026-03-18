@@ -1,0 +1,141 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product" && zs_product.variants) {
+            let variantCarouselContainer = document.querySelector(".theme-product-varients-area");
+            let variantCarousel = document.createElement("div");
+            variantCarousel.className = "variant-carousel-wrapper";
+
+            let carouselTrack = document.createElement("div");
+            carouselTrack.className = "variant-carousel-track";
+
+            let prevBtn = document.createElement("button");
+            prevBtn.className = "variant-carousel-prev";
+            prevBtn.textContent = "‹";
+
+            let nextBtn = document.createElement("button");
+            nextBtn.className = "variant-carousel-next";
+            nextBtn.textContent = "›";
+
+            zs_product.variants.forEach(variant => {
+                let variantSlide = document.createElement("div");
+                variantSlide.className = "variant-carousel-slide";
+                variantSlide.dataset.variantIndex = variant.variant_id;
+
+                let optionsHtml = variant.options.map(option => {
+                    return option.color_code
+                        ? `<span class="color-box" style="background:${option.color_code}" title="${option.value}"></span> ${option.value}`
+                        : `<span>${option.name}: ${option.value}</span>`;
+                }).join("<br>");
+
+                variantSlide.innerHTML = `<div class="variant-content">${optionsHtml}</div>`;
+                variantSlide.dataset.optionIds = variant.options.map(opt => opt.id).join(",");
+                carouselTrack.appendChild(variantSlide);
+            });
+
+            variantCarousel.appendChild(carouselTrack);
+            variantCarousel.appendChild(prevBtn);
+            variantCarousel.appendChild(nextBtn);
+            variantCarouselContainer.appendChild(variantCarousel);
+
+            let currentIndex = 0;
+            function updateCarousel() {
+                let variantSlides = document.querySelectorAll(".variant-carousel-slide");
+                variantSlides.forEach((variantSlide, index) => {
+                    variantSlide.style.display = index === currentIndex ? "block" : "none";
+                });
+
+                let activeSlide = variantSlides[currentIndex];
+                let optionIds = activeSlide.dataset.optionIds.split(",");
+
+                optionIds.forEach(optionId => {
+                    let optionElement = document.querySelector(`[data-zs-attribute-option][id="option-id-${optionId}"]`);
+                    if (optionElement) {
+                        let closestLabel = optionElement.closest("label");
+                        if (closestLabel) closestLabel.click();
+                    }
+                });
+            }
+
+            prevBtn.addEventListener("click", function () {
+                currentIndex = (currentIndex - 1 + zs_product.variants.length) % zs_product.variants.length;
+                updateCarousel();
+            });
+
+            nextBtn.addEventListener("click", function () {
+                currentIndex = (currentIndex + 1) % zs_product.variants.length;
+                updateCarousel();
+            });
+            updateCarousel();
+        }
+    });
+</script>
+<style>
+    .variant-carousel-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        text-align: center;
+        margin: auto;
+    }
+
+    .variant-carousel-track {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .variant-carousel-slide {
+        display: none;
+        font-size: 16px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background: #f9f9f9;
+    }
+
+    .color-box {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        margin: 0 5px;
+        border: 1px solid #000;
+        vertical-align: middle;
+    }
+
+    .variant-carousel-prev,
+    .variant-carousel-next {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #000;
+        color: #fff;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 18px;
+        border-radius: 5px;
+    }
+
+    .variant-carousel-prev {
+        left: -30px;
+    }
+
+    .variant-carousel-next {
+        right: -30px;
+    }
+
+    .variant-carousel-prev:hover,
+    .variant-carousel-next:hover {
+        background: #333;
+    }
+
+    .theme-product-varients-area>*:not(:last-child) {
+        display: none;
+    }
+@media(max-width:425px){
+    .theme-product-varients-area .variant-carousel-wrapper {
+        max-width: 200px
+    }
+}
+</style>

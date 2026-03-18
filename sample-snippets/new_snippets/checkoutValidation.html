@@ -1,0 +1,107 @@
+<style>
+    .zsphone-error {
+        color: #D8000C;
+        font-size: 12px;
+        margin-top: 4px;
+        display: none;
+  }
+</style>
+<script data-zs-snippet="Add validations in checkout">
+function runValidationScript() {
+
+    const alphanumSpaceRegex = /^[a-zA-Z0-9 ]+$/;
+    const nameRegex = /^[a-zA-Z ]+$/;
+    const phoneCharRegex = /^[0-9+]$/;
+    const controlKeys = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"];
+    const finalPhoneRegex = /^\+?[0-9]{5,15}$/;
+
+    const shippingFields = {
+      "shipping-first-name": nameRegex,
+      "shipping-last-name": nameRegex,
+      "shipping-postal-code": alphanumSpaceRegex,
+      "shipping-address-city": alphanumSpaceRegex,
+      "zs-shipping-telephone": phoneCharRegex
+    };
+
+    const billingFields = {
+      "billing-first-name": nameRegex,
+      "billing-last-name": nameRegex,
+      "billing-postal-code": alphanumSpaceRegex,
+      "billing-address-city": alphanumSpaceRegex,
+      "zs-billing-telephone": phoneCharRegex
+    };
+
+    function isBillingSameChecked() {
+        const checkBox = document.querySelector("[data-zs-billing-same-as-shipping]");
+        return checkBox && checkBox.checked;
+    }
+  
+    function handlePhoneError(inputEl, show = true) {
+        let node = inputEl.nextElementSibling;
+
+        if (!node || !node.classList.contains("zsphone-error")) {
+            node = document.createElement("div");
+            node.className = "zsphone-error";
+            node.textContent = "Phone Number must be 5–15 digits.";
+            inputEl.insertAdjacentElement("afterend", node);
+        }
+
+        node.style.display = show ? "block" : "none";
+    }
+
+    function applyValidation(id, allowedPattern) {
+        const input = document.getElementById(id);
+        if (!input) return;
+
+        input.addEventListener("keydown", function (e) {
+            if (controlKeys.includes(e.key)) return;
+            if (allowedPattern.test(e.key)) return;
+            e.preventDefault();
+        });
+
+        input.addEventListener("input", function () {
+            input.value = [...input.value].filter(c => allowedPattern.test(c)).join("");
+        });
+    }
+
+    Object.entries(shippingFields).forEach(([id, pattern]) => applyValidation(id, pattern));
+    if (!isBillingSameChecked()) {
+        Object.entries(billingFields).forEach(([id, pattern]) => applyValidation(id, pattern));
+    }
+
+    document.querySelectorAll("[data-zs-checkout-continue-address]").forEach(btn => {
+        btn.addEventListener("click", function (e) {
+            let valid = true;
+            const phoneFields = [
+                document.getElementById("zs-shipping-telephone"),
+                !isBillingSameChecked() ? document.getElementById("zs-billing-telephone") : null
+            ];
+            phoneFields.forEach(phone => {
+                if (!phone) return;
+                if (!finalPhoneRegex.test(phone.value)) {
+                    handlePhoneError(phone);
+                    valid = false;
+                } else {
+                    handlePhoneError(phone, false);
+                }
+            });
+            if (!valid) {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+            }
+        }, true);
+    });
+}
+
+document.addEventListener("zs-event-checkout-onload", runValidationScript);
+document.addEventListener("zs-event-guest-login-success", runValidationScript);
+document.addEventListener("zs-event-add-address-success", function () {
+    const observer = new MutationObserver(() => {
+        if (document.getElementById("shipping-first-name")) {
+            runValidationScript();
+            observer.disconnect();
+        }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+});
+</script>

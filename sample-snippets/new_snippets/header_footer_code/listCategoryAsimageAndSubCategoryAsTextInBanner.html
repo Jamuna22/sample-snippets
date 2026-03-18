@@ -1,0 +1,171 @@
+<script data-zs-snippet="snippet to list categories as banner">
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.innerWidth > 991) return;
+
+  const homeUrl = 'https://samplestore1.zohoecommerce.com/';
+  const currentUrl = window.location.href;
+  const megaMenuContainer = document.querySelector('.theme-header');
+  if (!megaMenuContainer) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'category-banner';
+  megaMenuContainer.insertAdjacentElement('afterend', banner);
+
+  if (currentUrl === homeUrl) {
+    loadHomeCategories();
+    return;
+  }
+
+  if (window.zs_view === "category" && window.zs_category?.category_id) {
+    const subCategories = window.zs_category.sub_categories || [];
+
+    if (subCategories.length) {
+      renderCategoryBanner(subCategories.map(mapCategoryForBanner),"text");
+    } else {
+      hideBanner();
+    }
+
+    hideNonCategoryProducts();
+    lazeload();
+    document.addEventListener('zs-event-get-products-list-success', lazeload);
+    return;
+  }
+
+  hideBanner();
+});
+
+function loadHomeCategories() {
+  $X.get({
+    url: '/storefront/api/v1/categories',
+    handler: function () {
+      const response = JSON.parse(this.responseText);
+      const categories = response?.payload?.categories || [];
+      const parentCategories = categories.filter(
+        c => c.parent_category_id === "-1"
+      );
+
+      if (!parentCategories.length) {
+        hideBanner();
+        return;
+      }
+
+      renderCategoryBanner(parentCategories.map(mapCategoryForBanner),"image");
+    }
+  });
+}
+
+function mapCategoryForBanner(category) {
+  const image = category.images && category.images[0];
+
+  return {
+    imageUrl: image?.url,
+    redirectUrl: category.url,
+    name: category.name,
+    altText:
+      image?.alternate_text && image.alternate_text.trim()
+        ? image.alternate_text
+        : category.name
+  };
+}
+
+function renderCategoryBanner(items, type) {
+  const container = document.getElementById('category-banner');
+  if (!container) return;
+
+  container.innerHTML = items.map(item => {
+    if (type === "image" && item.imageUrl) {
+      return `
+        <div class="category-circle" onclick="location.href='${item.redirectUrl}'">
+          <img src="${item.imageUrl}" alt="${item.altText}">
+        </div>
+      `;
+    }
+
+    if (type === "text") {
+      return `
+        <div class="category-rect" onclick="location.href='${item.redirectUrl}'">
+          ${item.name}
+        </div>
+      `;
+    }
+
+    return '';
+  }).join('');
+
+  container.style.display = 'block';
+}
+
+function hideBanner() {
+  const container = document.getElementById('category-banner');
+  if (container) container.style.display = 'none';
+}
+
+function hideNonCategoryProducts() {
+  if (!window.zs_category?.category_id) return;
+
+  const currentCategoryId = window.zs_category.category_id;
+  const products = document.querySelectorAll('[data-zs-wrapping-category-id]');
+
+  products.forEach(product => {
+    const productCategoryId =
+      product.getAttribute('data-zs-wrapping-category-id');
+
+    if (productCategoryId !== currentCategoryId) {
+      product.style.display = 'none';
+    }
+  });
+}
+
+function lazeload() {
+  setTimeout(hideNonCategoryProducts, 300);
+}
+</script>
+<style>
+@media (max-width: 991px) {
+  #category-banner {
+    display: none;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 12px;
+    width: 100%;
+  }
+
+  .category-circle {
+    display: inline-flex;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .category-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .category-rect {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    height: 48px;
+    padding: 0 14px;
+    margin-right: 12px;
+    border-radius: 8px;
+    background: #f5f5f5;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+    [data-headercontainer]{
+        position: relative !important;
+    }
+
+}
+</style>

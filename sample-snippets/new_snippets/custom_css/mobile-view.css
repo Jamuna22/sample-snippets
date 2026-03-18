@@ -1,0 +1,8 @@
+@media(max-width:991px){
+  .zs-image-summary-container img{
+    width: 100% !important;
+  }
+  .zs-image-summary-container {
+    display: block !important;
+  }
+}

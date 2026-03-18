@@ -1,0 +1,37 @@
+<script data-zs-snippet="sale-badge">
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (
+    window.zs_view === 'product' &&
+    window.zs_product &&
+    window.zs_product.on_sale === true
+  ) {
+    var imgContainer = document.querySelector('[data-zs-product-img-container]');
+
+    if (imgContainer) {
+      var saleBadge = document.createElement('div');
+      saleBadge.className = 'zs-sale-badge';
+      saleBadge.textContent = 'SALE';
+
+      imgContainer.style.position = 'relative';
+      imgContainer.appendChild(saleBadge);
+    }
+  }
+});
+</script>
+<style>
+.zs-sale-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #e60023;
+  color: #fff;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 4px;
+  z-index: 10;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+</style>

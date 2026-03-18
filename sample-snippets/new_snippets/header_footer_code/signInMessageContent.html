@@ -1,0 +1,11 @@
+<script>
+    var messageContent = "If you already have an email associated with your HOPGUILD account, use that email. You can use the “forgot password” link above to reset or create a new password.";//changeable
+    document.addEventListener("DOMContentLoaded", function () {
+        let portal_form = document.querySelector(".theme-portal-form-container");
+        if (window.zs_view === "signin" && portal_form) {
+            let newDiv = document.createElement("div");
+            newDiv.innerHTML = messageContent;
+            portal_form.appendChild(newDiv);
+        }
+    })
+</script>

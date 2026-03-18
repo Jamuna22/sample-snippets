@@ -1,0 +1,214 @@
+<script data-zs-snippet="Notify Me - redirect to Zoho Form with prefilled product name (list + details)">
+  // notifyMeConfig – shared config for Notify Me on product list and product details.
+// Changes here apply to both list cards and the single product details page.
+  var notifyMeConfig = {
+    notifyButtonText: "Notify Me",
+    // Zoho form URL. User is sent here (same tab or new tab per openInNewTab) when they click Notify Me.
+    formUrl: "https://forms.zoho.in/zohocorporation/form/Notifyform/",
+    // true = open form in new tab (list and details). false = same tab.
+    openInNewTab: true,
+    // Query param names sent to the Zoho form. Used for both list and details to prefill product name and URL.
+    formPrefillParams: {
+      productName: "product_name",
+      productUrl: "product_url"
+    }
+  };
+
+  function buildFormPrefillUrl(productNameValue, productUrlValue) {
+    var formPrefillParams = notifyMeConfig.formPrefillParams;
+    var formBaseUrl = notifyMeConfig.formUrl;
+    var querySeparator = formBaseUrl.indexOf("?") === -1 ? "?" : "&";
+    return formBaseUrl + querySeparator + formPrefillParams.productName + "=" + encodeURIComponent(productNameValue || "") + "&" + formPrefillParams.productUrl + "=" + encodeURIComponent(productUrlValue || "");
+  }
+
+  function appendVariantToUrl(baseUrl, variantId) {
+    return variantId ? baseUrl + (baseUrl.indexOf("?") === -1 ? "?" : "&") + "variant=" + encodeURIComponent(variantId) : baseUrl;
+  }
+
+  function redirectToNotifyForm(productNameValue, productUrlValue) {
+    var formPrefillUrl = buildFormPrefillUrl(productNameValue, productUrlValue);
+    if (notifyMeConfig.openInNewTab) {
+      window.open(formPrefillUrl, "_blank");
+    } else {
+      window.location.href = formPrefillUrl;
+    }
+  }
+
+  function createNotifyMeButton(productName, productUrl, stopPropagationOnClick) {
+    var notifyButton = document.createElement("button");
+    notifyButton.type = "button";
+    notifyButton.className = "zs-notify-me-btn";
+    notifyButton.textContent = notifyMeConfig.notifyButtonText;
+    notifyButton.dataset.productName = productName || "";
+    notifyButton.dataset.productUrl = productUrl || "";
+    if (stopPropagationOnClick) notifyButton.dataset.stopPropagation = "true";
+    notifyButton.setAttribute("aria-label", "Notify me when " + (productName || "") + " is back in stock");
+    notifyButton.addEventListener("click", function () {
+      redirectToNotifyForm(this.dataset.productName || "", this.dataset.productUrl || "");
+    });
+    return notifyButton;
+  }
+
+  function updateNotifyButtonProductInfo(notifyButton, productName, productUrl) {
+    notifyButton.dataset.productName = productName || "";
+    notifyButton.dataset.productUrl = productUrl || "";
+    notifyButton.setAttribute("aria-label", "Notify me when " + (productName || "") + " is back in stock");
+  }
+
+  function addNotifyButtonOnDetailsPage() {
+    if (window.zs_view !== "product" || !window.zs_product) return;
+    if (!window.zs_variant || !window.zs_variant.is_out_of_stock) return;
+
+    var pricingContainer = document.querySelector("[data-zs-pricing-container]");
+    if (!pricingContainer) return;
+
+    var existingNotifyButton = document.querySelector(".zs-notify-me-btn");
+    if (existingNotifyButton) {
+      existingNotifyButton.style.display = "";
+      return;
+    }
+
+    var baseProductUrl = (window.zs_product.url && window.location.origin) ? window.location.origin + window.zs_product.url : window.location.href;
+    var currentProductUrl = appendVariantToUrl(baseProductUrl, window.zs_variant.variant_id || "");
+
+    var notifyButton = createNotifyMeButton(window.zs_product.name || "", currentProductUrl, false);
+    pricingContainer.insertAdjacentElement("afterend", notifyButton);
+  }
+
+  function hideNotifyButtonOnDetailsPage() {
+    var notifyButton = document.querySelector(".zs-notify-me-btn");
+    if (notifyButton) notifyButton.style.display = "none";
+  }
+
+  function isListCardOutOfStock(productCard) {
+    return productCard.querySelector(".theme-ribbon-stock") || productCard.querySelector("[data-zs-outofstock]") || productCard.querySelector(".theme-out-of-stock-button");
+  }
+
+  function getListCardProductInfo(productCard) {
+    var productNameEl = productCard.querySelector(".theme-product-name a") || productCard.querySelector("[data-zs-product-name] a");
+    var productLink = productNameEl || productCard.querySelector("a[href*='/products/']");
+    var linkHref = productLink ? productLink.getAttribute("href") || "" : "";
+    var productName = (productNameEl && productNameEl.textContent) ? productNameEl.textContent.trim() : "";
+    var pricingContainer = productCard.querySelector("[data-zs-pricing-container]");
+    if (!productName || !linkHref || !pricingContainer) return null;
+    var origin = window.location.origin || "";
+    var baseUrl = linkHref.indexOf("http") === 0 ? linkHref : origin + linkHref;
+    var variantIdEl = productCard.querySelector("[data-zs-product-variant-id]");
+    var variantId = variantIdEl && variantIdEl.getAttribute("data-zs-product-variant-id");
+    return { productName: productName, productUrl: appendVariantToUrl(baseUrl, variantId), pricingContainer: pricingContainer };
+  }
+
+  function updateNotifyButtonForListCard(productCard, isOutOfStock) {
+    var existingNotifyBtn = productCard.querySelector(".zs-notify-me-btn");
+    var cardProductInfo = isOutOfStock ? getListCardProductInfo(productCard) : null;
+    if (existingNotifyBtn) {
+      existingNotifyBtn.style.display = isOutOfStock ? "" : "none";
+      if (isOutOfStock && cardProductInfo) updateNotifyButtonProductInfo(existingNotifyBtn, cardProductInfo.productName, cardProductInfo.productUrl);
+    } else if (isOutOfStock && cardProductInfo) {
+      cardProductInfo.pricingContainer.insertAdjacentElement("afterend", createNotifyMeButton(cardProductInfo.productName, cardProductInfo.productUrl, true));
+    }
+  }
+
+  var productVariantsCache = {};
+
+  function getVariantStockFromVariants(variants, selectedVariantId) {
+    if (!variants || !selectedVariantId) return null;
+    for (var i = 0; i < variants.length; i++) {
+      if (variants[i].variant_id === selectedVariantId) return variants[i].is_out_of_stock;
+    }
+    return null;
+  }
+
+  function fetchProductAndUpdateListCardStock(productId) {
+    var productBox = document.querySelector('.theme-prod-box[data-zs-product-id="' + productId + '"]');
+    var productCard = productBox ? productBox.querySelector(".theme-product-box-content") : null;
+    if (!productCard) return;
+    var variantIdEl = productCard.querySelector("[data-zs-product-variant-id]");
+    var selectedVariantId = variantIdEl ? variantIdEl.getAttribute("data-zs-product-variant-id") : "";
+    if (!selectedVariantId) return;
+
+    var variants = productVariantsCache[productId];
+    if (!variants) {
+      var apiUrl = "/storefront/api/v1/products/" + productId;
+      $X.get({
+        url: apiUrl,
+        handler: function () {
+          try {
+            var response = JSON.parse(this.responseText);
+            if (response.status_code !== "0") return;
+            variants = response.payload.product.variants;
+            productVariantsCache[productId] = variants;
+            var isOutOfStock = getVariantStockFromVariants(variants, selectedVariantId);
+            if (isOutOfStock !== null) updateNotifyButtonForListCard(productCard, isOutOfStock);
+          } catch (err) {}
+        }
+      });
+      return;
+    }
+    var isOutOfStock = getVariantStockFromVariants(variants, selectedVariantId);
+    if (isOutOfStock !== null) updateNotifyButtonForListCard(productCard, isOutOfStock);
+  }
+
+  function addNotifyButtonsOnListPage() {
+    document.querySelectorAll(".theme-product-box-content").forEach(function (productCard) {
+      var existingNotifyBtn = productCard.querySelector(".zs-notify-me-btn");
+      var isOutOfStock = isListCardOutOfStock(productCard);
+      if (existingNotifyBtn) {
+        existingNotifyBtn.style.display = isOutOfStock ? "" : "none";
+        if (isOutOfStock) {
+          var cardProductInfo = getListCardProductInfo(productCard);
+          if (cardProductInfo) updateNotifyButtonProductInfo(existingNotifyBtn, cardProductInfo.productName, cardProductInfo.productUrl);
+        }
+      } else if (isOutOfStock) {
+        var cardProductInfo = getListCardProductInfo(productCard);
+        if (cardProductInfo) cardProductInfo.pricingContainer.insertAdjacentElement("afterend", createNotifyMeButton(cardProductInfo.productName, cardProductInfo.productUrl, true));
+      }
+    });
+  }
+
+  function notifyMe() {
+    if (window.zs_view === "product") {
+      if (window.zs_variant && window.zs_variant.is_out_of_stock) addNotifyButtonOnDetailsPage();
+      else hideNotifyButtonOnDetailsPage();
+    }
+    addNotifyButtonsOnListPage();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    notifyMe();
+  });
+
+  document.addEventListener("zp-event-attribute-selected", function (event) {
+    var eventDetail = event && event.detail;
+    var isInDetailsSection = eventDetail && eventDetail.target && eventDetail.target.closest && eventDetail.target.closest("[data-zs-product-details-primary-section]");
+    setTimeout(function () { notifyMe(); }, 300);
+    if (!isInDetailsSection && eventDetail && eventDetail.productId) setTimeout(function () { fetchProductAndUpdateListCardStock(eventDetail.productId); }, 400);
+  });
+
+  document.addEventListener("zs-event-get-products-list-success", function () {
+    setTimeout(notifyMe, 300);
+  });
+  document.addEventListener("zp-event-search-success", function () {
+    setTimeout(notifyMe, 300);
+  });
+</script>
+<style>
+  .zs-notify-me-btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    background-color: #0073e6;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .zs-notify-me-btn:hover {
+    background-color: #005bb5;
+  }
+  .theme-product-box-content .zs-notify-me-btn {
+    margin-top: 0.25rem;
+  }
+</style>

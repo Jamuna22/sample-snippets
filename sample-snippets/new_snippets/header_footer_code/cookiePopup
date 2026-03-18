@@ -1,0 +1,55 @@
+<style>
+    .zcs_custom_popup{
+    	position:fixed;
+        top:50%;
+        left:50%;
+        transform:translate(-50%,-50%);
+        z-index:9999;
+    }
+</style>
+
+<script>
+    let class_name = '.zcs_custom_popup';
+    let daysToExpire = 1;
+    let cookie_name = class_name + '_popup_shown';
+
+    function getCookie(cookieName) {
+    const name = cookieName + "=";
+    const decodedCookie = decodeURIComponent(document.cookie);
+    const cookieArray = decodedCookie.split(';');
+    for(let i = 0; i < cookieArray.length; i++) {
+        let cookie = cookieArray[i].trim();
+        if (cookie.includes(name)) {
+            return cookie.substring(name.length);
+        }
+    }
+    return "";
+}
+
+    function setCookie(cookieName, value, days) {
+        const date = new Date();
+        date.setTime(date.getTime() + (days * 86400000));
+        const expires = "expires=" + date.toUTCString();
+        document.cookie = cookieName + "=" + value + ";" + expires + ";path=/";
+    }
+
+    function displayPopup() {
+        const popup = document.querySelector(class_name);
+        if (popup && getCookie(cookie_name) !== 'true') {
+            popup.style.display = 'block';
+        }
+    }
+
+    function closePopup() {
+        const popup = document.querySelector(class_name);
+        if(popup){
+            popup.style.display = 'none';
+            setCookie(cookie_name, 'true', daysToExpire); 
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        displayPopup();
+    });
+</script>
+

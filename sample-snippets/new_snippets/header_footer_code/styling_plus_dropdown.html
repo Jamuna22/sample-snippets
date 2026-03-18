@@ -1,0 +1,128 @@
+<style>
+    [data-zs-product-outofstock], [data-zs-attribute-name="Dimension "] {
+        display: none !important;
+    }
+
+    .theme-product-varients-area {
+        border: 1px solid #DADADA;
+        border-radius: 25px;
+        margin-block: 1rem;
+        padding: 25px 25px 15px 25px;
+        margin-top: 20px;
+
+    .theme-product-variant-label {
+        margin-block-end: 12px !important;
+    }
+    }
+    .zcs_variant_card {
+        margin-block: 0.5rem;
+    }
+
+    .zcs_variant_image {
+        display: flex;
+        gap: 0.5rem;
+        flex-direction: row-reverse;
+        min-height: max-content !important;
+        min-width: 10px;
+        padding: 0.5rem 1rem !important;
+        justify-content: center;
+        align-items: center;
+        img{
+            width: 50px !important;
+            height: 50px !important;
+        }
+    }
+    .zcs_variant_border{
+        border: none !important;
+        border-radius: 12px;
+        background: #f8f8f8;
+    }
+
+    .chekedLabel, .zcs_variant_image {
+    border-radius: 12px;
+    background: #f8f8f8 !important;
+    color: black !important;
+    }
+
+    .theme-product-varients-row {
+    width: 100% !important;
+    }
+
+    .zphero {
+    min-height: 550px!important;
+    }
+
+    [data-zs-product-variant-container="Dimension "] .theme-variant-select-container-main {
+    border: 1px solid #20C997;
+    border-radius: 12px;
+    }
+
+    .dimension-dropdown {
+    height: 50px;
+    width: 300px;
+    padding-left: 25px;
+    border-right: 25px solid transparent !important;
+    }
+</style>
+<script>
+function createDropdown() {
+	const variantContainers = document.querySelectorAll('.theme-variant-select-container');
+	const dimensionContainer = Array.from(variantContainers).find(container =>
+			container.getAttribute('data-zs-attribute-name').includes("Dimension")
+		);
+
+	function selectVariantFromDropdown() {
+		const selectedValue = this.value;
+		
+		const labelToClick = Array.from(dimensionContainer.querySelectorAll("[data-theme-variant-label]"))
+			.find(label => label.querySelector("input").getAttribute("data-text") === selectedValue);
+
+		if (labelToClick) {
+			labelToClick.click();
+			this.value = selectedValue;
+		}
+	}
+
+	function initializeDropdown() {
+		let dropdown = document.getElementById("variantDropdown");
+
+		if (!dropdown) {
+			dropdown = document.createElement("select");
+			dropdown.id = "variantDropdown";
+			dropdown.onchange = selectVariantFromDropdown;
+			dropdown.classList.add("zcs_variant_border", "dimension-dropdown");
+
+			if (dimensionContainer) {
+				dimensionContainer.parentNode.insertBefore(dropdown, dimensionContainer);
+			}
+		}
+
+		populateDropdownOptions(dropdown);
+	}
+
+	function populateDropdownOptions(dropdown) {
+		dropdown.innerHTML = "";
+		if (!dimensionContainer) return;
+
+		dimensionContainer.querySelectorAll("[data-theme-variant-label]").forEach(label => {
+			if (label.style.display === "block") {
+				const text = label.querySelector("input").getAttribute("data-text");
+				const option = document.createElement("option");
+				option.value = text;
+				option.textContent = text;
+				if (label.classList.contains("chekedLabel")) {
+					option.selected = true;
+				}
+				dropdown.appendChild(option);
+			}
+		});
+  }
+
+	if (window.zs_view === "product") {
+		initializeDropdown();
+	}
+}
+
+document.addEventListener('DOMContentLoaded', createDropdown);
+document.addEventListener('zp-event-attribute-selected', createDropdown);
+</script>

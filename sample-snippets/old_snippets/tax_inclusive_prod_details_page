@@ -1,0 +1,13 @@
+<script>
+
+/* To add 'Tax inclusive' the below price for all products in product details page */
+/* Recommended products case not covered */
+if(window.zs_view == "product") {
+  var pricing_containers = document.querySelectorAll("[data-zs-pricings]");
+  var pricing_container = pricing_containers[pricing_containers.length-1];
+  var p_elm = document.createElement("p");
+  p_elm.innerHTML="Tax inclusive";
+  pricing_container.parentNode.insertBefore(p_elm, pricing_container.nextSibling);
+}
+
+</script>

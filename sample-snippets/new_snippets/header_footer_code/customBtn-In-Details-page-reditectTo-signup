@@ -1,0 +1,18 @@
+<script>
+    document.addEventListener("DOMContentLoaded", signupRedirection);
+    function signupRedirection(){
+        if(window.zs_view === "product"){
+            let pricingContainer = document.querySelector("[data-zs-pricing-container]");
+            if(pricingContainer){
+                let signupLink = document.createElement("a");
+                signupLink.setAttribute("href", window.location.origin+"/signup");
+                signupLink.setAttribute("data-portal-signup", "");
+                signupLink.textContent = "Sign in to view your price";
+                signupLink.style.border = "1px solid red";
+                signupLink.style.padding = "5px";
+                signupLink.style.color = "red";
+                pricingContainer.appendChild(signupLink);
+            }
+        }
+    }
+</script>

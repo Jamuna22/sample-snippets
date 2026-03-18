@@ -1,0 +1,35 @@
+<script>
+let minimumCartValueForFreeShipping = 500;
+let freeDeliveryLabel = "Free Delivery"
+
+function getUsers() {
+  $X.get({
+      url: '/portaluser/getCurrentPortalUser',
+      handler: function () {
+          var res = JSON.parse(this.responseText);
+          showFreeShipping(res.current_user?.user);
+      }
+  });
+}
+
+function showFreeShipping(user) {
+  let totalPrice = window.zs_checkout.total; 
+  const shippingMethods = document.querySelectorAll("#zs-shipping-methods-form .theme-checkout-list label");
+  if (!shippingMethods) return;
+
+  const isUserLoggedIn = user !== "null";
+  const showFreeDeliveryForGuest = !isUserLoggedIn && totalPrice > minimumCartValueForFreeShipping;
+  shippingMethods.forEach((method) => {
+      const parentElement = method.parentElement.parentElement;
+      const isFreeDelivery = method.innerText.includes(freeDeliveryLabel);
+      if (isFreeDelivery) {
+          parentElement.style.display = showFreeDeliveryForGuest ? "flex" : "none";
+      } else {
+          parentElement.style.display = showFreeDeliveryForGuest ? "none" : "flex";
+      }
+  });
+}
+document.addEventListener('zs-event-address-success', getUsers);
+document.addEventListener('zs-event-checkout-onload', getUsers);
+document.addEventListener('zs-event-change-shipping-method', getUsers);
+</script>

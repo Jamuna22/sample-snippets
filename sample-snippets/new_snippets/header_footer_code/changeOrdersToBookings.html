@@ -1,0 +1,56 @@
+<script data-zs-snippet="Replace orders with bookings">
+const selectors = [
+    ".theme-myorders",
+    "#ongoingOrdersTab",
+    "#pastOrdersTab",
+    "#userOrderContainerArea .zpmyorder-section .zpmo-order-list-table-cell > a",
+    ".theme-myorders #cancel_return_order_div",
+    ".zpmyorder-section .zpmo-empty-status-heading",
+    ".zpmyorder-section .zpmo-empty-status-text",
+];
+
+function process_all() {
+    document.querySelectorAll(selectors.join(",")).forEach(el => {
+        if (!el) return;
+        el.textContent = el.textContent.replace(/\border(s)?\b/gi, (match, plural) =>
+            plural ? "Bookings" : "Booking"
+        );
+    });
+}
+// Tab click listeners are needed because switching tabs replaces the content again,
+// and we must re-run the observer each time to update the newly injected DOM.
+function attach_tab_listeners() {
+    const ongoing = document.querySelector("#ongoingOrdersTab");
+    const past = document.querySelector("#pastOrdersTab");
+    if (!ongoing && !past) return;
+
+    [ongoing, past].forEach(tab => {
+        if (!tab) return;
+        tab.addEventListener("click", () => {
+            observe_and_update();
+        });
+    });
+}
+// We observe [data-zs-user-account-content-area] because this container is present on page load,
+// but its inner order list content is injected later with a delay, so we must wait for it.
+function observe_and_update() {
+    const target_selectors = [
+        ".zpmo-order-list-table-content",
+        ".zpmyorder-section .zpmo-empty-status-heading"
+    ];
+    const parent = document.querySelector("[data-zs-user-account-content-area]");
+    if (!parent) return;
+
+    const observer = new MutationObserver(() => {
+        if (parent.querySelector(target_selectors.join(","))) {
+            observer.disconnect();
+            process_all();
+            attach_tab_listeners();
+        }
+    });
+
+    observer.observe(parent, { childList: true, subtree: true });
+}
+
+document.addEventListener("DOMContentLoaded", () => observe_and_update());
+</script>

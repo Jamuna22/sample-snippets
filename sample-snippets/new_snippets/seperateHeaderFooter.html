@@ -1,0 +1,230 @@
+<script>
+    var stores = [{ 
+            store1:{
+                        sitename: "NASEEM ALANDALOS",
+                        name: "naseem",
+                        collectionId: "3652334000001270017", 
+                        headerLogo: "logo-naseem.png",
+                        menu: {
+                            Ramadhan:"/ramadhan",
+                            DemiCouture:"/demiculture",
+                            HauteCouture:"/hauteculture",
+                            Products:"/products",
+                            ContactUs:"/contactus",
+                        },
+                        footer: {
+                            logo: "logo-naseem.png",
+                            address: "31 Building 636 Block 915 Riffa,",
+                            country: "Bahrain",
+                            mob: "+973 17003001",
+                            mail: "admin@naseemalandalos.com", 
+                            instagram: "naseemalandalos" 
+                        }  
+                       
+                    },
+            },
+            {        
+            store2:{
+                        sitename: "NESMA",
+                        name: "nesma",
+                        collectionId: "3652334000001270009", 
+                        headerLogo: "nesma-logo.png",
+                        menu: {
+                            Abayas:"/abayas",
+                            Kaftans:"/kaftans",
+                            Dresses:"/dresses",
+                            Coats:"/coats",
+                            Outfits:"/outfits",
+                            Products:"/products",
+                            ContactUs:"/contactus",
+
+                        },   
+                        footer: {
+                            logo: "nesma-logo.png",
+                            address: "Building 636 Block 915 Riffa,",
+                            country: "Bahrain", 
+                            mob: "+973 17003001",
+                            mail: "admin@naseemalandalos.com", 
+                            instagram: "nesmastudio",
+                            tiktok: "nesmastudio" 
+                        }  
+                       
+                    }
+            }];
+document.addEventListener("DOMContentLoaded", function(){
+    for (var i = 0; i < stores.length; i++) {
+                    var storeKey = Object.keys(stores[i])[0]; 
+                    var store = stores[i][storeKey];
+                    var collectionId = stores[i][storeKey].collectionId; 
+                            $X.get({
+                            url: `/storefront/api/v1/collections/${collectionId}`,
+                            handler:
+                            function () {
+                                var res = JSON.parse(this.responseText);
+                                getProducts(res.payload.collection, store);
+                            }
+                        });
+                }
+});            
+
+function getProducts(collection, store){
+    let products = collection.products;
+    if(window.zs_product){
+        products.forEach(product => {
+            if(product.product_id === window.zs_product.product_id){
+                updateHeaderFooter(store);
+            }
+        })
+    }
+} 
+
+function updateHeaderFooter(store){
+    updateMenuContainer(store);
+    updateHeader(store);
+    updateFooter(store);
+}
+
+function updateMenuContainer(store){
+        let themeMenu = document.querySelector(".theme-menu");
+        let menu = document.querySelector("[data-zs-menu-container]");
+        menu.style.display = "none";
+        let menuContainer = document.createElement("ul");
+        menuContainer.setAttribute("data-zs-menu-container", "");
+        menuContainer.setAttribute("data-zp-menu-top", "");
+            for (var menuItem in store.menu) {
+            if (store.menu.hasOwnProperty(menuItem)) {
+            let menuList = document.createElement("li");
+            let menuhref = document.createElement("a");
+            let menuContent = document.createElement("span");
+                        menuContent.classList.add("theme-menu-content");
+                        let menuName = document.createElement("span");
+                        menuName.classList.add("theme-menu-name");
+                        menuName.setAttribute("data-theme-menu-name",menuItem);
+                        menuName.textContent = menuItem;
+                        menuList.appendChild(menuhref);
+                        menuhref.appendChild(menuContent);
+                        menuContent.appendChild(menuName);
+                        menuContainer.appendChild(menuList);
+                        menuhref.setAttribute("href", store.menu[menuItem]);
+                themeMenu.appendChild(menuContainer);
+            }}
+}
+
+function updateHeader(store){
+    //header
+    let menuContainer = document.querySelector("[data-megamenu-content-container]");
+    let headertheme = document.querySelector("[data-headercontainer]");
+    let themeheader = document.createElement("div");
+    themeheader.classList.add("theme-header");
+    let zpcontainer = document.createElement("div");
+    zpcontainer.classList.add("zpcontainer");
+    let branding = document.createElement("div");
+    branding.classList.add("theme-branding-info");
+    var logoContainer = document.createElement("div");
+    logoContainer.classList.add("theme-logo-parent");
+
+    //logo
+    let logohref = document.createElement("a");
+    logohref.href = "/";
+    let logoPicture = document.createElement("picture");
+    var logoImg = document.createElement("img");
+    logoPicture.appendChild(logoImg);
+    logoImg.src = `/files/${store.headerLogo}`;
+    logohref.appendChild(logoPicture);
+    logoContainer.appendChild(logohref);
+    branding.appendChild(logoContainer);
+    zpcontainer.appendChild(branding);
+
+
+    //siteName
+    let siteNameCaption = document.createElement("div");
+    siteNameCaption.classList.add("theme-site-name-caption");
+    let siteName = document.createElement("div");
+    siteName.textContent = `${store.sitename}`;
+    siteNameCaption.appendChild(siteName);
+    branding.appendChild(siteNameCaption);
+
+    //signin signUp
+    let topbar = document.createElement("div");
+    topbar.classList.add("header-topbar");
+    let signinPortal = document.createElement("div");
+    let signinLink = document.createElement("a");
+    signinLink.href = "/signin";
+    signinLink.textContent = "SignIn"
+    signinPortal.appendChild(signinLink);
+    signinPortal.classList.add("theme-portal-content");
+    let signupPortal = document.createElement("div");
+    let signupLink = document.createElement("a");
+    signupLink.href = "/signup";
+    signupLink.textContent = "SignUp";
+    signupPortal.appendChild(signupLink);
+    signupPortal.classList.add("theme-portal-content");
+    topbar.appendChild(signinPortal);
+    topbar.appendChild(signupPortal);
+    zpcontainer.appendChild(topbar);
+
+    themeheader.appendChild(zpcontainer);
+    menuContainer.insertAdjacentElement("beforebegin", themeheader);
+
+}
+
+function updateFooter(store){
+    let storeFooter = store.footer;
+    //footer
+    let footerArea = document.querySelector(".theme-footer-area");
+    let footer = document.createElement("footer");
+    footer.className = "footer-content";
+
+    let logoContainer = document.querySelector(".theme-logo-parent");
+    let footerLogo = logoContainer.cloneNode(true);
+    footer.appendChild(footerLogo);
+    footerLogo.classList.add("footer-logo");
+
+    //footeraddress
+    let footeraddress = document.createElement("div");
+    footeraddress.className = "footeraddress";
+    footeraddress.innerHTML = `<p>${storeFooter.address}<br> ${storeFooter.country}</p>`;
+    footer.appendChild(footeraddress);
+
+    // footercontact information
+    let footercontact = document.createElement("div");
+    footercontact.className = "footercontact";
+    footercontact.innerHTML = `<p>Email: ${storeFooter.mail} <br>Phone: ${storeFooter.mail}<br>Instagram: ${storeFooter.instagram}</p>
+                                ${storeFooter.tiktok ? `TikTok: ${storeFooter.tiktok} <br>` : ""}`;
+    footer.appendChild(footercontact);
+
+    // Append the footer 
+    footerArea.insertAdjacentElement("beforebegin",footer);
+}
+</script>
+<style>
+.theme-portal-content{
+    padding-inline-end: 15px;
+}
+.header-topbar {
+    display: flex;
+}
+footer {
+      background-color: #f1f1f1;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      flex: 1; 
+    }
+
+    .footeraddress {
+      flex: 1;
+    }
+
+    .footercontact {
+      flex: 1; 
+    }
+</style>

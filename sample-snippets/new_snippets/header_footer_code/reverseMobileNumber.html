@@ -1,0 +1,26 @@
+function reversePhoneNumbers() {
+    if (document.documentElement.lang === "en") {
+        document.querySelectorAll(".zs-custom-reverse a").forEach((anchor) => {
+            let text = anchor.textContent.trim();
+            let match = text.match(/\+?(\d{1,4})\s?(\d{4})\s?(\d{4})/);
+
+            if (match) {
+                let reversedNumber = `${match[3]} ${match[2]} ${match[1]}+`;
+                anchor.textContent = reversedNumber;
+            }
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", reversePhoneNumbers);
+
+const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+        if (mutation.attributeName === "lang") {
+            reversePhoneNumbers();
+        }
+    }
+});
+
+observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+

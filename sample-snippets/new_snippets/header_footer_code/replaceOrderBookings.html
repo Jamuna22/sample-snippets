@@ -1,0 +1,91 @@
+<script data-zs-snippet="Replace orders with bookings">
+var orderObserverAttached = false;
+var detailObserverAttached = false;
+
+function getUpdateContainer() {
+  return document.getElementById("userOrderContainerArea") || document.querySelector('[data-tmpl-id="hb-orderDetail"]');
+}
+
+function updateBookingLabels() {
+  var container = getUpdateContainer();
+  if (!container) { return; }
+
+  container.querySelectorAll(".zpmo-label.zpmo-label-success span").forEach(function (el) {
+    if (el.textContent && el.textContent.trim().toLowerCase() === "delivered") {
+      el.textContent = "Booked";
+    }
+  });
+
+  container.querySelectorAll('[data-event="click account.buyAgain"]').forEach(function (el) {
+    if (el.textContent && el.textContent.trim().toLowerCase() === "buy again") {
+      el.textContent = "Book Again";
+    }
+  });
+
+  container.querySelectorAll(".zpmo-order-shipping-header").forEach(function (el) {
+    if (el.textContent && el.textContent.trim().toLowerCase() === "shipping address") {
+      el.textContent = "Address";
+    }
+  });
+
+  container.querySelectorAll(".zpmo-table-lable.zpmo-delivery-date").forEach(function (el) {
+    if (el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE) {
+      el.firstChild.textContent = el.firstChild.textContent.replace(/delivered on\s*:/i, "Booked on :");
+    }
+  });
+}
+
+function bindOrderTabListeners() {
+  ["ongoingOrdersTab", "pastOrdersTab"].forEach(function (id) {
+    var tab = document.getElementById(id);
+    if (!tab || tab._bookingTextBound) { return; }
+    tab.addEventListener("click", observeAndUpdateOrders);
+    tab._bookingTextBound = true;
+  });
+}
+
+function observeAndUpdateOrders() {
+  if (orderObserverAttached) { return; }
+  orderObserverAttached = true;
+
+  var parent = document.querySelector("[data-zs-user-account-content-area]");
+  if (!parent) { return; }
+
+  var observer = new MutationObserver(function () {
+    if (
+      parent.querySelector(".zpmo-order-list-table-content") ||
+      parent.querySelector(".zpmyorder-section .zpmo-empty-status-heading") ||
+      parent.querySelector(".zpmyorder-section")
+    ) {
+      observer.disconnect();
+      orderObserverAttached = false;
+      updateBookingLabels();
+      bindOrderTabListeners();
+      observeOrderDetailView();
+    }
+  });
+
+  observer.observe(parent, { childList: true, subtree: true });
+}
+
+function observeOrderDetailView() {
+  if (detailObserverAttached) { return; }
+  detailObserverAttached = true;
+
+  var parent = document.querySelector("[data-zs-user-account-content-area]");
+  if (!parent) { return; }
+
+  var detailObserver = new MutationObserver(function () {
+    if (parent.querySelector('[data-tmpl-id="hb-orderDetail"]')) {
+      detailObserver.disconnect();
+      detailObserverAttached = false;
+      updateBookingLabels();
+    }
+  });
+
+  detailObserver.observe(parent, { childList: true, subtree: true });
+}
+
+document.addEventListener("DOMContentLoaded", observeAndUpdateOrders);
+</script>
+

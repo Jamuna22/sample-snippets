@@ -1,0 +1,37 @@
+<script>
+    //Create an text element type heading and add the custom class name as "zs-custom-heading" then add this in header code and css in custom css
+    document.addEventListener("DOMContentLoaded", () => {
+        const headingSection = document.querySelector(".zs-custom-heading");
+
+        if (headingSection) {
+            const paragraphs = headingSection.querySelectorAll("p");
+
+            paragraphs.forEach(paragraph => {
+                paragraph.classList.add("fade-text");
+            });
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    } else {
+                        entry.target.classList.remove("visible"); 
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            paragraphs.forEach(p => observer.observe(p));
+        }
+    });
+</script>
+<style>
+    .fade-text {
+        opacity: 0.2;
+        transition: opacity 1s ease-out;
+    }
+
+    .fade-text.visible {
+        opacity: 1;
+    }
+</style>
+

@@ -1,0 +1,30 @@
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+    var messages = ["Offer 50%", "Signin to see more offers", "Message", "Visit again"];// Your messages here
+    let messageBar = document.createElement("div");
+    let baseHeader = document.querySelector("[data-theme-topbar]");
+    messageBar.setAttribute("id", "zs_custom_messagebar");
+    baseHeader.insertAdjacentElement("beforebegin", messageBar);
+    function updateMessage() {
+        var index = 0;
+        document.getElementById("zs_custom_messagebar").innerText = messages[index++];
+        setInterval(function() {
+            if (index >= messages.length) {
+                index = 0; 
+            }
+            document.getElementById("zs_custom_messagebar").innerText = messages[index++];
+        }, 3000);
+    }
+    updateMessage();
+})
+    </script>
+    <style>
+        #zs_custom_messagebar {
+            width: 100%;
+            background-color: #f0f0f0;
+            padding: 10px;
+            text-align: center;
+            font-size: 18px;
+        }
+    </style>

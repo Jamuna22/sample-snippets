@@ -1,0 +1,4 @@
+[data-theme-variant-label]:hover, [data-zs-quantity-container] input:hover{
+    background: rgba(135,81,34,0.88)!important;
+    color: #fff!important;
+}

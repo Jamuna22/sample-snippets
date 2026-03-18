@@ -1,0 +1,68 @@
+<script data-zs-snippet="Show Order Reference Number">
+
+function getOrderIdFromUrl() {
+  var match = window.location.pathname.match(/\/account\/orders\/(\d+)/);
+  return match ? match[1] : null;
+}
+
+function fetchAndShowReferenceNumber(orderId) {
+
+
+  $X.get({
+    url: "/portaluser/orders/" + orderId,
+    handler: function () {
+
+      try {
+        var res = JSON.parse(this.responseText);
+
+        var referenceNumber =
+          res?.payload?.salesorders_zos_response?.salesorder?.reference_number;
+
+   if (!referenceNumber) return;
+
+        var paymentBlock = document.querySelector(".zpmo-order-payment");
+        if (!paymentBlock) return;
+
+        if (document.querySelector(".zs-order-reference")) return;
+
+        var refEl = document.createElement("div");
+        refEl.className = "zs-order-reference";
+        refEl.textContent = "Reference No: " + referenceNumber;
+
+        paymentBlock.parentNode.insertBefore(refEl, paymentBlock);
+
+      } catch (e) {}
+
+    }
+  });
+}
+
+function startOrderObserver() {
+
+  var container = document.getElementById("userAccountContentArea");
+  if (!container) return;
+
+
+  zsOrderObserver = new MutationObserver(function () {
+
+    var tmplId = container.getAttribute("data-tmpl-id");
+
+    if (tmplId !== "hb-orderDetail") return;
+
+    var orderId = getOrderIdFromUrl();
+    if (!orderId) return;
+
+    zsOrderObserver.disconnect();
+    fetchAndShowReferenceNumber(orderId);
+
+  });
+
+  zsOrderObserver.observe(container, {
+    attributes: true,
+    attributeFilter: ["data-tmpl-id"]
+  });
+}
+
+document.addEventListener("DOMContentLoaded", startOrderObserver);
+
+</script>

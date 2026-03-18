@@ -1,0 +1,44 @@
+
+organizationID = organization.get("organization_id");
+apiUrl = organization.get("api_root_endpoint");
+right = rightpad("",15).toList("");
+pageNumber = 1;
+hasMorePage = true;
+for each  l in right
+{
+	if(!hasMorePage)
+	{
+		break;
+	}
+	portalDisabledContactIds = List();
+	response = invokeurl
+	[
+		url :apiUrl + "/customers?page=" + pageNumber + "&per_page=200&filter_by=Status.Crm&organization_id=" + organizationID
+		type :GET
+		connection:"zfbooks"
+	];
+	hasMorePage = response.get("page_context").get("has_more_page");
+	pageNumber = pageNumber + 1;
+	contacts = response.get("contacts");
+	for each  record in contacts
+	{
+		portalStatus = record.get("portal_status");
+		isEmailEmpty = record.get("email").isNull();
+		if(portalStatus.equalsIgnoreCase("disabled") && !isEmailEmpty)
+		{
+			contactId = record.get("contact_id");
+			portalDisabledContactIds.add(contactId);
+		}
+	}
+	//info portalDisabledContactIds;
+	if(portalDisabledContactIds.size() > 0){
+		portalAccessResponse = invokeurl
+		[
+			url :apiUrl + "/contacts/portal/enable?contact_ids=" + portalDisabledContactIds + "&organization_id=" + organizationID
+			type :POST
+			connection:"zfbooks"
+		];
+	}
+	//info portalAccessResponse;
+}
+

@@ -1,0 +1,8 @@
+.theme-product-detail-thumbnail-container .theme-product-detail-thumbnail,
+.theme-product-detail-container .theme-product-detail-image-inner{
+  background-color: transparent !important;
+}
+.theme-product-detail-thumbnail-container .theme-product-detail-thumbnail picture,
+.theme-product-detail-container .theme-product-detail-image-inner picture{
+  height: 100% !important;
+}

@@ -1,0 +1,12 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        if(zs_view === "product"){
+            var labels = document.querySelectorAll('[data-zs-product-variant-label]');
+            if (labes && (labels.length > 0)) {
+                labels.forEach(function(label) {
+                    label.textContent = label.textContent.replace('Select', 'wählen');
+                });
+            }
+        }
+    })
+</script>

@@ -1,0 +1,45 @@
+<script type = "text/javascript">
+
+/* Snippet to hide price in product list and product details */
+
+var first_occurence = true;
+
+function hidePrice(){
+    var product_containers = document.querySelectorAll("[data-zs-product-id]");
+    /** Hiding selling price **/
+    var priceElem = document.querySelectorAll('[data-zs-selling-price]')
+    _hideParentElem(priceElem);
+
+    /** Hiding retail price **/
+    var retailPriceElem = document.querySelectorAll('[data-zs-label-price]');
+    _hideParentElem(retailPriceElem);
+
+    if (window.zs_view == "product" && first_occurence){
+        first_occurence = false;
+        setTimeout(hidePrice, 1000);
+        setTimeout(hidePrice, 2000);
+    }
+}
+
+function _hideParentElem(_elem){
+    for (i = 0; i < _elem.length; i++) {
+        _elem[i].parentElement.style.display = 'none'
+    }
+}
+
+function lazyloadproductlistsuccess(){
+    setTimeout(hidePrice, 1000);
+}
+
+document.addEventListener("zp-event-attribute-selected", hidePrice, false);
+document.addEventListener("zp-event-add-to-cart-success", hidePrice, false);
+document.addEventListener("zp-event-attribute-group-invalid", hidePrice, false);
+
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", hidePrice, false);
+document.addEventListener("quickview:opened", hidePrice, false);
+document.addEventListener("pricelist:afterLoad", hidePrice, false);
+
+window.addEventListener("load", hidePrice);
+
+</script>

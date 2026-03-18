@@ -1,0 +1,46 @@
+<script>
+function displayMultipleCurrency () {
+  var pricingContainers = document.querySelectorAll('[data-zs-pricings]');
+
+  pricingContainers.forEach(function(container) {
+    var originalNodes = Array.from(container.childNodes);
+    var clonedNodes = originalNodes.map(function(node) {
+      return node.cloneNode(true);
+    });
+
+    clonedNodes.forEach(function(clone) {
+      var separator = document.createTextNode(' / ');
+      container.appendChild(separator);
+      container.appendChild(clone);
+    });
+
+    clonedNodes.forEach(function(clone) {
+      if (clone.hasAttribute?.('data-zs-selling-price')) {
+        var price = clone.getAttribute('data-zs-selling-price');
+        clone.textContent = 'BGN' + price;
+      }
+      if (clone.hasAttribute?.('data-zs-label-price')) {
+        var labelPrice = clone.getAttribute('data-zs-label-price');
+        clone.textContent = 'BGN' + labelPrice;
+      }
+      var sellingSpans = clone.querySelectorAll?.('[data-zs-selling-price]');
+      sellingSpans?.forEach(function(span) {
+        var price = span.getAttribute('data-zs-selling-price');
+        span.textContent = 'BGN' + price;
+      });
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', () =>{
+  displayMultipleCurrency();
+  if(document.querySelector("[data-sort-by-products]")){
+        document.querySelector("[data-sort-by-products]").onchange = function() {
+            displayMultipleCurrency();
+        };
+    }
+});
+document.addEventListener("zs-event-get-products-list-success", displayMultipleCurrency);
+document.addEventListener("zp-event-search-success", displayMultipleCurrency);
+document.addEventListener("quickview:opened", displayMultipleCurrency);
+document.addEventListener("zp-event-recommended-products-loaded", displayMultipleCurrency);
+</script>

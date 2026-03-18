@@ -1,0 +1,29 @@
+.theme-category-image-description-conatainer {
+    position: relative;
+}
+
+.theme-category-name-description .theme-category-desc {
+    position: absolute;
+    color: black;
+    top: 100%;
+    padding: 2% 0;
+    text-align: center;
+}
+
+.theme-product-category-section {
+    margin-top: 4%;
+}
+@media (max-width: 992px) {
+    #main-content .theme-category-image-description-conatainer .theme-category-desc {
+        display: block;
+    }
+    .theme-product-category-section {
+        margin-top: 8%;
+    }
+}
+
+@media (max-width: 576px) {
+    .theme-product-category-section {
+        margin-top: 16%;
+    }
+}

@@ -1,0 +1,16 @@
+<script>
+  function scrollToRatingsOnClick(){
+    if(window.zs_view === "product"){
+      let ratingsAnchor = document.querySelector('[href="#zppost_rating"]');
+      let ratingsSection = document.querySelector('[data-detail-tab="theme-product-review"]');
+      if(ratingsAnchor && ratingsSection){
+        ratingsAnchor.addEventListener('click', ()=> {
+          event.preventDefault();
+          event.stopPropagation();
+          ratingsSection.click();
+          ratingsSection.scrollIntoView({ behavior: 'smooth' });
+        })
+      }
+    }
+  }
+</script>

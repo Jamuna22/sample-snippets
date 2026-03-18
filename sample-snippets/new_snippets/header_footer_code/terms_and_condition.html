@@ -1,0 +1,90 @@
+<style>
+[zcs-overlay] {
+  position: fixed; 
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(128,128,128,0.5); 
+  z-index : 4000;
+  display : block;
+}
+[zcs-popup] {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #ffffff;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+}
+[zcs-agree-button] {
+    color: black;
+    border-radius : 4px;
+    padding: 5px 15px;
+    cursor: pointer;
+    margin-left : 5px;
+}
+[zcs-terms]{
+    margin-bottom : 15px;
+    border-bottom : 2px solid #f4f4f4;
+    font-family : "ui-sans-serif";
+}
+[zcs-paragraph]{
+    overflow :scroll;
+    margin-bottom : 15px;
+    max-height : 200px;
+    text-align : justify;
+}
+</style>
+<script>
+ let termsConditions = "A Terms and Conditions agreement acts as a legal contract between you (the company) and the user. It's where you maintain your rights to exclude users from your app in the event that they abuse your website/app, set out the rules for using your service and note other important details and disclaimers."
+function loadProducts() {
+    if (window.zs_view == "signup") {
+        const html = `<div zcs-overlay class="overlay">
+        <div zcs-popup id="myModal" class="modal">
+  <div zcs-content class="modal-content">
+    <h3 zcs-terms>Terms and Conditions</h3>
+        <p zcs-paragraph style = "font-family:sans-serif;">
+        ${termsConditions}
+        </p>
+        <input type="checkbox" id="agreeCheckbox">
+        <button zcs-agree-button id="agreeButton">I agree</button>
+  </div>
+</div>
+<div>
+`;
+
+        const tempContainer = document.createElement('div');
+        tempContainer.innerHTML = html;
+        document.body.appendChild(tempContainer); 
+        
+        let checkbox = document.getElementById("agreeCheckbox");
+        let agreeButton = document.getElementById("agreeButton");
+        let overlay = document.querySelector('.overlay');
+     
+        checkbox.addEventListener("change", function () {
+            if (checkbox.checked) {
+                agreeButton.style.backgroundColor = "#0087ff"; 
+                agreeButton.style.color = "#ffffff";
+            } 
+            else {
+                agreeButton.style.backgroundColor = "#F4f4f4"; 
+                agreeButton.style.color = "#000000";    
+          }
+        });
+        
+         agreeButton.addEventListener('click', () => {
+            if (checkbox.checked) {
+                overlay.style.display = 'none';
+            } 
+             else {
+                overlay.style.display = 'block';
+            }
+        });
+    }
+}
+window.addEventListener("load", loadProducts);
+</script>

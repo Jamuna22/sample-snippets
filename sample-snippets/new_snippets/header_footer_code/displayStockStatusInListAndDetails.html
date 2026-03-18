@@ -1,0 +1,56 @@
+<script>
+    function updateStockStatus() {
+        document.querySelectorAll(".theme-prod-box[data-zs-product-id]").forEach(product => {
+            let stockStatus = product.matches(":has(.theme-out-of-stock-button), :has(.theme-ribbon-stock)")
+                ? "Out of Stock"
+                : "In Stock";
+
+            let stockDiv = product.querySelector(".theme-stock-available") || document.createElement("div");
+            stockDiv.className = "theme-stock-available";
+            stockDiv.textContent = stockStatus;
+            stockDiv.style.color = stockStatus === "Out of Stock" ? "red" : "green";
+
+            if (!product.contains(stockDiv)) {
+                product.querySelector(".theme-product-box-inner,.theme-product-box-content,.theme-product-box-container")?.appendChild(stockDiv);
+            }
+        });
+
+        if (window.zs_view === "product") {
+            let productDetails = document.querySelector("[data-zs-product-primary-details]");
+            if (productDetails) {
+                let pricingContainer = productDetails.querySelector("[data-zs-pricing-container]");
+                if (pricingContainer) {
+                    let stockStatus = zs_variant.is_out_of_stock ? "Out of Stock" : "In Stock";
+                    let stockDiv = pricingContainer.querySelector(".theme-stock-available");
+                    if (!stockDiv) {
+                        stockDiv = document.createElement("div");
+                        stockDiv.classList.add("theme-stock-available");
+                        stockDiv.style.marginTop = "20px";
+                        pricingContainer.appendChild(stockDiv);
+                    }
+                    stockDiv.textContent = stockStatus;
+                    stockDiv.style.color = stockStatus === "Out of Stock" ? "red" : "green";
+                }
+
+            }
+        }
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(updateStockStatus, 300);
+    }
+
+    ["zs-event-get-products-list-success", "zp-event-search-success", "zp-event-add-to-cart-success",
+        "zp-event-attribute-group-invalid", "pricelist:afterLoad", "zp-event-recommended-products-loaded",
+        "zp-event-attribute-selected"]
+        .forEach(event => document.addEventListener(event, () => setTimeout(updateStockStatus, 300), false));
+
+    document.addEventListener("DOMContentLoaded", function () {
+        updateStockStatus();
+        document.querySelector("[data-sort-by-products]")?.addEventListener("change", updateStockStatus);
+    });
+
+    document.querySelectorAll("[data-zs-filter-option-category]").forEach(categoryFilter => {
+        categoryFilter.addEventListener("click", updateStockStatus);
+    });
+</script>

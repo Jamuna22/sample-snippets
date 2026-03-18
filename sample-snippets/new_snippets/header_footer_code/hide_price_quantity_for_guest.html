@@ -1,0 +1,167 @@
+<style>
+    [data-zs-selling-price], [data-zs-label-price], [data-zs-add-to-cart] {
+        display: none !important;
+    }
+    [hide_tag_element] {
+        display: none !important;
+    }
+    [show_tag_element] {
+        display: inline-block !important;
+    }
+</style>
+
+<script type="application/javascript">
+
+    /* Hide price and add to cart for guest users */
+
+    var first_occurence = true, current_user = "null", user_data_fetched = false, api_call_initiated = false, is_collection_fetched = false, is_collection_fetching_initiated = false, cs_collections_data = [], is_signed_user = false;
+    var canAddButtonForRate = true; // To show or hide the alternate button for add to cart and price
+    var custom_text = "Get Quote";  //Text can be modified according to the need
+    var navigate_url = "/signin"; // Link to map for the alternate button
+    var need_collection_handling = false; // can be changed to true if need to hide or show item based on collection
+    var collection_id = ""; // Items in the given will be shown or hidden
+    var collection_type = "hide"; // Defines whether to "show" or "hide" items in the collection
+
+    function checkUserStatus() {
+        showDataPricing();
+        showOrHideItemData();
+        if (window.is_portal_site && !user_data_fetched) {
+            if (!api_call_initiated) {
+                api_call_initiated = true;
+                $X.get({
+                    url: '/portaluser/getCurrentPortalUser',//NO I18N
+                    handler: getCurrentUserData
+                });
+            }
+        } else if (current_user == "null") {
+            if (need_collection_handling) {
+                checkCollectionAndShowData();
+            } else {
+                showOrHideItemData();
+            }
+        }
+    }
+
+    function getCurrentUserData() {
+        let { user } = JSON.parse(this.responseText).current_user || {};
+        current_user = user || "null";
+        user_data_fetched = true;
+        if (current_user == "null") {
+            if (need_collection_handling) {
+                checkCollectionAndShowData();
+            } else {
+                showOrHideItemData();
+            }
+        } else {
+            is_signed_user = true;
+            showOrHideItemData();
+        }
+        if (window.zs_view == "product" && first_occurence) {
+            first_occurence = false;
+            setTimeout(showOrHideItemData, 1000);
+        }
+    }
+
+    function checkCollectionAndShowData () {
+        if (is_collection_fetched) {
+            showOrHideItemData();
+        } else if (!is_collection_fetching_initiated) {
+            is_collection_fetching_initiated = true;
+            $X.get({
+                url: `${window.origin}/zos-api/products?show_in_storefront=true&status=active&collection_id=${collection_id}`,//NO I18N
+                handler: function () {
+                    let { products } = JSON.parse(this.responseText) || {};
+                    cs_collections_data = products.map((product) => {
+                        return product.product_id;
+                    });
+                    is_collection_fetched = true;
+                    showOrHideItemData();
+                }
+            });
+        }
+    }
+
+    function showOrHideItemData() {
+        showHidePrices("data-zs-selling-price"); // Hiding selling price
+        showHidePrices("data-zs-label-price"); // Hiding retail price
+        showHidePrices("data-zs-add-to-cart"); // Hiding Add to cart
+    }
+
+    function showDataPricing() {
+        let attributesHidden = ['data-zs-selling-price', 'data-zs-label-price'];
+        for (let attribute of attributesHidden) {
+            let elementCotainers = document.querySelectorAll(`[${attribute}]`);
+            for (let elementCotainer of elementCotainers) {
+                elementCotainer.setAttribute("show_tag_element", "");
+            }
+        }
+
+    }
+
+    function showHidePrices(attributeName) { // Shows or hides price fo all the items
+        let elementsForProcessing = document.querySelectorAll(`[${attributeName}]`);
+        for (let element of elementsForProcessing) {
+            let productElementId = getProductElementId(element);
+            if (!productElementId) {
+                continue;
+            }
+            let elementCotainer = element.parentElement;
+            let isPriceElement = ['data-zs-selling-price', 'data-zs-label-price'].includes(attributeName);
+            let isCartElement = ['data-zs-add-to-cart'].includes(attributeName);
+            if ((isPriceElement && element.parentElement.hasAttribute('data-zs-pricings')) || isCartElement) { // To handle the price shown after seleting the variants in details page
+                elementCotainer = element;
+            }
+            let canHideElement = getCanShowOrHideElement(productElementId);
+            if (canHideElement) {
+                elementCotainer.setAttribute("hide_tag_element", "");
+                elementCotainer.removeAttribute("show_tag_element");
+                let loginElement = elementCotainer.parentElement.querySelector("[login-to-view-price]");
+                loginElement ? loginElement.removeAttribute("hide_tag_element") : '';
+            } else {
+                elementCotainer.setAttribute("show_tag_element", "");
+                elementCotainer.removeAttribute("hide_tag_element");
+                let loginElement = elementCotainer.parentElement.querySelector("[login-to-view-price]");
+                loginElement ? loginElement.setAttribute("hide_tag_element", "") : '';
+            }
+            if (canAddButtonForRate && isPriceElement && canHideElement && !(elementCotainer.parentElement.querySelector(":scope > [login-to-view-price]"))) {
+                let anchor_tag = document.createElement("a");
+                anchor_tag.innerText = custom_text;
+                anchor_tag.href = navigate_url;
+                anchor_tag.setAttribute("login-to-view-price", "");
+                elementCotainer.parentElement.appendChild(anchor_tag);
+            }
+        }
+    }
+
+    function getCanShowOrHideElement (productElementId) {
+        if (is_signed_user) {
+            return false;
+        } else if (!need_collection_handling) {
+            return true;
+        } else if (collection_type === "show") {
+            return is_collection_fetched ? !cs_collections_data.includes(productElementId) : true;
+        } else if (collection_type === "hide") {
+            return is_collection_fetched ? cs_collections_data.includes(productElementId) : true;
+        }
+    }
+
+    function getProductElementId(element) {
+        let productIdElement = element ? element.closest("[data-zs-product-id]") : '';
+        return productIdElement ? productIdElement.getAttribute('data-zs-product-id') : '';
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(checkUserStatus, 1000);
+    }
+
+    document.addEventListener("zp-event-attribute-selected", checkUserStatus, false);
+    document.addEventListener("zp-event-add-to-cart-success", checkUserStatus, false);
+    document.addEventListener("zp-event-attribute-group-invalid", checkUserStatus, false);
+    document.addEventListener("pricelist:afterLoad", checkUserStatus, false);
+
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", checkUserStatus, false);
+    document.addEventListener("quickview:opened", checkUserStatus, false);
+
+    window.addEventListener("load", checkUserStatus);
+</script>

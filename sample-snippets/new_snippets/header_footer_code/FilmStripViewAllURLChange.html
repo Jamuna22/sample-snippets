@@ -1,0 +1,46 @@
+<script>
+  document.addEventListener('DOMContentLoaded', updateViewAllLinksFromOnclick);
+
+  function updateViewAllLinksFromOnclick() {
+    // Find all store collection/category elements that have navigateToStoreSection in onclick
+    const CATEGORY_SELECTOR = '[data-element-type="storecollection"], [data-element-type="storecategory"]';
+    const NAVIGATE_TO_STORE_SECTION_REGEX = /navigateToStoreSection\s*\(\s*['"]([^'"]+)['"]/;
+
+    const storeCollectionElements = document.querySelectorAll(CATEGORY_SELECTOR);
+
+    storeCollectionElements.forEach(function (element) {
+      const onclickAttr = element.getAttribute('onclick');
+      if (!onclickAttr || !onclickAttr.includes('navigateToStoreSection')) {
+        return;
+      }
+
+      const urlMatch = onclickAttr.match(NAVIGATE_TO_STORE_SECTION_REGEX);
+      const url = urlMatch && urlMatch[1];
+      if (!url) {
+        return;
+      }
+
+      // Find the view all button link within this element and update href
+      const viewAllLink = element.querySelector('.zpfilmstrip-title-container a');
+      if (viewAllLink) {
+        viewAllLink.href = url;
+      }
+    });
+  }
+
+  function navigateToStoreSection(url, event) {
+    if (!event) {
+      return true;
+    }
+    const clickedElement = event.target;
+    // If click is on (or inside) the view-all link, stop container onclick.
+    if (clickedElement?.closest?.('.zpfilmstrip-viewall-button a')) {
+      event.stopPropagation();
+      // The link will navigate naturally to the updated href.
+      return false;
+    }
+    // If not the view all link, allow default behavior
+    return true;
+  }
+
+</script>

@@ -1,0 +1,8 @@
+.zpmo-address-fieldset:has(#zpmo-edit-profile-dob):has(#zpmo-edit-profile-gender){
+    display: none
+}
+.zpmo-dashboard-content .zpmo-dashboard-content-row:nth-of-type(3), .zpmo-dashboard-content .zpmo-dashboard-content-row:nth-of-type(4){
+    display: none !important;
+}
+
+

@@ -1,0 +1,75 @@
+//customer to create a CF URL and link it to a specific product
+<script>
+    function showIframePopup() {
+        if (window.zs_view === "product") {
+            let thumbnails = document.querySelectorAll("[data-thumbnail]");
+            let lastThumbnail = thumbnails[thumbnails.length - 1];
+            function createPopUp() {
+                let popup = document.createElement('div');
+                popup.classList.add('popup');
+                popup.setAttribute('data-product-video-popup','');
+                let cf_url = document.querySelector("[data-zs-customfield-container='url-display']");
+                if (cf_url) {
+                    let iframeSrc = cf_url.querySelector("[data-zs-customfield-display-value]").textContent;
+                    popup.innerHTML = `<div class="popup-content"><span class="close-btn" aria-hidden="true" style="cursor: pointer;">&times;</span><iframe id="iframeVideo" src=${iframeSrc} frameborder="0" style="width: 100%; height: 100%"></iframe></div>`;
+                }
+                cf_url.closest('[data-zs-product-id]').insertAdjacentElement("afterend", popup);
+                
+                let closeBtn = popup.querySelector('.close-btn');
+                closeBtn.addEventListener('click', function () {
+                    let iframe = document.getElementById('iframeVideo');
+                    iframe.src = '';
+                    popup.style.display = 'none';
+                    document.body.removeChild(popup);
+                });
+            }
+            function showPopup(){
+                let popup = document.querySelector('[data-product-video-popup]');
+                if(popup){
+                    popup.style.display = 'block';
+                }
+            }
+            createPopUp();
+            lastThumbnail.addEventListener('click', showPopup);
+        }
+    }
+    document.addEventListener("DOMContentLoaded", showIframePopup);
+</script>
+<style>
+    .popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        box-shadow: 0 0 10px #d1c8c880;
+        z-index: 1000;
+        display: none;
+        width: 60vw;
+        height: calc(60vw * 9 / 16);
+        max-width: 60%;
+        max-height: 75%;
+    }
+
+    @media(max-width: 768px) {
+        [data-zs-product-details-section-container] [data-custom-field-main-container] .popup {
+            max-width: 100%;
+            max-height: 80%;
+            width: 80vw;
+            height: calc(125vw* 9 / 16);
+        }
+    }
+
+    .popup-content {
+        padding: 45px;
+        width: 100%;
+        height: 100%;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+    }
+</style>

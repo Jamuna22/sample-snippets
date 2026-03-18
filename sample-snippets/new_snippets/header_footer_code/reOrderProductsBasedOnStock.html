@@ -1,0 +1,40 @@
+<script>
+    function reorderProducts(products) {
+        const outOfStockProducts = [];
+        products.forEach(product => {
+      if (
+            product.matches('[data-zs-product-id]:has(.theme-out-of-stock-button)') ||
+            product.matches('[data-zs-product-id]:has(.theme-ribbon-stock)')
+        ) {
+            outOfStockProducts.push(product);
+        }
+        });
+        const parentContainer = products[0]?.parentNode;
+        if (parentContainer) {
+            outOfStockProducts.forEach(product => parentContainer.appendChild(product));
+        }
+    }
+     function getAllProducts() {
+           const collectionSections = document.querySelectorAll('.theme-content-container');
+    
+        collectionSections.forEach(section => {
+            const products = section.querySelectorAll('[data-zs-product-id]');
+            if (products.length) {
+                reorderProducts(Array.from(products));
+            }
+        });
+        if (['category', 'collection' , 'search-products'].includes(window.zs_view)) {
+            const allProducts = document.querySelectorAll('[data-sort-by-products-target] [data-zs-product-id]');
+            if (allProducts.length) {
+                reorderProducts(Array.from(allProducts));
+            }
+        }  
+     }
+     function lazyLoadProducts(){
+        setTimeout(getAllProducts,300);
+     }
+    
+    document.addEventListener('DOMContentLoaded', getAllProducts);
+    document.addEventListener('zs-event-get-products-list-success',lazyLoadProducts);
+    document.addEventListener('zp-event-search-success',getAllProducts);
+    </script>

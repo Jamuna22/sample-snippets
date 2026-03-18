@@ -1,0 +1,121 @@
+<script data-zs-snippet="Prepaid coupon discount">
+var prepaidCoupon = {
+    // Apply coupon automatically for all online payment methods
+    applyForAllOnlineMethods: false,
+
+    // Apply coupon automatically for all offline payment methods
+    applyForAllOfflineMethods: false,
+
+    // Specific payment methods (either online or offline) that allow the coupon
+    certainMethods: ["COD", "Hand in Hand"],
+
+    // Coupon code (should match the element ID in DOM)
+    couponCode: "PREPAID25",
+
+    // Notification message to display when eligible
+    customMessage: "25% discount on prepaid orders",
+
+    // Apply coupon only if cart value is equal to or greater than this amount
+    couponForAboveCartValue: 2000
+};
+
+var isCouponApplied = !!window.zs_checkout?.coupon;
+
+function applyCoupon() {
+    let couponCodeElement = document.getElementById(prepaidCoupon.couponCode);
+    if (couponCodeElement && !isCouponApplied) {
+        couponCodeElement.click();
+        isCouponApplied = true;
+    }
+}
+
+function removeCoupon() {
+    let deleteCouponElement = document.querySelector("#zs-delete-coupon-code");
+    if (deleteCouponElement && isCouponApplied) {
+        deleteCouponElement.click();
+        isCouponApplied = false;
+    }
+}
+
+function handleToggleEvent() {
+    if (window.zs_view !== "checkout") {
+        let headerContainer = document.querySelector("[data-headercontainer]");
+        if (headerContainer && !document.querySelector(".zs-custom-notify-message")) {
+            let customNotifyMessage = document.createElement("div");
+            customNotifyMessage.textContent = prepaidCoupon.customMessage;
+            customNotifyMessage.classList.add("zs-custom-notify-message");
+            headerContainer.insertBefore(customNotifyMessage, headerContainer.firstChild);
+        }
+    }
+
+    const onlineChecked = document.querySelector(".zs-choose-online-payment-option:checked");
+    const offlineChecked = document.querySelector(".zs-choose-offline-payment-option:checked");
+    const cartTotal = window?.zs_checkout?.total || 0;
+
+    let applyCouponFlag = false;
+
+    // Check if cart value meets the minimum requirement
+    const isCartEligible = cartTotal >= prepaidCoupon.couponForAboveCartValue;
+
+    if (isCartEligible) {
+        if (prepaidCoupon.applyForAllOnlineMethods && onlineChecked) {
+            applyCouponFlag = true;
+        }
+        else if (prepaidCoupon.applyForAllOfflineMethods && offlineChecked) {
+            applyCouponFlag = true;
+        }
+        else {
+            let selectedMethodName = null;
+
+            if (onlineChecked) {
+                selectedMethodName = onlineChecked.getAttribute("data-zs-charge-name");
+            } else if (offlineChecked) {
+                selectedMethodName = offlineChecked.getAttribute("data-zs-charge-name");
+            }
+
+            if (selectedMethodName && prepaidCoupon.certainMethods.includes(selectedMethodName)) {
+                applyCouponFlag = true;
+            }
+        }
+    }
+
+    const couponForm = document.querySelector("#zs-coupon-form");
+
+    if (applyCouponFlag) {
+        applyCoupon();
+        document.querySelector(".theme-cart-details-availcoupon-list-wrap")?.classList.remove("disabled");
+        if (couponForm) {
+            couponForm.querySelectorAll("input").forEach(el => el.disabled = false);
+        }
+    } else {
+        removeCoupon();
+        document.querySelector(".theme-cart-details-availcoupon-list-wrap")?.classList.add("disabled");
+        if (couponForm) {
+            couponForm.querySelectorAll("input").forEach(el => el.disabled = true);
+        }
+    }
+}
+
+function lazyloadCheckoutOnload() {
+    setTimeout(handleToggleEvent, 300);
+}
+
+document.addEventListener("DOMContentLoaded", handleToggleEvent);
+document.addEventListener("zs-event-guest-login-success", lazyloadCheckoutOnload);
+document.addEventListener("zs-event-checkout-onload", lazyloadCheckoutOnload);
+document.addEventListener("zs-event-toggle-online-offline-payment", handleToggleEvent);
+</script>
+
+<style>
+.theme-cart-details-availcoupon-list-wrap.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.zs-custom-notify-message {
+    color: #fff;
+    background-color: #000;
+    padding: 5px 0;
+    text-align: center;
+}
+</style>

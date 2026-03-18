@@ -1,0 +1,39 @@
+<script data-zs-snippet="Enable payment button after review step conditions are met">
+    document.addEventListener("DOMContentLoaded", function () {
+      const orderReviewNavStep = document.querySelector("[data-zs-checkout-nav-order-review]");
+      if (!orderReviewNavStep) return;
+  
+      let reviewStepObserver = new MutationObserver(() => {
+        let isOrderReviewActive = orderReviewNavStep.classList.contains("active");
+        if (!isOrderReviewActive) return;
+  
+        let checkoutPaymentContainer = document.querySelector("[data-zs-checkout-pg-container-newflow]");
+        if (!checkoutPaymentContainer) return;
+  
+        let termsAndConditionsCheckbox = document.querySelector("#zs-terms-and-condition-check");
+        let paymentMethodInputs = checkoutPaymentContainer.querySelectorAll('input[name="payment"]');
+        let makePaymentButton = document.querySelector("#zs-make-payment-button");
+  
+        if (!termsAndConditionsCheckbox || !makePaymentButton || !paymentMethodInputs.length) return;
+  
+        let togglePaymentButtonState = () => {
+          let isPaymentMethodSelected = Array.from(paymentMethodInputs).some(input => input.checked);
+          let isTermsAccepted = termsAndConditionsCheckbox.checked;
+  
+          if (isPaymentMethodSelected && isTermsAccepted) {
+            makePaymentButton.removeAttribute("disabled");
+          } else {
+            makePaymentButton.setAttribute("disabled", "true");
+          }
+        };
+  
+        paymentMethodInputs.forEach(input => input.addEventListener("change", togglePaymentButtonState));
+        termsAndConditionsCheckbox.addEventListener("change", togglePaymentButtonState);
+  
+        togglePaymentButtonState();
+      });
+  
+      reviewStepObserver.observe(orderReviewNavStep, { attributes: true, attributeFilter: ["class"] });
+    });
+  </script>
+  

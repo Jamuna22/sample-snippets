@@ -1,0 +1,47 @@
+<!-- Create an element for popup using the sitebuilder in the footer area-->
+<!-- Assign the class_name to the element in the site builder  -->
+<!-- If you create a close button, set "closePopup()" as click event for that element in the sitebuilder -->
+
+<style>
+  .zcs_custom_popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+  }
+</style>
+
+<script>
+  let class_name = '.zcs_custom_popup';
+
+  function checkUserStatus() {
+    if (window.is_portal_site) {
+      $X.get({
+        url: '/portaluser/getCurrentPortalUser',//NO I18N
+        handler: displayPopup
+      });
+    }
+  }
+
+  function displayPopup() {
+    let { user } = JSON.parse(this.responseText).current_user || {};
+    current_user = user || "null";
+    const popup = document.querySelector(class_name);
+    if (popup && current_user === "null") {
+      popup.style.display = 'flex';
+    }
+  }
+
+  function closePopup() {
+    const popup = document.querySelector(class_name);
+    if (popup) {
+      popup.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    checkUserStatus();
+  });
+</script>

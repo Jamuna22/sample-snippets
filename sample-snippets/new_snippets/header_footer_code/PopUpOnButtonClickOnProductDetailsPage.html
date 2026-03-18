@@ -1,0 +1,207 @@
+<script>
+  const SECTION_FORM_CLASS = 'detailForm'; // Need to add the class name of the section that contains the form
+  const PRODUCT_NAME_FIELD_LINK_NAME = 'Product-name'; // Need to add the link name of the product name field
+  const PRODUCT_URL_FIELD_LINK_NAME = 'Product-Link'; // Need to add the link name of the product url field
+  const POPUP_TITLE = 'Enquiry'; // Need to add the title of the popup
+  const CLOSE_BTN_TEXT = 'X'; // Need to add the text of the close button
+  const TRIGGER_BTN_TEXT = 'Contact Us'; // Need to add the text of the trigger button
+
+  let overlay = null;
+
+  function getForm() {
+    return document.querySelector('.' + SECTION_FORM_CLASS + ' .zpelem-lpform');
+  }
+
+  function createOverlayOnce() {
+    if (overlay && document.body.contains(overlay)) return overlay;
+
+    const form = getForm();
+    if (!form) return null;
+
+    const formPlaceholder = document.createComment('form-placeholder');
+    form.replaceWith(formPlaceholder);
+
+    const popUpOverlay = document.createElement('div');
+    popUpOverlay.className = 'popup-overlay popup-hidden';          
+
+    const popUpContainer = document.createElement('div');
+    popUpContainer.className = 'popup-container';
+
+    const popUpHeader = document.createElement('div');
+    popUpHeader.className = 'popup-header';
+
+    const popUpHeading = document.createElement('div');
+    popUpHeading.className = 'popup-heading';
+    const titleEl = document.createElement('p');
+    titleEl.className = 'pop-up-heading-title';
+    titleEl.textContent = POPUP_TITLE;
+    popUpHeading.appendChild(titleEl);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'pop-up-close';
+    closeBtn.textContent = CLOSE_BTN_TEXT;
+
+    const content = document.createElement('div');
+    content.className = 'popup-content';
+    content.appendChild(form);
+
+    popUpHeader.appendChild(popUpHeading);
+    popUpHeader.appendChild(closeBtn);
+    popUpOverlay.appendChild(popUpContainer);
+    popUpContainer.appendChild(popUpHeader);
+    popUpContainer.appendChild(content);
+
+    closeBtn.addEventListener('click', closePopup);
+    popUpOverlay.addEventListener('click', function (e) {
+      if (e.target === popUpOverlay) closePopup();
+    });
+
+    document.body.appendChild(popUpOverlay);
+    overlay = popUpOverlay;
+    return popUpOverlay;
+  }
+  
+  function prefillContactForm() {
+    if (!overlay) return;
+    const productNameEl = overlay.querySelector(`[data-field-link-name="${PRODUCT_NAME_FIELD_LINK_NAME}"]`);
+    const productUrlEl = overlay.querySelector(`[data-field-link-name="${PRODUCT_URL_FIELD_LINK_NAME}"]`);  
+    if (productNameEl){ 
+      productNameEl.value = window.zs_product && window.zs_product.name ? window.zs_product.name : '';
+      productNameEl.setAttribute('readonly', 'readonly');
+    }
+    if (productUrlEl){
+      productUrlEl.value = window.location.href || '';
+      productUrlEl.setAttribute('readonly', 'readonly');
+    }
+  }
+
+  function openPopup() {
+    if (!overlay) createOverlayOnce();
+    overlay.classList.remove('popup-hidden');
+    prefillContactForm();
+  }
+
+  function closePopup() {
+    if (!overlay) return;
+    overlay.classList.add('popup-hidden');
+  }
+
+  function init() {
+    if (window.zs_view !== 'product') return;
+    if (!overlay) {
+      createOverlayOnce();
+    }
+
+    const cartArea = document.querySelector('[data-zs-product-primary-details] .theme-button-area:has([data-zs-add-to-cart])');
+    if (!cartArea) return;
+
+    const existingContactUsBtn = cartArea.querySelector('.contact-us-btn');
+    if (existingContactUsBtn) return;
+
+    const newContactUsBtn = document.createElement('button');
+    newContactUsBtn.className = 'contact-us-btn';
+    newContactUsBtn.textContent = TRIGGER_BTN_TEXT;
+    newContactUsBtn.addEventListener('click', openPopup);
+    cartArea.appendChild(newContactUsBtn);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+
+<style>
+  /* Style for the contact us button starts here */
+  [data-zs-product-primary-details] .theme-button-area {
+    flex-wrap: wrap;
+  }
+  [data-zs-product-primary-details] .contact-us-btn {
+    background: #000000;
+    width: 100%;
+    padding: 12px 45px;
+    display: flex;
+    justify-content: center;
+    font-family: Poppins, sans-serif;
+  }
+  /* Style for the contact us button ends here */
+
+  .popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .popup-overlay.popup-hidden {
+    display: none !important;
+  }
+
+  .popup-overlay .popup-container {
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow: auto;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  }
+  .popup-overlay .popup-content {
+    padding: 20px;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .popup-overlay .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid #eee;
+  }
+  .popup-overlay .popup-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .popup-overlay .pop-up-heading-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .popup-overlay .pop-up-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: #666;
+    padding: 0 4px;
+  }
+
+  .popup-overlay .popup-content .zpform-info,
+  .detailForm {
+    display: none;
+  }
+  .popup-overlay .popup-content .zpform-container .zpform-outer li:not(:last-child) [data-form-field-container] {
+    width: 75% !important;
+  }
+  .popup-overlay .popup-content .zpform-container .zpform-outer li:not(:last-child) .zpform-label-container {
+    width: 25% !important;
+  }
+  .popup-overlay .popup-content .zpform-field-container.zpform-button {
+    gap: 5px;
+  }
+  .popup-overlay .popup-content li:not(:last-child) [data-form-field-container] input {
+    border-radius: 5px;
+  }
+</style>

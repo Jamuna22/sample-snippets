@@ -1,0 +1,33 @@
+<script type="application/javascript">
+/* START: Remove ZIP Code field */
+
+  function removeField(field) {
+    field.setAttribute("data-validate","");
+    var parent_elm = field.parentNode;
+    var mandatory_span = parent_elm.querySelector(".mandotry-field");
+    mandatory_span.innerText = "";
+    parent_elm.style.display = "none";
+  }
+
+  function removeZipCode() {
+      var postal_code_fields = document.getElementsByName("postal_code");
+      for(var i=0; i < postal_code_fields.length; i++) {
+        removeField(postal_code_fields[i]);
+      }
+  }
+
+
+  function checkoutOnLoad(e) {
+    /* Remove zip code field from checkout address form */
+    removeZipCode();
+  }
+  document.addEventListener("zs-event-checkout-onload", checkoutOnLoad, false);
+
+  function addAddressSuccess(e) {
+    /* Remove zip code field of new address form in checkout [portal user case] */
+    setTimeout(removeZipCode, 1000);
+  }
+  document.addEventListener("zs-event-add-address-success", addAddressSuccess, false);
+
+/* END: Remove ZIP Code field */
+</script>

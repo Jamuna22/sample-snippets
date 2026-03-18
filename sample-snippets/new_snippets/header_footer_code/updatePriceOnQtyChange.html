@@ -1,0 +1,56 @@
+<script>
+	function updatePriceOnQtyChange() {
+    const zs_view = 'product'; // Make sure this variable is correctly defined
+    
+    if (zs_view === 'product') {
+        const quantityInput = document.querySelector('input[name="qty"]');
+        const incBtn = document.querySelector('.theme-quantity-increase');
+        const decBtn = document.querySelector('.theme-quantity-decrease');
+        const sellingPriceElements = document.querySelectorAll('[data-zs-selling-price]');
+        const labelPrice = document.querySelector('[data-zs-label-price]');
+
+        function updatePrice(priceElement, priceAttribute) {
+            if (priceElement && quantityInput) {
+                const priceText = priceElement.textContent;
+                const priceMatch = priceText.match(/([^\d]+)/);
+                if (priceMatch && priceMatch[1]) {
+                    const currencySymbol = priceMatch[1];
+                    const price = parseFloat(priceElement.getAttribute(priceAttribute));
+                    const totalPrice = price * parseFloat(quantityInput.value);
+                    priceElement.textContent = `${currencySymbol} ${totalPrice.toFixed(2)}`;
+                }
+            }
+        }
+
+        if (quantityInput) {
+            quantityInput.addEventListener('input', () => {
+                sellingPriceElements.forEach((element) => {
+                    updatePrice(element, 'data-zs-selling-price');
+                });
+                updatePrice(labelPrice, 'data-zs-label-price');
+            });
+        }
+
+        if (incBtn) {
+            incBtn.addEventListener('click', () => {
+                sellingPriceElements.forEach((element) => {
+                    updatePrice(element, 'data-zs-selling-price');
+                });
+                updatePrice(labelPrice, 'data-zs-label-price');
+            });
+        }
+
+        if (decBtn) {
+            decBtn.addEventListener('click', () => {
+                sellingPriceElements.forEach((element) => {
+                    updatePrice(element, 'data-zs-selling-price');
+                });
+                updatePrice(labelPrice, 'data-zs-label-price');
+            });
+        }
+    }
+}
+
+window.addEventListener("load", updatePriceOnQtyChange);
+
+</script>

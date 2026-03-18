@@ -1,0 +1,14 @@
+<script>
+let searchPlaceHolderText = "Enter your search here";
+
+function replaceSearchPlaceholder(){
+    const searchInputs = document.querySelectorAll('[data-search-input="zptheme-search-input"]');
+    if (searchInputs.length > 0) {
+        searchInputs.forEach(input => {
+            input.placeholder = searchPlaceHolderText;
+        }); 
+    }
+}
+
+document.addEventListener('DOMContentLoaded', replaceSearchPlaceholder);
+</script>

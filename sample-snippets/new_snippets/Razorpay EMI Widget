@@ -1,0 +1,54 @@
+<script src="https://cdn.razorpay.com/widgets/affordability/affordability.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.zs_product) return;
+
+    const key = "example_key"; //Replace with Cx's API key
+
+    const pricingContainer = document.querySelector("[data-zs-pricing-container]");
+    if (pricingContainer && !document.getElementById("razorpay-affordability-widget")) {
+      const razorpayDiv = document.createElement("div");
+      razorpayDiv.id = "razorpay-affordability-widget";
+      pricingContainer.insertAdjacentElement("afterend", razorpayDiv);
+    }
+
+    document.addEventListener("zp-event-selected-variant", createWidget);
+    document.addEventListener("pricelist:afterLoad", createWidget);
+
+    createWidget();
+
+    function createWidget() {
+      const existingWidget = document.querySelector("#razorpay-affordability-widget iframe");
+      if (existingWidget) {
+        existingWidget.remove();
+      }
+
+      setTimeout(() => {
+        const variantId = window.zs_variant?.variant_id;
+        if (!variantId) return;
+
+        const priceElement = document.querySelector(
+          `[data-zs-pricings][data-zs-variant-id="${variantId}"] [data-zs-selling-price]`
+        );
+        if (!priceElement) return;
+
+        const sellingPrice = parseFloat(priceElement.getAttribute("data-zs-selling-price")) || 0;
+        const amount = Math.round(sellingPrice * 100);
+
+        if (!amount) return;
+
+        const widgetConfig = {
+          key: key,
+          amount: amount,
+        };
+
+        try {
+          const rzpAffordabilitySuite = new RazorpayAffordabilitySuite(widgetConfig);
+          rzpAffordabilitySuite.render();
+        } catch (err) {
+          console.error("Failed to render Razorpay EMI widget:", err);
+        }
+      }, 1000);
+    }
+  });
+</script>

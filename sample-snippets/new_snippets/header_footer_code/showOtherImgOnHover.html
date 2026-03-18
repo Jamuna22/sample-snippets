@@ -1,0 +1,15 @@
+<script>
+    var hoverImgSrc = "/files/yellow.png";//changeable
+    document.addEventListener("DOMContentLoaded", function(){
+        let visibleImg = document.querySelector(".zs-img-section [data-element-type] img");
+        let visibleImgSrc = visibleImg.cloneNode(true).src;
+        if(visibleImg){
+            visibleImg.addEventListener("mouseenter", function(){
+                visibleImg.src = hoverImgSrc;
+            })
+            visibleImg.addEventListener("mouseleave", function(){
+                visibleImg.src = visibleImgSrc;
+            })
+        }
+    })
+</script>

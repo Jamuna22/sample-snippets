@@ -1,0 +1,44 @@
+<script data-zs-snippet="Mobile Number Validation in SignUp">
+  window.addEventListener('load', function () {
+    if (window.zs_view === "signup") {
+      const countryInput = document.querySelector('[name="r_address/2.country"]');
+      const phoneInput = document.querySelector('[name="r_address/2.phone"]');
+      const signupButton = document.querySelector('.signup-button');
+
+      let errorElement = document.getElementById('r_address/2.phone-error');
+      if (!errorElement && phoneInput) {
+        errorElement = document.createElement('div');
+        errorElement.id = 'r_address/2.phone-error';
+        errorElement.className = 'error-message';
+        errorElement.style.color = 'red';
+        errorElement.style.fontSize = '0.9em';
+        phoneInput.parentNode.insertBefore(errorElement, phoneInput.nextSibling);
+      }
+
+      function validatePhone() {
+        let country = countryInput?.value.trim().toLowerCase();
+        let phone = phoneInput?.value.trim();
+
+        if (country === 'india') {
+          let isValid = /^\d{10}$/.test(phone);
+          if (!isValid) {
+            errorElement.textContent = "Please enter a valid 10-digit Indian phone number.";
+            signupButton.disabled = true;
+          } else {
+            errorElement.textContent = "";
+            signupButton.disabled = false;
+          }
+        } else {
+          errorElement.textContent = "";
+          signupButton.disabled = false;
+        }
+      }
+
+      if (countryInput && phoneInput && signupButton) {
+        phoneInput.addEventListener('input', validatePhone);
+        countryInput.addEventListener('change', validatePhone);
+        validatePhone();
+      }
+    }
+  });
+</script>

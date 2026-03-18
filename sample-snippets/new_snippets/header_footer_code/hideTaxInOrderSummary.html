@@ -1,0 +1,36 @@
+<script data-zs-snippet>
+    function modifyTotalSection() {
+        if (zs_view === "checkout") {
+            let shippingAmount = document.getElementById("zs-shipping-amount-span");
+            let shippingSubAmount = document.getElementById("zs-shipping-sub-amount-span");
+            let shippingChargeFormatted = zs_checkout.bcy_shipping_charge_formatted;
+
+            if (shippingAmount) {
+                shippingAmount.textContent = shippingChargeFormatted;
+            }
+
+            if (shippingSubAmount) {
+                shippingSubAmount.textContent = shippingChargeFormatted;
+            }
+
+            let summaryMain = document.querySelector('#zs-order-summary-content .theme-cart-details-summary-main');
+            if (summaryMain) {
+                let subTotalElement = summaryMain.querySelectorAll('span')[1];
+                if (subTotalElement) {
+                    let updatedSubtotal = (zs_checkout.bcy_sub_total + zs_checkout.bcy_tax_total - zs_checkout.bcy_shipping_charge_tax).toFixed(2);
+                    subTotalElement.textContent = `${zs_checkout.currency_symbol} ${updatedSubtotal}`;
+                }
+            }
+        }
+    }
+
+    document.addEventListener('zs-event-checkout-onload', modifyTotalSection);
+    document.addEventListener('zs-event-order-summary-details-show', modifyTotalSection);
+    document.addEventListener('zs-event-toggle-make-payment', modifyTotalSection);
+    document.addEventListener('zs-event-change-shipping-method', modifyTotalSection);
+    document.addEventListener('zs-event-shipping-method-success', () => setTimeout(modifyTotalSection, 500));
+    document.addEventListener('zs-event-address-success', modifyTotalSection);
+</script>
+<style>
+#zs-tax-container,.theme-cart-view-head-subtotal,.theme-cart-view-product-subtotal-wrap{display: none}
+</style>

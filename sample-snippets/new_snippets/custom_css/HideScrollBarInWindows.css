@@ -1,0 +1,8 @@
+@media (min-width: 1200px) {
+    [data-zs-product-details-tab-section].theme-section .zpcontainer {
+        margin-inline-start:0 !important;
+    }
+}
+.theme-search-suggestion-overlay {
+    width: 100% !important;
+}

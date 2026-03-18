@@ -1,0 +1,19 @@
+/* fix image */
+[data-zs-image-container] img{
+    object-fit:contain !important;
+}
+
+/* display all the filter option opened */
+[data-zs-filter-option-value-container]{
+    display: block !important;
+}
+
+/* hide 'show more' and 'show less' on the category filters */
+[data-zs-filter-option-showmore-btn], [data-zs-filter-option-showless-btn] {
+    display: none;
+}
+
+/* hide the menu bar on the checkout page */
+body:has(.theme-checkout-breadcrum) [data-megamenu-content-container] {
+    display: none;
+}
