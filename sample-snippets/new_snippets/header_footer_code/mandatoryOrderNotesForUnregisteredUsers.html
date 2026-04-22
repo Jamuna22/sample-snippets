@@ -1,0 +1,90 @@
+<script>
+    let apiFetched = false;
+    let currentUser = null; 
+
+    function loadFunction() {
+        if (zs_view === "checkout" && !apiFetched) {
+            $X.get({
+                url: 'getCurrentPortalUser',
+                handler: function () {
+                    const res = JSON.parse(this.responseText);
+                    currentUser = res.current_user.user; 
+                    apiFetched = true; 
+                    checkSiginUsers(currentUser); 
+                }
+            });
+        } else if (apiFetched) {
+            checkSiginUsers(currentUser);
+        }
+    }
+
+    function checkSiginUsers(user) {
+        if (user === "null") {
+            toggleMandatoryField();
+        }
+    }
+
+    function toggleMandatoryField() {
+        let completeBtn = document.querySelector("[data-complete-order]");
+        let orderNotesTextArea = document.getElementById("zs-order-additional-info");
+
+        if (!orderNotesTextArea) return;
+
+        let errorSpan = createErrorSpan();
+        let mandatorySpan = createMandatorySpan();
+
+        updateErrorMessageVisibility(orderNotesTextArea, completeBtn, errorSpan);
+        orderNotesTextArea.addEventListener("input", () => {
+            updateErrorMessageVisibility(orderNotesTextArea, completeBtn, errorSpan);
+        });
+
+        if (!orderNotesTextArea.parentElement.querySelector(".error_msg, .mandotry-field")) {
+            let orderNotesLabel = orderNotesTextArea.parentElement.querySelector("p");
+            orderNotesLabel.appendChild(mandatorySpan);
+            orderNotesTextArea.parentElement.appendChild(errorSpan);
+            orderNotesTextArea.setAttribute("data-validate", "required");
+        }
+    }
+
+    function createErrorSpan() {
+        let errorSpan = document.createElement("span");
+        let innerSpan = document.createElement("span");
+
+        errorSpan.className = "error_msg";
+        errorSpan.style.cssText = "clear: both; display: block; padding: 7px 0; width: 100%;";
+
+        innerSpan.style.color = "#E54D42";
+        innerSpan.style.whiteSpace = "normal";
+        innerSpan.textContent = "Cannot be empty";
+
+        errorSpan.appendChild(innerSpan);
+        return errorSpan;
+    }
+
+    function createMandatorySpan() {
+        let mandatorySpan = document.createElement("span");
+        mandatorySpan.className = "mandotry-field";
+        mandatorySpan.textContent = " * ";
+        return mandatorySpan;
+    }
+
+
+    function updateErrorMessageVisibility(orderNotesTextArea, completeBtn, errorSpan) {
+        if (orderNotesTextArea.value.trim() === "") {
+            errorSpan.style.display = "block";
+            completeBtn.disabled = true;
+        }
+        else {
+            errorSpan.style.display = "none";
+            completeBtn.disabled = false;
+        }
+    }
+
+    window.addEventListener("load", loadFunction);
+    document.addEventListener('zs-event-checkout-onload', loadFunction);
+    document.addEventListener('zs-event-order-summary-details-show', loadFunction);
+    document.addEventListener('zs-event-toggle-make-payment', loadFunction);
+    document.addEventListener('zs-event-change-shipping-method', loadFunction);
+    document.addEventListener('zs-event-shipping-method-success', loadFunction);
+    document.addEventListener('zs-event-address-success', loadFunction);
+</script>

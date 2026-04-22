@@ -1,0 +1,205 @@
+<script data-zs-snippet="Restrict shipping Methods based on collection">
+  var collectionId = "5579372000000312039";
+  var restrictedShippingMethods = ["Standard Shipping", "Air Track"];
+  var cartErrorMessage = "This order is not eligible for International shipment.";
+  var checkoutErrorMessage = "";
+
+  var Collectionproducts = [];
+  var lineItems;
+
+  function getCollections() {
+    let currentPage = 1;
+    let cachedCollectionProducts = [];
+
+    function fetchPage(page) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          const res = JSON.parse(this.responseText);
+          if (res && res.payload) {
+            const { collection, pagination } = res.payload;
+
+            if (collection && Array.isArray(collection.products)) {
+              cachedCollectionProducts = cachedCollectionProducts.concat(collection.products);
+            }
+
+            if (pagination && pagination.has_more_page) {
+              fetchPage(pagination.current_page + 1);
+            } else {
+              Collectionproducts = cachedCollectionProducts;
+              applyCollectionLogic(Collectionproducts);
+            }
+          }
+        }
+      });
+    }
+
+    fetchPage(currentPage);
+  }
+
+  function applyCollectionLogic(products) {
+    if (window.zs_view === "cart") {
+      restrictCheckout(products);
+    }
+    if (window.zs_view === "checkout") {
+      setupShippingValidation(products);
+    }
+    if (typeof applyCollectionRules === "function") {
+      applyCollectionRules(products);
+    }
+  }
+
+  function restrictCheckout(products) {
+    lineItems = document.querySelectorAll("[data-cart-items] [data-cart-item]");
+    if (!products || !lineItems) return;
+
+    products.forEach(product => {
+      const collectionVariants = product.variants || [];
+      collectionVariants.forEach(variant => {
+        const variantId = variant.variant_id;
+        lineItems.forEach(item => {
+          const itemId = item.getAttribute("data-zs-product-id");
+          if (variantId === itemId && !item.querySelector(".zs-shipping-error")) {
+            const errorMessage = document.createElement("p");
+            errorMessage.classList.add("zs-shipping-error");
+            errorMessage.textContent = cartErrorMessage;
+            item.appendChild(errorMessage);
+          }
+        });
+      });
+    });
+  }
+
+  function setupShippingValidation(products) {
+    const shippingForm = document.querySelector("#zs-shipping-methods-form");
+    const shippingMethods = document.querySelector("#shipping-methods");
+    const methodErrorTarget = document.querySelector("#zs-shipping-method-error-target");
+
+    if (!shippingForm || !shippingMethods || !products.length) return;
+
+    const listItems = shippingForm.querySelectorAll(".theme-checkout-list");
+
+    function validateShippingMethod(methodText) {
+      const isRestricted = restrictedShippingMethods.some(method =>
+        methodText.includes(method)
+      );
+      const restrictedCartItems = getRestrictedCartItems(products);
+
+      const existingError = shippingMethods.querySelector(".zs-shipping-error");
+      if (existingError) existingError.remove();
+
+      if (isRestricted && restrictedCartItems.length > 0) {
+        if (methodErrorTarget) {
+          methodErrorTarget.style.display = "none";
+        }
+
+        const errorMessage = document.createElement("p");
+        errorMessage.classList.add("zs-shipping-error");
+        errorMessage.style.border = "1px solid red";
+        errorMessage.style.padding = "10px 20px";
+        errorMessage.style.color = "red";
+        errorMessage.innerHTML =
+          checkoutErrorMessage ||
+          "<strong class='theme-error space active'>The selected shipping method is not available due to restricted items in your cart.<br>Please choose another method.</strong>";
+
+        errorMessage.innerHTML += "<br>Restricted Items:<br>";
+        restrictedCartItems.forEach(name => {
+          errorMessage.innerHTML += "- " + name + "<br>";
+        });
+
+        shippingMethods.appendChild(errorMessage);
+        disableCompleteOrderButtons();
+      } else {
+        if (methodErrorTarget) {
+          methodErrorTarget.style.display = "";
+        }
+        enableCompleteOrderButtons();
+      }
+    }
+
+    // Initial validation of pre-selected method
+    const selectedItem = shippingForm.querySelector(".theme-checkout-list.theme-checkout-list-selected label");
+    if (selectedItem) {
+      const selectedMethodText = selectedItem.textContent.trim();
+      validateShippingMethod(selectedMethodText);
+    }
+
+    //Event listeners to each shipping method
+    listItems.forEach(item => {
+      item.addEventListener("click", function () {
+        const label = item.querySelector("label");
+        if (!label) return;
+
+        const methodText = label.textContent.trim();
+        validateShippingMethod(methodText);
+      });
+    });
+  }
+
+  function getRestrictedCartItems(products) {
+    const restricted = [];
+    const allCartItems = zs_checkout.line_items || [];
+
+    products.forEach(product => {
+      const collectionProdId = product.product_id;
+      allCartItems.forEach(cartItem => {
+        if (cartItem.product_id === collectionProdId) {
+          restricted.push(cartItem.name);
+        }
+      });
+    });
+
+    return restricted;
+  }
+
+  function disableCompleteOrderButtons() {
+    const buttons = document.querySelectorAll("[data-complete-order]");
+    buttons.forEach(btn => {
+      btn.setAttribute("disabled", "disabled");
+      btn.style.opacity = "0.6";
+      btn.style.pointerEvents = "none";
+    });
+  }
+
+  function enableCompleteOrderButtons() {
+    const buttons = document.querySelectorAll("[data-complete-order]");
+    buttons.forEach(btn => {
+      btn.removeAttribute("disabled");
+      btn.style.opacity = "1";
+      btn.style.pointerEvents = "auto";
+    });
+  }
+
+  function observeCheckoutStepChanges() {
+    const container = document.querySelector("#zs-theme-checkout-wrap") || document.body;
+
+    const config = {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"]
+    };
+
+    const observer = new MutationObserver(() => {
+      const shippingStep = document.querySelector("[data-zs-checkout-nav-shipping-methods].active");
+      const reviewStep = document.querySelector("[data-zs-checkout-nav-order-review].active");
+
+      if (shippingStep) {
+        console.log("Shipping step active");
+        getCollections();
+      }
+
+      if (reviewStep) {
+        console.log("Order review step active");
+        restrictShipping(Collectionproducts);
+      }
+    });
+
+    observer.observe(container, config);
+  }
+
+  window.addEventListener("load", function () {
+    getCollections();
+    observeCheckoutStepChanges();
+  });
+</script>

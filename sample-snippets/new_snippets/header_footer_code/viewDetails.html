@@ -1,0 +1,25 @@
+<script>
+    function viewDetails(){
+        document.querySelectorAll("[class*='theme-product-list-style-']").forEach(list => {
+            const addToCartLink = list.querySelector('a[data-zs-add-to-cart]');
+            if (addToCartLink) {
+                const productId = list.getAttribute('data-zs-product-id');
+                if (productId) {
+                    // Clone the link to remove existing event listeners
+                    const newLink = addToCartLink.cloneNode(true);
+
+                    // Update the href and text content
+                    newLink.href = `/products/${productId}`;
+                    newLink.textContent = "View Details"; // Update link text
+
+                    // Replace the old link with the new one
+                    addToCartLink.replaceWith(newLink);
+                }
+            }
+        });
+    }
+    document.addEventListener("zs-event-get-products-list-success", viewDetails, false);
+    document.addEventListener("zp-event-search-success", viewDetails, false);
+    document.addEventListener("zp-event-recommended-products-loaded", viewDetails, false);
+    document.addEventListener("DOMContentLoaded", viewDetails, false);
+</script>

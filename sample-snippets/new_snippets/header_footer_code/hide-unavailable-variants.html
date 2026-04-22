@@ -1,0 +1,82 @@
+<style>
+.attribute-disabled {
+  opacity: 0.5;
+  color: #645f5f;
+  text-decoration: line-through;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+</style>
+<script data-zs-snippet="hide unavailable variants for above dom structure">
+  function hideUnavailableVariants() {
+    if (!window.zs_product || !Array.isArray(zs_product.variants)) return;
+
+    const validVariants = zs_product.variants.filter(v =>
+      v &&
+      v.is_available_for_purchase
+    );
+
+    const selectedValues = {};
+    document.querySelectorAll('.chekedLabel [data-zs-attribute-option]').forEach(el => {
+        const container = el.closest('[data-zs-attribute-name]');
+        if (!container) return;
+        selectedValues[container.getAttribute('data-zs-attribute-name')] =
+          el.getAttribute('data-text').trim();
+      });
+
+    const attributeContainers = Array.from(
+      document.querySelectorAll('[data-zs-attribute-name]')
+    );
+
+    attributeContainers.forEach((container, index) => {
+      //if (index === 0) return; // keep first attribute intact
+
+      const attributeName = container.getAttribute('data-zs-attribute-name');
+      const options = Array.from(
+        container.querySelectorAll('[data-zs-attribute-option]')
+      );
+
+      let hasValidSelected = false;
+      let firstValidLabel = null;
+
+      options.forEach(opt => {
+        const optionValue = (opt.getAttribute('data-text') || opt.getAttribute('data-value')).trim();
+        const wrapper =
+          opt.closest('.theme-product-color') ||
+          opt.closest('.theme-product-variant');
+
+        if (!wrapper) return;
+
+        const isValid = validVariants.some(variant =>
+          variant.options.every(o => {
+            if (o.name === attributeName) {
+              return o.value === optionValue;
+            }
+            if (selectedValues[o.name]) {
+              return o.value === selectedValues[o.name];
+            }
+            return true;
+          })
+        );
+
+        wrapper.classList.toggle('attribute-disabled', !isValid);
+
+        const label = wrapper.querySelector('label');
+        if (!label) return;
+
+        if (isValid && !firstValidLabel) {
+          firstValidLabel = label;
+        }
+
+        if (isValid && wrapper.querySelector('.chekedLabel')) {
+          hasValidSelected = true;
+        }
+      });
+      if (!hasValidSelected && firstValidLabel) {
+        firstValidLabel.click();
+      }
+    });
+  }
+
+  document.addEventListener('zp-event-attribute-selected', hideUnavailableVariants);
+</script>

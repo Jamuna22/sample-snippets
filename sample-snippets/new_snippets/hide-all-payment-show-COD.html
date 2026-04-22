@@ -1,0 +1,193 @@
+<!--
+  Show only the payment gateway (PG) you configure; hide all others.
+  If that PG is not available: create an offline payment container, intercept Complete order,
+  call process-offline-payment API, and redirect to the returned URL.
+  Config: set allowedPGName below. Paste in Header/Footer code or Code Snippet (checkout).
+-->
+<style>
+    body [data-zs-checkout-pg-container-newflow] [data-zs-checkout-pg-option]:not([data-zs-checkout-pg-option="COD"]) {
+        display: none;
+    }
+</style>
+<script data-zs-snippet>
+(function () {
+    // ========== CONFIG ==========
+    let allowedPGName = "COD";
+    let paymentMode = "1003";
+
+    let offlineMarker = "data-zs-offline-pg";
+    let observerAttached = false;
+    let normalizedAllowed = allowedPGName.trim().toLowerCase();
+
+    // ─── Helpers ───
+
+    function pgNameMatches(node) {
+        return node.getAttribute("data-zs-checkout-pg-option").trim().toLowerCase() === normalizedAllowed;
+    }
+
+    function getPgContainer() {
+        return document.querySelector("[data-zs-checkout-pg-container-newflow], [payment_option_section]");
+    }
+
+    function findMatchingOption() {
+        let options = document.querySelectorAll("[data-zs-checkout-pg-option]");
+        let match = null;
+
+        for (let i = 0; i < options.length; i++) {
+            if (pgNameMatches(options[i])) {
+                match = options[i];
+            } else {
+                options[i].style.display = "none";
+            }
+        }
+
+        return match;
+    }
+
+    function selectRadio(el) {
+        let input = el.querySelector("input[type=radio]");
+        if (input) {
+            input.checked = true;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    }
+
+    function setCompleteOrderEnabled(enable) {
+        document.querySelectorAll("[data-complete-order]").forEach(btn => btn.disabled = !enable);
+    }
+
+    // ─── Offline PG creation ───
+
+    function createOfflinePgOption() {
+        let wrap = document.createElement("div");
+        wrap.setAttribute("data-zs-checkout-pg-option", allowedPGName);
+        wrap.setAttribute(offlineMarker, "true");
+        wrap.className = "theme-checkout-payment-option";
+        wrap.style.cssText = "display:block;margin:0 0 1em;padding:12px;border:1px solid #ddd;border-radius:6px;cursor:pointer";
+
+        let inner = document.createElement("div");
+        inner.className = "theme-checkout-payment-list-content";
+        inner.style.cssText = "display:flex;align-items:center;gap:10px";
+
+        let radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "zs-offline-pg-radio";
+        radio.style.cursor = "pointer";
+
+        let label = document.createElement("label");
+        label.textContent = allowedPGName;
+        label.style.cssText = "cursor:pointer;margin:0";
+
+        inner.append(radio, label);
+        wrap.appendChild(inner);
+
+        function updateStyle() {
+            wrap.style.borderColor = radio.checked ? "#000" : "#ddd";
+            wrap.style.background = radio.checked ? "#f9f9f9" : "";
+        }
+
+        wrap.addEventListener("click", function (e) {
+            if (e.target !== radio) radio.checked = true;
+            updateStyle();
+        });
+
+        radio.addEventListener("change", updateStyle);
+
+        getPgContainer().appendChild(wrap);
+        return wrap;
+    }
+
+    // ─── Offline payment API ───
+
+    function isOfflinePgActive() {
+        let el = document.querySelector("[" + offlineMarker + "]");
+        if (!el) return false;
+        let radio = el.querySelector("input[type=radio]");
+        return radio && radio.checked;
+    }
+
+    function processOfflinePayment() {
+        let btn = document.querySelector("[data-complete-order]");
+        btn.disabled = true;
+
+        let headers = typeof zsUtils !== "undefined" ? zsUtils.getCSRFHeader() : {};
+        let formData = new FormData();
+        formData.append("payment_mode", paymentMode);
+
+        let xhr = new XMLHttpRequest();
+        xhr.open("POST", "/storefront/api/v1/checkout/process-offline-payment", true);
+        if (headers["X-ZCSRF-TOKEN"]) xhr.setRequestHeader("X-ZCSRF-TOKEN", headers["X-ZCSRF-TOKEN"]);
+
+        xhr.onload = function () {
+            btn.disabled = false;
+            try {
+                let res = JSON.parse(xhr.responseText);
+                if (res.status_code === "0" && res.payload?.data?.redirect_url) {
+                    window.location.href = res.payload.data.redirect_url;
+                } else {
+                    alert(res.payload?.message || "Unable to place order. Please try again.");
+                }
+            } catch (_) {
+                alert("Unable to place order. Please try again.");
+            }
+        };
+        xhr.onerror = function () { btn.disabled = false; alert("Network error. Please try again."); };
+        xhr.send(formData);
+    }
+
+    function attachCompleteOrderInterceptor() {
+        document.querySelectorAll("[data-complete-order]").forEach(function (btn) {
+            if (btn.dataset.zsOfflineInterceptor) return;
+            btn.dataset.zsOfflineInterceptor = "1";
+            btn.addEventListener("click", function (e) {
+                if (!isOfflinePgActive()) return;
+                e.preventDefault();
+                e.stopPropagation();
+                processOfflinePayment();
+            }, true);
+        });
+    }
+
+    // ─── Core logic ───
+
+    function showOnlyConfiguredPg() {
+
+        // Step 1–2: scan all PGs, find one matching allowedPGName
+        let activePg = findMatchingOption();
+
+        // Step 3: no match — create an offline PG option (found naturally on re-runs)
+        if (!activePg) activePg = createOfflinePgOption();
+
+        selectRadio(activePg);
+        setCompleteOrderEnabled(true);
+
+        if (activePg.hasAttribute(offlineMarker)) {
+            attachCompleteOrderInterceptor();
+        }
+    }
+
+    function observeOrderReviewSection() {
+        if (observerAttached) return;
+        let el = document.querySelector("[data-zs-checkout-nav-order-review]");
+        if (!el) return;
+        observerAttached = true;
+        new MutationObserver(function () {
+            if (el.classList.contains("active")) showOnlyConfiguredPg();
+        }).observe(el, { attributes: true, attributeFilter: ["class"] });
+        if (el.classList.contains("active")) showOnlyConfiguredPg();
+    }
+
+    function init() {
+        if (window.zs_view === "checkout" && getPgContainer()) {
+            showOnlyConfiguredPg();
+            observeOrderReviewSection();
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("zs-event-add-address-success", init);
+    document.addEventListener("zs-event-address-success", init);
+    document.addEventListener("zs-event-checkout-onload", init);
+    document.addEventListener("zs-event-cart-updated", init);
+})();
+</script>

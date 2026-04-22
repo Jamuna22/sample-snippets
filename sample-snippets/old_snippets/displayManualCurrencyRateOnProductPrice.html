@@ -1,0 +1,59 @@
+<script type = "application/javascript">
+
+var CURRENCY_LIST = '[data-zs-currency-list]'; //NO I18N
+var META_CURRENCY = 'store_currency_meta'; //NO I18N
+
+function pageOnLoad() {
+    var currency_list_elem = $D.get(CURRENCY_LIST);
+    if (!currency_list_elem) {
+        return
+    }
+
+    $X.get({
+        url: "/zos-api/currencies",
+        handler: function (args) {
+            var response = JSON.parse(this.responseText);
+            if (response.code == 0) {
+                setManualExchangeRate(response.currencies);
+            }
+        }
+    });
+}
+
+function setManualExchangeRate(currencies) {
+
+    if(localStorage.store_currency_meta) {
+
+        var storeCurrencyMetaDetails = JSON.parse(localStorage.store_currency_meta);
+
+        storeCurrencyMetaDetails.currencies.forEach( function (currencymeta) {
+
+            if(!currencymeta.is_base_currency) {
+
+                for(var i = 0; i < currencies.length; i++) {
+                    var currency = currencies[i];
+                    if(currencymeta.currency_code == currency.currency_code && currency.exchange_rate > 0) {
+                        currencymeta.exchange_rate = currency.exchange_rate;
+                        break;
+                    }
+                }
+
+            }
+
+        })
+
+        localStorage.setItem(META_CURRENCY, JSON.stringify(storeCurrencyMetaDetails));
+
+    }
+    
+    multi_currency.convertCurrencyPrice();
+
+}
+
+document.addEventListener("zp-event-multi-currency-loaded", pageOnLoad, false);
+
+</script>
+
+
+
+

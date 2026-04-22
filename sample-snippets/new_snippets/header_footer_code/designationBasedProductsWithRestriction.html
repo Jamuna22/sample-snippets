@@ -1,0 +1,136 @@
+<!-- For Guest user Display all products. 
+For Logged in user,
+
+If Designation given, show additional Category C(categories assigned in designation), along with Category A and B(restrictedCategories).
+ 
+If Designation not given, show only Category A and B(restrictedCategories). -->
+
+<style>
+    [data-zs-product-id] {
+        display: none;
+    }
+</style>
+
+<script type="application/javascript">
+    const config = {
+        isQuickLookPage: false,
+        includeURLs: {}, 
+        apiType: "categories", // Set to "categories" or "collections"
+        restrictedCategories: ["4790635000000209007", "4790635000000231161"]
+    };
+
+    async function getCollectionAndGetQuote(collectionId) {
+        return new Promise((resolve, reject) => {
+            $X.get({
+                url: `/api/${config.apiType}/` + collectionId,
+                headers: zsUtils.getCSRFHeader(),
+                handler: function () {
+                    if (this.status === 200) {
+                        setIncludeURLs.call(this, collectionId);
+                        resolve();
+                    } else {
+                        reject(new Error('Failed to fetch collection data.'));
+                    }
+                }
+            });
+        });
+    }
+
+    async function loadRestrictedCategories() {
+        for (const categoryId of config.restrictedCategories) {
+            await getCollectionAndGetQuote(categoryId);
+        }
+        hideAllIncludedProducts(); // Hide restricted products initially
+        displayNonRestrictedProducts(); // Show products not in restricted categories
+    }
+
+    function setIncludeURLs(collectionId) {
+        let products = config.apiType === 'collections' 
+            ? JSON.parse(this.response).payload.collection.products 
+            : JSON.parse(this.response).payload.category.products;
+        
+        config.includeURLs[collectionId] = products.map(product => product.product_id);
+    }
+
+    function hideAllIncludedProducts() {
+        // Hide all products in config.includeURLs initially
+        Object.values(config.includeURLs).flat().forEach(productId => {
+            let productElement = document.querySelector(`[data-zs-product-id="${productId}"]`);
+            if (productElement) {
+                productElement.style.display = 'none';
+            }
+        });
+    }
+
+    function displayNonRestrictedProducts() {
+        // Display products that are not part of any restricted category
+        document.querySelectorAll('[data-zs-product-id]').forEach(element => {
+            let product_id = element.getAttribute("data-zs-product-id");
+            let isRestricted = Object.values(config.includeURLs).flat().includes(product_id);
+
+            if (!isRestricted) {
+                element.style.display = 'block';
+            }
+        });
+    }
+
+    async function getCurrentUser() {
+        return new Promise((resolve, reject) => {
+            $X.get({
+                url: '/portaluser/userProfile',
+                headers: zsUtils.getCSRFHeader(),
+                handler: function() {
+                    try {
+                        const response = JSON.parse(this.response);
+                        if (response.status_code == 0) {
+                            resolve(response);
+                        } else {
+                            reject(new Error('Failed to fetch user data. Status code indicates failure.'));
+                        }
+                    } catch (e) {
+                        reject(new Error('Failed to parse response. Response may contain HTML content.'));
+                    }
+                }
+            });
+        });
+    }
+
+    async function userDetails() {
+        try {
+            let response = await getCurrentUser();
+            let displayCollections = response.payload.contact_person_details.designation.split(',').map(item => item.trim());
+            hideRestrictedProducts(displayCollections);
+        } catch (error) {
+            displayAllProducts();
+        }
+    }
+
+    function hideRestrictedProducts(displayCollections) {
+        document.querySelectorAll('[data-zs-product-id]').forEach(element => {
+            let product_id = element.getAttribute("data-zs-product-id");
+            let isDisplayable = displayCollections.some(categoryId => 
+                config.includeURLs[categoryId] && config.includeURLs[categoryId].includes(product_id)
+            );
+
+            if (isDisplayable) {
+                element.style.display = 'block';
+            }
+        });
+    }
+
+    function displayAllProducts() {
+        document.querySelectorAll('[data-zs-product-id]').forEach(element => {
+            element.style.display = 'block';
+        });
+    }
+
+    async function loadProducts() {
+        await loadRestrictedCategories();
+        await userDetails();
+    }
+
+    window.addEventListener("DOMContentLoaded", loadProducts);
+    document.addEventListener("zs-event-get-products-list-success", loadProducts, false);
+    document.addEventListener("zp-event-search-success", loadProducts, false);
+</script>
+

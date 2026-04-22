@@ -1,0 +1,45 @@
+<script type="application/javascript">
+  function constructTrustBadgeElm(isCheckoutPage) {
+    var trust_batch_container = document.createElement("div");
+    if(!isCheckoutPage) {
+      trust_batch_container.style= "align-self: center;";
+    }    
+    var trust_batch_anchor_elm = document.createElement("a");
+    trust_batch_anchor_elm.setAttribute("href","/");   
+    var trust_batch_img_elm = document.createElement("img");
+    trust_batch_img_elm.setAttribute("src","https://www.nucaresupply.com/files/1.jpg");
+    if(!isCheckoutPage) {
+      trust_batch_img_elm.style= "height:60px;";
+    }
+    trust_batch_anchor_elm.appendChild(trust_batch_img_elm);
+    trust_batch_container.appendChild(trust_batch_anchor_elm);
+    return trust_batch_container;  
+  }
+
+  function showTrustBadgeOnCheckout() {
+    var order_summary_container = document.getElementById("zs-order-summary-content");
+    var order_summary_inner_container = order_summary_container.firstElementChild;
+    if(!order_summary_inner_container) { return; }    
+    var trust_batch_container = constructTrustBadgeElm(true);
+    order_summary_inner_container.appendChild(trust_batch_container);
+  }
+
+  function showTrustBadge() {
+    if(window.zs_view != "checkout") {
+        var search_cart_group_container = document.querySelector("[data-theme-search-cart-group]");
+        if(!search_cart_group_container) { return; }
+        var trust_batch_container = constructTrustBadgeElm(false);
+        search_cart_group_container.appendChild(trust_batch_container);
+    }    
+  }
+
+  function renderOrderSummary() {
+    setTimeout(showTrustBadgeOnCheckout, 500);
+  }
+  
+  window.addEventListener("load", showTrustBadge);
+  document.addEventListener("zs-event-coupon-success", renderOrderSummary, false);
+  document.addEventListener("zs-event-address-success", renderOrderSummary, false);
+  document.addEventListener("zs-event-shipping-method-success", renderOrderSummary, false);
+  document.addEventListener("zs-event-checkout-onload", renderOrderSummary, false);
+</script>

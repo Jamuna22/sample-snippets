@@ -1,0 +1,51 @@
+<script data-zs-snippet="Show option to open user data form for logged in user">
+  window.addEventListener('load', () => {
+    if (!window.isLoggedInUser) return;
+
+    const menuContainer = document.querySelector(
+      'ul[data-zs-menu-container][data-zp-menu-top]'
+    );
+    if (!menuContainer) return;
+
+    const customerDataButtonName = 'Support Form'; // Button label
+    const customerFromURL = 'https://your-form-app.com/support-form'; // Form URL
+
+    const li = document.createElement('li');
+    li.className = 'theme-custom-menu-item';
+
+    const button = document.createElement('a');
+    button.href = 'javascript:void(0)';
+    button.style.cursor = 'pointer';
+    button.innerHTML = `
+      <span class="theme-menu-content">
+        <span class="theme-menu-name">${customerDataButtonName}</span>
+      </span>
+    `;
+
+    button.addEventListener('click', () => {
+      $X.get({
+        url: `${window.origin}/portaluser/getCurrentPortalUser`,
+        handler: function () {
+          try {
+            const user = JSON.parse(this.responseText);
+
+            if (!user?.current_user?.emailid) return;
+
+            const url =
+              `${customerFromURL}` +
+              `?email=${encodeURIComponent(user.current_user.emailid)}`;
+
+            // Open in new tab
+            window.open(url, '_blank', 'noopener,noreferrer');
+
+          } catch (error) {
+            console.error('Error parsing user data', error);
+          }
+        }
+      });
+    });
+
+    li.appendChild(button);
+    menuContainer.appendChild(li);
+  });
+</script>

@@ -1,0 +1,3 @@
+.zpstorecollection-container .zpheading-style-type2:after{
+				display : none;
+ }

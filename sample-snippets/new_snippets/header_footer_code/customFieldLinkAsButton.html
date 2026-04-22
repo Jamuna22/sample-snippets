@@ -1,0 +1,39 @@
+<script>
+    var customFieldIds = ['5579372000000149001','34567876543456789876'];
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.zs_view === "product") {
+            let customFieldContainers = document.querySelectorAll('[data-zs-customfield-container="url-display"]');
+            
+            customFieldContainers.forEach(container => {
+                let fieldId = container.getAttribute('data-zs-custom-field-display-id');
+                if (customFieldIds.includes(fieldId)) {
+                    let label = container.querySelector('.theme-custom-field-label');
+                    let linkElement = container.querySelector('[data-zs-customfield-display-value] a');
+                    linkElement.classList.add("theme-custom-button");
+                    label.style.display= "none";
+                    linkElement.textContent = label.textContent;
+                }
+            });
+        }
+    });
+</script>
+<style>
+    .theme-custom-button {
+        display: inline-block;
+        padding: 10px 15px;
+        color: white;
+        background-color: #007bff;
+        border: none;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 14px;
+        text-transform: uppercase;
+        margin: 5px 0;
+        transition: background-color 0.3s ease;
+    }
+
+    .theme-custom-button:hover {
+        background-color: #0056b3;
+    }
+</style>

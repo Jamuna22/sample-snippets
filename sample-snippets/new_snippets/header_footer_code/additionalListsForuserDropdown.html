@@ -1,0 +1,24 @@
+<script data-zs-snippet>
+    //Please update the dropdown menu items with the appropriate labels and links as needed.
+let userDropDown = [
+    { labelName: "Profile", link: "/user/profile" },
+    { labelName: "Orders", link: "/user/orders" },
+    { labelName: "My Addresses", link: "/account/address" },
+    { labelName: "Logout", link: "/logout" }
+  ];
+
+document.addEventListener("DOMContentLoaded", function () {
+  let dropdownContainer = document.querySelector('[data-zs-portal-user-dropdown]');
+
+  if (dropdownContainer) {
+    userDropDown.forEach(item => {
+      let li = document.createElement("li");
+      let a = document.createElement("a");
+      a.href = item.link;
+      a.textContent = item.labelName;
+      li.appendChild(a);
+      dropdownContainer.appendChild(li);
+    });
+  }
+});
+</script>

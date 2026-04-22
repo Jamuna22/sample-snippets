@@ -1,0 +1,8 @@
+.theme-cart-qty, [data-nostock-cart-add], [data-zs-view-cart] {
+    display: none !important;
+}
+
+
+.zpslider-img {
+    background-size: 100% 100%;
+}

@@ -1,0 +1,19 @@
+<script>
+  let infoJson = {
+    "link": "https://www.zoho.com",
+    "text": "Custom Link"
+  };
+
+  function setCustomLink(){
+    let signInForm = document.querySelector('.theme-portal-form-container');
+    if(signInForm){
+      let customLink = document.createElement('a');
+      customLink.setAttribute('href', infoJson.link);
+      customLink.innerText = infoJson.text;
+      customLink.style = 'color:#4CB5AB;text-align:center;display:block;margin-top:10px;';
+      signInForm.appendChild(customLink);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', setCustomLink);
+</script>

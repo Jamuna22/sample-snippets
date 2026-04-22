@@ -1,0 +1,4 @@
+/* Reduce width only if there is exactly one column inside the mega menu */
+[data-megamenu-content]:has(.zprow > .zpelem-col:only-child) {
+  max-width: 300px;
+}

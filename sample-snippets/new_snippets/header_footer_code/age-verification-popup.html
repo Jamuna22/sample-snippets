@@ -1,0 +1,95 @@
+<script>
+    let popupContent = {
+        heading: "Age Verification",
+        message: "You must be at least 18 years old to view this site.",
+        confirmButtonText: "I am 18 or older",
+        denyButtonText: "I am under 18",
+        storeUrl:"https://comfy.zohocommerce.com/",
+        redirectUrl: 'https://www.google.com',
+    };
+    let currentUrl = window.location.href;
+
+    if (!localStorage.getItem('ageVerificationShown') && currentUrl.includes(popupContent.storeUrl)) {
+        document.addEventListener('DOMContentLoaded', function () {
+            let popup = document.createElement('div');
+            popup.className = 'age-verification-popup';
+
+            let popupContentDiv = document.createElement('div');
+            popupContentDiv.className = 'popup-content';
+
+            let messageHeading = document.createElement('h3');
+            messageHeading.textContent = popupContent.heading;
+            popupContentDiv.appendChild(messageHeading);
+
+            let messageParagraph = document.createElement('p');
+            messageParagraph.textContent = popupContent.message;
+            popupContentDiv.appendChild(messageParagraph);
+
+            let confirmButton = document.createElement('button');
+            confirmButton.type = 'button';
+            confirmButton.textContent = popupContent.confirmButtonText;
+            confirmButton.className = 'confirm-button';
+            popupContentDiv.appendChild(confirmButton);
+
+            let denyButton = document.createElement('button');
+            denyButton.type = 'button';
+            denyButton.className = 'deny-button';
+            denyButton.textContent = popupContent.denyButtonText;
+            popupContentDiv.appendChild(denyButton);
+
+            popup.appendChild(popupContentDiv);
+            document.body.appendChild(popup);
+            popup.style.display = 'flex';
+
+            confirmButton.addEventListener('click', function () {
+                popup.style.display = 'none';
+                localStorage.setItem('ageVerificationShown', 'true');
+            });
+
+            denyButton.addEventListener('click', function () {
+                window.location.href = redirectUrl;
+            });
+        });
+    }
+</script>
+<style>
+    .age-verification-popup {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .popup-content {
+        background-color: white;
+        padding: 20px;
+        border-radius: 5px;
+        text-align: center;
+    }
+
+    .age-verification-popup button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 10px;
+        transition: background-color 0.3s;
+    }
+
+    .confirm-button {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .deny-button {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>

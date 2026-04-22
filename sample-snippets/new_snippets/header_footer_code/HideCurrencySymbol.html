@@ -1,0 +1,18 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function(){
+    let zcs_price = document.querySelectorAll('[data-zs-selling-price]');
+    zcs_price.forEach((price)=>{
+       let finalPrice = removeCurrency(price.innerHTML);
+       price.innerHTML = finalPrice;
+    })
+    let zs_labelPrice = document.querySelectorAll('[data-zs-label-price]');
+    zs_labelPrice.forEach((price)=>{
+        let finalPrice = removeCurrency(price.innerHTML);
+        price.innerHTML = finalPrice;
+    })
+    function removeCurrency(price){
+        return price.replace(/^[^\d]+/, '');
+
+    }
+});
+</script>

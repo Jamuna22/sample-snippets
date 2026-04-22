@@ -1,0 +1,133 @@
+<style>
+    .theme-product-varients-area {
+        border: 1px solid;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-block-end: 1rem;
+    }
+    .zcs_variant_card {
+        margin-block: 0.5rem;
+    }
+    .zcs_variant_card {
+        margin-block: 0.5rem;
+    }
+    .zcs_variant_image{
+        display: flex;
+        gap: 0.5rem;
+        color: #000 !important;
+        flex-direction: row-reverse;
+        border: 1px solid #000 !important;
+        border-radius: 12px;
+        height: 50px !important;
+        min-width: 100px;
+        padding: 0.5rem 1rem !important;
+        background: #fff !important;
+        justify-content: center;
+        align-items: center;
+        img{
+            width: 32px!important;
+            height: 32px!important;
+        }
+    }
+    .zcs_variant_border{
+        border: 1px solid #4d4d4d!important;
+        border-radius: 12px;
+    }
+    .zcs_variant_image:hover{
+        filter: invert(1);        
+    }
+    .chekedLabel.zcs_variant_image{
+        filter: invert(1);        
+    }
+</style>
+
+<script>
+    // Replace with required attribute names and folder name respectively.
+    // create a folder that contains directories for each attribute name.
+    // Note: Name image files based on the attribute text and place them in the corresponding attribute name directories, omitting the file extension(image format).
+
+    let userData = {
+        attributeNames: ['Noise Cancelling', 'Transparency Mode'],
+        folderName: "Icon"
+    };
+
+    function addVariantImages() {
+        userData.attributeNames.forEach(attributeName => {
+            let variantContainer = document.querySelector(`[data-zs-product-variant-container="${attributeName}"]`);
+            if (variantContainer) {
+                let variantElements = variantContainer.querySelectorAll('span.theme-product-variant');
+                variantElements.forEach(variantElement => addImageToVariant(variantElement, attributeName));
+            }
+        });
+    }
+
+    function addImageToVariant(variantElement, attributeName) {
+        let labelElement = variantElement.querySelector('label');
+        if (!labelElement) return;
+
+        labelElement.classList.add('zcs_variant_image', 'zcs_variant_border');
+
+        if (!labelElement.querySelector('img')) { 
+            let variantImage = createVariantImage(variantElement, attributeName);
+            labelElement.appendChild(variantImage);
+        }
+    }
+
+    function createVariantImage(variantElement, attributeName) {
+        let variantImage = document.createElement('img');
+        let variantOption = variantElement.querySelector('[data-zs-attribute-option]').getAttribute('data-text');
+        
+        variantImage.src = `/${userData.folderName}/${attributeName}/${variantOption}`;
+        variantImage.alt = `${attributeName} - ${variantOption}`;
+        variantImage.classList.add('variant-img');
+
+        variantImage.onerror = function() {
+            variantImage.remove(); 
+        };
+
+        return variantImage;
+    }
+
+
+    function attributeSelection() {
+        let elements = document.querySelectorAll('[data-theme-variant-label]');
+        elements.forEach(element => element.addEventListener('click', handleVariantClick));
+    }
+
+    function handleVariantClick() {
+        this.classList.toggle('zcs_variant_border', !this.classList.contains('chekedLabel'));
+
+        let uncheckedElements = document.querySelectorAll('[data-theme-variant-label]:not(.chekedLabel)');
+        uncheckedElements.forEach(element => element.classList.add('zcs_variant_border'));
+    }
+
+    function listVariantsAtTop() {
+        let target = document.querySelector('.theme-product-name-social-share');
+        let variantOptions = window.zs_variant?.options || [];
+
+        if (!target) return;
+
+        let variantCard = document.querySelector('.zcs_variant_card');
+        if (!variantCard) {
+            variantCard = document.createElement('div');
+            variantCard.classList.add('zcs_variant_card');
+            target.insertAdjacentElement('afterend', variantCard);
+        }
+
+        variantCard.innerHTML = variantOptions.map(variant => variant.value).join(', ');
+    }
+
+    function loadPage() {
+        if (typeof zs_view !== "undefined" && zs_view === "product") {
+            addVariantImages();
+            attributeSelection();
+            listVariantsAtTop();
+        }
+    }
+
+    document.addEventListener('zp-event-attribute-selected', () => {
+        setTimeout(listVariantsAtTop, 500); 
+    });
+    document.addEventListener('DOMContentLoaded', loadPage);
+
+</script>

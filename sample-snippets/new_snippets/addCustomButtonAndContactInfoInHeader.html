@@ -1,0 +1,77 @@
+<script data-zs-snippet="snippet to add contact info and a button in header">
+  document.addEventListener("DOMContentLoaded", function () {
+    const buttonText="Order Test Kit";   
+    const navLink="https://lifecode.zohocommerce.in/products/lifecode-genetic-testing-kit/1810947000003294108"
+    const menuUL = document.querySelector('[data-zs-menu-container]');
+    const parentContainer = document.querySelector('[data-zp-theme-menu]');
+    const phoneAnchorOrig = document.querySelector('.theme-topbar-info a[href^="tel"]');
+    if (!menuUL) return;
+    if (!phoneAnchorOrig) return;
+      const orderBtn = document.createElement('a');
+      orderBtn.href = navLink;
+      orderBtn.textContent = buttonText;
+      orderBtn.className = "zs-custom-order-btn";
+
+      parentContainer.insertBefore(orderBtn, menuUL.nextSibling);
+ 
+      const phoneText = phoneAnchorOrig.textContent.trim();
+      const phoneHref = phoneAnchorOrig.getAttribute('href');
+      const phoneLink = document.createElement('a');
+      phoneLink.href = phoneHref;
+      phoneLink.textContent = phoneText;
+      phoneLink.className = "zs-custom-phone-contact";
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const phoneSVG = document.createElementNS(svgNS, "svg");
+      phoneSVG.setAttribute("width", "16");
+      phoneSVG.setAttribute("height", "16");
+      phoneSVG.setAttribute("viewBox", "0 0 24 24");
+      phoneSVG.innerHTML = `
+        <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.21c1.21.49 2.53.76 3.88.76a1 1 0 011 1v3.5a1 1 0 01-1 1C10.07 21.5 2.5 13.93 2.5 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.35.27 2.67.76 3.88a1 1 0 01-.21 1.11l-2.2 2.2z"/>
+      `;
+      phoneLink.prepend(phoneSVG);
+
+      parentContainer.insertBefore(phoneLink, menuUL.nextSibling);
+ });
+</script>
+<style>
+.zs-custom-order-btn {
+    padding: 10px 20px;
+    background-color: #FFA500;
+    color: #fff;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 14px;
+    margin-left: 24px;
+  }
+
+  .zs-custom-phone-contact {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    margin-left: 24px;
+  }
+
+  .zs-custom-phone-contact svg path {
+    fill: #FFA500;
+  }
+  
+  [data-zp-theme-menu] {
+    display: flex;
+    align-items: center;
+  }
+
+  .theme-header > .zpcontainer{
+     width: 95%;
+  }
+
+.zs-custom-order-btn:hover,
+.zs-custom-phone-contact:hover{
+    color:white;
+}
+</style>
+
+
+

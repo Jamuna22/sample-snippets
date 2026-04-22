@@ -1,0 +1,60 @@
+<script>
+    var popUpMessage = "The quantity exceeds available stock. Do you want to proceed?";//Update your message here
+    let hasConfirmedExceedingStock = false; 
+    function handleQuantityRestriction() {
+        let stockAvailable = window.zs_variant.stock_available;
+        let quantityInput = document.querySelector('[data-zs-quantity]');
+        let increaseButton = document.querySelector('.theme-quantity-increase');
+    
+        if (quantityInput && increaseButton) {
+            quantityInput.setAttribute('disabled', 'disabled');
+            quantityInput.style.pointerEvents = "none";
+            quantityInput.style.opacity = "1";
+    
+            if (parseInt(quantityInput.value, 10) > stockAvailable) {
+                if (!hasConfirmedExceedingStock) {
+                    let userResponse = confirm(popUpMessage);
+                    
+                    if (userResponse) {
+                        hasConfirmedExceedingStock = true; 
+                        increaseButton.style.pointerEvents = "auto";
+                        increaseButton.style.opacity = "1";
+                        increaseButton.removeAttribute('disabled');
+                    } else {
+                        increaseButton.style.pointerEvents = "none";
+                        increaseButton.style.opacity = "0.5";
+                        increaseButton.setAttribute('disabled', 'disabled');
+                    }
+                } else {
+                    increaseButton.style.pointerEvents = "auto";
+                    increaseButton.style.opacity = "1";
+                    increaseButton.removeAttribute('disabled');
+                }
+            } else {
+                increaseButton.style.pointerEvents = "auto";
+                increaseButton.style.opacity = "1";
+                increaseButton.removeAttribute('disabled');
+            }
+        }
+    }
+    
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.zs_view === "product") {
+            let quantityInput = document.querySelector('[data-zs-quantity]');
+            let increaseButton = document.querySelector('.theme-quantity-increase');
+            let decreaseButton = document.querySelector('.theme-quantity-decrease');
+    
+            if (quantityInput) {
+                quantityInput.addEventListener('input', handleQuantityRestriction);
+            }
+            if (increaseButton) {
+                increaseButton.addEventListener('click', handleQuantityRestriction);
+            }
+            if (decreaseButton) {
+                decreaseButton.addEventListener('click', handleQuantityRestriction);
+            }
+    
+            handleQuantityRestriction();
+        }
+    });
+    </script>

@@ -1,0 +1,9 @@
+.theme-vertical-navigation-container .theme-header {
+    width: 200px !important;
+}
+
+@media (min-width: 992px) {
+    .zpbanner-for-header-06,.zpcontent-for-header-06, .zpfooter-for-header-06 {
+        padding-inline-start: 200px !important;
+    }
+}

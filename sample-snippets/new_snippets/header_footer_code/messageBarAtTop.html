@@ -1,0 +1,20 @@
+
+      <style>
+        #zs_custom_messagebar {
+            width: 100%;
+            background-color: #f0f0f0;
+            padding: 5px;
+            text-align: center;
+            font-size: 18px;
+        }
+    </style>
+ <script>
+document.addEventListener("DOMContentLoaded", function(){
+var message = "Message";//Replace with your message
+let messageBar = document.createElement("div");
+messageBar.setAttribute("id", "zs_custom_messagebar");
+messageBar.innerText = message;
+let baseHeader = document.querySelector("[data-theme-topbar]");
+baseHeader.insertAdjacentElement("beforebegin", messageBar);
+})
+ </script>   

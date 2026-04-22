@@ -1,0 +1,63 @@
+<script data-zs-snippet="Filter Param Variant Auto Select">
+function updateVariantValueFromPFParam() {
+    let urlParams = new URLSearchParams(window.location.search);
+    let pfEntry = Array.from(urlParams.entries()).find(([key]) => key.toLowerCase() === 'pf');
+    if (pfEntry) {
+        let pfValue = pfEntry[1];
+        let lastSegment = pfValue.split('_').pop().trim();
+        sessionStorage.setItem('variantValue', lastSegment);
+    }
+}
+
+let originalPushState = history.pushState;
+let originalReplaceState = history.replaceState;
+
+history.pushState = function() {
+    originalPushState.apply(this, arguments);
+    updateVariantValueFromPFParam();
+};
+
+history.replaceState = function() {
+    originalReplaceState.apply(this, arguments);
+    updateVariantValueFromPFParam();
+};
+
+window.addEventListener('popstate', updateVariantValueFromPFParam);
+updateVariantValueFromPFParam();
+
+document.addEventListener('DOMContentLoaded', function () {
+    let filterMutationObserver = new MutationObserver(() => {
+        updateVariantValueFromPFParam();
+    });
+
+    filterMutationObserver.observe(document.body, { childList: true, subtree: true });
+
+    if (window.zs_view === 'product') {
+        setTimeout(() => {
+            let storedVariantValue = sessionStorage.getItem('variantValue');
+            if (storedVariantValue) {
+                let selectMatchingVariant = () => {
+                    let variantOptions = document.querySelectorAll('.theme-product-variant [data-text]');
+                    let variantFound = false;
+                    variantOptions.forEach(option => {
+                        let variantText = option.getAttribute('data-text');
+                        if (variantText && variantText.toLowerCase() === storedVariantValue.toLowerCase()) {
+                            option.click();
+                            option.setAttribute('aria-pressed', 'true');
+                            variantFound = true;
+                            sessionStorage.removeItem('variantValue');
+                        } else {
+                            option.setAttribute('aria-pressed', 'false');
+                        }
+                    });
+                    if (!variantFound) {
+                        requestAnimationFrame(selectMatchingVariant);
+                    }
+                };
+                selectMatchingVariant();
+            }
+        }, 300);
+    }
+});
+</script>
+

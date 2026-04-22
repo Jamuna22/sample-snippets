@@ -1,0 +1,32 @@
+<script>
+    var customFieldLabel = "Test";//changeable
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+            let customFieldContainer = document.querySelector(`[data-label="${customFieldLabel}"]`);
+            let imgArea = document.querySelector("[data-zs-product-img-container] picture").parentElement;
+            if (customFieldContainer && imgArea) {
+                let badgeTag = document.createElement("div");
+                badgeTag.classList.add("zs-theme-badge");
+                let badgeText = document.createElement("div");
+                badgeText.classList.add("zs-theme-badge-text");
+                badgeTag.appendChild(badgeText);
+                badgeText.textContent = customFieldContainer.value;
+                imgArea.insertAdjacentElement("afterend", badgeTag);
+            }
+        }
+    })
+</script>
+<style>
+    [data-zs-product-img-container] {
+        position: relative;
+    }
+
+    .zs-theme-badge {
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: #f2ac20;
+        color: #fff;
+        padding: 0 10px;
+    }
+</style>

@@ -1,0 +1,40 @@
+<script type="application/javascript">
+
+function setAgePromptInCheckout() {
+  var html_str = "<div id='myModal' style='display: none; position: fixed; z-index: 1; padding-top: 200px; left: 0px; top: 0px; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);'><div style='background-color: #fefefe;margin: auto;padding: 30px;border: 1px solid #888;width: 400px;height: 200px;text-align:center'><p style='padding:20px'>Are you above 18 years of age?</p><button id='yes_button' style='color:white;margin:10px;padding:5px;background-color:#009EFB;width:45px;justify-content:center'>Yes</button><button id='no_button' style='color:white;margin:10px;padding:5px;background-color:#009EFB;width:45px;justify-content:center'>No</div></div>";
+
+  var error_container = document.getElementById("zs-make-payment-error-container");
+  var elem=document.createElement("div");
+  elem.innerHTML=html_str;
+  if(error_container){
+    var parent = error_container.parentElement;
+    if(parent)
+    {
+      parent.insertBefore(elem,error_container);
+    }
+  }
+  if(document.getElementById("myModal") && localStorage.getItem("ageprompt") != "true"){
+    document.getElementById("myModal").style.display = "block";
+  }
+  document.getElementById("yes_button").onclick = function(){
+      localStorage.setItem("ageprompt","true");
+      document.getElementById("myModal").style.display = "none";
+  };
+  document.getElementById("no_button").onclick = function(){
+      window.location.href = "/";
+  };
+}
+
+function shippingMethodSuccess(e) {
+  setTimeout(setAgePromptInCheckout, 500);
+}
+document.addEventListener("zs-event-shipping-method-success", shippingMethodSuccess, false);
+
+function checkoutPageOnLoad() {
+  if(window.zs_view == "checkout") {
+    setTimeout(setAgePromptInCheckout, 500);
+  }
+}
+checkoutPageOnLoad();
+
+</script>

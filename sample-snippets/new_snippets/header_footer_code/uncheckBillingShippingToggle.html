@@ -1,0 +1,27 @@
+<script>
+    function uncheckBillingShippingToggle() {
+        if (window.zs_view === "checkout") {
+            let billingShippingToggle = document.querySelector('#zs-toggle-billing-shipping,#zs-toggle-billing-shipping-in-list');
+            if (billingShippingToggle) {
+                billingShippingToggle.checked = false;
+                billingShippingToggle.removeAttribute("checked");
+            }
+        }
+    }
+    window.addEventListener("load", uncheckBillingShippingToggle);
+    window.addEventListener("zs-event-checkout-onload", uncheckBillingShippingToggle);
+    window.addEventListener("zs-event-guest-login-success", uncheckBillingShippingToggle);
+    window.addEventListener("zs-event-change-address",uncheckBillingShippingToggle);
+    window.addEventListener("zs-event-add-address-success",uncheckBillingShippingToggle)
+    window.addEventListener("zs-event-add-address-form",uncheckBillingShippingToggle);
+</script>
+<style>
+
+#zs-billing-address-heading, #zs-checkout-address #zs-billing-address,[data-zs-container-billing-address-list],[data-zs-billing-address-heading]{
+    display: block !important;
+}
+#zs-same-billing-shipping-container,#zs-toggle-billing-shipping-in-list-container{
+    display: none
+}
+
+</style>

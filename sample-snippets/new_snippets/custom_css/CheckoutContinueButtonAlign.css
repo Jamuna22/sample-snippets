@@ -1,0 +1,14 @@
+@media (max-width: 992px) {
+    .theme-checkout-form-area [data-zs-checkout-continue-address],
+    #tax_form [data-zs-checkout-continue-address],
+    #zs-submit-shipping-method {
+        position: absolute;
+        bottom: 0;
+        right: 10px;
+        z-index: 1;
+    }
+
+    .theme-checkout-responsive-makepayment-show .theme-continue-btn {
+        justify-content: flex-start;
+    }
+}

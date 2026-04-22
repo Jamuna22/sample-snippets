@@ -1,0 +1,6 @@
+/*
+ * Remove or hide the product price, quantity & returnable tags
+ */
+.theme-product-price, .theme-prod-price, .theme-product-quantity-cart-container, .theme-prod-non-returnable{
+  display: none !important;
+}

@@ -1,0 +1,189 @@
+<script data-zs-snippet="show size chart popup based on custom fields">
+  let sizeChartConfig = {
+    sizeChartImgUrl: "www.example.com/url",
+    sizeChartButtonText: "View Size Chart", // Add the Button Text
+    sizeChartImageAlt: "Size Chart", // Add the size chart image alt text
+    customFieldId: "1988687000000623007" // Add the custom field id 
+  };
+
+  let variant_id = '';
+
+  function initializeSizeChart() {
+    // Create overlay
+    let overlay = document.createElement("div");
+    overlay.id = "overlay";
+
+    // Create popup container
+    let popupContainer = document.createElement("div");
+    popupContainer.id = "popup-container";
+    popupContainer.setAttribute("role", "dialog");
+
+    // Create popup content
+    let popupContent = document.createElement("div");
+    popupContent.id = "popup-content";
+
+    // Create close button
+    let closeIcon = document.createElement("button");
+    closeIcon.className = "close-popup";
+    closeIcon.innerHTML = "&times;";
+    closeIcon.setAttribute("aria-label", "Close popup");
+
+    // Remove any existing size chart button
+    const existingButton = document.getElementById("size-chart-trigger");
+    if (existingButton) {
+      existingButton.remove();
+    }
+
+    // Add the "View Size Chart" button
+    let sizeChartTrigger = document.createElement("button");
+    sizeChartTrigger.id = "size-chart-trigger";
+    sizeChartTrigger.textContent = sizeChartConfig.sizeChartButtonText;
+    sizeChartTrigger.className =
+      "zpbutton zpbutton-type-secondary zpbutton-size-lg zpbutton-outline";
+
+
+    // Get the parent accordion
+    const accordion = document.querySelector('[data-custom-field-accordion]');
+    var customfields = document.querySelectorAll(`.theme-product-varients-row[data-variant-id="${variant_id}"]`);
+
+    
+    let sizeChartImgUrl = null;
+    const elementToHide = document.querySelector(
+      `.theme-product-varients-row[data-variant-id="${variant_id}"] [data-zs-custom-field-display-id="${sizeChartConfig.customFieldId}"]`
+    );
+
+    if (elementToHide) {
+      const anchorTag = elementToHide.querySelector('a');
+      if (anchorTag && !sizeChartImgUrl) {
+        sizeChartImgUrl = anchorTag.getAttribute('href');
+      }
+      elementToHide.style.display = 'none';
+      let pricingContainer = document.querySelector("[data-zs-product-primary-details] .theme-pricing-rating");
+      if (pricingContainer) {
+        pricingContainer.parentNode.insertBefore(sizeChartTrigger, pricingContainer);
+      }
+    }
+
+    let allCustomFieldContainers = [];
+    customfields.forEach(field => {
+      const containers = field.querySelectorAll('[data-zs-customfield-container]');
+      allCustomFieldContainers.push(...containers);
+    });
+
+    var allHidden = allCustomFieldContainers.length > 0 && allCustomFieldContainers.every(div => div.style.display === 'none');
+
+    // If all divs are hidden, hide the entire accordion
+    if (allHidden && accordion) {
+      accordion.style.display = 'none';
+    }
+
+    // Create image element for size chart
+    let popupImg = document.createElement("img");
+    popupImg.id = "image-popup";
+    popupImg.src = sizeChartImgUrl || sizeChartConfig.sizeChartImgUrl;
+    popupImg.alt = sizeChartConfig.sizeChartImageAlt;
+
+    // Append elements to popup
+    popupContent.appendChild(closeIcon);
+    popupContent.appendChild(popupImg);
+    popupContainer.appendChild(popupContent);
+    document.body.appendChild(overlay);
+    document.body.appendChild(popupContainer);
+
+    // Event listener to open the popup
+    sizeChartTrigger.addEventListener("click", function (e) {
+      e.preventDefault();
+      overlay.style.display = "block";
+      popupContainer.style.display = "block";
+    });
+
+    // Function to close the popup
+    function closePopup() {
+      overlay.style.display = "none";
+      popupContainer.style.display = "none";
+    }
+
+    // Close events
+    closeIcon.addEventListener("click", closePopup);
+    overlay.addEventListener("click", closePopup);
+  }
+
+  // Initialize on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    variant_id = window.zs_variant ? window.zs_variant.variant_id : '';
+    if (window.zs_view === "product" && !window.zs_product.has_variants) {
+      initializeSizeChart();
+    }
+  });
+
+  // Reinitialize when variant is selected
+  let debounceTimer;
+  document.addEventListener("zp-event-selected-variant", function(e) {
+    variant_id = e.detail.variant_id;
+    initializeSizeChart();
+  });
+
+</script>
+
+<style>
+  #popup-container,
+  #overlay {
+    display: none;
+    position: fixed;
+    z-index: 1;
+  }
+
+  #popup-container {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    background-color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px #00000033;
+    z-index: 999;
+    min-height: -webkit-fill-available;
+  }
+
+  #overlay {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+    background-color: #00000080;
+  }
+
+  .close-popup {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    z-index: 1;
+    color: #000;
+    border-radius: 4px;
+    border: 1px solid #fff;
+    background: rgb(188 184 184 / 50%);
+  }
+
+  .close-popup:hover {
+    color: #ff0000;
+  }
+
+  #image-popup {
+    width: 100%;
+    height: auto;
+  }
+
+  #size-chart-trigger {
+    display: flex;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 20px;
+    width: 210px;
+  }
+</style>

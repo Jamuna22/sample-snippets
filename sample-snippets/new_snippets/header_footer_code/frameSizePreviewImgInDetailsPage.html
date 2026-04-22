@@ -1,0 +1,245 @@
+<script data-zs-snippet="Frame based preview image">
+    var customFieldId = "1416273000000108402";//update the img upload custom field here and in css too
+
+    let pixelsPerInch = 30;
+    let uploadedFile = null;
+    let previewImage = null;
+    function createUploadUI() {
+        let container = document.createElement("div");
+        container.className = "file-upload-container";
+        container.style.marginTop = "10px";
+
+        let overAllUploadContainer = document.createElement("div");
+        overAllUploadContainer.className = "image-preview-wrap";
+
+        let fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.style.display = "block";
+        fileInput.style.marginBottom = "10px";
+
+        let checkboxLabel = document.createElement("label");
+        checkboxLabel.innerHTML = `<input type="checkbox" id="confirm-checkbox"> Choose this image`;
+
+        let checkbox = checkboxLabel.querySelector("input");
+
+        let errorMsg = document.createElement("div");
+        errorMsg.style.color = "red";
+        errorMsg.style.fontSize = "12px";
+        errorMsg.style.display = "none";
+        errorMsg.textContent = "Please confirm and ensure the file is uploaded.";
+
+        container.appendChild(fileInput);
+        container.appendChild(checkboxLabel);
+        container.appendChild(errorMsg);
+        overAllUploadContainer.appendChild(container);
+        return { fileInput, checkbox, errorMsg, overAllUploadContainer };
+    }
+
+    // function getSelectedFrameSize() {
+    //     let frameSelect = document.querySelector('[data-zs-attribute-select]');
+    //     let selectedOption = frameSelect?.options[frameSelect.selectedIndex];
+    //     return selectedOption?.textContent.trim() || null;
+    // }
+    function getSelectedFrameSize() {
+        let select = document.querySelector('select[data-zs-attribute-name="Size (Height x Width)"]');
+        if (!select) return null;
+
+        let selectedOption = select.options[select.selectedIndex];
+        if (!selectedOption || selectedOption.value === "-1") return null;
+
+        let text = selectedOption.textContent.trim();
+
+        let regex = /(\d+(?:\.\d+)?)in\s*x\s*(\d+(?:\.\d+)?)in/i;
+        let match = text.match(regex);
+        if (!match) return null;
+
+        let height = parseFloat(match[1]);
+        let width = parseFloat(match[2]);
+
+        return { width, height };
+    }
+
+    function updatePreview(file, container, existingPreviewImage) {
+        let size = getSelectedFrameSize();
+        if (!size) return existingPreviewImage;
+
+        let pxWidth = size.width * pixelsPerInch;
+        let pxHeight = size.height * pixelsPerInch;
+
+        let reader = new FileReader();
+        reader.onload = (e) => {
+            if (existingPreviewImage) {
+                existingPreviewImage.src = e.target.result;
+                existingPreviewImage.style.width = `${pxWidth}px`;
+                existingPreviewImage.style.height = `${pxHeight}px`;
+            } else {
+                let oldPreview = container.querySelector(".preview-frame");
+                if (oldPreview) oldPreview.remove();
+
+                let imgContainer = document.createElement("div");
+                imgContainer.className = "preview-frame";
+                let newImage = document.createElement("img");
+                newImage.src = e.target.result;
+                newImage.style.width = `${pxWidth}px`;
+                newImage.style.height = `${pxHeight}px`;
+                imgContainer.appendChild(newImage);
+                container.appendChild(imgContainer);
+
+                previewImage = newImage;
+            }
+        };
+        reader.readAsDataURL(file);
+        return previewImage;
+    }
+
+
+
+    function handleCheckboxChange(checkbox, file, errorMsg) {
+        let addToCart = document.querySelector('[data-zs-add-to-cart]');
+        let variantId = window.zs_variant?.variant_id;
+        if (!variantId || !addToCart) return;
+
+        let variantElem = document.querySelector(`[data-custom-field-main-container] [data-variant-id="${variantId}"]`);
+        let fileNameElem = variantElem?.querySelector('[data-attachment-file-name]');
+        let hiddenInput = variantElem?.querySelector(`[data-field-type="attachment"][data-custom-field-id="${customFieldId}"]`);
+
+        if (!file) {
+            errorMsg.textContent = "Please upload an image.";
+            errorMsg.style.display = "block";
+            addToCart.setAttribute("disabled", "disabled");
+            return;
+        }
+
+        if (!checkbox.checked) {
+            errorMsg.textContent = "Please check the box to confirm the image is correct";
+            errorMsg.style.display = "block";
+            addToCart.setAttribute("disabled", "disabled");
+            return;
+        }
+
+        if (hiddenInput) {
+            let dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            hiddenInput.files = dataTransfer.files;
+            hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+            if (fileNameElem) {
+                let observer = new MutationObserver(() => {
+                    if (fileNameElem.textContent.trim() !== "") {
+                        errorMsg.style.display = "none";
+                        addToCart.removeAttribute("disabled");
+                        observer.disconnect();
+                    }
+                });
+
+                observer.observe(fileNameElem, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true,
+                });
+            }
+        }
+    }
+
+
+    function handleVariantChange(checkbox, errorMsg, file, previewImage) {
+        let addToCart = document.querySelector('[data-zs-add-to-cart]');
+        let currentVariantId = window.zs_variant?.variant_id;
+
+        checkbox.checked = false;
+        if (addToCart) addToCart.setAttribute("disabled", "disabled");
+        if (errorMsg && !file) errorMsg.style.display = "block";
+
+        let allVariantElems = document.querySelectorAll('[data-custom-field-main-container] [data-variant-id]');
+        allVariantElems.forEach(elem => {
+            let variantId = elem.getAttribute('data-variant-id');
+            if (variantId !== currentVariantId) {
+                let removeBtn = elem.querySelector('[data-zs-remove-attachment]');
+                if (removeBtn) removeBtn.click();
+            }
+        });
+
+        if (previewImage && file) {
+            updatePreview(file, document.querySelector('.image-preview-wrap'), previewImage);
+        }
+        if (file) {
+            let existingPreviewImage = document.querySelector('.image-preview-wrap img');
+            updatePreview(file, document.querySelector('.image-preview-wrap'), existingPreviewImage);
+        }
+
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+            let mediaContainer = document.querySelector(".theme-product-media-container");
+            let uploadUI = createUploadUI();
+            mediaContainer.appendChild(uploadUI.overAllUploadContainer);
+
+
+
+            uploadUI.fileInput.addEventListener("change", function () {
+                uploadedFile = this.files[0];
+                if (uploadedFile?.type.startsWith("image/")) {
+                    uploadUI.errorMsg.style.display = "none";
+                    previewImage = updatePreview(uploadedFile, uploadUI.overAllUploadContainer, previewImage);
+                }
+            });
+
+            uploadUI.checkbox.addEventListener("change", function () {
+                handleCheckboxChange(this, uploadedFile, uploadUI.errorMsg);
+            });
+
+            document.addEventListener("zp-event-attribute-selected", () => {
+                setTimeout(() => {
+                    handleVariantChange(uploadUI.checkbox, uploadUI.errorMsg, uploadedFile, previewImage);
+                }, 500);
+            });
+        }
+
+    })
+
+
+</script>
+<style>
+
+.image-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 50px;
+  gap:30px
+}
+
+.preview-frame {
+  position: relative;
+  display: inline-block;
+  padding: 10px;
+}
+
+.preview-frame::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+  border: 2px dashed #aaa; 
+  border-radius: 8px;
+  z-index: 0;
+}
+
+.preview-frame img {
+  display: block;
+  position: relative;
+  z-index: 1; 
+  max-width: 100%;
+  height: auto;
+  border: 1px solid rgb(204, 204, 204);
+  object-fit: cover;
+}
+
+[data-variant-id] [data-zs-customfield-container="attachment"]:has([data-custom-field-id="5579372000001665368"]) {
+  display: none;
+}
+</style>

@@ -1,0 +1,4 @@
+.theme-navigation-and-icons .theme-search-and-mini-cart-group .theme-mini-cart .theme-minicart-icon .theme-mini-cart-count {
+    background: #545454;
+    color: #F4F44E;
+}

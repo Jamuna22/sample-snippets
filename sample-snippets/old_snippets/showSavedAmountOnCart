@@ -1,0 +1,93 @@
+<script type="application/javascript">
+
+function formproducturl(ref)
+{
+  var append_string = "zos-api/products";
+  var position1 = ref.indexOf("products");
+  var position2 = ref.lastIndexOf("/");
+  var position3 =ref.indexOf("?");
+  var url = [ref.slice(0, position1), append_string, ref.slice(position2,position3)].join('');
+  return url;
+}
+
+function showSavedAmount() {
+  var cart = document.querySelectorAll("[data-zs-product-id]");
+  var quantity = document.querySelectorAll(".theme-quantity-field-button");
+  var selling_price,retail_price,saved_amount=0,handler_count=0;
+  var saved_amount_div = document.getElementById("saved-amount");
+  if(saved_amount_div)
+  {
+    saved_amount_div.style.display = "none";
+  }
+  for(var i=0;i<cart.length;i++){
+    if(cart[i].style.display == "none"){
+      handler_count++;
+      continue;
+    }
+    var elm = cart[i].querySelectorAll("a");
+    var quantity = cart[i].querySelectorAll("[data-zs-quantity]");
+    var href = elm[0].href;
+    var url = formproducturl(href);
+    var variantid = href.slice(href.indexOf("=")+1);
+    $X.get({
+                url: url, // No I18N
+                args:{
+                variant_id:variantid,
+                quantity:quantity[0].value
+                },
+                handler: function (args) {
+                    var variant_id = args.variant_id;
+                    var no_of_quantity = args.quantity;
+                    var response = JSON.parse(this.responseText);
+                    var variant;
+                    var variants=response.product.variants;
+                    for(var j=0;j<variants.length;j++){
+                      if(variants[j].variant_id == variant_id){
+                        variant = variants[j];
+                        break;
+                      }
+                    }
+                    selling_price = variant.rate;
+                    retail_price = variant.label_rate;
+                    var currency = variant.rate_formatted;
+                    currency = currency.replace(/[0-9.,-]+/g,"");
+                    if(selling_price < retail_price ){
+                      saved_amount = saved_amount + (retail_price - selling_price) * no_of_quantity ;
+                    }
+                    handler_count++;
+                    if(handler_count == cart.length ){
+                      if(saved_amount > 0){
+                        if(!saved_amount_div){
+                            var html_str = "<h5 style='color:#009EFB;' id='saved-amount'>You saved "+saved_amount.toFixed(2)+" "+currency+" on this order </h5>";
+                            var checkout_button_area_container = document.querySelectorAll(".theme-checkout-button-area");
+                            var elem=document.createElement("div");
+                            elem.innerHTML=html_str;
+                            if(checkout_button_area_container){
+                              var parent = checkout_button_area_container[0].parentElement;
+                              if(parent && !document.getElementById("saved-amount")){
+                                parent.insertBefore(elem,checkout_button_area_container[0]);
+                              }
+                            }
+                        }
+                        else{
+                            saved_amount_div.style.display = "block";
+                            saved_amount_div.innerHTML = "You saved "+saved_amount.toFixed(2)+" "+currency+" on this order";
+                        }
+                      }
+                    } 
+                }
+            });
+  }
+}
+
+function cartPageOnLoad() {
+  if(window.zs_view == "cart") {
+    showSavedAmount();
+    document.addEventListener("zp-event-delete-from-cart-success", showSavedAmount, false);
+    document.addEventListener("zp-event-update-to-cart-success", showSavedAmount, false);
+  }
+}
+
+window.addEventListener("load", cartPageOnLoad);
+
+</script>

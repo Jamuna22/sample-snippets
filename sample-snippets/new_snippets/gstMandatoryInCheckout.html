@@ -1,0 +1,221 @@
+<script data-zs-snippet="GST Validations in checkout">
+  (function () {
+      function fetchUserProfileAndToggleGST() {
+          $X.get({
+              url: "/portaluser/getCurrentPortalUser",
+              handler: function () {
+                  let res = JSON.parse(this.responseText);
+                  let user = res?.current_user?.user;
+  
+                  if (!user || user === "null") {
+                      applyGSTValidation(['zs-indian-GST-number']); 
+                      return;
+                  }
+  
+                  $X.get({
+                      url: "/portaluser/userProfile",
+                      handler: function () {
+                          let profile = JSON.parse(this.responseText);
+                          let shippingAddress = profile?.payload?.contacts_zos_response?.contact?.shipping_address;
+  
+                          let hasShipping = shippingAddress && Object.keys(shippingAddress).length > 0;
+  
+                          let isGuest = !hasShipping;
+                          let targetField = isGuest
+                              ? 'zs-indian-GST-number'
+                              : 'zs-indian-GST-number-in-address-list';
+  
+                          applyGSTValidation([targetField]);
+                      }
+                  });
+              }
+          });
+      }
+  
+      function applyGSTValidation(activeFieldIds) {
+          let allFieldIds = ['zs-indian-GST-number', 'zs-indian-GST-number-in-address-list'];
+  
+          allFieldIds.forEach(id => {
+              let field = document.getElementById(id);
+              if (!field) return;
+  
+              let label = field.parentElement.querySelector("label");
+              let errorSpan = ensureErrorSpan(field);
+  
+              if (activeFieldIds.includes(id)) {
+                  makeMandatory(field, label);
+                  bindValidationEvents(field);
+              } else {
+                  removeMandatory(label);
+                  unbindValidationEvents(field);
+                  hideError(field, errorSpan);
+              }
+          });
+  
+          validateGSTFields();
+      }
+  
+      function makeMandatory(field, label) {
+          if (label && !label.querySelector(".mandotry-field")) {
+              let mark = document.createElement("span");
+              mark.className = "mandotry-field";
+              mark.textContent = " * ";
+              label.appendChild(mark);
+          }
+      }
+  
+      function removeMandatory(label) {
+          label?.querySelector(".mandotry-field")?.remove();
+      }
+  
+      function ensureErrorSpan(field) {
+          let span = field.parentElement.querySelector(".error_msg");
+          if (!span) {
+              span = document.createElement("span");
+              span.className = "error_msg";
+              span.textContent = "Cannot be empty";
+              span.style.cssText = "clear: both; display: none; padding: 7px 0px; width: 100%; color: #E54D42;";
+              field.parentElement.appendChild(span);
+          }
+          return span;
+      }
+  
+      function bindValidationEvents(field) {
+          if (!field._gstValidationAdded) {
+              ["input", "blur"].forEach(evt => field.addEventListener(evt, validateGSTFields));
+              field._gstValidationAdded = true;
+          }
+      }
+  
+      function unbindValidationEvents(field) {
+          if (field._gstValidationAdded) {
+              ["input", "blur"].forEach(evt => field.removeEventListener(evt, validateGSTFields));
+              field._gstValidationAdded = false;
+          }
+      }
+  
+      function hideError(field, span) {
+          span.style.display = "none";
+          field.classList.remove("error-border");
+      }
+  
+  function validateGSTFields() {
+    const toggle = document.getElementById("zs-toggle-generate-inovice");
+    const isChecked = toggle?.checked;
+    const buttons = document.querySelectorAll("[data-zs-checkout-continue-address]");
+    const gstRegex = /^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/;
+
+    const fields = Array.from(document.querySelectorAll('input[id^="zs-indian-GST-number"]'))
+        .filter(f => f.parentElement.querySelector("label .mandotry-field"));
+
+    let hasError = false;
+
+    fields.forEach(field => {
+        const span = ensureErrorSpan(field);
+        const value = field.value.trim();
+        const isEmpty = value === "";
+        const isInvalid = !gstRegex.test(value.toUpperCase());
+
+        if (isChecked && (isEmpty || isInvalid)) {
+            span.textContent = isEmpty ? "Cannot be empty" : "Invalid GSTIN format";
+            span.style.display = "block";
+            field.classList.add("error-border");
+            hasError = true;
+        } else {
+            span.style.display = "none";
+            field.classList.remove("error-border");
+        }
+    });
+
+    buttons.forEach(btn => {
+        btn.disabled = hasError;
+        btn.classList.toggle("disabled", hasError);
+    });
+}
+
+  
+    function watchThemeShowAndValidateGST() {
+    const gstField = document.getElementById("zs-indian-GST-number");
+    if (!gstField) return;
+
+    const label = gstField.closest("div")?.querySelector("label");
+    const errorSpan = ensureErrorSpan(gstField);
+    const gstRegex = /^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/;
+
+   
+    if (label && !label.querySelector(".mandotry-field")) {
+        const mark = document.createElement("span");
+        mark.className = "mandotry-field";
+        mark.textContent = " *";
+        mark.style.color = "red";
+        label.appendChild(mark);
+    }
+
+  
+    const validate = () => {
+        const value = gstField.value.trim().toUpperCase();
+        const isEmpty = value === "";
+        const isInvalid = !gstRegex.test(value);
+
+        if (isEmpty) {
+            errorSpan.textContent = "Cannot be empty";
+        } else if (isInvalid) {
+            errorSpan.textContent = "Invalid GSTIN format";
+        }
+
+        const showError = isEmpty || isInvalid;
+        errorSpan.style.display = showError ? "block" : "none";
+        gstField.classList.toggle("error-border", showError);
+
+        const buttons = document.querySelectorAll("[data-zs-checkout-continue-address]");
+        buttons.forEach(btn => {
+            btn.disabled = showError;
+            btn.classList.toggle("disabled", showError);
+        });
+    };
+
+   
+    gstField.addEventListener("input", () => {
+        gstField.value = gstField.value.toUpperCase();
+    });
+
+    validate(); 
+
+    if (!gstField._eventBound) {
+        ["input", "blur", "change"].forEach(evt => gstField.addEventListener(evt, validate));
+        gstField._eventBound = true;
+    }
+}
+
+  
+      function observeCheckoutStep() {
+          let addressSection = document.querySelector("[data-zs-checkout-nav-address]");
+          if (!addressSection) return;
+  
+          if (addressSection.classList.contains("active")) {
+              fetchUserProfileAndToggleGST();
+          }
+  
+            let toggle = document.getElementById("zs-toggle-generate-inovice");
+            if (!toggle) return;
+            toggle.checked = true;  
+            let taxContainer = document.getElementById("customer-tax-container");
+            taxContainer.style.display = "block";
+            toggle.parentElement.style.display = "none";
+  
+  
+          let target = document.querySelector(".theme-checkout-addnew-address");
+          if (target) {
+              let observer = new MutationObserver(() => {
+                  if (target.classList.contains("theme-show")) {
+                      watchThemeShowAndValidateGST();
+                  }
+              });
+              observer.observe(target, { attributes: true, attributeFilter: ["class"] });
+          }
+      }
+  
+      document.addEventListener("zs-event-checkout-onload", observeCheckoutStep);
+      document.addEventListener("zs-event-change-address", () => setTimeout(fetchUserProfileAndToggleGST, 300));
+  })();
+  </script>

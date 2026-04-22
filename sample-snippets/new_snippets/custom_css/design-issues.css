@@ -1,0 +1,15 @@
+/* preventing Ordering code is being overlapped*/
+div[data-zs-product-variant-container] div[data-zs-product-variant-label] {
+    width: 25% !important;
+}
+div[data-zs-product-variant-label]:after {
+    content: ":";
+}
+
+/* change the product title */
+.theme-product-box-content div[data-zs-product-name] a{
+    color : #0158e7 !important;
+    font-family: 'Montserrat';
+    font-size : 20px !important;
+    font-weight : 500;
+}

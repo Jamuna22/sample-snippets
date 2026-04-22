@@ -1,0 +1,28 @@
+<script>
+    let allowedDomain = '@hindware.com';
+    function allowSelectedDomain() {
+        if (window.zs_view === "signup") {
+            document.querySelector('[name="email"]').addEventListener('input', function () {
+                let email = this.value;
+                let nextBtn = document.querySelector('.signup-button');
+                let existingError = document.getElementById('error-message');
+
+                if (existingError) {
+                    existingError.remove();
+                }
+                if (!email.includes(allowedDomain) && email.length > 0) {
+                    nextBtn.disabled = true;
+
+                    let errorMessage = document.createElement('div');
+                    errorMessage.id = 'error-message';
+                    errorMessage.style.color = 'red';
+                    errorMessage.textContent = `Only emails from ${allowedDomain} are allowed!`;
+                    this.parentNode.appendChild(errorMessage);
+                } else {
+                    nextBtn.disabled = false;
+                }
+            });
+        }
+    }
+    document.addEventListener("DOMContentLoaded", allowSelectedDomain);
+</script>

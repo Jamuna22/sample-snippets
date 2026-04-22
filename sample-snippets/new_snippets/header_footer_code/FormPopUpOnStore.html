@@ -1,0 +1,206 @@
+<script>
+  function homePagePopUp() {
+    if (window.zs_resource_url === '/') {
+      setTimeout(() => {
+        let formDetails = {
+          sectionClassName: 'homePopUp', /* Class name to be added in the section */
+          formClasssName: 'popup-overlay',
+          sessionKey: 'homePopUpShown',
+          popUptitle: "What are you looking for?",
+          popUpHelpText: "or you looking for anything related to contact us.",
+          popUpCloseButtonTitle: "X",
+          isDetailPopUp: false,
+        }
+        appendForm('body', formDetails);
+      }, 10000);
+    }
+  }
+  function DetailPageForm() {
+    if (window.zs_view === 'product') {
+      let formDetails = {
+        sectionClassName: 'detailForm', /* Class name to be added in the section */
+        formClasssName: 'product-details-form',
+        sessionKey: 'detailsFormShown',
+        popUptitle: "Enquiry",
+        isDetailPopUp: true,
+      }
+
+      appendForm('[data-zs-product-primary-details] .theme-product-quantity-cart-area', formDetails);
+    }
+  }
+
+  function appendForm(queryName, formDetails) {
+    const formNode = createFormNode(formDetails);
+    if (!formNode) return;
+    const destinationNode = document.querySelector(queryName);
+    destinationNode.appendChild(formNode);
+  }
+
+  function createFormNode(formDetails) {
+
+    if (!formDetails.isDetailPopUp && window.zs_resource_url !== '/') {
+      return;
+    }
+    if (sessionStorage.getItem(formDetails.sessionKey)) return;
+
+    const form = document.querySelector('.' + formDetails.sectionClassName + ' .zpelem-lpform');
+    if (!form) return;
+
+    const placeholder = document.createComment('form-placeholder');
+
+    const popUpOverlay = document.createElement('div');
+    popUpOverlay.className = formDetails.formClasssName;
+
+    const popUpContainer = document.createElement('div');
+    popUpContainer.className = 'popup-container';
+
+    const popUpHeaderConatiner = document.createElement('div');
+    popUpHeaderConatiner.className = 'popup-header';
+
+    const popUpHeadingConatiner = document.createElement('div');
+    popUpHeadingConatiner.className = 'popup-heading';
+    popUpHeaderConatiner.appendChild(popUpHeadingConatiner);
+
+    let popUpCloseElement;
+    if (formDetails.popUpCloseButtonTitle) {
+      popUpCloseElement = document.createElement('button');
+      popUpCloseElement.className = 'pop-up-close';
+      popUpCloseElement.textContent = formDetails.popUpCloseButtonTitle;
+      popUpCloseElement.addEventListener('click', relaceForm);
+      popUpHeaderConatiner.appendChild(popUpCloseElement);
+    }
+
+    const popUpHeading = document.createElement('p');
+    popUpHeading.className = 'pop-up-heading-title';
+    popUpHeading.textContent = formDetails.popUptitle;
+    popUpHeadingConatiner.appendChild(popUpHeading);
+
+    let popUpHeadingHelptext;
+    if (formDetails.popUpHelpText) {
+      popUpHeadingHelptext = document.createElement('p');
+      popUpHeadingHelptext.className = 'pop-up-heading-help-text';
+      popUpHeadingHelptext.textContent = formDetails.popUpHelpText;
+      popUpHeadingConatiner.appendChild(popUpHeadingHelptext);
+    }
+
+    const popupContent = document.createElement('div');
+    popupContent.className = 'popup-content';
+
+    form.replaceWith(placeholder);
+
+    popUpOverlay.appendChild(popUpContainer);
+    popUpContainer.appendChild(popUpHeaderConatiner);
+    popUpContainer.appendChild(popupContent);
+    popupContent.appendChild(form);
+
+    function relaceForm() {
+      sessionStorage.setItem(formDetails.sessionKey, 'true');
+      placeholder.replaceWith(form);
+      body.removeChild(popUpOverlay);
+    }
+
+    return popUpOverlay;
+  }
+  document.addEventListener('DOMContentLoaded', homePagePopUp);
+  document.addEventListener('DOMContentLoaded', DetailPageForm);
+</script>
+
+<style>
+  .popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: end;
+    justify-content: end;
+    z-index: 9999;
+  }
+
+  .popup-container {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    width: 500px;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: scroll;
+    border-radius: 8px;
+  }
+
+  .product-details-form .popup-container {
+    background-color: initial;
+    width: 100%;
+    border: 1px solid black;
+  }
+
+  .popup-content {
+    padding: 20px;
+    border-radius: 8px;
+    width: 100%;
+  }
+
+  .popup-overlay .popup-content {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .popup-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pop-up-heading-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .pop-up-heading-help-text {
+    font-size: 14px;
+  }
+
+  .pop-up-close {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: black;
+  }
+
+  .product-details-form .pop-up-close {
+    display: none;
+  }
+
+  .popup-content .zpform-info,
+  .homePopUp,
+  .detailForm {
+    display: none;
+  }
+
+  .popup-content .zpform-container .zpform-outer li:not(:last-child) [data-form-field-container] {
+    width: 75% !important;
+  }
+
+  .popup-content .zpform-container .zpform-outer li:not(:last-child) .zpform-label-container {
+    width: 25% !important;
+  }
+
+  .popup-content .zpform-field-container.zpform-button {
+    gap: 5px;
+  }
+
+  .popup-content li:not(:last-child) [data-form-field-container] input {
+    border-radius: 5px;
+  }
+</style>

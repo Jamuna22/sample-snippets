@@ -1,0 +1,61 @@
+<script data-zs-snippet>
+/*prefilled names 
+productName -> product_name, 
+sku -> sku,
+Name -> customer_name
+*/
+    var loggedInBtnText = "Exclusive Contact"; 
+    var loggedInBaseLink = "https://forms.zoho.com/zohocorporation/form/Notifyform"; 
+
+    var guestBtnText = "Contact Us"; 
+    var guestBtnLink = "https://example.com/contact";
+
+    function checkAndAppendCustomButton() {
+        if (window.zs_view !== "product" || !window.zs_product?.is_out_of_stock) return;
+        let outOfStockElem = document.querySelector("[data-zs-product-outofstock],[data-zs-outofstock]");
+        if (!outOfStockElem || outOfStockElem.querySelector(".zs-custom-btn")) return;
+        let portalUserElem = document.querySelector("[data-portal-user-name]");
+        let isLoggedIn = portalUserElem && portalUserElem.textContent.trim() !== "";
+        let customerName = "";
+          if (isLoggedIn) {
+              let nameParts = portalUserElem.textContent.trim().split(",");
+              customerName = nameParts.length > 1 ? nameParts[1].trim() : nameParts[0].trim();
+          }
+        let productName = encodeURIComponent(window.zs_product.name || "");
+        let sku = encodeURIComponent(window.zs_variant?.sku || "");
+        let finalLink = isLoggedIn 
+            ? `${loggedInBaseLink}?product_name=${productName}&sku=${sku}&customer_name=${customerName}` 
+            : guestBtnLink;
+        let customBtn = document.createElement("button");
+        customBtn.classList.add("zs-custom-btn");
+        customBtn.textContent = isLoggedIn ? loggedInBtnText : guestBtnText;
+        customBtn.addEventListener("click", function () {
+            window.location.href = finalLink;
+        });
+       outOfStockElem.insertAdjacentElement("afterend", customBtn);
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(checkAndAppendCustomButton, 300); 
+    });
+
+</script>
+
+<style>
+    .zs-custom-btn {
+        display: block;
+        padding: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background-color: #ff5a5f;
+        border: none;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .zs-custom-btn:hover {
+        background-color: #e04e53;
+    }
+</style>

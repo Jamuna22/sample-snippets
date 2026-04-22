@@ -1,0 +1,59 @@
+<script type="application/javascript">
+
+  function showCartTotal(item_count, sub_total) {
+
+    var custom_cart_total_elm = document.querySelector("[data-zs-custom-cart-total]");
+    
+    var cart_count_elm = document.querySelector("[data-zs-view-cart-count]");
+    if(!cart_count_elm) {
+      return;
+    }
+    var parent_container = cart_count_elm.parentElement;
+
+    if(item_count == "0") {
+      sub_total = "";
+    }
+
+    if(custom_cart_total_elm) {
+      custom_cart_total_elm.innerText = sub_total;
+    } else {
+      var total_span_elm = document.createElement("span");
+      total_span_elm.setAttribute("data-zs-custom-cart-total","");
+      total_span_elm.style = "margin-left: 5px;";
+      text_elem = document.createTextNode(sub_total);
+      total_span_elm.appendChild(text_elem);
+      parent_container.appendChild(total_span_elm);
+      cart_count_elm.style.right = "unset";
+      cart_count_elm.style.left = "16px";
+    }
+
+  }
+
+
+  function showCartTotalOnLoad() {
+    $X.get({
+      url: "/storefront/api/v1/cart",
+      handler: function() {
+        var res = JSON.parse(this.responseText);
+        if(!res || res.status_code!=0) {
+          return;
+        }
+        var res_payload = res.payload;
+        var item_count = res_payload.count || "0";
+        var sub_total = res_payload.sub_total_formatted || "";
+        showCartTotal(item_count, sub_total);
+      } 
+    })
+  }
+  window.addEventListener("load", showCartTotalOnLoad);
+
+  function showCartTotalOnSuccess(e) {
+    var item_count = e.detail.cart.count;
+    var sub_total = e.detail.cart.sub_total_formatted;
+    showCartTotal(item_count, sub_total);
+  }
+  document.addEventListener("zp-event-add-to-cart-success", showCartTotalOnSuccess, false);
+  document.addEventListener("zp-event-update-to-cart-success", showCartTotalOnSuccess, false);
+  document.addEventListener("zp-event-delete-from-cart-success", showCartTotalOnLoad, false);
+
+</script>

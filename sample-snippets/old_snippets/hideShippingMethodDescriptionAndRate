@@ -1,0 +1,34 @@
+<script type = "application/javascript">
+
+/* Snippet to hide the shipping Method Description and Rate In Checkout Shipping method selection page and order summary */
+
+function hideShippingMethodDescriptionOrRate() {
+    var shipping_methods_container = document.querySelector("#zs-shipping-methods-form");
+    if (shipping_methods_container) {
+        var shipping_methods_list_containers = shipping_methods_container.querySelectorAll(".theme-checkout-list-content");
+        shipping_methods_list_containers.forEach(function(shipping_method) {
+            var rate_or_description_container = shipping_method.getElementsByTagName("p");
+            if (rate_or_description_container[0]) {
+                rate_or_description_container[0].style = "display:none !important;";
+            }
+        });
+    }
+    var shipping_amount_container = document.querySelector("#zs-shipping-amount-container");
+    if(shipping_amount_container){
+        shipping_amount_container.style = "display:none !important;";
+    }
+
+}
+
+function CheckoutSuccessEvent(e) {
+    setTimeout(hideShippingMethodDescriptionOrRate, 200);
+}
+
+document.addEventListener("zs-event-shipping-method-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-address-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-coupon-success", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-checkout-onload", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-change-shipping-method", CheckoutSuccessEvent, false);
+document.addEventListener("zs-event-add-address-success", CheckoutSuccessEvent, false);
+
+</script>

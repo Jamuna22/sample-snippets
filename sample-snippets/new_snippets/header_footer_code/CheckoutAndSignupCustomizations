@@ -1,0 +1,59 @@
+
+<script data-zs-snippet="Checkout and signin/signup page customizations">
+    const checkoutInfoText = 'Help us to get the cart items delivered to your doorstep..'; // Add info text
+    const guestButtonText = ' Checkout as Guest '; // Modify guest button text
+    const signinButtonText = ' Sign In / Register '; // Modify signin/signup button text
+    document.addEventListener("DOMContentLoaded", function() {
+			if (window.zs_view === 'checkout') {
+				const guestButton = document.getElementById('zs-guest-login');
+        const siginButton = document.getElementById('zs-portal-user-signin-signup');
+        
+        if (guestButton) {
+            // Remove zpbutton-outline class
+            guestButton.classList.remove('zpbutton-outline');
+            guestButton.textContent = guestButtonText;
+        }
+
+        if (siginButton) {
+            // Remove zpbutton-outline class
+            siginButton.classList.remove('zpbutton-outline');
+            siginButton.textContent = signinButtonText;
+        }
+
+        // Add info text after theme-checkout-breadcrum
+        const breadcrum = document.querySelector('.theme-checkout-breadcrum');
+        let showInfoText = document.getElementById('zs-theme-checkout-signin-wrap')?.classList?.value?.includes('theme-checkout-signin-wrap-invisible');
+        if (breadcrum && showInfoText) {
+            const infoText = document.createElement('div');
+            infoText.className = 'checkout-info-text';
+            infoText.textContent = checkoutInfoText;
+            breadcrum.insertAdjacentElement('afterend', infoText);
+        }
+			}
+    });
+</script>
+
+
+<style>
+    .checkout-info-text {
+        text-align: center;
+        font-size: large;
+        font-weight: bold;
+    }
+    .theme-checkout-signin-wrap .theme-icon svg {
+        display: none;
+    }
+
+    .theme-checkout-signin p {
+        display: none;
+    }
+
+    .signupcontainer input {
+        font-weight: bold;
+    }
+
+    .theme-already-signin-info {
+        font-weight: bold;
+    }
+</style>
+

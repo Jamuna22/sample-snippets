@@ -1,0 +1,27 @@
+<script>
+    function reorderByNumericValue() {
+        let wrappers = document.querySelectorAll("[data-zs-filter-option-values-wrapper]");
+        wrappers.forEach(wrapper => {
+            let filterOptionContainers = Array.from(wrapper.querySelectorAll("[data-zs-filter-option-value-container]"));
+            let sortedContainers = filterOptionContainers
+                .filter(filterOption => {
+                    let optionElement = filterOption.querySelector("[data-zs-filter-option-value-formatted]");
+                    if(optionElement){
+                        let optionValue = optionElement.getAttribute("data-zs-filter-option-value-formatted");
+                        return !isNaN(optionValue);
+                    }
+                })
+                .sort((a, b) => {
+                    let aValue = parseFloat(a.querySelector("[data-zs-filter-option-value-formatted]").getAttribute("data-zs-filter-option-value-formatted"));
+                    let bValue = parseFloat(b.querySelector("[data-zs-filter-option-value-formatted]").getAttribute("data-zs-filter-option-value-formatted"));
+                    return bValue - aValue;
+                });
+
+            sortedContainers.forEach(container => {
+                wrapper.insertBefore(container, wrapper.firstChild);
+            });
+        });
+    }
+document.addEventListener("DOMContentLoaded", reorderByNumericValue);
+document.addEventListener("zp-event-search-success",reorderByNumericValue);
+</script>

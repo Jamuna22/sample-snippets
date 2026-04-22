@@ -1,0 +1,14 @@
+[data-zs-product-id] .theme-product-hover-properties [login-to-view-price]{
+    top: 80%;
+    left: 30%
+}
+
+[data-zs-product-id] .theme-product-discription-and-pricing [login-to-view-price]{
+    top: 90%;
+    left: 30%;
+    font-size: 18px
+}
+
+[data-zs-product-id]:hover .theme-product-discription-and-pricing [login-to-view-price]{
+    display: none
+}

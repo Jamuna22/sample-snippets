@@ -1,0 +1,18 @@
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.zs_view === 'category') {
+      repositionCategoryDescription();
+    }
+  });
+
+  function repositionCategoryDescription() {
+    let catDesc = document.querySelector('.theme-category-name-description-no-imgage p');
+    if (catDesc) {
+      catDesc.style = 'color: #000; text-align: center; padding-block-end: 1rem';
+      let footer = document.querySelector('.theme-footer-area');
+      if (footer) {
+        footer.insertAdjacentElement('beforebegin', catDesc);
+      }
+    }
+  }
+</script>

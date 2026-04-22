@@ -1,0 +1,47 @@
+@media (max-width: 991px) {
+    [data-zs-logo] {
+        width: 15% !important;
+    }
+
+    [data-zs-branding] {
+        margin-block-start: 2%;
+        margin-inline-start: 20%;
+        font-size: 70%;
+    }
+}
+
+@media (max-width: 584px) {
+    [data-zs-logo] {
+        width: 20% !important;
+    }
+
+    [data-zs-branding] {
+        margin-inline-start: 3% !important;
+        font-size: 60%;
+    }
+}
+
+@media (max-width: 485px) {
+    [data-zs-logo] {
+        width: 25% !important;
+    }
+    [data-zs-branding] {
+        font-size: 50%;
+    }
+}
+
+@media (max-width: 452px) {
+    [data-zs-logo] {
+        width: 30% !important;
+    }
+
+    [data-zs-branding] {
+        font-size: 40%;
+    }
+}
+
+@media (max-width: 385px) {
+    [data-zs-branding] {
+        font-size: 32%;
+    }
+}

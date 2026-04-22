@@ -1,0 +1,33 @@
+<script>
+    function rememberHome() {
+        const desktopTabs = document.querySelectorAll('.zptabs-container .zptab');
+        const mobileTabs = document.querySelectorAll('.zptabs-content-container .zptab');
+        const contentContainers = document.querySelectorAll('.zptabs-content-container .zptab-content');
+        const isDesktop = window.getComputedStyle(document.querySelector('.zptabs-container')).display !== "none";
+        
+        function handleTabClick(tabs, index) {
+            sessionStorage.setItem('lastTab', index);
+        }
+        
+        function setActiveTab(elementId) {
+            desktopTabs.forEach(tab => tab.classList.remove('zptab-active'));
+            mobileTabs.forEach(tab => tab.classList.remove('zptab-active'));
+            contentContainers.forEach(content => content.classList.remove('zptab-active-content'));
+            
+            document.querySelector(`[data-element-id="${elementId}"]`).classList.add('zptab-active');
+            document.querySelector(`[data-header-id="${elementId}"]`).classList.add('zptab-active-content');
+        }
+
+        if (isDesktop) desktopTabs.forEach((tab, index) => { tab.addEventListener('click', () => handleTabClick(desktopTabs, index)) });
+        else mobileTabs.forEach((tab, index) => { tab.addEventListener('click', () => handleTabClick(mobileTabs, index)) });
+
+        const lastTab = sessionStorage.getItem('lastTab');
+        if (lastTab !== null) {
+            const tabIndex = parseInt(lastTab, 10);
+            const elementId = isDesktop ? desktopTabs[tabIndex].getAttribute('data-element-id') : mobileTabs[tabIndex].getAttribute('data-element-id');
+            setActiveTab(elementId);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", rememberHome);
+</script>

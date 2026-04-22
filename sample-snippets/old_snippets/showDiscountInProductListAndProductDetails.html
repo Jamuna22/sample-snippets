@@ -1,0 +1,93 @@
+<style>
+    /* To show discount as similar to on sale tag, uncomment the following lines */
+    /* -- discount tag css start -- */
+    /*[data-custom-discount] {
+        background: #edc4b5;
+        display: inline-block;
+        position: absolute;
+        top: 50px;
+        right: 20px;
+        padding: 4px 11px;
+        line-height: normal;
+        font-size: 12px !important;
+        color: #fff;
+        font-weight: normal;
+        border-radius: 50px;
+    }
+    [data-custom-product-details-discount]{
+        position:static;
+    }*/
+    /* -- discount tag css start end -- */
+</style>
+<script>
+    /* Snippet to show Discount percentage in product details and product list */
+    var first_occurance = true;
+    var is_quick_look_page = false;
+    function showDiscountInProduct() {
+        var product_container_array = document.querySelectorAll("[data-zs-product-id]");
+        for (var i=0; i < product_container_array.length; i++) {
+            if (!product_container_array[i].querySelector("[data-custom-discount]")) {
+                var label_price_containers = product_container_array[i].querySelectorAll("[data-zs-label-price]");
+                for (var j = 0; j < label_price_containers.length; j++) {
+                    var label_price_container = label_price_containers[j];
+                    if (label_price_container) {
+                        var selling_price_container = label_price_container.parentElement.querySelector("[data-zs-selling-price]");
+                        var label_price = Number(label_price_container.getAttribute("data-zs-label-price"));
+                        var selling_price = Number(selling_price_container.getAttribute("data-zs-selling-price"));
+                        var discounted_price = label_price - selling_price;
+                        var discount_percent = (discounted_price / label_price) * 100;
+                        discount_percent = discount_percent.toFixed(1);
+                        /* Creating new p tag for showing discount */
+                        var paragraph_elem = document.createElement("P");
+                        var text_elem = document.createTextNode(discount_percent +"% OFF");
+                        paragraph_elem.style = "margin: auto;font-size: initial;";
+                        paragraph_elem.setAttribute("data-custom-discount","");
+                        paragraph_elem.appendChild(text_elem);
+                        if((window.zs_view == "product" && product_container_array[i].getAttribute("data-zs-product-id") == window.zs_product.product_id) || (is_quick_look_page && label_price_container.closest("#product_quick_look"))){
+                            paragraph_elem.setAttribute("data-custom-product-details-discount","");
+                        }
+                        if (!label_price_container.parentElement.querySelector("[data-custom-discount]")) {
+                            label_price_container.insertAdjacentElement('afterend', paragraph_elem);
+                        }
+                        if (j == 0) {
+                            var elem = product_container_array[i].querySelector("[data-zs-selling-price]");
+                            var paragraph_elem_clone = paragraph_elem.cloneNode(true);
+                            if (elem && !elem.parentElement.querySelector("[data-custom-discount]")) {
+                                elem.parentElement.appendChild(paragraph_elem_clone);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(showDiscountInProduct, 500);
+    }
+
+    function searchProductSuccess() {
+        setTimeout(showDiscountInProduct, 500);
+    }
+
+    function quickLookPageOpen(){
+        is_quick_look_page = true;
+        showDiscountInProduct();
+    }
+
+    function quickLookPageClose(){
+        is_quick_look_page = false;
+        showDiscountInProduct();
+    }
+
+    function showDiscount(){
+        setTimeout(showDiscountInProduct, 500);
+    }
+
+    window.addEventListener("load", showDiscount);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", showDiscountInProduct, false);
+    document.addEventListener("quickview:opened", quickLookPageOpen, false);
+    document.addEventListener("quickview:closed", quickLookPageClose, false);
+    document.addEventListener("pricelist:afterLoad", showDiscountInProduct, false);
+</script>

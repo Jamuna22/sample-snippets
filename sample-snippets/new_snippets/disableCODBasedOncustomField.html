@@ -1,0 +1,42 @@
+<script data-zs-snippet="Disable COD for embroidery products">
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.zs_view !== "checkout") return;
+
+  const custom_field_ids = ["6318244000000384081"];
+  const line_items = window.zs_checkout?.line_items || [];
+
+  const has_custom_field = line_items.some(item =>
+    (item.item_custom_fields || []).some(field =>
+      custom_field_ids.includes(field.customfield_id)
+    )
+  );
+
+  if (!has_custom_field) return;
+
+  function disableAllCOD() {
+    const cod_options = document.querySelectorAll(".zs-choose-offline-payment-option");
+    cod_options.forEach(option => {
+      option.disabled = true;
+      if (option.checked) option.checked = false;
+    });
+  }
+
+  const steps = document.querySelector(".theme-checkout-steps");
+  if (!steps) return;
+
+  const observer = new MutationObserver(() => {
+    const active_step = document.querySelector('[data-zs-checkout-nav-order-review].active');
+    if (active_step) disableAllCOD();
+  });
+
+  observer.observe(steps, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+});
+</script>
+

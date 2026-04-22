@@ -1,0 +1,48 @@
+<script>
+let collectionId = "342974000002027427";
+let cartProductIds = []; 
+let collectionProductIds = []; 
+let bannerMsg = "Special offer: You have items from this collection in your cart!";
+
+function showMessageBanner() {
+    let hasMatchingProduct = cartProductIds.some(id => collectionProductIds.includes(id));
+
+    if (hasMatchingProduct) {
+        let banner = document.createElement('div');
+        banner.id = "message-popup";
+        banner.textContent = bannerMsg;
+        banner.style.background = "#e6e6e6";
+        banner.style.padding = "10px";
+        banner.style.textAlign = "center";
+
+        let cartTable = document.querySelector(".theme-cart-body");
+        if (cartTable && cartTable.parentNode) {
+            cartTable.parentNode.insertBefore(banner, cartTable); 
+        }
+    }
+}
+
+function getCollections() {
+    $X.get({
+        url: "/storefront/api/v1/collections/" + collectionId,
+        handler: function(response) {
+            let products = JSON.parse(this.response).payload.collection.products;
+            collectionProductIds = products.map(product => product.product_id);
+            showMessageBanner();
+        }
+    });
+}
+
+function fetchCartItems() {
+    let cartItems = window.zs_cart_items || []; 
+    cartProductIds = cartItems.map(item => item.product_id);
+
+    getCollections();
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    if(window.zs_view == "cart") {
+        fetchCartItems();
+    }
+})
+</script>

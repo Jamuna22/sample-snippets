@@ -1,0 +1,49 @@
+<script data-zs-snippet="auto-select-single-pickup-location">
+  function hasSinglePickupLocation() {
+    try {
+      const radios = document.querySelectorAll("#pickup-locations-list input[type='radio']");
+      return radios.length === 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applySinglePickupSelection() {
+    const radios = document.querySelectorAll("#pickup-locations-list input[type='radio']");
+    const radio = radios[0];
+    if (!radio.checked) {
+      const clickTarget = radio.closest(".theme-checkout-list").querySelector("label[for='" + radio.id + "']") || radio;
+      if (clickTarget && clickTarget !== radio) {
+        clickTarget.click();
+      }
+    }
+
+    // Hide UI for choosing locations (we know there is only one)
+    const pickupTabSection = document.getElementById("zs-checkout-shipping-method");
+    const header = document.querySelectorAll(".theme-checkout-steps li")[1];
+    if (pickupTabSection) pickupTabSection.style.display = "none";
+    if (header) header.style.display = "none";
+    let continueButton = document.getElementById("zs-submit-pickup-options");
+    if (continueButton) {
+        continueButton.click();
+    }
+  }
+
+  function initAutoPickup() {
+    if (window.zs_view !== "checkout") return;
+
+    const pickupOptions = document.getElementById("pickup-options");
+    if (!pickupOptions) return;
+
+    setTimeout(() => {
+      if (hasSinglePickupLocation()) {
+        applySinglePickupSelection();
+      }
+    }, 300);
+  }
+
+  document.addEventListener("zs-event-checkout-onload", initAutoPickup, false);
+  document.addEventListener("zs-event-address-success", initAutoPickup, false);
+  document.addEventListener("zs-event-billing-address-success", initAutoPickup, false);
+  document.addEventListener("zs-event-change-shipping-method", initAutoPickup, false);
+</script>

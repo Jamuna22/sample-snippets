@@ -1,0 +1,338 @@
+<script>
+  const countryPrefixMap = {
+    AD: { prefix: '+376-', maxNumberLength: [6], flag: '🇦🇩' },
+    AE: { prefix: '+971-', maxNumberLength: [9], flag: '🇦🇪' },
+    AF: { prefix: '+93-', maxNumberLength: [9], flag: '🇦🇫' },
+    AG: { prefix: '+1-268-', maxNumberLength: [10], flag: '🇦🇬' },
+    AI: { prefix: '+1-264-', maxNumberLength: [10], flag: '🇦🇮' },
+    AL: { prefix: '+355-', maxNumberLength: [9], flag: '🇦🇱' },
+    AM: { prefix: '+374-', maxNumberLength: [6], flag: '🇦🇲' },
+    AO: { prefix: '+244-', maxNumberLength: [9], flag: '🇦🇴' },
+    AQ: { prefix: '+672-', maxNumberLength: [6], flag: '🇦🇶' },
+    AR: { prefix: '+54-', maxNumberLength: [6, 7, 8], flag: '🇦🇷' },
+    AS: { prefix: '+1-684-', maxNumberLength: [10], flag: '🇦🇸' },
+    AT: { prefix: '+43-', maxNumberLength: [10, 11], flag: '🇦🇹' },
+    AU: { prefix: '+61-', maxNumberLength: [9], flag: '🇦🇺' },
+    AW: { prefix: '+297-', maxNumberLength: [7], flag: '🇦🇼' },
+    AX: { prefix: '+358-', maxNumberLength: [7, 8, 9, 10], flag: '🇦🇽' },
+    AZ: { prefix: '+994-', maxNumberLength: [9], flag: '🇦🇿' },
+    BA: { prefix: '+387-', maxNumberLength: [8], flag: '🇧🇦' },
+    BB: { prefix: '+1-246-', maxNumberLength: [10], flag: '🇧🇧' },
+    BD: { prefix: '+880-', maxNumberLength: [10], flag: '🇧🇩' },
+    BE: { prefix: '+32-', maxNumberLength: [9], flag: '🇧🇪' },
+    BF: { prefix: '+226-', maxNumberLength: [8], flag: '🇧🇫' },
+    BG: { prefix: '+359-', maxNumberLength: [9], flag: '🇧🇬' },
+    BH: { prefix: '+973-', maxNumberLength: [8], flag: '🇧🇭' },
+    BI: { prefix: '+257-', maxNumberLength: [8], flag: '🇧🇮' },
+    BJ: { prefix: '+229-', maxNumberLength: [8], flag: '🇧🇯' },
+    BL: { prefix: '+590-', maxNumberLength: [9], flag: '🇧🇱' },
+    BM: { prefix: '+1-441-', maxNumberLength: [10], flag: '🇧🇲' },
+    BN: { prefix: '+673-', maxNumberLength: [7], flag: '🇧🇳' },
+    BO: { prefix: '+591-', maxNumberLength: [9], flag: '🇧🇴' },
+    BR: { prefix: '+55-', maxNumberLength: [11], flag: '🇧🇷' },
+    BS: { prefix: '+1-242-', maxNumberLength: [10], flag: '🇧🇸' },
+    BT: { prefix: '+975-', maxNumberLength: [7], flag: '🇧🇹' },
+    BV: { prefix: '+47-', maxNumberLength: [10], flag: '🇧🇻' },
+    BW: { prefix: '+267-', maxNumberLength: [7], flag: '🇧🇼' },
+    BY: { prefix: '+375-', maxNumberLength: [9], flag: '🇧🇾' },
+    BZ: { prefix: '+501-', maxNumberLength: [7], flag: '🇧🇿' },
+    CA: { prefix: '+1-', maxNumberLength: [10], flag: '🇨🇦' },
+    CC: { prefix: '+61-', maxNumberLength: [10], flag: '🇨🇨' },
+    CD: { prefix: '+243-', maxNumberLength: [7], flag: '🇨🇩' },
+    CF: { prefix: '+236-', maxNumberLength: [8], flag: '🇨🇫' },
+    CG: { prefix: '+242-', maxNumberLength: [9], flag: '🇨🇬' },
+    CH: { prefix: '+41-', maxNumberLength: [9], flag: '🇨🇭' },
+    CI: { prefix: '+225-', maxNumberLength: [8], flag: '🇨🇮' },
+    CK: { prefix: '+682-', maxNumberLength: [5], flag: '🇨🇰' },
+    CL: { prefix: '+56-', maxNumberLength: [9], flag: '🇨🇱' },
+    CM: { prefix: '+237-', maxNumberLength: [9], flag: '🇨🇲' },
+    CN: { prefix: '+86-', maxNumberLength: [11], flag: '🇨🇳' },
+    CO: { prefix: '+57-', maxNumberLength: [10], flag: '🇨🇴' },
+    CR: { prefix: '+506-', maxNumberLength: [8], flag: '🇨🇷' },
+    CU: { prefix: '+53-', maxNumberLength: [8], flag: '🇨🇺' },
+    CV: { prefix: '+238-', maxNumberLength: [7], flag: '🇨🇻' },
+    CW: { prefix: '+599-', maxNumberLength: [7], flag: '🇨🇼' },
+    CX: { prefix: '+61-', maxNumberLength: [9], flag: '🇨🇽' },
+    CY: { prefix: '+357-', maxNumberLength: [8], flag: '🇨🇾' },
+    CZ: { prefix: '+420-', maxNumberLength: [9], flag: '🇨🇿' },
+    DE: { prefix: '+49-', maxNumberLength: [10], flag: '🇩🇪' },
+    DJ: { prefix: '+253-', maxNumberLength: [10], flag: '🇩🇯' },
+    DK: { prefix: '+45-', maxNumberLength: [8], flag: '🇩🇰' },
+    DM: { prefix: '+1-767-', maxNumberLength: [10], flag: '🇩🇲' },
+    DO: { prefix: '+1-809-', maxNumberLength: [10], flag: '🇩🇴' },
+    DZ: { prefix: '+213-', maxNumberLength: [9], flag: '🇩🇿' },
+    EC: { prefix: '+593-', maxNumberLength: [9], flag: '🇪🇨' },
+    EE: { prefix: '+372-', maxNumberLength: [8], flag: '🇪🇪' },
+    EG: { prefix: '+20-', maxNumberLength: [10], flag: '🇪🇬' },
+    EH: { prefix: '+212-', maxNumberLength: [9], flag: '🇪🇭' },
+    ER: { prefix: '+291-', maxNumberLength: [7], flag: '🇪🇷' },
+    ES: { prefix: '+34-', maxNumberLength: [9], flag: '🇪🇸' },
+    ET: { prefix: '+251-', maxNumberLength: [9], flag: '🇪🇹' },
+    FI: { prefix: '+358-', maxNumberLength: [9, 10, 11], flag: '🇫🇮' },
+    FJ: { prefix: '+679-', maxNumberLength: [7], flag: '🇫🇯' },
+    FK: { prefix: '+500-', maxNumberLength: [5], flag: '🇫🇰' },
+    FM: { prefix: '+691-', maxNumberLength: [7], flag: '🇫🇲' },
+    FO: { prefix: '+298-', maxNumberLength: [5], flag: '🇫🇴' },
+    FR: { prefix: '+33-', maxNumberLength: [9], flag: '🇫🇷' },
+    GA: { prefix: '+241-', maxNumberLength: [7], flag: '🇬🇦' },
+    GB: { prefix: '+44-', maxNumberLength: [10], flag: '🇬🇧' },
+    GD: { prefix: '+1-473-', maxNumberLength: [10], flag: '🇬🇩' },
+    GE: { prefix: '+995-', maxNumberLength: [9], flag: '🇬🇪' },
+    GF: { prefix: '+594-', maxNumberLength: [9], flag: '🇬🇫' },
+    GG: { prefix: '+44-', maxNumberLength: [10], flag: '🇬🇬' },
+    GH: { prefix: '+233-', maxNumberLength: [9], flag: '🇬🇭' },
+    GI: { prefix: '+350-', maxNumberLength: [8], flag: '🇬🇮' },
+    GL: { prefix: '+299-', maxNumberLength: [6], flag: '🇬🇱' },
+    GM: { prefix: '+220-', maxNumberLength: [7], flag: '🇬🇲' },
+    GN: { prefix: '+224-', maxNumberLength: [9], flag: '🇬🇳' },
+    GP: { prefix: '+590-', maxNumberLength: [9], flag: '🇬🇵' },
+    GQ: { prefix: '+240-', maxNumberLength: [9], flag: '🇬🇶' },
+    GR: { prefix: '+30-', maxNumberLength: [10], flag: '🇬🇷' },
+    GT: { prefix: '+502-', maxNumberLength: [8], flag: '🇬🇹' },
+    GU: { prefix: '+1-671-', maxNumberLength: [10], flag: '🇬🇺' },
+    GW: { prefix: '+245-', maxNumberLength: [7], flag: '🇬🇼' },
+    GY: { prefix: '+592-', maxNumberLength: [7], flag: '🇬🇾' },
+    HK: { prefix: '+852-', maxNumberLength: [8], flag: '🇭🇰' },
+    HN: { prefix: '+504-', maxNumberLength: [8], flag: '🇭🇳' },
+    HR: { prefix: '+385-', maxNumberLength: [9], flag: '🇭🇷' },
+    HT: { prefix: '+509-', maxNumberLength: [8], flag: '🇭🇹' },
+    HU: { prefix: '+36-', maxNumberLength: [9], flag: '🇭🇺' },
+    ID: { prefix: '+62-', maxNumberLength: [11], flag: '🇮🇩' },
+    IE: { prefix: '+353-', maxNumberLength: [9], flag: '🇮🇪' },
+    IL: { prefix: '+972-', maxNumberLength: [9], flag: '🇮🇱' },
+    IM: { prefix: '+44-', maxNumberLength: [10], flag: '🇮🇲' },
+    IN: { prefix: '+91-', maxNumberLength: [10], flag: '🇮🇳' },
+    IO: { prefix: '+246-', maxNumberLength: [7], flag: '🇮🇴' },
+    IQ: { prefix: '+964-', maxNumberLength: [10], flag: '🇮🇶' },
+    IR: { prefix: '+98-', maxNumberLength: [10], flag: '🇮🇷' },
+    IS: { prefix: '+354-', maxNumberLength: [7], flag: '🇮🇸' },
+    IT: { prefix: '+39-', maxNumberLength: [10], flag: '🇮🇹' },
+    JE: { prefix: '+44-', maxNumberLength: [10], flag: '🇯🇪' },
+    JM: { prefix: '+1-876-', maxNumberLength: [10], flag: '🇯🇲' },
+    JO: { prefix: '+962-', maxNumberLength: [9], flag: '🇯🇴' },
+    JP: { prefix: '+81-', maxNumberLength: [10], flag: '🇯🇵' },
+    KE: { prefix: '+254-', maxNumberLength: [9], flag: '🇰🇪' },
+    KG: { prefix: '+996-', maxNumberLength: [9], flag: '🇰🇬' },
+    KH: { prefix: '+855-', maxNumberLength: [9], flag: '🇰🇭' },
+    KI: { prefix: '+686-', maxNumberLength: [5], flag: '🇰🇮' },
+    KM: { prefix: '+269-', maxNumberLength: [7], flag: '🇰🇲' },
+    KN: { prefix: '+1-869-', maxNumberLength: [10], flag: '🇰🇳' },
+    KP: { prefix: '+850-', maxNumberLength: [8], flag: '🇰🇵' },
+    KR: { prefix: '+82-', maxNumberLength: [10], flag: '🇰🇷' },
+    KW: { prefix: '+965-', maxNumberLength: [8], flag: '🇰🇼' },
+    KY: { prefix: '+1-345-', maxNumberLength: [10], flag: '🇰🇾' },
+    KZ: { prefix: '+7-', maxNumberLength: [10], flag: '🇰🇿' },
+    LA: { prefix: '+856-', maxNumberLength: [10], flag: '🇱🇦' },
+    LB: { prefix: '+961-', maxNumberLength: [7], flag: '🇱🇧' },
+    LC: { prefix: '+1-758-', maxNumberLength: [10], flag: '🇱🇨' },
+    LI: { prefix: '+423-', maxNumberLength: [9], flag: '🇱🇮' },
+    LK: { prefix: '+94-', maxNumberLength: [9], flag: '🇱🇰' },
+    LR: { prefix: '+231-', maxNumberLength: [7], flag: '🇱🇷' },
+    LS: { prefix: '+266-', maxNumberLength: [8], flag: '🇱🇸' },
+    LT: { prefix: '+370-', maxNumberLength: [8], flag: '🇱🇹' },
+    LU: { prefix: '+352-', maxNumberLength: [9], flag: '🇱🇺' },
+    LV: { prefix: '+371-', maxNumberLength: [8], flag: '🇱🇻' },
+    LY: { prefix: '+218-', maxNumberLength: [10], flag: '🇱🇾' },
+    MA: { prefix: '+212-', maxNumberLength: [9], flag: '🇲🇦' },
+    MC: { prefix: '+377-', maxNumberLength: [9], flag: '🇲🇨' },
+    MD: { prefix: '+373-', maxNumberLength: [8], flag: '🇲🇩' },
+    ME: { prefix: '+382-', maxNumberLength: [8], flag: '🇲🇪' },
+    MF: { prefix: '+590-', maxNumberLength: [9], flag: '🇲🇫' },
+    MG: { prefix: '+261-', maxNumberLength: [9], flag: '🇲🇬' },
+    MH: { prefix: '+692-', maxNumberLength: [7], flag: '🇲🇭' },
+    MK: { prefix: '+389-', maxNumberLength: [8], flag: '🇲🇰' },
+    ML: { prefix: '+223-', maxNumberLength: [8], flag: '🇲🇱' },
+    MM: { prefix: '+95-', maxNumberLength: [9], flag: '🇲🇲' },
+    MN: { prefix: '+976-', maxNumberLength: [8], flag: '🇲🇳' },
+    MO: { prefix: '+853-', maxNumberLength: [8], flag: '🇲🇴' },
+    MP: { prefix: '+1-670-', maxNumberLength: [10], flag: '🇲🇵' },
+    MQ: { prefix: '+596-', maxNumberLength: [9], flag: '🇲🇶' },
+    MR: { prefix: '+222-', maxNumberLength: [8], flag: '🇲🇷' },
+    MS: { prefix: '+1-664-', maxNumberLength: [10], flag: '🇲🇸' },
+    MT: { prefix: '+356-', maxNumberLength: [8], flag: '🇲🇹' },
+    MU: { prefix: '+230-', maxNumberLength: [8], flag: '🇲🇺' },
+    MV: { prefix: '+960-', maxNumberLength: [7], flag: '🇲🇻' },
+    MW: { prefix: '+265-', maxNumberLength: [9], flag: '🇲🇼' },
+    MX: { prefix: '+52-', maxNumberLength: [10], flag: '🇲🇽' },
+    MY: { prefix: '+60-', maxNumberLength: [9, 10], flag: '🇲🇾' },
+    MZ: { prefix: '+258-', maxNumberLength: [9], flag: '🇲🇿' },
+    NA: { prefix: '+264-', maxNumberLength: [9], flag: '🇳🇦' },
+    NC: { prefix: '+687-', maxNumberLength: [6], flag: '🇳🇨' },
+    NE: { prefix: '+227-', maxNumberLength: [8], flag: '🇳🇪' },
+    NF: { prefix: '+672-', maxNumberLength: [6], flag: '🇳🇫' },
+    NG: { prefix: '+234-', maxNumberLength: [10], flag: '🇳🇬' },
+    NI: { prefix: '+505-', maxNumberLength: [8], flag: '🇳🇮' },
+    NL: { prefix: '+31-', maxNumberLength: [9], flag: '🇳🇱' },
+    NO: { prefix: '+47-', maxNumberLength: [8], flag: '🇳🇴' },
+    NP: { prefix: '+977-', maxNumberLength: [10], flag: '🇳🇵' },
+    NR: { prefix: '+674-', maxNumberLength: [7], flag: '🇳🇷' },
+    NU: { prefix: '+683-', maxNumberLength: [4], flag: '🇳🇺' },
+    NZ: { prefix: '+64-', maxNumberLength: [9], flag: '🇳🇿' },
+    OM: { prefix: '+968-', maxNumberLength: [8], flag: '🇴🇲' },
+    PA: { prefix: '+507-', maxNumberLength: [8], flag: '🇵🇦' },
+    PE: { prefix: '+51-', maxNumberLength: [9], flag: '🇵🇪' },
+    PF: { prefix: '+689-', maxNumberLength: [8], flag: '🇵🇫' },
+    PG: { prefix: '+675-', maxNumberLength: [8], flag: '🇵🇬' },
+    PH: { prefix: '+63-', maxNumberLength: [10], flag: '🇵🇭' },
+    PK: { prefix: '+92-', maxNumberLength: [10], flag: '🇵🇰' },
+    PL: { prefix: '+48-', maxNumberLength: [9], flag: '🇵🇱' },
+    PM: { prefix: '+508-', maxNumberLength: [6], flag: '🇵🇲' },
+    PN: { prefix: '+64-', maxNumberLength: [10], flag: '🇵🇳' },
+    PR: { prefix: '+1-787-', maxNumberLength: [10], flag: '🇵🇷' },
+    PT: { prefix: '+351-', maxNumberLength: [9], flag: '🇵🇹' },
+    PW: { prefix: '+680-', maxNumberLength: [7], flag: '🇵🇼' },
+    PY: { prefix: '+595-', maxNumberLength: [9], flag: '🇵🇾' },
+    QA: { prefix: '+974-', maxNumberLength: [8], flag: '🇶🇦' },
+    RE: { prefix: '+262-', maxNumberLength: [9], flag: '🇷🇪' },
+    RO: { prefix: '+40-', maxNumberLength: [10], flag: '🇷🇴' },
+    RS: { prefix: '+381-', maxNumberLength: [9], flag: '🇷🇸' },
+    RU: { prefix: '+7-', maxNumberLength: [10], flag: '🇷🇺' },
+    RW: { prefix: '+250-', maxNumberLength: [9], flag: '🇷🇼' },
+    SA: { prefix: '+966-', maxNumberLength: [9], flag: '🇸🇦' },
+    SB: { prefix: '+677-', maxNumberLength: [7], flag: '🇸🇧' },
+    SC: { prefix: '+248-', maxNumberLength: [7], flag: '🇸🇨' },
+    SD: { prefix: '+249-', maxNumberLength: [9], flag: '🇸🇩' },
+    SE: { prefix: '+46-', maxNumberLength: [9], flag: '🇸🇪' },
+    SG: { prefix: '+65-', maxNumberLength: [8], flag: '🇸🇬' },
+    SH: { prefix: '+290-', maxNumberLength: [4], flag: '🇸🇭' },
+    SI: { prefix: '+386-', maxNumberLength: [8], flag: '🇸🇮' },
+    SJ: { prefix: '+47-', maxNumberLength: [8], flag: '🇸🇯' },
+    SK: { prefix: '+421-', maxNumberLength: [9], flag: '🇸🇰' },
+    SL: { prefix: '+232-', maxNumberLength: [8], flag: '🇸🇱' },
+    SM: { prefix: '+378-', maxNumberLength: [10], flag: '🇸🇲' },
+    SN: { prefix: '+221-', maxNumberLength: [9], flag: '🇸🇳' },
+    SO: { prefix: '+252-', maxNumberLength: [9], flag: '🇸🇴' },
+    SR: { prefix: '+597-', maxNumberLength: [7], flag: '🇸🇷' },
+    SS: { prefix: '+211-', maxNumberLength: [9], flag: '🇸🇸' },
+    ST: { prefix: '+239-', maxNumberLength: [7], flag: '🇸🇹' },
+    SV: { prefix: '+503-', maxNumberLength: [8], flag: '🇸🇻' },
+    SX: { prefix: '+1-721-', maxNumberLength: [10], flag: '🇸🇽' },
+    SY: { prefix: '+963-', maxNumberLength: [9], flag: '🇸🇾' },
+    SZ: { prefix: '+268-', maxNumberLength: [8], flag: '🇸🇿' },
+    TC: { prefix: '+1-649-', maxNumberLength: [10], flag: '🇹🇨' },
+    TD: { prefix: '+235-', maxNumberLength: [8], flag: '🇹🇩' },
+    TG: { prefix: '+228-', maxNumberLength: [8], flag: '🇹🇬' },
+    TH: { prefix: '+66-', maxNumberLength: [9], flag: '🇹🇭' },
+    TJ: { prefix: '+992-', maxNumberLength: [9], flag: '🇹🇯' },
+    TK: { prefix: '+690-', maxNumberLength: [4], flag: '🇹🇰' },
+    TL: { prefix: '+670-', maxNumberLength: [7], flag: '🇹🇱' },
+    TM: { prefix: '+993-', maxNumberLength: [8], flag: '🇹🇲' },
+    TN: { prefix: '+216-', maxNumberLength: [8], flag: '🇹🇳' },
+    TO: { prefix: '+676-', maxNumberLength: [7], flag: '🇹🇴' },
+    TR: { prefix: '+90-', maxNumberLength: [10], flag: '🇹🇷' },
+    TT: { prefix: '+1-868-', maxNumberLength: [10], flag: '🇹🇹' },
+    TV: { prefix: '+688-', maxNumberLength: [6], flag: '🇹🇻' },
+    TZ: { prefix: '+255-', maxNumberLength: [9], flag: '🇹🇿' },
+    UA: { prefix: '+380-', maxNumberLength: [9], flag: '🇺🇦' },
+    UG: { prefix: '+256-', maxNumberLength: [9], flag: '🇺🇬' },
+    US: { prefix: '+1-', maxNumberLength: [10], flag: '🇺🇸' },
+    UY: { prefix: '+598-', maxNumberLength: [9], flag: '🇺🇾' },
+    UZ: { prefix: '+998-', maxNumberLength: [9], flag: '🇺🇿' },
+    VA: { prefix: '+379-', maxNumberLength: [10], flag: '🇻🇦' },
+    VC: { prefix: '+1-784-', maxNumberLength: [10], flag: '🇻🇨' },
+    VE: { prefix: '+58-', maxNumberLength: [10], flag: '🇻🇪' },
+    VG: { prefix: '+1-284-', maxNumberLength: [10], flag: '🇻🇬' },
+    VI: { prefix: '+1-340-', maxNumberLength: [10], flag: '🇻🇮' },
+    VN: { prefix: '+84-', maxNumberLength: [9, 10], flag: '🇻🇳' },
+    VU: { prefix: '+678-', maxNumberLength: [7], flag: '🇻🇺' },
+    WF: { prefix: '+681-', maxNumberLength: [6], flag: '🇼🇫' },
+    WS: { prefix: '+685-', maxNumberLength: [7], flag: '🇼🇸' },
+    YE: { prefix: '+967-', maxNumberLength: [9], flag: '🇾🇪' },
+    YT: { prefix: '+262-', maxNumberLength: [9], flag: '🇾🇹' },
+    ZA: { prefix: '+27-', maxNumberLength: [9], flag: '🇿🇦' },
+    ZM: { prefix: '+260-', maxNumberLength: [9], flag: '🇿🇲' },
+    ZW: { prefix: '+263-', maxNumberLength: [9], flag: '🇿🇼' }
+  };
+    
+    function setPhoneNumberPrefix() {
+      const elements = {
+        shippingCountry: document.getElementById('zs-shipping-address-country'),
+        billingCountry: document.getElementById('zs-billing-address-country'),
+        shippingPhone: document.getElementById('zs-shipping-telephone'),
+        billingPhone: document.getElementById('zs-billing-telephone'),
+        continueButton: document.querySelector('[data-zs-checkout-continue-address]'),
+    
+        signupPhone: document.querySelector('.za-phone-container input'),
+        signupButton: document.querySelector('.signup-button')
+      };
+    
+      const isCheckout = zs_view === 'checkout';
+      const isSignup = zs_view === 'signup';
+    
+      function updateField(field, country) {
+        const { prefix = '', maxNumberLength = 20 } = countryPrefixMap[country] || {};
+    
+        const numericValue = field.value.substring(prefix.length).replace(/\D/g, '').substring(0, Math.max(...maxNumberLength));
+        field.value = prefix + numericValue;
+        const isValid = countryPrefixMap[country] ? maxNumberLength.includes(numericValue.length) : numericValue.length <= maxNumberLength;
+    
+        if (isCheckout && elements.continueButton) elements.continueButton.disabled = !isValid;
+        else if (isSignup && elements.signupButton) elements.signupButton.disabled = !isValid;
+    
+        field.style.borderColor = isValid ? '#dce1e5' : 'red';
+      }
+    
+      if (isCheckout) {
+        function updatePrefixes() {
+          updateField(elements.shippingPhone, elements.shippingCountry.value);
+          updateField(elements.billingPhone, elements.billingCountry.value);
+        }
+    
+        elements.shippingCountry.addEventListener('change', updatePrefixes);
+        elements.billingCountry.addEventListener('change', updatePrefixes);
+        elements.shippingPhone.addEventListener('input', () => updateField(elements.shippingPhone, elements.shippingCountry.value));
+        elements.billingPhone.addEventListener('input', () => updateField(elements.billingPhone, elements.billingCountry.value));
+    
+        updatePrefixes();
+      }
+      else if (isSignup) {
+        const countrySelect = document.createElement('select');
+        elements.signupPhone.parentElement.prepend(countrySelect);
+    
+        for (const [code, { flag }] of Object.entries(countryPrefixMap)) {
+          const option = document.createElement('option');
+          option.value = code;
+          option.textContent = `${flag} ${code}`;
+          if (code === 'IN') option.selected = true;
+          countrySelect.appendChild(option);
+        }
+        const option = document.createElement('option');
+        option.value = 'INTL';
+        option.textContent = `🌐 INTL`;
+        countrySelect.appendChild(option);
+    
+        elements.signupPhone.addEventListener('input', () => updateField(elements.signupPhone, countrySelect.value));
+        countrySelect.addEventListener('change', () => updateField(elements.signupPhone, countrySelect.value));
+    
+        updateField(elements.signupPhone, 'IN');
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', setPhoneNumberPrefix);
+    ['zs-event-checkout-onload', 'zs-event-guest-login-success', 'zs-event-change-address'].forEach(event =>
+      document.addEventListener(event, setPhoneNumberPrefix)
+    );
+    document.addEventListener('zs-event-add-address-success', () => setTimeout(setPhoneNumberPrefix, 500));
+</script>
+<style>
+  .za-phone-container > div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: 1fr 0.4fr;
+  }
+
+  .za-phone-container select {
+    grid-row: 1;
+    border-right: none;
+  }
+
+  .za-phone-container input {
+    grid-column: 2 / 6;
+    grid-row: 1;
+  }
+
+  .za-phone-container > div > div {
+    grid-column: 1 / 6;
+  }
+</style>
+

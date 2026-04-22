@@ -1,0 +1,117 @@
+<script data-zs-snippet="Add short desc in cart and checkout">
+document.addEventListener('DOMContentLoaded', () => {
+
+    const fetchedProductIds = new Set();
+    
+ async function waitForCartItems(timeout = 5000, interval = 100) {
+  const start = Date.now();
+  return new Promise(resolve => {
+    const pollForCartItems = () => {
+      if (window.zs_cart_items) return resolve(window.zs_cart_items);
+      if (Date.now() - start > timeout) return resolve([]);
+      setTimeout(pollForCartItems, interval);
+    };
+    pollForCartItems();
+  });
+}
+
+    function appendDescriptions(products, elementMap, descriptionProp) {
+        products.forEach(product => {
+            const mapped = elementMap.find(e => e.product_id === product.product_id);
+            if (mapped && mapped.element && product[descriptionProp]) {
+                const descEl = document.createElement('div');
+                descEl.className = 'cart-item-description';
+                descEl.innerHTML = product[descriptionProp];
+                mapped.element.appendChild(descEl);
+            }
+        });
+    }
+
+    function fetchProducts(ids, handler) {
+        if (ids.length === 0) return;
+        const batchSize = 15;
+
+        const fetchNext = () => {
+            if (ids.length === 0) return;
+
+            const batch = ids.splice(0, batchSize);
+            $X.get({
+                url: `${window.origin}/zos-api/products?product_ids=${batch.join(',')}`,
+                handler: function () {
+                    try {
+                        const res = JSON.parse(this.responseText);
+                        if (res.products && Array.isArray(res.products)) handler(res.products);
+                        batch.forEach(id => fetchedProductIds.add(id));
+                        fetchNext();
+                    } catch (err) {
+                        console.error('Error parsing product details:', err);
+                    }
+                }
+            });
+        };
+
+        fetchNext();
+    }
+
+    async function initCart() {
+        if (window.zs_view !== 'cart') return;
+
+        const cartItems = await waitForCartItems();
+        if (!cartItems.length) return;
+
+        const productToVariantMap = {};
+        cartItems.forEach(item => productToVariantMap[item.product_id] = item.varaint_id);
+
+        const idsToFetch = cartItems
+            .map(item => item.product_id)
+            .filter(id => !fetchedProductIds.has(id));
+
+        const elementMap = cartItems.map(item => ({
+            product_id: item.product_id,
+            element: document.querySelector(`[data-zs-product-id="${item.varaint_id}"] .theme-cart-item-info`)
+        }));
+
+        fetchProducts(idsToFetch, products => appendDescriptions(products, elementMap, 'product_short_description'));
+    }
+
+    function initCheckout() {
+        if (window.zs_view !== 'checkout' || !window.zs_checkout || !window.zs_checkout.line_items) return;
+
+        const observer = new MutationObserver(() => {
+            const reviewStep = document.querySelector('[data-zs-checkout-nav-order-review]');
+            if (reviewStep && reviewStep.classList.contains('active')) {
+                observer.disconnect();
+
+                const lineItems = window.zs_checkout.line_items;
+                const idsToFetch = lineItems
+                    .map(item => item.product_id)
+                    .filter(id => !fetchedProductIds.has(id));
+
+                const checkoutElements = Array.from(
+                    document.querySelectorAll('[data-zs-checkout-cart-item] .theme-cart-view-product-detail-wrap')
+                );
+
+                const elementMap = lineItems.map((item, index) => ({
+                    product_id: item.product_id,
+                    element: checkoutElements[index] || null
+                }));
+
+                fetchProducts(idsToFetch, products => appendDescriptions(products, elementMap, 'product_short_description'));
+            }
+        });
+
+        observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    }
+
+    initCart();
+    initCheckout();
+
+});
+</script>
+
+<style>
+.cart-item-description {
+    padding-inline-start: 20px;
+}
+</style>
+

@@ -1,0 +1,15 @@
+.theme-product-varients-area [data-zs-product-variant-container]{
+    width:100% !important;
+}
+
+.theme-variant-select-container-main .chekedLabel{
+    background:none !important;
+}
+
+.theme-variant-select-container-main .zcs_variant_image{
+    box-sizing:content-box !important;
+}
+
+.theme-variant-select-container .theme-product-variant{
+    margin-block-end: 1rem !important; /* added for the extra row spacing */
+}

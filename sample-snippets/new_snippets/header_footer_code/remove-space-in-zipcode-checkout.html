@@ -1,0 +1,35 @@
+<script data-zs-snippet="remove-space-in-zipcode-checkout">
+  function stripSpacesFromZipcodeInput(inputEl) {
+    if (!inputEl) {
+      return;
+    }
+    function removeSpaces() {
+      inputEl.value = inputEl.value.replace(/\s/g, "");
+    }
+    inputEl.addEventListener("input", removeSpaces);
+    inputEl.addEventListener("blur", removeSpaces);
+  }
+
+  function bindRemoveSpaceToZipcodeFields() {
+    var selectors = [
+      'input[name="postal_code"]',
+      'input[data-bind="shipping_address.postal_code"]',
+      'input[data-bind="billing_address.postal_code"]'
+    ];
+    for (var i = 0; i < selectors.length; i++) {
+      var fields = document.querySelectorAll(selectors[i]);
+      for (var j = 0; j < fields.length; j++) {
+        stripSpacesFromZipcodeInput(fields[j]);
+      }
+    }
+  }
+
+  document.addEventListener("zs-event-checkout-onload", bindRemoveSpaceToZipcodeFields, false);
+  document.addEventListener("zs-event-add-address-success", function () {
+    setTimeout(bindRemoveSpaceToZipcodeFields, 500);
+  }, false);
+  document.addEventListener("zs-event-change-address", function () {
+    setTimeout(bindRemoveSpaceToZipcodeFields, 300);
+  }, false);
+</script>
+

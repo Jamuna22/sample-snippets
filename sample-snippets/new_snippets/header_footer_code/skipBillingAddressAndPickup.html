@@ -1,0 +1,203 @@
+<script data-zs-snippet="Checkout Address Autofill & Pickup">
+var BILLING_PREFILL_DATA = {
+  address: "Plug It In Systems,15013 Califa St.",
+  city: "Sherman Oaks",
+  state: "CA",
+  country: "US",
+  postalCode: "91411",
+  phone: "9999999999",
+  mobileCode: "+1"
+};
+
+var POLLING_INTERVAL = 200;
+var POLLING_TIMEOUT = 8000;
+
+var cachedUserFirstName = null;
+
+function waitUntil(conditionCheck, timeout) {
+  return new Promise(function (resolve) {
+    var startTime = Date.now();
+    var intervalId = setInterval(function () {
+      if (conditionCheck()) {
+        clearInterval(intervalId);
+        resolve(true);
+      } else if (Date.now() - startTime > (timeout || POLLING_TIMEOUT)) {
+        clearInterval(intervalId);
+        resolve(false);
+      }
+    }, POLLING_INTERVAL);
+  });
+}
+
+function triggerInputAndChangeEvents(inputElement) {
+  inputElement.dispatchEvent(new Event("input", { bubbles: true }));
+  inputElement.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function clickElementIfPresent(selector) {
+  var element = document.querySelector(selector);
+  if (element) element.click();
+}
+
+function isCheckoutTabActive(tabSelector) {
+  var tabElement = document.querySelector(tabSelector);
+  return !!(tabElement && tabElement.classList.contains("active"));
+}
+
+function getFirstNameFromHeader() {
+  var usernameElement = document.getElementById("theme-portal-username-info");
+  if (!usernameElement) return "";
+  return (usernameElement.textContent || "")
+    .replace("Hi,", "")
+    .trim()
+    .split(" ")[0];
+}
+
+function fetchFirstNameFromUserApi() {
+  return new Promise(function (resolve) {
+    $X.get({
+      url: "/portaluser/getCurrentPortalUser",
+      handler: function () {
+        var firstName = "";
+        try {
+          var response = JSON.parse(this.responseText);
+          firstName =
+            response &&
+            response.current_user &&
+            response.current_user.user;
+        } catch (e) {}
+        resolve(firstName || "");
+      }
+    });
+  });
+}
+
+async function resolveUserFirstName() {
+  if (cachedUserFirstName) return cachedUserFirstName;
+
+  var domFirstName = getFirstNameFromHeader();
+  if (domFirstName) {
+    cachedUserFirstName = domFirstName;
+    return domFirstName;
+  }
+
+  var apiFirstName = await fetchFirstNameFromUserApi();
+  cachedUserFirstName = apiFirstName;
+  return apiFirstName;
+}
+
+function populateBillingTextFields(firstName) {
+  var billingFieldValues = {
+    "billing-first-name": firstName || "",
+    "billing-last-name": " ",
+    "checkout-billing-address": BILLING_PREFILL_DATA.address,
+    "billing-address-city": BILLING_PREFILL_DATA.city,
+    "billing-postal-code": BILLING_PREFILL_DATA.postalCode,
+    "zs-billing-telephone": BILLING_PREFILL_DATA.phone
+  };
+
+  Object.keys(billingFieldValues).forEach(function (fieldId) {
+    var inputField = document.getElementById(fieldId);
+    if (!inputField) return;
+    inputField.value = billingFieldValues[fieldId];
+    triggerInputAndChangeEvents(inputField);
+  });
+}
+
+async function setBillingCountryAndState() {
+  var countryDropdown = document.getElementById("zs-billing-address-country");
+  var stateDropdown = document.getElementById("zs-billing-address-states");
+
+  if (!countryDropdown || !stateDropdown) return;
+
+  countryDropdown.value = BILLING_PREFILL_DATA.country;
+  triggerInputAndChangeEvents(countryDropdown);
+
+  await waitUntil(function () {
+    return stateDropdown.options && stateDropdown.options.length > 1;
+  });
+
+  stateDropdown.value = BILLING_PREFILL_DATA.state;
+  triggerInputAndChangeEvents(stateDropdown);
+}
+
+function setBillingMobileCode() {
+  var mobileCodeDropdown = document.getElementById("zs-billing-mobile-code");
+  if (!mobileCodeDropdown) return;
+  mobileCodeDropdown.value = BILLING_PREFILL_DATA.mobileCode;
+  triggerInputAndChangeEvents(mobileCodeDropdown);
+}
+
+function disableLastNameValidation() {
+  var lastNameInput = document.getElementById("billing-last-name");
+  if (lastNameInput) lastNameInput.removeAttribute("data-validate");
+}
+
+function proceedFromAddressStep() {
+  clickElementIfPresent("[data-zs-checkout-continue-address]");
+}
+
+async function prefillBillingAddressAndContinue() {
+  var firstName = await resolveUserFirstName();
+  populateBillingTextFields(firstName);
+  await setBillingCountryAndState();
+  setBillingMobileCode();
+  disableLastNameValidation();
+  proceedFromAddressStep();
+}
+
+async function handleBillingAddressStep() {
+  var addressReady = await waitUntil(function () {
+    return (
+      document.getElementById("zs-address-fields") ||
+      document.querySelector("[data-zs-checkout-continue-address]")
+    );
+  });
+
+  if (!addressReady) return;
+
+  if (document.getElementById("zs-address-fields")) {
+    await prefillBillingAddressAndContinue();
+  } else {
+    proceedFromAddressStep();
+  }
+}
+
+function selectStorePickupOption() {
+  var pickupRadioButton = document.querySelector('input[name="pickupOption"]');
+  if (!pickupRadioButton || pickupRadioButton.checked) return;
+  pickupRadioButton.checked = true;
+  triggerInputAndChangeEvents(pickupRadioButton);
+}
+
+function openReviewOrderSection() {
+  clickElementIfPresent("[data-open-review-order]");
+}
+
+async function handleShippingMethodStep() {
+  await waitUntil(function () {
+    return isCheckoutTabActive("[data-zs-checkout-nav-shipping-methods]");
+  });
+
+  selectStorePickupOption();
+  setTimeout(openReviewOrderSection, 300);
+}
+
+async function initializeCheckoutAutomation() {
+  await handleBillingAddressStep();
+  await handleShippingMethodStep();
+}
+
+document.addEventListener("zs-event-checkout-onload", function () {
+  if (!isCheckoutTabActive("[data-zs-checkout-nav-address]")) {
+    return;
+  }
+  initializeCheckoutAutomation();
+});
+</script>
+<style>
+
+[data-zs-billing-change-address],[data-zs-change-pickup-location] {
+display: none !important
+}
+</style>

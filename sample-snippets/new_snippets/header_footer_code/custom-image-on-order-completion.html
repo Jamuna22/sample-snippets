@@ -1,0 +1,108 @@
+<script zs-data-snippet="snippet for showing image and summary details on order confirmation page">
+  document.addEventListener('DOMContentLoaded', () => {
+    const imageSrc = "https://nirnayaa-natives-905212668.zohoecommerce.com/NNQRCODE.png";
+    if (window.zs_view === 'checkout') {
+        function storeData() {
+            let summaryDetails = document.querySelector('.theme-cart-details-summary-wrap');
+            let totalDetails = summaryDetails?.parentElement?.querySelector('.theme-cart-details-summary-total-wrap');
+
+            if (summaryDetails) {
+                sessionStorage.setItem('summaryDetails', summaryDetails.outerHTML);
+            }
+            if (totalDetails) {
+                sessionStorage.setItem('totalDetails', totalDetails.outerHTML);
+            }
+        }
+        let elementToObserve = document.querySelector('[data-zs-checkout-nav-order-review]');
+        if (elementToObserve && elementToObserve.classList.contains('active')) {
+            storeData();
+        } else if (elementToObserve) {
+            let observer = new MutationObserver((mutationsList, observer) => {
+                for (let mutation of mutationsList) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                        if (mutation.target.classList.contains('active')) {
+                            storeData();
+                            observer.disconnect();
+                            break;
+                        }
+                    }
+                }
+            });
+            observer.observe(elementToObserve, { attributes: true });
+        }
+    }
+    if (window.zs_view === 'payment-status' && window.payment_mode === 'cash_on_delivery') {
+        let summaryDetailsHTML = sessionStorage.getItem('summaryDetails');
+        let totalDetailsHTML = sessionStorage.getItem('totalDetails');
+        let paymentInfoContainer = document.querySelector('.theme-payment-info');
+        let emptyContainerForImageAndSummary = paymentInfoContainer?.parentElement.querySelector('.zs-image-summary-container')
+        if (emptyContainerForImageAndSummary) {
+            return;
+        }
+        if (summaryDetailsHTML) {
+            if (paymentInfoContainer) {
+                emptyContainerForImageAndSummary = document.createElement('div');
+                emptyContainerForImageAndSummary.classList.add('zs-image-summary-container');
+                emptyContainerForImageAndSummary.style.display = 'flex';
+                emptyContainerForImageAndSummary.style.justifyContent = 'space-between';
+                emptyContainerForImageAndSummary.style.alignItems = 'center';
+                emptyContainerForImageAndSummary.style.width = '70%';
+                paymentInfoContainer.insertAdjacentElement('afterend', emptyContainerForImageAndSummary);
+                if (imageSrc) {
+                    let qrCodeImageHTML = document.createElement('img');
+                    qrCodeImageHTML.src = imageSrc;
+                    qrCodeImageHTML.alt = 'QR Code';
+                    qrCodeImageHTML.style.width = '50%';
+                    emptyContainerForImageAndSummary.insertAdjacentHTML('beforeend', qrCodeImageHTML.outerHTML);
+                }
+                emptyContainerForImageAndSummary.insertAdjacentHTML('beforeend', summaryDetailsHTML);
+                let showHideDetailsButton = document.getElementById('zs-order-summary-details');
+                if (showHideDetailsButton) {
+                    showHideDetailsButton.style.display = 'none';
+                }
+            }
+        }
+        let summaryOrder = document.querySelector('.theme-cart-details-summary-wrap');
+        if (summaryOrder) {
+            let nbsp = document.createTextNode('\u00A0\u00A0:\u00A0\u00A0');
+            if (totalDetailsHTML) {
+                summaryOrder.insertAdjacentHTML('beforeend', '<hr>');
+                totalDetailsHTML = (() => {
+                    const div = Object.assign(document.createElement('div'), { innerHTML: totalDetailsHTML });
+                    div.querySelectorAll('p').forEach(p => p.style.fontWeight = 'bold');
+                    return div.innerHTML;
+                    })();
+                summaryOrder.insertAdjacentHTML('beforeend', totalDetailsHTML);
+                summaryOrder.insertAdjacentHTML('beforeend', '<hr>');
+            }
+            let shippingElement = summaryOrder.querySelector('#zs-shipping-amount-span');
+            if (shippingElement) {
+                shippingElement.style.display = 'none';
+            }
+            let taxElement = summaryOrder.querySelector('#zs-tax-amount-span');
+            if (taxElement) {
+                taxElement.style.display = 'none';
+            }
+            let divContainer = summaryOrder.querySelectorAll('div');
+            divContainer.forEach(div => {
+                let pelements = div.querySelectorAll('p');
+                pelements.forEach(pElement => {
+                    pElement.style.display = 'flex';
+                    pElement.style.justifyContent = 'space-between';
+                    pElement.style.alignItems = 'center';
+                    pElement.style.width = '100%';
+                    let spanElements = pElement.querySelectorAll('span:first-child');
+                    spanElements.forEach(spanElement => {
+                        spanElement.textContent = spanElement.textContent + nbsp.textContent;
+                    });
+                });
+            });
+            let serviceChargeElement = summaryOrder.querySelector('#zs-offline-payment-additional-chrage-amount');
+            if (serviceChargeElement.parentElement) {
+                serviceChargeElement.parentElement.style.display = 'none';
+            }
+        }
+    }
+  });
+</script>
+

@@ -1,0 +1,49 @@
+<script>
+    function initializeCurrencyDropdown() {
+        if (window.zs_view !== 'product') return;
+    
+        const originalElement = document.querySelector('.theme-currency-option-container');
+        const originalOptions = originalElement?.querySelectorAll('[data-zs-currency-code]');
+        const targetLocation = document.querySelector('.theme-product-details-price-and-availability-container');
+    
+        if (originalElement && originalOptions?.length > 0 && targetLocation) {
+            const selectDropdown = document.createElement('select');
+            selectDropdown.className = 'zcs-currency-dropdown';
+            selectDropdown.setAttribute('aria-label', 'Select Currency');
+    
+            // Inline style for width
+            selectDropdown.style.width = '150px';
+    
+            originalOptions.forEach(option => {
+                const value = option.getAttribute('data-zs-currency-code');
+                const text = option.textContent.trim();
+                if (value && text) {
+                    const newOption = document.createElement('option');
+                    newOption.value = value;
+                    newOption.textContent = text;
+    
+                    if (option.hasAttribute('data-theme-base-currency')) {
+                        newOption.selected = true;
+                    }
+    
+                    selectDropdown.appendChild(newOption);
+                }
+            });
+    
+            targetLocation.appendChild(selectDropdown);
+    
+            selectDropdown.addEventListener('change', function (event) {
+                const selectedValue = event.target.value;
+                const correspondingOption = Array.from(originalOptions).find(
+                    option => option.getAttribute('data-zs-currency-code') === selectedValue
+                );
+    
+                if (correspondingOption) {
+                    correspondingOption.click();
+                }
+            });
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', initializeCurrencyDropdown);
+</script>

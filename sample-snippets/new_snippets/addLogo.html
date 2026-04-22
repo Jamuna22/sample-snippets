@@ -1,0 +1,51 @@
+<script data-zs-snippet ="snippet to add logo in the header">
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.innerWidth > 992) {
+      return;
+    }
+    const link = "https://malenadu.com/"
+    const navWrapper = document.querySelector(".theme-mobile-header-nav-wrapper");
+    if (navWrapper && !navWrapper.querySelector(".theme-mobile-header-logo")) {
+      navWrapper.style.display = "flex";
+      navWrapper.style.flexDirection = "column";
+      navWrapper.style.alignItems = "stretch";
+      navWrapper.style.padding = "8px 12px";
+      navWrapper.style.height = "auto";
+      
+      const logoSpan = document.createElement("span");
+      logoSpan.className = "theme-mobile-header-logo";
+      logoSpan.style.paddingBottom = "8px";
+      logoSpan.style.textAlign = "left";
+      
+      const logoLink = document.createElement("a");
+      logoLink.href = link;
+ 
+      const picture = document.createElement("picture");
+      const img = document.createElement("img");
+      
+      img.src = "/malenadu.png";
+      img.alt = "malenadu";
+      picture.appendChild(img);
+	  logoLink.appendChild(picture);
+      logoSpan.appendChild(logoLink);
+ 
+      const restWrapper = document.createElement("div");
+      restWrapper.className = "theme-mobile-header-content";
+ 
+      while (navWrapper.firstChild) {
+        restWrapper.appendChild(navWrapper.firstChild);
+      }
+ 
+      navWrapper.appendChild(logoSpan);
+      navWrapper.appendChild(restWrapper);
+    }
+  });
+</script>
+<style>
+@media (max-width: 991px) { 
+  .theme-mobile-header-content {
+    display: flex !important;
+    flex-direction: row;
+  }
+}
+</style>

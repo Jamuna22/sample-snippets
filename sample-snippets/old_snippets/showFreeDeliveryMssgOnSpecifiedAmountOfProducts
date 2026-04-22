@@ -1,0 +1,51 @@
+<script type="application/javascript">
+
+	function showDeliveryMessage(isUpdated){
+		var cart_table_container =  document.querySelectorAll(".theme-shopping-cart-table-container");
+		var table_row_container = document.querySelectorAll(".theme-cart-table-row");
+		var allMainDivs = document.querySelectorAll(".theme-cart-price-label");
+		var total = 0;
+		for(var i = 1; i < allMainDivs.length; i++){
+			if(table_row_container[i].style.display == "none"){ 
+				continue; 
+			}
+    		var iText = allMainDivs[i].children[1].innerText.replace("Rs.", "").replaceAll(",","").replaceAll("₹","");
+     		total += parseInt(iText);
+		}
+		if(total < 2000 && total > 0){
+			var remaining = Math.abs(2000-total);
+			if(isUpdated && document.getElementById("deliveryMessage")!=null){
+				document.getElementById("deliveryMessage").parentNode.style.display = "block";
+				document.getElementById("deliveryMessage").innerText="Add products worth "+remaining+" amount to get a free delivery.";
+				return false;
+			}
+			for(var i=0; i< cart_table_container.length; i++) {
+				var div = document.createElement('DIV');
+				div.className = "theme-cart-table-row";
+		        var p = document.createElement('p');
+		        p.id = "deliveryMessage";
+		        p.style.color = "#FF4949";
+		        var mssg = document.createTextNode("Add products worth "+remaining+" amount to get a free delivery");
+		        p.appendChild(mssg);
+		        div.append(p);
+		        cart_table_container[i].insertBefore(div, cart_table_container[i].lastChild);
+		    }
+	    }
+		if(total == 0 && isUpdated || (total >= 2000 && isUpdated && document.getElementById("deliveryMessage")!=null)){
+			document.getElementById("deliveryMessage").parentNode.style.display = "none";
+			return;
+		}
+    }
+
+	function cartPageOnLoad() {
+	  if(window.zs_view == "cart") {
+	    showDeliveryMessage(false);
+	    document.addEventListener("zp-event-delete-from-cart-success", function(){ showDeliveryMessage(true) }, false);
+	    document.addEventListener("zp-event-update-to-cart-success", function(){ showDeliveryMessage(true) }, false);
+	  }
+	}
+
+
+	window.addEventListener("load", cartPageOnLoad);
+
+</script>

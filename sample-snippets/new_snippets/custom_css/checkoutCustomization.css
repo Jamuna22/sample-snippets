@@ -1,0 +1,35 @@
+@media (min-width: 991px){     
+    .theme-checkout-wrap {
+        display: flex;
+        flex-direction: row;
+    }
+    
+    .theme-checkout-head {
+        height: 100%;    
+        position: sticky!important;
+        top: 1rem;
+        margin-block-start: 1rem;
+        flex-shrink: 0;
+    }
+    .theme-checkout-head ul {
+        display: flex!important;
+        flex-direction: column!important;
+        height: fit-content;
+        margin-block: 0!important;
+    
+    }
+    
+    .theme-checkout-body {
+        width: 100%;
+        flex-shrink: 1!important;
+    }
+    
+    .theme-checkout-details {
+        border-inline-start: 1px solid #dce1e5;
+        padding-inline: 16px!important;
+    }
+    
+    .theme-checkout-head ul li:after, .theme-checkout-head .theme-active-bar, .theme-addnew-address-btn{
+        display: none!important;
+    }
+}

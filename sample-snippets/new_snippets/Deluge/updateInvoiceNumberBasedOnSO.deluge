@@ -1,0 +1,57 @@
+cfApiName = "cf_type";
+lineItems = invoice.get("line_items");
+organizationID = organization.get("organization_id");
+invoiceID = invoice.get("invoice_id");
+allGold = true;
+hasSilver = false;
+for each  item in lineItems
+{
+	itemCustomFields = item.get("item_custom_fields");
+	if(itemCustomFields != null)
+	{
+		for each  cf in itemCustomFields
+		{
+			if(cf.get("api_name") == cfApiName)
+			{
+				cfValue = ifnull(cf.get("value"),"").toLowerCase();
+				if(cfValue == "silver")
+				{
+					hasSilver = true;
+					allGold = false;
+					break;
+				}
+				if(cfValue != "gold")
+				{
+					allGold = false;
+				}
+			}
+		}
+	}
+}
+oldInvoiceNumber = invoice.get("invoice_number");
+numberSuffix = oldInvoiceNumber.replaceAll("INV-","");
+if(hasSilver)
+{
+	newInvoiceNumber = "INVSILVER-" + numberSuffix;
+}
+else if(allGold)
+{
+	newInvoiceNumber = "INVGOLD-" + numberSuffix;
+}
+else
+{
+	info "No matching condition found. Invoice not updated.";
+	return;
+}
+updateMap = Map();
+updateMap.put("invoice_number",newInvoiceNumber);
+updateUrl = "https://ecommerce.zoho.com/store/api/v1/invoices/" + invoiceID + "?ignore_auto_number_generation=true&organization_id=" + organizationID;
+updateResponse = invokeurl
+[
+	url :updateUrl
+	type :PUT
+	parameters:updateMap.toString()
+	connection:"zc"
+];
+info updateResponse;
+

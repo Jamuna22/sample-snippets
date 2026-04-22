@@ -1,0 +1,27 @@
+<script type="application/javascript">
+
+function selectOfflinePayment() {
+  var offline_payment_elm = document.getElementById("zs-choose-offline-payment-option");
+  if(offline_payment_elm) {
+    offline_payment_elm.click();
+  }
+}
+
+function shippingMethodSuccess(e) {
+  setTimeout(selectOfflinePayment, 1000);
+}
+document.addEventListener("zs-event-shipping-method-success", shippingMethodSuccess, false);
+
+function couponSuccess(e) {
+  setTimeout(selectOfflinePayment, 1000);
+}
+document.addEventListener("zs-event-coupon-success", couponSuccess, false);
+
+function checkoutPageOnLoad() {
+  if(window.zs_view == "checkout") {
+    setTimeout(selectOfflinePayment, 1000);
+  }
+}
+checkoutPageOnLoad();
+
+</script>

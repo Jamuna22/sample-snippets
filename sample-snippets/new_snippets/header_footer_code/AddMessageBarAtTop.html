@@ -1,0 +1,16 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+    let themePortal = document.querySelector("[data-headercontainer]");
+    let customHeader = document.querySelector(".zcustom-header");
+    if(themePortal && customHeader){
+        themePortal.insertAdjacentElement("beforebegin", customHeader);
+    }
+    })
+</script>
+<style>
+    .zcustom-header {
+    position: sticky;
+    top: 0;
+    z-index: 10000;
+}
+</style>

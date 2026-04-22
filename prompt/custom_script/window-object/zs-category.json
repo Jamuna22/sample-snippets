@@ -1,0 +1,1168 @@
+{
+    "category_id": "6174653000000106451",
+    "name": "Moisturizers",
+    "description": "",
+    "handle": "moisturizers",
+    "url": "/categories/moisturizers/6174653000000106451",
+    "number_columns": 2,
+    "order": 1,
+    "parent_category_id": "0",
+    "products": [
+        {
+            "product_id": "6174653000000106457",
+            "name": "Fairz Moistuizer",
+            "type": 0,
+            "handle": "fairz-moistuizer",
+            "url": "/products/fairz-moistuizer/6174653000000106457",
+            "quick_look_url": "/products/fairz-moistuizer/6174653000000106457?quick_look=true",
+            "category_id": "6174653000000106451",
+            "brand": "Fairz",
+            "status": true,
+            "description": "",
+            "short_description": "",
+            "has_variant_price": false,
+            "has_variants": false,
+            "is_out_of_stock": false,
+            "label_price": 399889645463,
+            "selling_price": 399889645463,
+            "starts_with": 399889645463,
+            "ends_with": 399889645463,
+            "on_sale": false,
+            "is_returnable": false,
+            "is_stock_managed": false,
+            "documents": [
+                {
+                    "document_id": "6174653000000106503",
+                    "name": "fair.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Fairz Moistuizer"
+                },
+                {
+                    "document_id": "6174653000000106505",
+                    "name": "heart.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Fairz Moistuizer"
+                },
+                {
+                    "document_id": "6174653000000106507",
+                    "name": "kfair.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Fairz Moistuizer"
+                },
+                {
+                    "document_id": "6174653000000106509",
+                    "name": "beni.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Fairz Moistuizer"
+                },
+                {
+                    "document_id": "6174653000000106511",
+                    "name": "tips.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Fairz Moistuizer"
+                }
+            ],
+            "images": [
+                {
+                    "id": "6174653000000106503",
+                    "url": "/product-images/fair.jpeg/6174653000000106503",
+                    "title": "Fairz Moistuizer",
+                    "alternate_text": "Fairz Moistuizer",
+                    "order": 0,
+                    "is_featured": true,
+                    "is_placeholder_image": false
+                }
+            ],
+            "attributes": [],
+            "seo": {
+                "description": "",
+                "title": "Fairz Moistuizer"
+            },
+            "specification_group": [],
+            "variants": [
+                {
+                    "variant_id": "6174653000000106459",
+                    "options": [],
+                    "stock_available": 28,
+                    "double_stock_available": 28,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 399889645463,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000000106503",
+                            "url": "/product-images/fair.jpeg/6174653000000106503",
+                            "title": "Fairz Moistuizer",
+                            "alternate_text": "Fairz Moistuizer",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106505",
+                            "url": "/product-images/heart.jpeg/6174653000000106505",
+                            "title": "Fairz Moistuizer",
+                            "alternate_text": "Fairz Moistuizer",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106507",
+                            "url": "/product-images/kfair.jpeg/6174653000000106507",
+                            "title": "Fairz Moistuizer",
+                            "alternate_text": "Fairz Moistuizer",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106509",
+                            "url": "/product-images/beni.jpeg/6174653000000106509",
+                            "title": "Fairz Moistuizer",
+                            "alternate_text": "Fairz Moistuizer",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106511",
+                            "url": "/product-images/tips.jpeg/6174653000000106511",
+                            "title": "Fairz Moistuizer",
+                            "alternate_text": "Fairz Moistuizer",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                }
+            ],
+            "tags": [],
+            "review_id": "54870000000021353",
+            "is_social_share_enabled": false,
+            "is_product_custom_fields_enabled": false,
+            "is_product_review_enabled": true,
+            "is_product_price_brackets_available": false,
+            "is_input_custom_field_available": false,
+            "unit": "",
+            "is_available_for_purchase": false,
+            "is_deliverable": true,
+            "manufacturer": "",
+            "currency_code": "INR"
+        },
+        {
+            "product_id": "6174653000000106535",
+            "name": "Hyaluronic moisturizer - gel based",
+            "type": 0,
+            "handle": "hyaluronic-moisturizer",
+            "url": "/products/hyaluronic-moisturizer/6174653000000106535",
+            "quick_look_url": "/products/hyaluronic-moisturizer/6174653000000106535?quick_look=true",
+            "category_id": "6174653000000106451",
+            "brand": "",
+            "status": true,
+            "description": "",
+            "short_description": "",
+            "has_variant_price": false,
+            "has_variants": false,
+            "is_out_of_stock": false,
+            "label_price": 432,
+            "selling_price": 432,
+            "starts_with": 432,
+            "ends_with": 432,
+            "on_sale": false,
+            "is_returnable": false,
+            "is_stock_managed": false,
+            "documents": [
+                {
+                    "document_id": "6174653000000106581",
+                    "name": "hyal.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Hyaluronic moisturizer - gel based"
+                },
+                {
+                    "document_id": "6174653000000106583",
+                    "name": "Gemini_Generated_Image_ctspfwctspfwctsp (1).jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Hyaluronic moisturizer - gel based"
+                },
+                {
+                    "document_id": "6174653000000106585",
+                    "name": "hyal2.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Hyaluronic moisturizer - gel based"
+                },
+                {
+                    "document_id": "6174653000000106587",
+                    "name": "hyalu3.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Hyaluronic moisturizer - gel based"
+                },
+                {
+                    "document_id": "6174653000000106589",
+                    "name": "Gemini_Generated_Image_grejf9grejf9grej.jpeg",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Hyaluronic moisturizer - gel based"
+                }
+            ],
+            "images": [
+                {
+                    "id": "6174653000000106581",
+                    "url": "/product-images/hyal.jpeg/6174653000000106581",
+                    "title": "Hyaluronic moisturizer - gel based",
+                    "alternate_text": "Hyaluronic moisturizer - gel based",
+                    "order": 0,
+                    "is_featured": true,
+                    "is_placeholder_image": false
+                }
+            ],
+            "attributes": [],
+            "seo": {
+                "description": "",
+                "title": "Hyaluronic moisturizer - gel based"
+            },
+            "specification_group": [],
+            "variants": [
+                {
+                    "variant_id": "6174653000000106537",
+                    "options": [],
+                    "stock_available": 12,
+                    "double_stock_available": 12,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 432,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000000106581",
+                            "url": "/product-images/hyal.jpeg/6174653000000106581",
+                            "title": "Hyaluronic moisturizer - gel based",
+                            "alternate_text": "Hyaluronic moisturizer - gel based",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106583",
+                            "url": "/product-images/Gemini_Generated_Image_ctspfwctspfwctsp+%281%29.jpeg/6174653000000106583",
+                            "title": "Hyaluronic moisturizer - gel based",
+                            "alternate_text": "Hyaluronic moisturizer - gel based",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106585",
+                            "url": "/product-images/hyal2.jpeg/6174653000000106585",
+                            "title": "Hyaluronic moisturizer - gel based",
+                            "alternate_text": "Hyaluronic moisturizer - gel based",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106587",
+                            "url": "/product-images/hyalu3.jpeg/6174653000000106587",
+                            "title": "Hyaluronic moisturizer - gel based",
+                            "alternate_text": "Hyaluronic moisturizer - gel based",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        },
+                        {
+                            "id": "6174653000000106589",
+                            "url": "/product-images/Gemini_Generated_Image_grejf9grejf9grej.jpeg/6174653000000106589",
+                            "title": "Hyaluronic moisturizer - gel based",
+                            "alternate_text": "Hyaluronic moisturizer - gel based",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                }
+            ],
+            "tags": [],
+            "review_id": "54870000000021625",
+            "is_social_share_enabled": false,
+            "is_product_custom_fields_enabled": false,
+            "is_product_review_enabled": true,
+            "is_product_price_brackets_available": false,
+            "is_input_custom_field_available": false,
+            "unit": "",
+            "is_available_for_purchase": false,
+            "is_deliverable": true,
+            "manufacturer": "",
+            "currency_code": "INR"
+        },
+        {
+            "product_id": "6174653000001004865",
+            "name": "Nature's Dew Moisturizer",
+            "type": 0,
+            "handle": "nature-s-dew-moisturizer",
+            "url": "/products/nature-s-dew-moisturizer/6174653000001004865",
+            "quick_look_url": "/products/nature-s-dew-moisturizer/6174653000001004865?quick_look=true",
+            "category_id": "6174653000000106451",
+            "brand": "luxe",
+            "status": true,
+            "description": "",
+            "short_description": "",
+            "has_variant_price": false,
+            "has_variants": true,
+            "is_out_of_stock": false,
+            "label_price": 1000,
+            "selling_price": 1000,
+            "starts_with": 1000,
+            "ends_with": 1000,
+            "on_sale": false,
+            "is_returnable": false,
+            "is_stock_managed": false,
+            "documents": [
+                {
+                    "document_id": "6174653000001035083",
+                    "name": "Gemini_Generated_Image_6cvpkk6cvpkk6cvp.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                },
+                {
+                    "document_id": "6174653000001035086",
+                    "name": "Gemini_Generated_Image_rt9t05rt9t05rt9t.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                },
+                {
+                    "document_id": "6174653000001035109",
+                    "name": "Gemini_Generated_Image_s40kpos40kpos40k.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                },
+                {
+                    "document_id": "6174653000001035129",
+                    "name": "Gemini_Generated_Image_uj573wuj573wuj57.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                },
+                {
+                    "document_id": "6174653000001035169",
+                    "name": "Gemini_Generated_Image_wyo5kewyo5kewyo5.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                },
+                {
+                    "document_id": "6174653000001035172",
+                    "name": "Gemini_Generated_Image_p8ghpyp8ghpyp8gh.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                },
+                {
+                    "document_id": "6174653000001035175",
+                    "name": "Gemini_Generated_Image_bx6bedbx6bedbx6b.png",
+                    "is_featured": false,
+                    "attachment_order": 0,
+                    "alter_text": "Test - variants"
+                }
+            ],
+            "images": [
+                {
+                    "id": "6174653000001035083",
+                    "url": "/product-images/Gemini_Generated_Image_6cvpkk6cvpkk6cvp.png/6174653000001035083",
+                    "title": "Test - variants",
+                    "alternate_text": "Test - variants",
+                    "order": 0,
+                    "is_featured": true,
+                    "is_placeholder_image": false
+                }
+            ],
+            "attributes": [
+                {
+                    "id": "6174653000000106244",
+                    "name": "Size",
+                    "type": "Text",
+                    "options": [
+                        {
+                            "id": "6174653000001004887",
+                            "value": "50g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004893",
+                            "value": "100g",
+                            "color_code": ""
+                        }
+                    ]
+                },
+                {
+                    "id": "6174653000001004863",
+                    "name": "color",
+                    "type": "Text",
+                    "options": [
+                        {
+                            "id": "6174653000001004889",
+                            "value": "green",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004895",
+                            "value": "yellow",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004897",
+                            "value": "pink",
+                            "color_code": ""
+                        }
+                    ]
+                },
+                {
+                    "id": "6174653000001004013",
+                    "name": "Type",
+                    "type": "Text",
+                    "options": [
+                        {
+                            "id": "6174653000001004891",
+                            "value": "glass",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004899",
+                            "value": "matte",
+                            "color_code": ""
+                        }
+                    ]
+                }
+            ],
+            "seo": {
+                "description": "",
+                "title": "Nature's Dew Moisturizer"
+            },
+            "specification_group": [],
+            "variants": [
+                {
+                    "variant_id": "6174653000001004867",
+                    "options": [
+                        {
+                            "id": "6174653000001004887",
+                            "name": "Size",
+                            "value": "50g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004889",
+                            "name": "color",
+                            "value": "green",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004891",
+                            "name": "Type",
+                            "value": "glass",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 200,
+                    "double_stock_available": 200,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035169",
+                            "url": "/product-images/Gemini_Generated_Image_wyo5kewyo5kewyo5.png/6174653000001035169",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004869",
+                    "options": [
+                        {
+                            "id": "6174653000001004893",
+                            "name": "Size",
+                            "value": "100g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004889",
+                            "name": "color",
+                            "value": "green",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004891",
+                            "name": "Type",
+                            "value": "glass",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035169",
+                            "url": "/product-images/Gemini_Generated_Image_wyo5kewyo5kewyo5.png/6174653000001035169",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004871",
+                    "options": [
+                        {
+                            "id": "6174653000001004887",
+                            "name": "Size",
+                            "value": "50g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004895",
+                            "name": "color",
+                            "value": "yellow",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004891",
+                            "name": "Type",
+                            "value": "glass",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035175",
+                            "url": "/product-images/Gemini_Generated_Image_bx6bedbx6bedbx6b.png/6174653000001035175",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004873",
+                    "options": [
+                        {
+                            "id": "6174653000001004893",
+                            "name": "Size",
+                            "value": "100g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004895",
+                            "name": "color",
+                            "value": "yellow",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004891",
+                            "name": "Type",
+                            "value": "glass",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "-1",
+                            "url": "/zs-common/images/no-preview-image.jpg",
+                            "title": "",
+                            "alternate_text": "",
+                            "order": 1,
+                            "is_featured": true,
+                            "is_placeholder_image": true
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004875",
+                    "options": [
+                        {
+                            "id": "6174653000001004893",
+                            "name": "Size",
+                            "value": "100g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004897",
+                            "name": "color",
+                            "value": "pink",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004891",
+                            "name": "Type",
+                            "value": "glass",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035172",
+                            "url": "/product-images/Gemini_Generated_Image_p8ghpyp8ghpyp8gh.png/6174653000001035172",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004877",
+                    "options": [
+                        {
+                            "id": "6174653000001004887",
+                            "name": "Size",
+                            "value": "50g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004889",
+                            "name": "color",
+                            "value": "green",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004899",
+                            "name": "Type",
+                            "value": "matte",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035083",
+                            "url": "/product-images/Gemini_Generated_Image_6cvpkk6cvpkk6cvp.png/6174653000001035083",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004879",
+                    "options": [
+                        {
+                            "id": "6174653000001004893",
+                            "name": "Size",
+                            "value": "100g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004889",
+                            "name": "color",
+                            "value": "green",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004899",
+                            "name": "Type",
+                            "value": "matte",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035083",
+                            "url": "/product-images/Gemini_Generated_Image_6cvpkk6cvpkk6cvp.png/6174653000001035083",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004881",
+                    "options": [
+                        {
+                            "id": "6174653000001004887",
+                            "name": "Size",
+                            "value": "50g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004895",
+                            "name": "color",
+                            "value": "yellow",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004899",
+                            "name": "Type",
+                            "value": "matte",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 100,
+                    "double_stock_available": 100,
+                    "is_out_of_stock": false,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035086",
+                            "url": "/product-images/Gemini_Generated_Image_rt9t05rt9t05rt9t.png/6174653000001035086",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004883",
+                    "options": [
+                        {
+                            "id": "6174653000001004887",
+                            "name": "Size",
+                            "value": "50g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004897",
+                            "name": "color",
+                            "value": "pink",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004899",
+                            "name": "Type",
+                            "value": "matte",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 0,
+                    "double_stock_available": 0,
+                    "is_out_of_stock": true,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035109",
+                            "url": "/product-images/Gemini_Generated_Image_s40kpos40kpos40k.png/6174653000001035109",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                },
+                {
+                    "variant_id": "6174653000001004885",
+                    "options": [
+                        {
+                            "id": "6174653000001004893",
+                            "name": "Size",
+                            "value": "100g",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004897",
+                            "name": "color",
+                            "value": "pink",
+                            "color_code": ""
+                        },
+                        {
+                            "id": "6174653000001004899",
+                            "name": "Type",
+                            "value": "matte",
+                            "color_code": ""
+                        }
+                    ],
+                    "stock_available": 0,
+                    "double_stock_available": 0,
+                    "is_out_of_stock": true,
+                    "is_returnable": false,
+                    "selling_price": 1000,
+                    "label_price": 0,
+                    "sku": "",
+                    "isbn": "",
+                    "mpn": "",
+                    "upc": "",
+                    "ean": "",
+                    "price_brackets": [],
+                    "images": [
+                        {
+                            "id": "6174653000001035109",
+                            "url": "/product-images/Gemini_Generated_Image_s40kpos40kpos40k.png/6174653000001035109",
+                            "title": "Test - variants",
+                            "alternate_text": "Test - variants",
+                            "order": 0,
+                            "is_featured": false,
+                            "is_placeholder_image": false
+                        }
+                    ],
+                    "is_available_for_purchase": false,
+                    "is_deliverable": true,
+                    "hide_add_to_cart": false,
+                    "show_add_to_quote": true,
+                    "hide_price": false,
+                    "product_type": "goods",
+                    "hsn_or_sac": "",
+                    "minimum_order_quantity": "",
+                    "maximum_order_quantity": "",
+                    "return_period_in_days": 0,
+                    "is_combo_product": false,
+                    "manufacturer": "",
+                    "is_stock_managed": true,
+                    "mapped_items": []
+                }
+            ],
+            "tags": [],
+            "review_id": "54870000000711959",
+            "is_social_share_enabled": false,
+            "is_product_custom_fields_enabled": false,
+            "is_product_review_enabled": true,
+            "is_product_price_brackets_available": false,
+            "is_input_custom_field_available": false,
+            "unit": "",
+            "is_available_for_purchase": false,
+            "is_deliverable": true,
+            "manufacturer": "",
+            "currency_code": "INR"
+        }
+    ],
+    "seo": {
+        "description": "",
+        "keyword": "",
+        "title": "Moisturizers"
+    },
+    "sub_categories": [],
+    "visibility": true,
+    "specifications": [],
+    "images": [
+        {
+            "id": "6174653000001507090",
+            "url": "/category-images/4_13239dd5-c624-4f2e-9c37-372f620c3016.webp/6174653000001507090",
+            "title": "Moisturizers",
+            "alternate_text": "Moisturizers",
+            "order": 0,
+            "is_featured": false,
+            "is_placeholder_image": false
+        }
+    ],
+    "bread_crumbs": [
+        {
+            "name": "Moisturizers",
+            "url": "/categories/moisturizers/6174653000000106451",
+            "is_selected": true
+        }
+    ],
+    "sort_by_options": [
+        {
+            "name": "Most Popular",
+            "value": "popularity",
+            "is_selected": true
+        },
+        {
+            "name": "Most Recent",
+            "value": "new",
+            "is_selected": false
+        },
+        {
+            "name": "Price: High to Low",
+            "value": "HtoL",
+            "is_selected": false
+        },
+        {
+            "name": "Price: Low to High",
+            "value": "LtoH",
+            "is_selected": false
+        },
+        {
+            "name": "A to Z",
+            "value": "AtoZ",
+            "is_selected": false
+        },
+        {
+            "name": "Z to A",
+            "value": "ZtoA",
+            "is_selected": false
+        }
+    ]
+}

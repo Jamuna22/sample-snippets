@@ -1,0 +1,50 @@
+<script type="application/javascript">
+
+    /* Snippet to add custom text in cart page. Custom text can be changed in line number 6 */
+
+    function showCustomTextInCartPage() {
+        var custom_text = "Delivery costs: € 6 including tax, free from € 100 of order";
+
+        function showCustomTextInCart() {
+            var checkout_button_container = document.querySelector("[data-cart-empty-checkout-button]");
+            if (checkout_button_container) {
+                var checkout_button_area_container = checkout_button_container.parentElement;
+                var new_div = createCustomTextContainer();
+                if (checkout_button_area_container) {
+                    checkout_button_area_container.parentNode.insertBefore(new_div, checkout_button_area_container.previousElementSibling);
+                }
+            }
+        }
+
+        function createCustomTextContainer() {
+            var new_div = document.createElement("div");
+            new_div.id = "custom-text-button";
+            //new_div.style.fontFamily = "cursive";
+            new_div.style.marginTop = "12px";
+            var span_elem = document.createElement("span");
+            var text_elem = document.createTextNode(custom_text);
+            span_elem.appendChild(text_elem);
+            new_div.appendChild(span_elem);
+            return new_div;
+        }
+
+        function deleteCart(e) {
+            if (document.querySelectorAll("[data-zs-product-id]").length == 1) {
+                if (document.getElementById("custom-text-button")) {
+                    document.getElementById("custom-text-button").style.display = "none";
+                }
+            }
+        }
+
+        function loadProducts() {
+            if (window.zs_view == "cart") {
+                setTimeout(showCustomTextInCart, 500);
+            }
+        }
+
+        window.addEventListener("load", loadProducts);
+        document.addEventListener("zp-event-delete-from-cart-success", deleteCart, false);
+    }
+    showCustomTextInCartPage();
+
+</script>

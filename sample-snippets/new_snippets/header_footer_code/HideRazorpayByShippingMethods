@@ -1,0 +1,25 @@
+<script data-zs-snippet="hide razorpay payment option based on shipping method">
+  document.addEventListener("zs-event-checkout-onload", function () {
+    
+    let razorPaySupportedShippingRates = ["aus shipping"]; // Add shipping method labels which support Razorpay
+    
+    function updatePaymentVisibility() {
+       let selectedShippingLabel = document.querySelector('input[name="shipping"]:checked')?.closest('.theme-checkout-list')?.querySelector('label')?.textContent.trim();
+      if (razorPaySupportedShippingRates.includes(selectedShippingLabel)) {
+        document.body.classList.remove('hide-razorpay-payment');
+      } else {
+        document.body.classList.add('hide-razorpay-payment');
+      }
+    }
+
+    document.addEventListener("zs-event-shipping-method-success", updatePaymentVisibility, false);
+    updatePaymentVisibility();
+    
+  });
+</script>
+
+<style>
+  .hide-razorpay-payment .theme-checkout-payment-option[data-zs-checkout-pg-option="Razorpay"] {
+    display: none !important;
+  }
+</style>

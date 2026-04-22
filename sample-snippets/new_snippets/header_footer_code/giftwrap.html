@@ -1,0 +1,167 @@
+<script>
+  let addonJson = {
+    "product_id": "4790635000000216068",
+    "add_to_cart_text":"Add to Cart"
+  }
+
+  async function getAddonProducts() {
+    let product = await getProductDetails(addonJson.product_id);
+    let targetElement = document.querySelector('[data-zs-add-to-cart]').parentElement;
+    let additionalProductsContainer = document.createElement('div');
+    additionalProductsContainer.classList.add('zcs_additional_products');
+    targetElement.insertAdjacentElement('beforebegin', additionalProductsContainer);
+    constructCheckField(product, additionalProductsContainer);
+    let priceContainer = document.createElement('div');
+    priceContainer.style.display = "none";
+    let priceLabel = document.createElement('span');
+    priceLabel.innerText = "Total Price : Rs.";
+    let price = document.createElement('span');
+    price.classList.add('zcs_tot_price');
+    price.innerText = document.querySelector('[data-zs-selling-price]').getAttribute('data-zs-selling-price');
+    priceContainer.appendChild(priceLabel);
+    priceContainer.appendChild(price);
+    priceContainer.classList.add("zcs_tot_price_container");
+    additionalProductsContainer.appendChild(priceContainer);
+
+    customCTA = document.createElement('button');
+    customCTA.classList.add('zcs_cta');
+    customCTA.classList.add('zpbutton');
+    customCTA.classList.add('zpbutton-type-secondary');
+    customCTA.setAttribute('data-zs-bulk-add-to-cart', '');
+    customCTA.addEventListener('click', bulk_add_to_cart);
+    customCTA.innerText = addonJson.add_to_cart_text;
+    targetElement.appendChild(customCTA);
+  }
+
+  async function getProductDetails(product_id) {
+    return new Promise((resolve, reject) => {
+      $X.get({
+        url: window.origin + "/zos-api/products/" + product_id,
+        handler: function (args) {
+          var response = JSON.parse(this.responseText);
+          if (response.code == 0) {
+            resolve(response.product);
+          }
+        }
+      });
+    });
+  }
+
+  function constructCheckField(product, additionalProductsContainer) {
+    let productCtr = document.createElement('div');
+    productCtr.classList.add('zcs_addon_product_row');
+
+    let checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = product.product_id;
+    checkbox.name = product.name;
+    checkbox.checked = false;
+    checkbox.setAttribute('data-zcs-addon', product.product_id);
+    checkbox.setAttribute('data-addon-price', product.variants[0].rate);
+    checkbox.setAttribute('data-addon-variant-id', product.variants[0].variant_id);
+    checkbox.addEventListener('click', checkBoxEvent);
+
+    let label = document.createElement('label');
+    label.htmlFor = checkbox.id;
+    label.appendChild(document.createTextNode(checkbox.name));
+
+    let productPrice = document.createElement('div');
+    productPrice.classList.add('zcs_addon_product_price');
+    productPrice.appendChild(document.createTextNode(product.variants[0].rate_formatted));
+
+    productCtr.appendChild(checkbox);
+    productCtr.appendChild(label);
+    productCtr.appendChild(productPrice);
+
+    additionalProductsContainer.appendChild(productCtr);
+  }
+
+  function checkBoxEvent() {
+    let total_price = parseFloat(window.zs_variant.selling_price);
+    document.querySelectorAll('[data-zcs-addon]').forEach((field) => {
+      if (field.checked) {
+        total_price += parseFloat(field.getAttribute('data-addon-price'));
+        document.querySelector('.zcs_tot_price_container').style.display = "block";
+      }
+      document.querySelector('.zcs_tot_price').innerText = total_price.toFixed(2);
+    })
+  }
+
+  function bulk_add_to_cart() {
+    let cartId = getCookie('zcid');
+    let params = { "variants": [] }
+    document.querySelectorAll('[data-zcs-addon]').forEach((field) => {
+      if (field.checked === true) {
+        params.variants.push({ "variant_id": field.getAttribute('data-addon-variant-id'), "quantity": 1 });
+      }
+    });
+    if (params.variants.length > 0) {
+      $X.post({
+        url: '/store-user/api/v1/cart/bulkAddProductToCart', // No I18N
+        bodyJSON: params,
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+          var res = JSON.parse(this.responseText);
+          if (res.status_message == "success") {
+            document.querySelector('[data-zs-product-primary-details] [data-zs-add-to-cart]').click();
+          }
+          clearCheck();
+        }
+      });
+    }
+    else {
+      document.querySelector('[data-zs-product-primary-details] [data-zs-add-to-cart]').click();
+    }
+  }
+
+  function clearCheck() {
+    document.querySelectorAll('[data-zcs-addon]').forEach((field) => {
+      field.checked = false;
+    });
+    document.querySelector('.zcs_tot_price_container').style.display = "none";
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.zs_view === 'product') {
+      getAddonProducts();
+    }
+  });
+</script>
+<style>
+  [data-zs-product-primary-details] [data-zs-add-to-cart],
+  .theme-product-varients-row:has([data-zs-custom-field-display-id="4790635000000506001"]),
+  .theme-product-varients-row:has([data-custom-field-id="4790635000000512007"]) {
+    display: none !important;
+  }
+
+  [data-zs-bulk-add-to-cart] {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    border-radius: 3px;
+    margin-block: 1rem
+  }
+
+  .zcs_addon_product_row {
+    display: flex;
+    width: 100%;
+    gap: 5%;
+    padding: 1rem;
+    align-items: center;
+    text-align: center;
+
+    img {
+      width: 15%;
+    }
+
+    label {
+      width: 50%;
+    }
+
+    .zcs_addon_product_price {
+      width: 20%;
+    }
+  }
+</style>

@@ -1,0 +1,50 @@
+<script data-zs-snippet="Hide Item CF with false value in cart view page">
+  document.addEventListener("DOMContentLoaded", () => {
+    const uls = document.querySelectorAll("[data-cart-item] ul");
+
+    uls.forEach(ul => {
+      const listItems = ul.querySelectorAll("li");
+
+      listItems.forEach(li => {
+        const spans = li.querySelectorAll("span");
+
+        // Handle only simple <li> rows that contain exactly ONE <span>
+        if (spans.length === 1) {
+          const value = spans[0].textContent.trim().toLowerCase();
+
+          if (value === "false") {
+            li.style.display = "none";
+          }
+        }
+      });
+    });
+  });
+
+</script>
+<script data-zs-snippet="Hide Item CF with false value in order review page">
+  function hideCheckBoxCF() {
+    const cfContainers = document.querySelectorAll("[data-zs-checkout-cart-item] .theme-cart-view-product-detail, .zpmo-product-variants-list");
+
+    cfContainers.forEach(cfContainer => {
+      const cfLists = cfContainer.querySelectorAll(".zpmo-product-variant");
+
+      cfLists.forEach(cf => {
+        const spans = cf.querySelectorAll("span");
+
+        // Handle only simple <li> rows that contain exactly ONE <span>
+        if (spans.length === 1) {
+          const value = spans[0].textContent.trim().toLowerCase();
+
+          if (value === "false") {
+            cf.style.display = "none";
+          }
+        }
+      });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", hideCheckBoxCF); 
+  document.addEventListener("zs-event-shipping-method-success", hideCheckBoxCF);  
+  document.addEventListener("zs-event-shipping-method-selected", hideCheckBoxCF);  
+  document.addEventListener("zs-event-change-shipping-method", hideCheckBoxCF); 
+  document.addEventListener("zs-event-toggle-make-payment", hideCheckBoxCF);
+</script>

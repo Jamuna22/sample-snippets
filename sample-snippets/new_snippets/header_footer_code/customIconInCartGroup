@@ -1,0 +1,30 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    let searchContainer = document.querySelector("[data-zs-search-container]");
+    let iconLink = "your icon url here"; // Replace with the actual icon URL
+    let redirectLink = "your redirect url here"; // Replace with the actual redirect URL
+
+    if (searchContainer && iconLink && redirectLink) {
+        let iconWrapper = document.createElement("div");
+        iconWrapper.style.display = "flex";
+        iconWrapper.style.alignItems = "center";
+        iconWrapper.style.marginLeft = "8px"; 
+        iconWrapper.style.marginRight = "10px"; 
+
+        let notepadIcon = document.createElement("img");
+        notepadIcon.src = iconLink;
+        notepadIcon.alt = "Notepad Icon";
+        notepadIcon.style.cursor = "pointer";
+        notepadIcon.style.width = "20px"; 
+        notepadIcon.style.height = "20px"; 
+
+        notepadIcon.addEventListener("click", function () {
+            window.location.href = redirectLink;
+        });
+
+        iconWrapper.appendChild(notepadIcon);
+        searchContainer.insertAdjacentElement("afterend", iconWrapper);
+    }
+});
+
+</script>

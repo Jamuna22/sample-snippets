@@ -1,0 +1,38 @@
+<script>
+    function updateCartAmount() {
+        $X.get({
+            url: `/storefront/api/v1/cart`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                let cartAmount = res.payload.sub_total_formatted;
+
+                document.querySelectorAll('[data-zs-cart-iconcount-container]').forEach(element => {
+                    let amountElement = element.querySelector('.cart-amount');
+                    if (!amountElement) {
+                        amountElement = document.createElement('span');
+                        amountElement.classList.add('cart-amount');  
+                        element.appendChild(amountElement); 
+                    }
+                    amountElement.innerHTML = cartAmount;
+                });
+            }
+        });
+    }
+    document.addEventListener("DOMContentLoaded", updateCartAmount);
+    document.addEventListener("zp-event-add-to-cart-success", updateCartAmount);
+    document.addEventListener("zp-event-delete-from-cart-success", updateCartAmount);
+</script>
+
+<style>
+   [data-zs-cart-iconcount-container] {
+    display: flex;
+    background: #d3c6de;
+    padding: 5px;
+    border-radius: 20px;
+    }
+@media(max-width:768px){
+   .cart-amount{
+   font-size: 12px
+}
+}
+</style>

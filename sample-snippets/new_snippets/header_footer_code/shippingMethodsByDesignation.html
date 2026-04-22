@@ -1,0 +1,101 @@
+<script>
+// Define shipping options based on customer designation
+var shippingOptionsByDesignation = {
+    // Regular customers can use Standard or Express Shipping
+    "regularcustomer": { 
+        shippingMethods: ["Standard Shipping", "Express Shipping"], 
+        showOrHide: "show" 
+    },
+
+    // VIP customers have access to premium shipping options
+    "vipcustomer": { 
+        shippingMethods: ["Premium Shipping", "Same Day Delivery"], 
+        showOrHide: "show" 
+    },
+
+    // Wholesale customers require freight and bulk shipping
+    "WholesaleCustomer": { 
+        shippingMethods: ["Freight Shipping", "Bulk Cargo"], 
+        showOrHide: "show" 
+    },
+
+    // International customers get international shipping options
+    "InternationalCustomer": { 
+        shippingMethods: ["International Air Cargo", "Sea Freight"], 
+        showOrHide: "show" 
+    },
+
+    // Other customers have restricted shipping options
+    "others": { 
+        allShippingsOrCertain: "certain",  // They can only use certain shipping methods
+        allShippingsShowOrHide: "hide",    // Hide all shipping options by default
+        shippingMethods: ["Standard Shipping"], // Only Standard Shipping is available
+        showOrHide: "show" 
+    },
+
+    // Unlogged-in users get access to all shipping methods
+    "unloggedInUsers": { 
+        allShippingsOrCertain: "all",  // They can use all shipping methods
+        allShippingsShowOrHide: "show", // Show all available shipping options
+        shippingMethods: [],  // No restrictions on specific shipping methods
+        showOrHide: "show" 
+    }
+};
+
+    
+    async function fetchUserDesignation() {
+        try {
+            let response = await fetch("/portaluser/userProfile");
+            let data = await response.json();
+            return data.payload.contact_person_details.designation?.toLowerCase() || "others";
+        } catch (error) {
+            return "unloggedInUsers";
+        }
+    }
+    
+    async function configureShippingOptions() {
+        let designation = await fetchUserDesignation();
+        let userConfig = shippingOptionsByDesignation[designation] || shippingOptionsByDesignation["others"];
+    
+        document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list').forEach(shippingElement => {
+            let shippingType = shippingElement.querySelector('label').textContent.trim();
+            let shouldDisplay = false;
+    
+            if (designation === "unloggedInUsers") {
+                shouldDisplay = true;
+            } else if (userConfig.allShippingsOrCertain === "all") {
+                shouldDisplay = userConfig.allShippingsShowOrHide === "show";
+            } else {
+                shouldDisplay = userConfig.shippingMethods.includes(shippingType) ? (userConfig.showOrHide === "show") : false;
+            }
+            shippingElement.style.display = shouldDisplay ? "flex" : "none";
+        });
+        autoSelectFirstVisibleShippingMethod();
+    }
+    
+    function autoSelectFirstVisibleShippingMethod() {
+        setTimeout(function () {
+            let firstVisibleRadioButton = document.querySelector('#zs-shipping-methods-form .theme-checkout-list[style="display: flex;"] input[type="radio"]');
+            if (firstVisibleRadioButton && !firstVisibleRadioButton.checked) {
+                firstVisibleRadioButton.checked = true;
+            }
+        }, 500);
+    }
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        let shippingMethodsNav = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+        if (shippingMethodsNav) {
+            let observer = new MutationObserver(function (mutationsList) {
+                mutationsList.forEach(function (mutation) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                        if (shippingMethodsNav.classList.contains('active')) {
+                            configureShippingOptions();
+                        }
+                    }
+                });
+            });
+            observer.observe(shippingMethodsNav, { attributes: true });
+        }
+    });
+    
+    </script>

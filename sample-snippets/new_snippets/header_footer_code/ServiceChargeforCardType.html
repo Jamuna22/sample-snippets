@@ -1,0 +1,133 @@
+<script data-zs-snippet="snippet to add extra charge for a Card Type in Stripe PG">
+  const variantId = "323137000000247075";
+  const customMessage = 'added as service/handling charge.';
+  const extraChargeAmount = 100;
+  function intialize() {
+    var cardType = document.querySelector("[data-zs-checkout-pg-option='Card']");
+    if (cardType) {
+      var cardTypeInput = cardType.querySelector('[data-zs-charge-name="Card"]');
+      if (cardTypeInput && cardTypeInput.checked) {
+        addShippingChargeProduct();
+      } else {
+        removeShippingChargeProduct();
+      }
+      
+    }
+  }
+
+  function checkIfShippingChargeProductIsAdded() {
+    let shippingChargeProduct = (window.zs_cart_items || []).find(item => item.varaint_id === variantId);
+    if (shippingChargeProduct) {
+      return true;
+    }
+    return false;
+  }
+
+  function addShippingChargeProduct() {
+    if (checkIfShippingChargeProductIsAdded()) {
+      var extraChargeNote = document.querySelector("[data-zs-extra-charge-note]");
+      if (!extraChargeNote) {
+        showExtraChargeMessage(extraChargeAmount);
+      }
+      return; 
+    }
+
+    $X.post({
+      url: "/storefront/api/v1/cart",
+      bodyJSON: {
+        product_variant_id: variantId,
+        quantity: 1,
+        custom_fields: []
+      },
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        const res = JSON.parse(this.responseText);
+        if (res.status_message === "success") {
+          window.zs_cart_items.push({
+            varaint_id: variantId,
+            price: extraChargeAmount
+          });
+          showExtraChargeMessage(extraChargeAmount);
+        }
+      }
+    });
+  }
+
+  function removeShippingChargeProduct() {
+    let isShippingChargeProductAdded = checkIfShippingChargeProductIsAdded();
+    if (!isShippingChargeProductAdded) {
+      return;
+    }
+
+    const cartId = zs_checkout.checkout_id;
+
+      $X.del({
+      url: "/storefront/api/v1/cart?product_variant_id=" + variantId,
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        const res = JSON.parse(this.responseText);
+        if (res.status_message === "success") {
+          var extraChargeNote = document.querySelector("[data-zs-extra-charge-note]");
+          if (extraChargeNote) {
+            window.zs_cart_items = window.zs_cart_items.filter(item => item.varaint_id !== variantId);
+            extraChargeNote.remove();
+          }
+        }
+      }
+    });
+  }
+
+  function showExtraChargeMessage(amount) {
+    if (!amount || amount <= 0) return;
+
+    chargedAmount = amount;
+    const noteText = `Note: ₹${chargedAmount} ${customMessage}`;
+
+    const subtotalEl = document.querySelector('[data-zs-cart-subtotal]');
+    if (subtotalEl && subtotalEl.parentElement) {
+      const existingNote = subtotalEl.parentElement.querySelector(".extra-charge-note");
+      if (existingNote) existingNote.remove();
+
+      const note = document.createElement("div");
+      note.className = "extra-charge-note";
+      note.style.cssText = "font-size: 13px; color: #d9534f; margin-top: 4px;";
+      note.textContent = noteText;
+      subtotalEl.parentElement.insertAdjacentElement("afterend", note);
+    }
+
+    if (zs_view === "checkout") {
+      const summaryEl = document.querySelector('.theme-cart-details-summary-main');
+      if (summaryEl) {
+        const existingNote = document.querySelector(".extra-charge-note");
+        if (existingNote) {
+          existingNote.textContent = noteText; 
+        } else {
+          const note = document.createElement("div");
+          note.className = "extra-charge-note";
+          note.setAttribute("data-zs-extra-charge-note", "");
+          note.style.cssText = "font-size: 13px; color: #d9534f; margin-top: 4px;";
+          note.textContent = noteText;
+          summaryEl.insertAdjacentElement("afterend", note);
+        }
+      }
+    }
+  }
+
+  if (window.zs_view === "checkout") {
+    document.addEventListener("zs-event-toggle-online-offline-payment", intialize);
+    document.addEventListener("zs-event-shipping-method-success", function () {
+        setTimeout(intialize, 300);
+    });
+    
+  }
+</script>
+<style>
+    /* Replace the variant id here to hide the product */
+    [data-zs-product-id="323137000000247075"]{
+      display: none !important;
+  }
+  
+  .theme-cart-view-list:has(a[href*="323137000000247075"]) {
+  display: none !important;
+}
+</style>

@@ -1,0 +1,126 @@
+<script>
+    const popUpMessage = "The quantity exceeds stock. Do you want to proceed backorder?";//your custom message
+
+    let fetchedProductDetails = new Map();
+    let hasConfirmedExceedingStock = new Map();
+
+    function getProductIds() {
+        let products = [...document.querySelectorAll("[data-zs-product-id]")];
+
+        if (!products.length) return;
+
+        let productIdsToFetch = products
+            .map(p => p.getAttribute('data-zs-product-id'))
+            .filter(id => !fetchedProductDetails.has(id));
+
+        if (productIdsToFetch.length) {
+            fetchProductDetails(productIdsToFetch, () => applyQuantityRestrictions(products));
+        } else {
+            applyQuantityRestrictions(products);
+        }
+    }
+
+    function fetchProductDetails(productIds, callback) {
+        productIds.forEach(id => {
+            let url = `${window.origin}/zos-api/products?product_ids=${id}`;
+
+            $X.get({
+                url: url,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+                        res.products?.forEach(p => {
+                            let stock = p.variants[0]?.available_sale_stock ?? 0;
+                            fetchedProductDetails.set(p.product_id, stock);
+                        });
+
+                        callback(); 
+                    } catch (error) {
+                       return;
+                    }
+                }
+            });
+        });
+    }
+
+    function applyQuantityRestrictions(products) {
+        let isCartPage = window.zs_view === "cart";
+
+        products.forEach(product => {
+            let productId = product.getAttribute("data-zs-product-id");
+            let stockAvailable = fetchedProductDetails.get(productId) ?? 0;
+
+            let quantityInput = product.querySelector('[data-zs-quantity]');
+            let increaseButton = product.querySelector(isCartPage ? '.theme-product-list-quantity-increase' : '.theme-quantity-increase');
+            let decreaseButton = product.querySelector(isCartPage ? '.theme-product-list-quantity-decrease' : '.theme-quantity-decrease');
+
+            if (quantityInput && increaseButton && decreaseButton) {
+                quantityInput.dataset.stockAvailable = stockAvailable;
+                quantityInput.setAttribute("disabled", "disabled"); 
+
+                if (!quantityInput.dataset.eventsBound) {
+["click"].forEach(evt => {
+    increaseButton.addEventListener(evt, () => handleQuantityRestriction(quantityInput, increaseButton, decreaseButton, stockAvailable, productId, true)); 
+    decreaseButton.addEventListener(evt, () => handleQuantityRestriction(quantityInput, increaseButton, decreaseButton, stockAvailable, productId, false)); 
+});
+
+                    quantityInput.dataset.eventsBound = "true";
+                }
+            }
+        });
+    }
+
+function handleQuantityRestriction(quantityInput, increaseButton, decreaseButton, stockAvailable, productId, isIncrease) {
+    let quantity = parseInt(quantityInput.value, 10) || 1;
+    let exceedsStock = quantity > stockAvailable;
+
+    if (isIncrease && exceedsStock && !hasConfirmedExceedingStock.get(productId)) {
+        hasConfirmedExceedingStock.set(productId, confirm(popUpMessage));
+    }
+
+    let shouldDisable = isIncrease && exceedsStock && !hasConfirmedExceedingStock.get(productId);
+    toggleButtonState(increaseButton, !shouldDisable);
+    toggleButtonState(decreaseButton, quantity > 1); 
+}
+
+
+    function toggleButtonState(button, enable) {
+        if (button) {
+            button.style.pointerEvents = enable ? "auto" : "none";
+            button.style.opacity = enable ? "1" : "0.5";
+            button.toggleAttribute("disabled", !enable);
+        }
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(getProductIds, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        getProductIds();
+
+        document.querySelector("[data-sort-by-products]")?.addEventListener("change", getProductIds);
+        document.querySelectorAll("[data-zs-filter-option-category]").forEach(filter => filter.addEventListener("click", getProductIds));
+
+        if (window.zs_view === "product") {
+            let quantityInput = document.querySelector('[data-zs-quantity]');
+            let increaseButton = document.querySelector('.theme-quantity-increase');
+            let decreaseButton = document.querySelector('.theme-quantity-decrease');
+            let stockAvailable = window.zs_variant?.stock_available || 0;
+
+            if (quantityInput && increaseButton && decreaseButton) {
+                quantityInput.dataset.stockAvailable = stockAvailable;
+                quantityInput.setAttribute("disabled", "disabled"); 
+
+                ["click"].forEach(evt => {
+                    increaseButton.addEventListener(evt, () => handleQuantityRestriction(quantityInput, increaseButton, decreaseButton, stockAvailable, "product"));
+                    decreaseButton.addEventListener(evt, () => handleQuantityRestriction(quantityInput, increaseButton, decreaseButton, stockAvailable, "product"));
+                });
+            }
+        }
+    });
+
+    ["zs-event-get-products-list-success", "zp-event-search-success", "zp-event-add-to-cart-success",
+     "zp-event-attribute-group-invalid", "pricelist:afterLoad", "zp-event-recommended-products-loaded"]
+    .forEach(event => document.addEventListener(event, getProductIds));
+</script>

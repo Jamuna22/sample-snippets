@@ -1,0 +1,24 @@
+<script data-zs-snippet="Trigger rewrap event on scroll in passive phase">
+    function initMenuRewrapOnScroll() {
+        var menu = document.querySelector('[data-zp-theme-menu]');
+        if (!menu || !window.templateUti) return;
+
+        var ticking = false;
+
+        function rewrap() {
+            templateUti.dispatchEvent(menu, 'zsMenu:rewrap');
+        }
+
+        window.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+
+            requestAnimationFrame(function () {
+                ticking = false;
+                rewrap();
+            });
+        }, { passive: true });
+    }
+
+    document.addEventListener("DOMContentLoaded", initMenuRewrapOnScroll);
+</script>

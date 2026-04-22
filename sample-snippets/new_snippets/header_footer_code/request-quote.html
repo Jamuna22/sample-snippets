@@ -1,0 +1,120 @@
+<style>
+    [data-zs-pricing-container],
+    .theme-product-price,
+    .item-price,
+    .theme-cart-price-label,
+    [data-zs-cart-subtotal],
+    [data-zs-savedamount-container],
+    [data-zs-savedamount-container] {
+        display: none !important;
+    }
+</style>
+
+<script>
+    var userInput = {
+        zcs_formUrl: "https://success.zohoecommerce.com/details", // Customer's form URL
+        zcs_formDescriptionField: 'Details' // Field label for description field
+    };
+
+    function initialLoad() {
+        let zcs_addToCart = document.querySelectorAll('[data-zs-add-to-cart]');
+        let zcs_prodContainer = document.querySelectorAll('[data-theme-cart-button-text]');
+
+        zcs_prodContainer.forEach(container => {
+            container.textContent = "Add to Quote";
+            container.addEventListener('click', function () {
+                document.querySelector('[data-theme-cart-button-loading]').innerHTML = "Adding to Quote";
+                document.querySelector('[data-zs-view-cart]').innerHTML = "View Quote";
+                document.querySelector('[data-cart-add-success] .theme-cart-add-success-message-inner').lastChild.textContent = "Added to Quote";
+            });
+        });
+
+        let zcs_checkout = document.querySelector('[data-zs-checkout]');
+        if (zcs_checkout) {
+            zcs_checkout.textContent = "Request a Quote";
+            zcs_checkout.addEventListener('click', function () {
+                window.location.href = userInput.zcs_formUrl;
+            });
+        }
+
+        if (window.location.href === userInput.zcs_formUrl) {
+            $X.get({
+                url: "/storefront/api/v1/cart",
+                handler: function () {
+                    if (this.status === 200) {
+                        var res = JSON.parse(this.responseText);
+                        orderDetails(res);
+                    }
+                }
+            });
+
+           function delCart(data) {
+    async function processLineItems(data) {
+        let lineItems = data.payload.line_items;
+        let csrfToken = "csrfp=" + getCookie('csrfc');
+
+        async function sendRequest(variantId, lineItemId) {
+            let url = `/storefront/api/v1/cart?product_variant_id=${variantId}&line_item_id=${lineItemId}`;
+            let response = await fetch(url, {
+                method: 'DELETE',
+                headers: {
+                    'X-ZCSRF-TOKEN': csrfToken
+                }
+            });
+            return response.ok;
+        }
+
+        async function processAllLineItems() {
+            for (let item of lineItems) {
+                let variantId = item.item_id;
+                let lineItemId = item.line_item_id;
+
+                let success = await sendRequest(variantId, lineItemId);
+                if (!success) {
+                    break;
+                }
+            }
+        }
+
+        await processAllLineItems();
+    }
+
+    processLineItems(data);
+}
+
+            function orderDetails(data) {
+                let lineItems = data.payload.line_items;
+                let zcs_description = document.querySelector('[data-field-label="' + userInput.zcs_formDescriptionField.trim() + '"]');
+                zcs_description.contentEditable = false;
+
+                let zcs_tableText = '';
+                let quoteNumber = 1;
+
+                lineItems.forEach(item => {
+                    zcs_tableText += `Quote ${quoteNumber}\n`;
+                    zcs_tableText += `${'-'.repeat(10)}\n`;
+                    zcs_tableText += `Product Name - ${item.name}\n`;
+                    zcs_tableText += `Quantity - ${item.quantity}\n`;
+                    zcs_tableText += `Product URL - ${window.location.origin}${item.product_url}\n\n`;
+                    quoteNumber++;
+                });
+
+                zcs_description.value = zcs_tableText;
+
+             let zformSubmit = document.getElementById("zsform_submit");
+ 
+zformSubmit.addEventListener("click", function () {
+setTimeout(function () {
+delCart(data);
+zcs_description.value = "";
+}, 2000);
+});
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initialLoad);
+    document.addEventListener('quickview:opened', initialLoad);
+    document.addEventListener('zp-event-search-success', initialLoad);
+    document.addEventListener('zs-event-get-products-list-success', initialLoad);
+</script>

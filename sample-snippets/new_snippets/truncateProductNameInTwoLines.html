@@ -1,0 +1,29 @@
+<script data-zs-snippet>
+function truncateToTwoLines() {
+  document.querySelectorAll('.theme-product-name').forEach(el => {
+
+    let lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+    let paddingTop = parseFloat(getComputedStyle(el).paddingTop);
+    let paddingBottom = parseFloat(getComputedStyle(el).paddingBottom);
+    let maxLines = 2;
+    let maxHeight = (lineHeight * maxLines) + paddingTop + paddingBottom;
+
+    if (el.scrollHeight > maxHeight) {
+    let text =   el.textContent.trim();
+      while (el.scrollHeight > maxHeight && text.length > 0) {
+        text = text.slice(0, -1);
+        el.textContent = text + '...';
+      }
+    }
+  });
+}
+function lazyloadproductlistsuccess(){
+        setTimeout(truncateToTwoLines, 300);
+    }
+  
+document.addEventListener('DOMContentLoaded', truncateToTwoLines);
+ document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess);
+document.addEventListener("zp-event-recommended-products-loaded", truncateToTwoLines);
+document.addEventListener("zp-event-search-success", lazyloadproductlistsuccess);
+  
+</script>

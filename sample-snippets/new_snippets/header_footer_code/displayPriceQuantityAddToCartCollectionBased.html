@@ -1,0 +1,138 @@
+<script data-zs-snippet="Collection-Based Quantity, Price, and Add-to-Cart Display Handler">
+document.addEventListener("DOMContentLoaded", () => {
+const displaySettings = {
+  // The ID of the product collection to check against.
+  // Products within this collection will have their display customized based on the following settings.
+  collectionId: "5579372000000094013",
+
+  // Whether to show the product quantity section for products in this collection.
+  // false means quantity will be hidden for these products.
+  showQuantity: false,
+
+  // Whether to show the product price section for products in this collection.
+  // false means price will be hidden for these products.
+  showPrice: false,
+
+  // Whether to show the 'Add to Cart' button for products in this collection.
+  // false means the Add to Cart button will be hidden for these products.
+  showAddToCart: false,
+};
+
+
+  const fetchedCollectionIds = new Set();
+  const collectionCache = {};
+
+  function setDisplay(elements, visible) {
+    const displayValue = visible ? "flex" : "none";
+    elements.forEach(el => el.style.display = displayValue);
+  }
+
+function applyDisplayRulesToProducts(products, options) {
+  const matchedIds = new Set(products.map(p => p.product_id));
+
+  const quickLookElem = document.querySelector('#product_quick_look [data-zs-product-id]');
+  if (quickLookElem) {
+    const quickProductId = quickLookElem.getAttribute('data-zs-product-id');
+    if (matchedIds.has(quickProductId)) {
+      setDisplay(quickLookElem.querySelectorAll('[data-zs-quantity-container], .theme-product-list-quantity'), options.showQuantity);
+      setDisplay(quickLookElem.querySelectorAll('[data-zs-pricing-container], .theme-prod-price, .theme-product-price'), options.showPrice);
+      setDisplay(quickLookElem.querySelectorAll('[data-zs-add-to-cart]'), options.showAddToCart);
+    } else {
+      setDisplay(quickLookElem.querySelectorAll('[data-zs-quantity-container], .theme-product-list-quantity'), true);
+      setDisplay(quickLookElem.querySelectorAll('[data-zs-pricing-container], .theme-prod-price, .theme-product-price'), true);
+      setDisplay(quickLookElem.querySelectorAll('[data-zs-add-to-cart]'), true);
+    }
+  }
+
+  const productElems = document.querySelectorAll('[data-zs-product-id]:not(#product_quick_look [data-zs-product-id])');
+
+  productElems.forEach(prodElem => {
+    const productId = prodElem.getAttribute('data-zs-product-id');
+    if (matchedIds.has(productId)) {
+      setDisplay(prodElem.querySelectorAll('[data-zs-quantity-container], .theme-product-list-quantity'), options.showQuantity);
+      setDisplay(prodElem.querySelectorAll('[data-zs-pricing-container], .theme-prod-price, .theme-product-price'), options.showPrice);
+      setDisplay(prodElem.querySelectorAll('[data-zs-add-to-cart]'), options.showAddToCart);
+    } else {
+      setDisplay(prodElem.querySelectorAll('[data-zs-quantity-container], .theme-product-list-quantity'), true);
+      setDisplay(prodElem.querySelectorAll('[data-zs-pricing-container], .theme-prod-price, .theme-product-price'), true);
+      setDisplay(prodElem.querySelectorAll('[data-zs-add-to-cart]'), true);
+    }
+  });
+}
+
+
+  function fetchAndApplyCollections(config) {
+    const { collectionId } = config;
+
+    if (fetchedCollectionIds.has(collectionId) && collectionCache[collectionId]) {
+      applyDisplayRulesToProducts(collectionCache[collectionId], config);
+      return;
+    }
+
+    let page = 1;
+    let allProducts = [];
+
+    function fetchPage(currentPage) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${currentPage}`,
+        handler: function () {
+          try {
+            const res = JSON.parse(this.responseText);
+            const { collection, pagination } = res?.payload || {};
+
+            if (Array.isArray(collection?.products)) {
+              allProducts = allProducts.concat(collection.products);
+            }
+
+            if (pagination?.has_more_page) {
+              fetchPage(pagination.current_page + 1);
+            } else {
+              fetchedCollectionIds.add(collectionId);
+              collectionCache[collectionId] = allProducts;
+              applyDisplayRulesToProducts(allProducts, config);
+            }
+          } catch (e) {
+            return;
+          }
+        }
+      });
+    }
+
+    fetchPage(page);
+  }
+
+  function handleProductDisplayBasedOnCollections() {
+    fetchAndApplyCollections(displaySettings);
+  }
+
+  function setupEventListeners() {
+    const delayedHandler = () => setTimeout(handleProductDisplayBasedOnCollections, 1000);
+
+    [
+      "zs-event-get-products-list-success",
+      "zp-event-search-success",
+      "zp-event-attribute-selected",
+      "zp-event-add-to-cart-success",
+      "zp-event-attribute-group-invalid",
+      "pricelist:afterLoad",
+      "zp-event-recommended-products-loaded",
+      "quickview:opened"
+    ].forEach(eventName => {
+      document.addEventListener(eventName, delayedHandler, false);
+    });
+  }
+
+  setupEventListeners();
+  handleProductDisplayBasedOnCollections();
+});
+</script>
+<style>
+      [data-zs-quantity-container],
+  .theme-product-list-quantity,
+  [data-zs-pricing-container],
+  .theme-prod-price,
+  .theme-product-price,
+  [data-zs-add-to-cart] {
+    display: none 
+  }
+</style>

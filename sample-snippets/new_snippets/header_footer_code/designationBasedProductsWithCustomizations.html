@@ -1,0 +1,214 @@
+<script>
+var config = {
+    // Configuration for logged-in users based on their designation
+    designation: {
+        // VIP users will see the collections specified in collectionIds
+        "VIP": {
+            collectionIds: ["5579372000000094013", "5579372000000312039"], // List of collection IDs for VIP users
+            showOrHide: "show" // VIP users should see the collections
+        },
+
+        // Wholesale users will not see the collections
+        "Wholesale": {
+            collectionIds: ["5579372000000312039"], // List of collection IDs for Wholesale users
+            showOrHide: "hide" // Wholesale users should hide the collections
+        },
+
+        // ⚠️ Add any additional user roles here following the same structure
+        // Example:
+        // "Retail": {
+        //     collectionIds: ["COLLECTION_ID_1", "COLLECTION_ID_2"],
+        //     showOrHide: "show" // or "hide"
+        // },
+
+        // Default behavior for users not falling under any defined designation
+        // ⚠️ Do not rename or remove the "others" label
+        // ⚠️ Do not remove the keys: isAllProductsHide, isCollectionBasedHandling, collectionIds, showOrHide
+        "others": {
+            isAllProductsHide: false, // Don't hide all products for "others"
+            isCollectionBasedHandling: false, // Don't use collection-based handling for "others"
+            collectionIds: ["5579372000000094013"], // Collection IDs for "others" (used only if isCollectionBasedHandling is true)
+            showOrHide: "show" // "Others" should see the collections
+        }
+    },
+
+    // Configuration for users who are not logged in
+    // ⚠️ Do not rename or remove the "unloggedInUsers" label
+    // ⚠️ Do not remove the keys: isAllProductsHide, isCollectionBasedHandling, collectionIds, showOrHide
+    unloggedInUsers: {
+        isAllProductsHide: true, // Hide all products for unlogged-in users
+        isCollectionBasedHandling: true, // Use collection-based handling for unlogged-in users
+        collectionIds: ["5579372000000312039"], // Collection IDs for unlogged-in users
+        showOrHide: "show" // Unlogged-in users should see the specified collections
+    }
+};
+
+
+    var cachedCollectionProducts = null;
+
+    function loadFunction() {
+        if (cachedCollectionProducts !== null) {
+            applyCollectionRules(cachedCollectionProducts);
+        } else {
+            fetchUserProfile();
+        }
+    }
+
+    function fetchUserProfile() {
+        $X.get({
+            url: "/portaluser/getCurrentPortalUser", // API call to get current user info
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                if (!res.current_user.user || res.current_user.user === "null") {
+                    handleUnloggedInUser();
+                } else {
+                    $X.get({
+                        url: "/portaluser/userProfile",
+                        handler: function () {
+                            let userProfileRes = JSON.parse(this.responseText);
+                            let designation = userProfileRes.payload.contact_person_details.designation || "";
+                            handleLoggedInUser(designation);
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    function handleLoggedInUser(designation) {
+        var userConfig = config.designation[designation] || config.designation["others"];
+        if (userConfig === config.designation["others"]) {
+            if (userConfig.isAllProductsHide) {
+                hideAllProducts();
+            } else if (userConfig.isCollectionBasedHandling) {
+                getCollections(userConfig);
+            } else {
+                showAllProducts();
+            }
+        } else {
+            if (userConfig.showOrHide === "hide") {
+                hideCollectionProducts(userConfig);
+            } else if (userConfig.showOrHide === "show") {
+                getCollections(userConfig);
+            }
+        }
+    }
+
+    function handleUnloggedInUser() {
+        var unloggedInConfig = config.unloggedInUsers;
+        if (unloggedInConfig.isAllProductsHide) {
+            hideAllProducts();
+        } else if (unloggedInConfig.isCollectionBasedHandling) {
+            getCollections(unloggedInConfig);
+        } else {
+            showAllProducts();
+        }
+    }
+
+    function getCollections(userConfig) {
+        userConfig.collectionIds.forEach(function (collectionId) {
+            let currentPage = 1;
+            let hasMorePages = true;
+
+            function fetchPage(page) {
+                $X.get({
+                    url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+                    handler: function () {
+                        let res = JSON.parse(this.responseText);
+
+                        if (res && res.payload) {
+                            const { collection, pagination } = res.payload;
+
+                            if (collection && collection.products) {
+                                let collectionProducts = collection.products;
+
+                                cachedCollectionProducts = cachedCollectionProducts || [];
+                                cachedCollectionProducts = cachedCollectionProducts.concat(collectionProducts);
+
+                                applyCollectionRules(cachedCollectionProducts);
+                            } else {
+                                return;
+                            }
+
+                            if (pagination) {
+                                currentPage = pagination.current_page;
+                                hasMorePages = pagination.has_more_page;
+                                if (hasMorePages) {
+                                    fetchPage(currentPage + 1);
+                                }
+                            } else {
+                                console.error("Pagination data missing or incomplete", res);
+                                hasMorePages = false;
+                            }
+                        } else {
+                            return;
+                        }
+                    }
+                });
+            }
+
+            fetchPage(currentPage);
+        });
+    }
+
+
+    function hideCollectionProducts(userConfig) {
+        userConfig.collectionIds.forEach(function (collectionId) {
+            $X.get({
+                url: `/storefront/api/v1/collections/${collectionId}`,
+                handler: function () {
+                    let res = JSON.parse(this.responseText);
+                    let collectionProducts = res.payload.collection.products;
+                    let allProducts = document.querySelectorAll("[data-zs-product-id]");
+                    allProducts.forEach(productElement => {
+                        let productId = productElement.getAttribute("data-zs-product-id");
+                        let matchingProduct = collectionProducts.find(product => product.product_id === productId);
+                        if (matchingProduct) {
+                            productElement.style.display = "none"; // Hide the matching product
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+
+    function applyCollectionRules(collectionProducts) {
+        let allProducts = document.querySelectorAll("[data-zs-product-id]");
+        allProducts.forEach(productElement => {
+            let productId = productElement.getAttribute("data-zs-product-id");
+            let matchingProduct = collectionProducts.find(product => product.product_id === productId);
+            if (matchingProduct) {
+                productElement.style.display = "block"; // Show matching products
+            } else {
+                productElement.style.display = "none"; // Hide non-matching products
+            }
+        });
+    }
+
+    function hideAllProducts() {
+        let allProducts = document.querySelectorAll("[data-zs-product-id]");
+        allProducts.forEach(product => {
+            product.style.display = "none";
+        });
+    }
+
+    function showAllProducts() {
+        let allProducts = document.querySelectorAll("[data-zs-product-id]");
+        allProducts.forEach(product => {
+            product.style.display = "block";
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", loadFunction);
+    document.addEventListener("zp-event-search-success", loadFunction, false);
+    document.addEventListener("pricelist:afterLoad", loadFunction, false);
+    document.addEventListener("zs-event-get-products-list-success", function () {
+        setTimeout(loadFunction, 1000);
+    });
+</script>
+<style>
+    .theme-product-box[data-zs-product-id] {
+        display: none;
+    }
+</style>

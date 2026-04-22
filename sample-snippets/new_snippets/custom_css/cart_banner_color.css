@@ -1,0 +1,3 @@
+.theme-cart-add-success-message, .theme-cart-add-failure-message, .theme-cart-update-failure-message, .theme-cart-update-success-message, .theme-cart-delete-failure-message, .theme-cart-delete-success-message {
+    background: RGBA(128,128,128, 0.9) !important;
+}

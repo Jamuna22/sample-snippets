@@ -1,0 +1,92 @@
+<script data-zs-snippet="Restricted categories per pincode">
+
+    //  Restricted categories per pincode
+    var pincodes = {
+        "600002": ["6174653000000097021"],
+        "600017": ["6174653000000097021"],
+        "600042": ["6174653000000097021"]
+    };
+
+    var EVENTS = [
+        "zs-event-checkout-onload",
+        "zs-event-change-address",
+        "zs-event-address-success",
+        "zs-event-shipping-method-success",
+        "zs-event-toggle-online-offline-payment",
+        "zs-event-guest-login-success"
+    ];
+
+    var messageInfo = document.createElement("p");
+
+    function checkRestrictions() {
+
+        if (window.zs_view !== "checkout") return;
+        if (!window.zs_checkout || !zs_checkout.shipping_address) return;
+
+    var continueButtons = document.querySelectorAll(
+        "#zs-submit-shipping-method, [data-zs-checkout-continue-address], [data-complete-order]"
+    );
+
+       continueButtons.forEach(function (btn) {
+    btn.removeAttribute("disabled");
+          btn.classList.remove("zs-disabled-by-pincode");
+});
+
+        messageInfo.remove();
+
+        var zipcode = zs_checkout.shipping_address.zip;
+        if (!zipcode || !pincodes[zipcode]) return;
+
+        var lineItems = zs_checkout.line_items || [];
+
+        var categoryIds = lineItems
+            .map(function (li) { return li.category_id; })
+            .filter(Boolean);
+
+        var restrictedCategories =
+            pincodes[zipcode].filter(function (catId) {
+                return categoryIds.includes(catId);
+            });
+
+        if (restrictedCategories.length > 0) {
+
+              continueButtons.forEach(function (btn) {
+          btn.setAttribute("disabled", "true");
+                 btn.classList.add("zs-disabled-by-pincode");
+      });
+
+            var restrictedProductNames = lineItems
+                .filter(function (li) {
+                    return restrictedCategories.includes(li.category_id);
+                })
+                .map(function (li) { return li.name; });
+
+            messageInfo.setAttribute("data-zs-custom-message", "");
+            messageInfo.style.color = "#ff0000cc";
+            messageInfo.innerHTML =
+                "The selected pincode is not eligible for delivery of the following products:<br/>";
+
+            restrictedProductNames.forEach(function (name, index) {
+                messageInfo.innerHTML += (index + 1) + ". " + name + "<br/>";
+            });
+
+            var themeContinueBtn = document.querySelector(".theme-checkout-details");
+            if (themeContinueBtn) {
+                themeContinueBtn.appendChild(messageInfo);
+            }
+        }
+    }
+
+    EVENTS.forEach(function (eventName) {
+        document.addEventListener(eventName, function () {
+            setTimeout(checkRestrictions, 400);
+        });
+    });
+
+</script>
+<style>
+.zs-disabled-by-pincode {
+  pointer-events: none;
+  opacity:.5
+}
+</style>

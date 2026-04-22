@@ -1,0 +1,85 @@
+<script>
+function phoneNo(){
+   let phNumbers = ['+33 1 88241453','+49 30 652 123 568','+34 911 989 119'];
+    var phones = document.createElement("ul");
+    phones.setAttribute("id", "phone-list");
+    phones.setAttribute("class", "zcs-dropdown-content");
+    var gmail = document.getElementsByClassName("theme-topbar-info")[0];
+	var mobileNumber = document.getElementsByClassName("theme-topbar-info")[1];
+phNumbers.forEach((e)=>{
+    var cloned = mobileNumber.cloneNode(true);
+    console.log(cloned)
+    var innerElem = cloned.getElementsByClassName("theme-topbar-info-icon-text")[0];
+    
+    innerElem.innerText= e;
+    var aTag = cloned.getElementsByTagName("a")[0];
+	aTag.href = `tel:${e}`;
+	phones.appendChild(cloned)
+})
+    phones.appendChild(mobileNumber)
+    gmail.parentNode.insertBefore(phones, gmail.nextSibling);
+    phones.addEventListener('click', function () {
+        this.classList.toggle('phoneNo-open');
+    });
+
+}
+
+document.addEventListener('DOMContentLoaded',  phoneNo)
+ 
+</script>
+<styel>
+#phone-list {
+    width: fit-content;
+    z-index: 300;
+}
+.zcs-dropdown-content  li:first-child {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    margin-left : 8px !important ;
+   }
+.zcs-dropdown-content li:first-child:after {
+    content: "";
+    display: inline-block;
+    border-width: 4px;
+    border-style: solid;
+    border-color: #2F2B2C transparent transparent transparent;
+    z-index: 2;
+    margin-block-start:2px;
+}
+
+.zcs-dropdown-content li {
+    list-style: none;
+    border-left : none !important;
+    display: none;
+    font-family: 'PT Serif', serif;
+    font-size: 13px;
+    font-weight: normal;
+    text-transform: none;
+    color: #2F2B2C;
+}
+.phoneNo-open{
+    display : flex;
+    flex-direction : column;
+    height : 0;
+}
+.phoneNo-open li {
+    display : flex;
+    margin-left : 8px !important ;
+    padding : 4px !important;
+    background: #FFFFFF !important;
+}
+[data-zs-contact-phone-text]{
+margin-right : 8px;
+}
+@media (max-width : 1023px){
+#phone-list {
+    position:static;
+    width:100%;
+    }
+    .phoneNo-open{
+    height:auto;
+}
+
+}
+</style>

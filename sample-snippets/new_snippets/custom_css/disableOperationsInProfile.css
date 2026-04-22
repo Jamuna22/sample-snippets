@@ -1,0 +1,4 @@
+
+.zpmo-price-action-cell:nth-child(3),.zpmo-order-list-table .zpmo-order-list-table-cell:last-child a,#userProfileEditBtn,.zpmo-address-book-container .zpmo-address-book-content .zpmo-address-box .zpmo-address-box-footer, #newAddressBtn{
+display: none
+}

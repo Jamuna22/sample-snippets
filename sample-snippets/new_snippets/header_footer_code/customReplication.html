@@ -1,0 +1,119 @@
+<script>
+    let infoJson = {
+        "addCareInstructionsHeading": "Care Instructions", // Replace with your heading
+        "addCareInstructionsPoints": ["Point 1", "Point 2", "Point 3"], // Replace with your points
+        "message": "Message", // Replace with your message
+        "buttonText": "Locate Us", // Replace with your text
+        "buttonIcon": "/location-pin-alt-1-svgrepo-com.svg", // Path to your icon
+        "buttonLink": "https://www.example.com", // Link for the button
+    }
+
+    function addCareInstuctions() {
+        let target = document.querySelector('[data-zs-add-to-cart]').parentElement;
+        let addCareInsCtr = document.createElement('div');
+        addCareInsCtr.classList.add('zcs_ins_ctr');
+        let addCareHeading = document.createElement('span');
+        addCareHeading.classList.add('zcs_ins_head');
+        addCareHeading.innerText = infoJson.addCareInstructionsHeading;
+        let addCarePts = document.createElement('ul');
+        addCarePts.classList.add('zcs_ins_pts');
+        infoJson.addCareInstructionsPoints.forEach((point) => {
+            let pt = document.createElement('li');
+            pt.innerText = point;
+            addCarePts.appendChild(pt);
+        });
+        addCareInsCtr.appendChild(addCareHeading);
+        addCareInsCtr.appendChild(addCarePts);
+        target.appendChild(addCareInsCtr);
+    }
+
+    function msgBar() {
+        let messageBar = document.createElement("div");
+        messageBar.setAttribute("id", "zs_custom_messagebar");
+        messageBar.classList.add('zpcontainer');
+
+        let msgText = document.createElement('span');
+        msgText.innerText = infoJson.message;
+        messageBar.appendChild(msgText);
+
+        // Create the anchor link for the button
+        let link = document.createElement('a');
+        link.href = infoJson.buttonLink;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer"; 
+        link.classList.add('button-link'); 
+
+        let btn = document.createElement('button');
+        btn.innerText = infoJson.buttonText;
+        btn.classList.add('zpbutton', 'zpbutton-type-primary', 'zpbutton-outline');
+
+        // Add the icon to the button
+        let icon = document.createElement('img');
+        icon.src = infoJson.buttonIcon;
+        icon.alt = infoJson.buttonText ? infoJson.buttonText : 'Locate Us';
+        icon.classList.add('button-icon'); 
+        btn.prepend(icon);
+
+        link.appendChild(btn); 
+        messageBar.appendChild(link);
+
+        let baseHeader = document.querySelector("[data-theme-topbar]");
+        baseHeader.insertAdjacentElement("beforebegin", messageBar);
+    }
+
+    function loadFunctions() {
+        if (window.zs_view == 'product') {
+            addCareInstuctions();
+        }
+        msgBar();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFunctions);
+
+
+</script>
+
+<style>
+    .zcs_ins_ctr {
+        padding-block: 1rem;
+    }
+
+    .zcs_ins_head {
+        font-weight: 600;
+        font-size: 16px;
+        text-decoration: underline;
+    }
+
+    .zcs_ins_pts {
+        font-size: 14px;
+        list-style: circle;
+    }
+
+    #zs_custom_messagebar {
+        display: flex;
+        justify-content: center;
+        position: relative;
+        background: #F7F4F0;
+        padding: 0.5rem;
+        align-items: center;
+        width: 100%;
+
+        span {
+            width: 100%;
+            text-align: center;
+        }
+
+        button {
+            padding: 0.5rem;
+            font-size: 14px;
+            width: max-content;
+            flex-shrink: 0;
+            gap: 8px;
+
+            .button-icon {
+                width: 16px;
+                height: 16px;
+            }
+        }
+    }
+</style>

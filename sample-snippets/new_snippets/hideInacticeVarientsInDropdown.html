@@ -1,0 +1,101 @@
+<script data-zs-snippet="snippet to hide inactive varient">
+document.addEventListener('DOMContentLoaded', function() {
+  
+  if(window.zs_view !== "product")
+    return;
+
+    let zcs_variantsStock = zs_product.variants
+        .filter(variant => !variant.is_out_of_stock)
+        .map(option => option.options);
+
+    let zcs_stockMap = {};
+
+    zcs_variantsStock.forEach((element) => {
+        let zcs_Label1 = element[0]?.value.trim();
+        let zcs_Label2 = element[1]?.value.trim();
+        let zcs_Label3 = element[2]?.value?.trim(); 
+
+        if (!zcs_Label1 || !zcs_Label2) return; 
+
+        if (!zcs_stockMap[zcs_Label1]) {
+            zcs_stockMap[zcs_Label1] = {};
+        }
+
+        if (!zcs_stockMap[zcs_Label1][zcs_Label2]) {
+            zcs_stockMap[zcs_Label1][zcs_Label2] = [];
+        }
+
+        if (zcs_Label3) {
+            if (!zcs_stockMap[zcs_Label1][zcs_Label2].includes(zcs_Label3)) {
+                zcs_stockMap[zcs_Label1][zcs_Label2].push(zcs_Label3);
+            }
+        }
+    });
+
+    let allVariantSelects = document.querySelectorAll('[data-zs-product-primary-details] .theme-product-options-varient-container [data-zs-attribute-select]');
+    let zcs_label1 = allVariantSelects[0]; 
+    let zcs_label2 = allVariantSelects[1];
+    let zcs_label3 = allVariantSelects[2];
+
+    function resetSelection(selectEl) {
+        selectEl?.querySelectorAll('[data-zs-attribute-option]').forEach(opt => {
+            opt.removeAttribute('data-zs-attribute-selected');
+            opt.style.display = "none";
+        });
+        if (selectEl) selectEl.value = "-1";
+    }
+
+    function filterLevel2(selected1) {
+        resetSelection(zcs_label2);
+        resetSelection(zcs_label3);
+
+        if (zcs_stockMap[selected1]) {
+            Object.keys(zcs_stockMap[selected1]).forEach(valid2 => {
+                let opt = [...zcs_label2.options].find(o => o.textContent.trim() === valid2);
+                if (opt) {
+                    opt.style.display = "block";
+                }
+            });
+        }
+    }
+
+    function filterLevel3(selected1, selected2) {
+        resetSelection(zcs_label3);
+
+        if (zcs_stockMap[selected1] && zcs_stockMap[selected1][selected2]) {
+            zcs_stockMap[selected1][selected2].forEach(valid3 => {
+                let opt = [...zcs_label3.options].find(o => o.textContent.trim() === valid3);
+                if (opt) {
+                    opt.style.display = "block";
+                }
+            });
+        }
+    }
+  
+    zcs_label1?.addEventListener('mousedown', function() {
+        resetSelection(zcs_label2);
+        resetSelection(zcs_label3);
+    });
+
+    zcs_label1?.addEventListener('change', function() {
+        let selected1 = this.options[this.selectedIndex].textContent.trim();
+        filterLevel2(selected1);
+    });
+
+    zcs_label2?.addEventListener('change', function() {
+        let selected1 = zcs_label1.options[zcs_label1.selectedIndex].textContent.trim();
+        let selected2 = this.options[this.selectedIndex].textContent.trim();
+        filterLevel3(selected1, selected2);
+    });
+ 
+    allVariantSelects.forEach((selectEl, idx) => {
+        if (idx === 0) return;
+        [...selectEl.options].forEach(opt => {
+            if (opt.value !== "-1") {
+                opt.style.display = "none";
+            }
+        });
+    });
+
+});
+</script>

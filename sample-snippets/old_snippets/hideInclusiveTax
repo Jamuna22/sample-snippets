@@ -1,0 +1,31 @@
+<script type="application/javascript">
+document.addEventListener("zs-event-checkout-onload", hideInclusiveTaxAfterTime, false);
+document.addEventListener("zs-event-address-success", hideInclusiveTaxAfterTime, false);
+document.addEventListener("zs-event-shipping-method-success", hideInclusiveTaxAfterTime, false);
+document.addEventListener("zs-event-coupon-success", hideInclusiveTaxAfterTime, false);
+
+function hideInclusiveTaxAfterTime() {
+    setTimeout(hideInclusiveTax, 1000)
+}
+
+function hideInclusiveTax() {
+	var tax_amount_string = $D.getById('zs-tax-amount-span').innerText;
+	var tax_amount = Number(tax_amount_string.replace(/[^0-9.-]+/g,""));
+	var subtotal_elm = $D.getByClass('theme-cart-details-summary-main')[0].lastChild;
+	var subtotal_string = subtotal_elm.innerText;
+	var subtotal = Number(subtotal_string.replace(/[^0-9.-]+/g,""));
+	var result = subtotal + tax_amount;
+	subtotal_elm.innerText = handleCurrency(result);
+    $D.getById('zs-tax-container').style.display = "none";
+}
+
+function handleCurrency(value) {
+	var locale = navigator.language || navigator.browserLanguage || navigator.languages[0] || 'en';
+    return new Intl.NumberFormat(locale, {
+		style    : 'currency',      //NO I18N
+		currency : 'INR',
+		maximumFractionDigits:2,
+  		minimumFractionDigits:2
+	}).format(value);
+}
+</script>

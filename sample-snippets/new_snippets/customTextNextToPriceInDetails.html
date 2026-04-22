@@ -1,0 +1,18 @@
+<script data-zs-snippet="Append custom text to product price">
+var customTextValue = "Tax inclusive";
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.zs_view === "product") {
+    const pricingContainer = document.querySelector("[data-zs-product-primary-details] [data-zs-pricing-container]");
+    if (pricingContainer) {
+      const customText = document.createElement("span");
+      customText.textContent = customTextValue;
+      customText.style.marginLeft = "5px";
+      customText.style.fontSize = "0.9em";
+      customText.style.color = "#555";
+
+      pricingContainer.appendChild(customText);
+    }
+  }
+});
+</script>
+

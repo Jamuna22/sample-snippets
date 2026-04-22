@@ -1,0 +1,121 @@
+<script data-zs-snippet="Restrict Mixed Collection Products in Cart & Checkout">
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.zs_view !== "cart" && window.zs_view !== "checkout") return;
+
+  var COLLECTION_ID = "6174653000000199057";
+  var ERROR_MESSAGE = "That product must be purchased separately.";
+  var collectionProductIds = new Set();
+  var collectionLoaded = false;
+  var reviewObserverAttached = false;
+
+  async function loadCollectionProducts() {
+    if (collectionLoaded) return;
+    collectionLoaded = true;
+
+    var page = 1;
+    while (true) {
+      try {
+        var res = await fetch("/storefront/api/v1/collections/" + COLLECTION_ID + "?per_page=200&page=" + page);
+        var json = await res.json();
+        var payload = json.payload || {};
+        var products = payload.collection && payload.collection.products;
+        var pagination = payload.pagination;
+
+        if (products && products.length) products.forEach(function (p) { collectionProductIds.add(p.product_id); });
+        if (!pagination || !pagination.has_more_page) break;
+        page = pagination.current_page + 1;
+      } catch (e) { break; }
+    }
+  }
+
+  function waitForCart(callback, retries) {
+    retries = retries || 30;
+    var t = setInterval(function () {
+      if (Array.isArray(window.zs_cart_items)) { clearInterval(t); callback(window.zs_cart_items); }
+      else if (--retries <= 0) clearInterval(t);
+    }, 100);
+  }
+
+  function waitForCheckout(callback, retries) {
+    retries = retries || 30;
+    var t = setInterval(function () {
+      if (window.zs_checkout && Array.isArray(window.zs_checkout.line_items)) { clearInterval(t); callback(window.zs_checkout.line_items); }
+      else if (--retries <= 0) clearInterval(t);
+    }, 100);
+  }
+
+  function splitItems(items) {
+    var inCollection = [], outsideCollection = [];
+    items.forEach(function (item) {
+      if (collectionProductIds.has(item.product_id)) inCollection.push(item);
+      else outsideCollection.push(item);
+    });
+    return { mixed: inCollection.length && outsideCollection.length, items: inCollection };
+  }
+
+  function showError(show, id, anchor, after, items) {
+    if (!anchor) return;
+
+    var el = document.getElementById(id);
+    if (!show) { if (el) el.remove(); return; }
+
+    if (!el) {
+      el = document.createElement("div");
+      el.id = id;
+      el.style.cssText = "margin:12px 0;padding:12px;border:1px solid #e33;background:#fff4f4;color:#b00000;";
+      anchor.parentNode.insertBefore(el, after ? anchor.nextSibling : anchor);
+    }
+
+    var names = Array.from(new Set(items.map(function (i) { return i.name; }))).join(", ");
+    el.innerHTML = "<strong>" + ERROR_MESSAGE + "</strong><br><span>" + names + "</span>";
+  }
+
+  function handleCart(mixed, items) {
+    var btn = document.querySelector('[data-zs-checkout]');
+    if (btn) { btn.disabled = mixed; btn.classList.toggle("disabled", mixed); }
+    showError(mixed, "collection-cart-error", document.querySelector('[data-cart-table]'), false, items);
+  }
+
+  function handleCheckoutReview(mixed, items) {
+    var btn = document.querySelector('[data-complete-order]');
+    if (btn) { btn.disabled = mixed; btn.classList.toggle("disabled", mixed); }
+    showError(mixed, "collection-checkout-error", document.querySelector('.theme-checkout-steps'), true, items);
+  }
+
+  function observeReviewTab() {
+    if (reviewObserverAttached) return;
+
+    var reviewTab = document.querySelector('[data-zs-checkout-nav-order-review]');
+    if (!reviewTab) return;
+
+    reviewObserverAttached = true;
+
+    function checkActive() {
+      if (!reviewTab.classList.contains("active")) return;
+      waitForCheckout(function (items) {
+        var result = splitItems(items);
+        handleCheckoutReview(result.mixed, result.items);
+      });
+    }
+
+    checkActive();
+    new MutationObserver(function () { checkActive(); })
+      .observe(reviewTab, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  loadCollectionProducts().then(function () {
+
+    if (window.zs_view === "cart") waitForCart(function (items) {
+      var result = splitItems(items);
+      handleCart(result.mixed, result.items);
+    });
+
+    if (window.zs_view === "checkout") observeReviewTab();
+  });
+
+  document.addEventListener("zs-event-address-success", function () { reviewObserverAttached = false; observeReviewTab(); });
+  document.addEventListener("zs-event-checkout-onload", function () { reviewObserverAttached = false; observeReviewTab(); });
+
+});
+</script>

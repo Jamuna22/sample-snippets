@@ -1,0 +1,23 @@
+<script data-zs-snippet="force redirect to signin from checkout if user not logged in">
+    var redirectPage = "https://www.eelika.com/signin"; //Replace your url here
+    function redirectGuestUsers() {
+        if (window.zs_view === "cart") {
+            $X.get({
+                url: '/portaluser/getCurrentPortalUser',
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    if (res.current_user.user === "null") {
+                        let checkoutButton = document.querySelector("[data-zs-checkout]");
+                        if (checkoutButton) {
+                            checkoutButton.addEventListener("click", function (e) {
+                                e.preventDefault();
+                                window.location.href = redirectPage;
+                            });
+                        }
+                    }
+                }
+            });
+        }
+    }
+    document.addEventListener("DOMContentLoaded", redirectGuestUsers);
+</script>

@@ -1,0 +1,96 @@
+<script data-zs-snippet="snippet to display welcome popover">
+    var sitename = ""; // site url
+    var popupHeading = ""; // popup heading
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if ((!sessionStorage.getItem("popupShown")) && window.location.href === sitename) {
+            const footerImage = document.querySelector(".zs-popup-image img");
+            if (!footerImage) {
+                return;
+            }
+
+            const imageUrl = footerImage.src;
+
+            let popUpElement = document.createElement("div");
+            let popUpContentElement = document.createElement("div");
+            let popUpHeadingElement = document.createElement("h3");
+            let popUpImageElement = document.createElement("img");
+            let popUpCloseElement = document.createElement("button");
+
+            popUpHeadingElement.innerHTML = popupHeading;
+            popUpImageElement.src = imageUrl;
+            popUpImageElement.alt = "Popup Image";
+            popUpCloseElement.textContent = "close";
+
+            popUpElement.id = "pop-up-container";
+            popUpContentElement.classList.add("pop-up-content");
+            popUpHeadingElement.classList.add("pop-up-heading");
+            popUpImageElement.classList.add("pop-up-image");
+            popUpCloseElement.classList.add("pop-up-close");
+
+            let headerContainer = document.querySelector("[data-headercontainer]");
+            if (!headerContainer) {
+                return;
+            }
+
+            headerContainer.insertAdjacentElement("afterend", popUpElement);
+            popUpElement.appendChild(popUpContentElement);
+            popUpContentElement.appendChild(popUpHeadingElement);
+            popUpContentElement.appendChild(popUpImageElement);
+            popUpContentElement.appendChild(popUpCloseElement);
+
+            popUpCloseElement.addEventListener("click", closePopup);
+
+            function closePopup() {
+                var popupContainer = document.getElementById('pop-up-container');
+                if (popupContainer) {
+                    popupContainer.style.display = 'none';
+                    document.body.removeChild(popUpElement);
+                    sessionStorage.setItem("popupShown", "true");
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    #pop-up-container {
+        display: flex;
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .pop-up-content {
+        background: #fff;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        text-align: center;
+        max-width: 300px;
+        width: 90%;
+    }
+
+    .pop-up-image {
+        width: 100%;
+        height: auto;
+        max-height: 200px;
+        object-fit: contain;
+        margin: 10px 0;
+    }
+
+  .pop-up-close {
+    margin-top: 10px;
+    padding: 5px 10px;
+    background-color: #000;  
+    color: #fff;              
+    border-radius: 4px;      
+}
+
+</style>

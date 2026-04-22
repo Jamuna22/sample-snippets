@@ -1,0 +1,41 @@
+<script data-zs-snippet="snippet to add whatsapp button to product details page">
+document.addEventListener("DOMContentLoaded", function () {
+    const whatsappConfig = {
+        number: "",
+        message:
+            "Hi, I’m interested in this product. Please share more details. Product link:",
+        buttonText: "Chat on WhatsApp"
+    };
+
+    if (window.zs_view !== "product") return;
+
+    const productUrl = window.location.href;
+
+    const addToCartBtn = document.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+    if (!addToCartBtn) return;
+
+    const whatsappBtn = document.createElement("button");
+    whatsappBtn.className = "whatsapp-button";
+    whatsappBtn.type = "button";
+    whatsappBtn.textContent = whatsappConfig.buttonText;
+
+    whatsappBtn.addEventListener("click", function () {
+        const message = `${whatsappConfig.message} ${productUrl}`;
+        const whatsappUrl = `https://wa.me/${whatsappConfig.number}?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, "_blank");
+    });
+
+    addToCartBtn.insertAdjacentElement("afterend", whatsappBtn);
+});
+</script>
+<style>
+.whatsapp-button {
+    padding: 10px;
+    background-color: #25d366;
+    border-radius: 8px;
+}
+
+.whatsapp-button:hover {
+    background-color: #1ebe5d;
+}
+</style>

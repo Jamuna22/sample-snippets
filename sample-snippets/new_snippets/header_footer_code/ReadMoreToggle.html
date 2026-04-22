@@ -1,0 +1,33 @@
+<script>
+    function handleReadMore() {
+        if (zs_category) {
+            let categoryDescription = document.querySelector(".theme-category-description");
+            let innerDiv = categoryDescription.lastElementChild;
+            if (categoryDescription && innerDiv && innerDiv.textContent.trim() !== '') {
+                let originalContent = innerDiv.textContent.trim();
+                let words = originalContent.split(" ");
+                if (words.length > 500) {
+                    let truncatedContent = words.slice(0, 500).join(" ") + " ...";
+                    let readMoreLink = document.createElement("a");
+                    readMoreLink.href = "#";
+                    readMoreLink.textContent = "Read more";
+                    readMoreLink.setAttribute("role", "button");
+                    readMoreLink.setAttribute("aria-controls", "category-description");
+                    readMoreLink.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        if (innerDiv.textContent === truncatedContent) {
+                            innerDiv.textContent = originalContent;
+                            readMoreLink.textContent = "Read less";
+                        } else {
+                            innerDiv.textContent = truncatedContent;
+                            readMoreLink.textContent = "Read more";
+                        }
+                    });
+                    innerDiv.textContent = truncatedContent;
+                    innerDiv.insertAdjacentElement("afterend", readMoreLink);
+                }
+            }
+        }
+    }
+    document.addEventListener("DOMContentLoaded", handleReadMore);
+</script>

@@ -1,0 +1,59 @@
+<script type="application/javascript">
+
+function customIncreaseQty(){
+  var targetContainer = getTargetContainer(this);
+  var quantity_input = (targetContainer && targetContainer != "") ? targetContainer.querySelector("[data-zs-quantity]") : "";
+  var quantity = quantity_input.value;
+  if( !isNaN( quantity )){
+    quantity_input.value++;
+  }
+  var update_btn = targetContainer.querySelector("[data-zs-update]");
+  update_btn.click();    
+}
+
+function customDecreaseQty(){
+  var targetContainer = getTargetContainer(this);
+  var quantity_input = (targetContainer && targetContainer != "") ? targetContainer.querySelector("[data-zs-quantity]") : "";
+  var quantity = quantity_input.value;
+  if( !isNaN( quantity ) && quantity > 1 ) {
+    quantity_input.value--;
+  }
+  var update_btn = targetContainer.querySelector("[data-zs-update]");
+  update_btn.click();  
+}
+
+function showIncreaseDecreaseOption() {
+  var qnt_elms = document.querySelectorAll("[data-zs-quantity]");
+  for(var i = 0; i < qnt_elms.length; i++) {
+    var qnt_elm = qnt_elms[i];
+    var parent_elm = qnt_elm.parentElement;
+    var qnt_error_elm = parent_elm.querySelector("[data-quantity-error-cart]");
+    
+    var decrease_elm = document.createElement("span");
+    decrease_elm.innerText = " - ";
+    decrease_elm.style = "width: auto;display: inline-block;font-size: 30px;cursor: pointer;";
+    parent_elm.insertBefore(decrease_elm, qnt_elm);
+    
+    var increase_elm = document.createElement("span");
+    increase_elm.innerText = " + ";
+    increase_elm.style = "width: auto;display: inline-block;font-size: 30px;cursor: pointer;";
+    parent_elm.insertBefore(increase_elm, qnt_error_elm);
+
+    qnt_elm.style.margin="5px";  
+    var update_btn = parent_elm.querySelector("[data-zs-update]");
+    //update_btn.style.visibility="hidden";
+    increase_elm.addEventListener("click", customIncreaseQty);
+    decrease_elm.addEventListener("click", customDecreaseQty);
+    update_btn.addEventListener("click", cart.update);
+  }
+}
+
+function cartPageOnLoad() {
+  if(window.zs_view == "cart") {
+    showIncreaseDecreaseOption();
+  }
+}
+
+window.addEventListener("load", cartPageOnLoad);
+
+</script>

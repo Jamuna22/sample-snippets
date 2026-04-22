@@ -1,0 +1,58 @@
+<script>
+    var productSku = "Lop02"; //update the sku of the product
+    var productId = "5579372000000167335"; // update the product ID that needs to be prioritized at the top here.
+    let cachedProductElement = null;
+
+    function prependAsFirst() {
+        let targetElement = document.querySelector(`[data-zs-product-id="${productId}"]`);
+        let sortByProductsContainer = document.querySelector('[data-sort-by-products-target]');
+
+        if (targetElement && targetElement.parentElement) {
+            targetElement.parentElement.prepend(targetElement);
+        } else if (sortByProductsContainer && cachedProductElement) {
+                sortByProductsContainer.prepend(cachedProductElement.cloneNode(true));
+            } else {
+                $X.get({
+                    url: `${window.location.origin}/api/search-products?q=${productSku}`,
+                    handler: function () {
+                        var res = JSON.parse(this.responseText);
+                        if (res && res.content) {
+                            let tempDiv = document.createElement('div');
+                            tempDiv.innerHTML = res.content;
+                            let newTargetElement = tempDiv.querySelector(`[data-zs-product-id="${productId}"]`);
+
+                            if (newTargetElement) {
+                                processImgAttributes(newTargetElement);
+                                cachedProductElement = newTargetElement.cloneNode(true); 
+                                sortByProductsContainer.prepend(newTargetElement);
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+    function processImgAttributes(element) {
+        let imgTags = element.getElementsByTagName('img');
+        for (let img of imgTags) {
+            let imgDataSrc = img.getAttribute('data-src');
+            if (imgDataSrc) {
+                img.setAttribute('src', imgDataSrc);
+                img.style.display = "block";
+            }
+        }
+    }
+
+    function initialLoad() {
+        if (window.zs_view === "collection") {
+            prependAsFirst();
+            let sortBySelect = document.querySelector("[data-sort-by-products]");
+            if (sortBySelect) {
+                sortBySelect.addEventListener("change", function(){
+                    setTimeout(prependAsFirst,2000);
+                });
+            }
+        }
+    }
+    document.addEventListener("DOMContentLoaded", initialLoad);
+</script>

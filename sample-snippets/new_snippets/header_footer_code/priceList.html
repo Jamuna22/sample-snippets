@@ -1,0 +1,80 @@
+<script>
+    function discount(originalElement,salesPrice, retailPrice) {
+        var salesPriceFloat = parseInt(salesPrice);
+        var retailPriceFloat = parseInt(retailPrice);
+        if (!isNaN(salesPriceFloat) && !isNaN(retailPriceFloat) && salesPriceFloat !== retailPriceFloat ) {
+            var discounted_price = retailPriceFloat - salesPriceFloat;
+            var discount_percent = (discounted_price / retailPriceFloat) * 100;
+            discount_percent = discount_percent.toFixed(1);
+            var discountSpan = document.createElement('span');
+            discountSpan.textContent = "Discount:" + discount_percent + "%";
+            discountSpan.style.fontSize = "16px";
+            discountSpan.style.fontWeight = "900";
+            
+
+            originalElement.parentElement.appendChild(discountSpan);
+        } 
+    }
+
+    function compareAndReplace(originalElements, updatedElements) {
+        originalElements.forEach(function(originalElement, index) {
+            var originalSellingPrice = originalElement.getAttribute("data-zs-selling-price");
+            let variantCount = originalElement.parentElement.querySelectorAll('[data-zs-selling-price]').length;
+            var updatedSellingPrice = updatedElements[index].getAttribute("data-zs-selling-price");
+            if (parseFloat(originalSellingPrice) !== parseFloat(updatedSellingPrice) && variantCount === 1) {
+                var labelPriceElement = originalElement.parentElement.querySelector('[data-zs-label-price]');
+                if(!labelPriceElement){
+                    var newSpan = document.createElement('span');
+                    newSpan.style.textDecoration = "line-through";
+                    newSpan.style.padding = "10px";
+                    newSpan.style.fontSize = "16px";
+                    newSpan.textContent = "Rs." + updatedSellingPrice;
+                    originalElement.parentElement.insertBefore(newSpan, originalElement.nextSibling);
+                    discount(originalElement,originalSellingPrice,updatedSellingPrice);
+                }
+            }
+            else{
+                var labelPriceElement = originalElement.parentElement.querySelector('[data-zs-label-price]');
+               if(labelPriceElement){
+                let labelPrice = labelPriceElement.getAttribute("data-zs-label-price")
+                discount(originalElement,originalSellingPrice,labelPrice);
+                }
+            }
+        });
+    }
+
+    function cloneElements(elements) {
+        return Array.from(elements).map(function(element) {
+            return element.cloneNode(true);
+        });
+    }
+
+    function simulateApiCall(originalElements) {
+        return new Promise(function(resolve) {
+            var updatedElements = cloneElements(originalElements);
+
+            setTimeout(function() {
+                updatedElements.forEach(function(updatedElement) {
+                    let sellingElement = updatedElement.querySelector('[data-zs-selling-price]');
+                });
+
+                var clonedUpdatedElements = cloneElements(updatedElements);
+                resolve({ originalElements: originalElements, updatedElements: clonedUpdatedElements });
+            }, 2000);
+        });
+    }
+
+    function main() {
+        var originalElements = document.querySelectorAll("[data-zs-selling-price]");
+        simulateApiCall(originalElements).then(function({ originalElements, updatedElements }) {
+            compareAndReplace(originalElements, updatedElements);
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", main);
+    window.addEventListener("quickview:opened", main);
+        window.addEventListener("zs-event-get-products-list-success", main);
+
+
+
+</script>

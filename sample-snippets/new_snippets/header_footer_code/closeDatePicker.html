@@ -1,0 +1,17 @@
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+      document.addEventListener("click", function (event) {
+        let datepicker = document.querySelector("#datepicker");
+        let cancelButton = document.querySelector("#dpBtnCancel");
+        if (
+          datepicker && cancelButton &&
+          !datepicker.contains(event.target) &&
+          !event.target.closest('[data-field-type="date"], [data-element-id="date"]')
+        ) {
+          cancelButton.click();
+        }
+      });
+    }
+  })
+</script>

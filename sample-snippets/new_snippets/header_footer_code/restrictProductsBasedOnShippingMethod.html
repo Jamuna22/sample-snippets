@@ -1,0 +1,81 @@
+<script>
+var collectionId = "5597920000000104001";//Replace with your collection Id here
+var Collectionproducts;
+var lineItems;
+function getCollections() {
+    if (collectionId) {
+        $X.get({
+            url: `/storefront/api/v1/collections/${collectionId}`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                Collectionproducts = res.payload.collection.products;
+                if (window.zs_view === "cart") {
+                    restrictCheckout();
+                }
+                if (window.zs_view === "checkout") {
+                    restrictShipping();
+                }
+            }
+        });
+    }
+}
+
+function restrictCheckout() {
+    lineItems = document.querySelectorAll("[data-cart-items] [data-cart-item]");
+    if (Collectionproducts && lineItems) {
+        Collectionproducts.forEach(Collectionproduct => {
+            let collection_variants = Collectionproduct.variants;
+            if (collection_variants) {
+                collection_variants.forEach(collection_variant => {
+                    let variantId = collection_variant.variant_id;
+                    lineItems.forEach(item => {
+                        let itemId = item.getAttribute("data-zs-product-id");
+                        if (variantId === itemId) {
+                            let errorMessage = document.createElement("p");
+                            errorMessage.classList.add("zs-shipping-error");
+                            errorMessage.innerHTML = "This order is not eligible for International shipment.<br>";
+                            item.appendChild(errorMessage);
+                        }
+                    })
+                }
+                )
+            }
+        });
+    }
+}
+function restrictShipping() {
+    let productNames = [];
+    let errorMessage = document.createElement("p");
+    Collectionproducts.forEach(Collectionproduct => {
+        let collection_prod_id = Collectionproduct.product_id;
+        let allProducts = zs_checkout.line_items;
+        if (collection_prod_id && allProducts) {
+            allProducts.forEach(product => {
+                let productName = product.name;
+                if (collection_prod_id === product.product_id && productName) {
+                    productNames.push(productName);
+                    let shippingMethods = document.querySelector('#shipping-methods');
+                    let shippingMethodLabel = shippingMethods.querySelector('#zs-shipping-methods-form .theme-checkout-list-selected .theme-checkout-list-content label');
+                    let submitShippingMethod = document.querySelector("#zs-submit-shipping-method");
+                    if (shippingMethods &&  errorMessage && shippingMethodLabel.textContent.includes("International Shipping")) {
+                        submitShippingMethod.style.display = "none";
+                        errorMessage.style.border = "1px solid";
+                        errorMessage.style.padding = "0 20px 20px";
+                        errorMessage.innerHTML = "<strong class='theme-error space active'>Shipping is not attainable for the item in your cart because of non-shippable items. Please choose the another shipping.<br></strong>";
+                        shippingMethods.appendChild(errorMessage);
+                    }
+
+                }
+            })
+        }
+    })
+    errorMessage.innerHTML += "NON-SHIPPABLE ITEMS<br>";
+    productNames.forEach(function (name) {
+        errorMessage.innerHTML += "-  " + name + "<br>";
+    });
+}
+window.addEventListener("load", getCollections);
+document.addEventListener("zs-event-address-success", getCollections);
+document.addEventListener("zs-event-change-shipping-method", restrictShipping);
+
+</script>

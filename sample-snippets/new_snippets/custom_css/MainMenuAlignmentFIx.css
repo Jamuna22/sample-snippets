@@ -1,0 +1,7 @@
+.theme-menu>ul{
+    margin-inline-start: 0 !important;
+}
+.zpcontainer {
+    padding-inline-start: 10px !important;
+    padding-inline-end: 10px !important;
+}

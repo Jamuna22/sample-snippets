@@ -1,0 +1,221 @@
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        function setupCarousel() {
+            let variantImages = (zs_variant && zs_variant.images && zs_variant.images.length > 0 && zs_variant.images[0].id !== "-1") ? zs_variant.images : zs_product.images;
+            let productId = zs_product.product_id;
+
+            let imgContainer = document.querySelector("[data-zs-product-img-container] .theme-product-image");
+            if (!imgContainer) {
+                return;
+            }
+
+            let existingCarouselContainer = imgContainer.querySelector('.carousel-container');
+            if (existingCarouselContainer) {
+                existingCarouselContainer.remove();
+            }
+
+            let carouselContainer = document.createElement('div');
+            carouselContainer.classList.add('carousel-container');
+
+            let carouselWrapper = document.createElement('div');
+            carouselWrapper.classList.add('carousel-wrapper');
+
+            let dotsContainer = document.createElement('div');
+            dotsContainer.classList.add('dots-container');
+
+            let prevButton = document.createElement('button');
+            prevButton.classList.add('carousel-button', 'prev-button');
+            prevButton.innerHTML = '&lt;';
+
+            let nextButton = document.createElement('button');
+            nextButton.classList.add('carousel-button', 'next-button');
+            nextButton.innerHTML = '&gt;';
+
+            carouselContainer.appendChild(prevButton);
+            carouselContainer.appendChild(carouselWrapper);
+            carouselContainer.appendChild(nextButton);
+            carouselContainer.appendChild(dotsContainer);
+            imgContainer.appendChild(carouselContainer);
+
+            setImages(variantImages, carouselWrapper, productId);
+            initializeCarousel(carouselWrapper, dotsContainer, prevButton, nextButton);
+        }
+
+        function setImages(images, container, productId) {
+            if (container && images.length > 0) {
+                container.innerHTML = ''; 
+                images.forEach((image, index) => {
+                    let pictureElement = document.createElement("picture");
+                    let imgElement = document.createElement("img");
+
+                    imgElement.alt = image.alternate_text || '';
+                    imgElement.title = image.title || '';
+                    imgElement.dataset.detailImage = `theme-detail-image-${productId}`;
+                    imgElement.src = `${image.url}/600x600`;
+
+                    pictureElement.appendChild(imgElement);
+                    container.appendChild(pictureElement);
+                });
+            }
+        }
+
+        function initializeCarousel(wrapper, dotsContainer, prevButton, nextButton) {
+            let currentIndex = 0;
+
+            function updateCarousel() {
+                wrapper.style.transform = `translateX(${-currentIndex * 100}%)`;
+                updateDots();
+            }
+
+            function showNextImage() {
+                currentIndex = (currentIndex + 1) % wrapper.children.length;
+                updateCarousel();
+            }
+
+            function showPrevImage() {
+                currentIndex = (currentIndex - 1 + wrapper.children.length) % wrapper.children.length;
+                updateCarousel();
+            }
+
+            function updateDots() {
+                let dots = dotsContainer.querySelectorAll('.dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === currentIndex);
+                });
+            }
+
+            function createDots() {
+                dotsContainer.innerHTML = ''; 
+                for (let i = 0; i < wrapper.children.length; i++) {
+                    let dot = document.createElement('div');
+                    dot.classList.add('dot');
+                    dot.addEventListener('click', () => {
+                        currentIndex = i;
+                        updateCarousel();
+                    });
+                    dotsContainer.appendChild(dot);
+                }
+                updateDots();
+            }
+
+            createDots();
+
+            let startX;
+
+            wrapper.addEventListener('touchstart', (event) => {
+                startX = event.touches[0].clientX;
+            });
+
+            wrapper.addEventListener('touchend', (event) => {
+                let diffX = startX - event.changedTouches[0].clientX;
+                if (Math.abs(diffX) > 50) {
+                    diffX > 0 ? showNextImage() : showPrevImage();
+                }
+            });
+
+            prevButton.addEventListener('click', showPrevImage);
+            nextButton.addEventListener('click', showNextImage);
+
+            function addThumbnailClickEvents() {
+                let thumbnails = document.querySelectorAll('[data-thumbnail-image]:not(.hb-grid-hide)');
+                thumbnails.forEach((thumbnail, index) => {
+                    thumbnail.addEventListener('click', () => {
+                        currentIndex = index;
+                        updateCarousel();
+                    });
+                });
+            }
+
+            addThumbnailClickEvents();
+        }
+       setTimeout(setupCarousel, 100); 
+        document.addEventListener('zp-event-attribute-selected', () => {
+            setTimeout(setupCarousel,400);
+        });
+        document.addEventListener('zp-event-selected-variant', () => {
+            setTimeout(setupCarousel,400);
+        });
+    });
+</script>
+<style>
+   [data-zs-product-img-container] .carousel-container {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        position: relative;
+    }
+
+    [data-zs-product-img-container] .carousel-wrapper {
+        display: flex;
+        transition: transform 0.5s ease;
+    }
+
+    [data-zs-product-img-container] .carousel-wrapper picture {
+        min-width: 100%;
+    }
+
+    [data-zs-product-img-container] .theme-product-image>picture {
+        display: none !important
+    }
+
+    .carousel-container .dots-container {
+        display: flex;
+        justify-content: center;
+        position: absolute;
+        bottom: 10px;
+        width: 100%;
+        z-index: 1;
+    }
+
+    .carousel-container .dots-container .dot {
+        background-color: #bbb;
+        border-radius: 50%;
+        height: 10px;
+        margin: 0 5px;
+        width: 10px;
+        cursor: pointer;
+    }
+
+    .carousel-container .dots-container .dot.active {
+        background-color: #717171;
+    }
+
+    .carousel-container .carousel-button {
+        background-color: #000;
+        border: none;
+        border-radius: 50%;
+        color: white;
+        cursor: pointer;
+        font-size: 18px;
+        height: 30px;
+        width: 30px;
+        position: absolute;
+        top: 50%;
+        justify-content: center;
+        align-items: center;
+        transform: translateY(-50%);
+        z-index: 2;
+    }
+
+    .carousel-container .carousel-button.prev-button {
+        left: 10px;
+    }
+
+    .carousel-container .carousel-button.next-button {
+        right: 10px;
+    }
+
+    .carousel-container .carousel-button:hover {
+        background-color: rgba(0, 0, 0, 0.8);
+    }
+
+    .carousel-container .carousel-button:focus {
+        outline: none;
+    }
+
+    @media(max-width: 767px) {
+        .carousel-container .carousel-button {
+            display: none !important
+        }
+    }
+</style>

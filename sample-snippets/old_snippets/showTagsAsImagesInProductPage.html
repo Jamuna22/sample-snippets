@@ -1,0 +1,46 @@
+<script>
+
+function showTagsInProductPage(){
+  var product_id = window.zs_product.product_id;
+  var product_container = document.querySelector("[data-zs-product-id='"+product_id+"']");
+  var price_container =  product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+  if(price_container.length > 0) {
+    var tags = window.zs_product.tags;
+    if(tags.length > 0){
+      var elem = document.createElement("div");
+      elem.className = price_container[0].className;
+      elem.style.margin = "auto";
+      elem.style.paddingBottom = "10px";
+      elem.style.fontSize = "14px";
+      var span_element_1 = document.createElement("span");
+      span_element_1.style.fontWeight = "bold";
+      span_element_1.innerHTML = "Tags :&nbsp";
+      elem.appendChild(span_element_1);
+      
+      for(var i=0;i<tags.length;i++){
+        var img_elem = document.createElement("img");
+        img_elem.src="/"+tags[i].name+".png";
+        img_elem.style.width="20px";
+        img_elem.style.height="20px";
+        elem.appendChild(img_elem);
+      }
+      
+      
+      var parent = price_container[price_container.length - 1].parentElement;
+      var sibling_elem = price_container[price_container.length - 1].nextElementSibling;
+      if(parent){
+        parent.insertBefore(elem,sibling_elem);
+      }
+    }
+  }
+}
+
+function productPageOnLoad() {
+  if(window.zs_view == "product") {
+    setTimeout(showTagsInProductPage,500);
+  }
+}
+
+productPageOnLoad();
+
+</script>

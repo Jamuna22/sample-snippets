@@ -1,0 +1,44 @@
+<style>
+  #checkout-custom-text-button {
+    margin-top: 5px;
+    text-align: center;
+  }
+</style>
+<script type="application/javascript">
+
+  /* Snippet to show Custom Text in checkout order summary. Custom text can be changed in line number 11 */
+  function showCustomTextInCheckout() {
+    var custom_text = "Any applicable bulk discounts will be added to the sales order which will be emailed to you separately once you place your order.";
+
+    function createCustomTextContainer() {
+      var new_div = document.createElement("div");
+      new_div.id = "checkout-custom-text-button";
+      new_div.style.marginTop = "12px";
+      var span_elem = document.createElement("span");
+      var text_elem = document.createTextNode(custom_text);
+      span_elem.appendChild(text_elem);
+      new_div.appendChild(span_elem);
+      return new_div;
+    }
+
+    function showCustomTextInCheckoutOrderSummary() {
+      var custom_text_div = createCustomTextContainer();
+      var order_summary_container = document.getElementById("zs-order-summary-content").firstChild;
+      if (order_summary_container && !order_summary_container.querySelector("#checkout-custom-text-button")) {
+        order_summary_container.appendChild(custom_text_div);
+      }
+    }
+
+    function CheckoutSuccessEvent(e) {
+      setTimeout(showCustomTextInCheckoutOrderSummary, 500);
+    }
+
+    document.addEventListener("zs-event-shipping-method-success", CheckoutSuccessEvent, false);
+    document.addEventListener("zs-event-address-success", CheckoutSuccessEvent, false);
+    document.addEventListener("zs-event-add-address-success", CheckoutSuccessEvent, false);
+    document.addEventListener("zs-event-coupon-success", CheckoutSuccessEvent, false);
+    document.addEventListener("zs-event-checkout-onload", CheckoutSuccessEvent, false);
+  }
+  showCustomTextInCheckout();
+
+</script>

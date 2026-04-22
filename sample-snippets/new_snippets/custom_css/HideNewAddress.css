@@ -1,0 +1,4 @@
+
+[data-zs-portal-addressbook], [data-zs-theme-add-new-address], #newAddressBtn, .zpmo-address-box-footer{
+    display: none !important;
+}

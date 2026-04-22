@@ -1,0 +1,20 @@
+<script>
+    function changeDateFormat() {
+        if (zs_view === "product") {
+            let dateCustomfields = document.querySelectorAll("[data-zs-customfield-container='date-display']");
+            dateCustomfields.forEach(field => {
+                let dateCustomfield = field.querySelector("[data-zs-customfield-display-value]");
+                let date = dateCustomfield.textContent;
+                if (date.includes('/')) {
+                let dateParts = date.split('/');
+                let formattedDate = `${dateParts[1]}-${dateParts[0]}-${dateParts[2]}`;
+                dateCustomfield.textContent = formattedDate;
+                }
+            })
+        }
+    }
+    document.addEventListener("DOMContentLoaded", changeDateFormat);
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(changeDateFormat, 100);
+    });
+</script>

@@ -1,0 +1,36 @@
+<script type="application/javascript">
+/* START: Remove mandatory from ZIP Code and city field */
+
+  function removeMandatoryForGivenField(field) {
+    field.setAttribute("data-validate","");
+    var parent_elm = field.parentNode;
+    var mandatory_span = parent_elm.querySelector(".mandotry-field");
+    mandatory_span.innerText = "";
+  }
+
+  function removeZipCodeAndCityMandatory() {
+      var postal_code_fields = document.getElementsByName("postal_code");
+      for(var i=0; i < postal_code_fields.length; i++) {
+        removeMandatoryForGivenField(postal_code_fields[i]);
+      }
+      var city_fields = document.getElementsByName("city");
+      for(var i=0; i < city_fields.length; i++) {
+        removeMandatoryForGivenField(city_fields[i]);
+      }
+  }
+
+
+  function checkoutOnLoad(e) {
+    /* Remove mandatory from zip code and city fields of default checkout address form */
+    removeZipCodeAndCityMandatory();
+  }
+  document.addEventListener("zs-event-checkout-onload", checkoutOnLoad, false);
+
+  function addAddressSuccess(e) {
+    /* Remove mandatory from zip code fields of new address form in checkout [portal user case] */
+    setTimeout(removeZipCodeAndCityMandatory, 1000);
+  }
+  document.addEventListener("zs-event-add-address-success", addAddressSuccess, false);
+
+/* END: Remove mandatory from ZIP Code and city field */
+</script>

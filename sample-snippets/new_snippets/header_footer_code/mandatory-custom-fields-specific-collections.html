@@ -1,0 +1,109 @@
+<script data-zs-snippet="Set mandatory custom fields for specific collections">
+document.addEventListener("DOMContentLoaded", function () {
+    const RECHECK_DELAY = 300;
+    const ASTERISK_CLASS = "theme-custom-mandatory-field";
+
+    const collectionsMap = {
+        "5579372000002219023": {
+            customFieldIds: [
+                "5579372000000744001",
+                "5579372000000277001",
+                "5579372000000089655",
+                "5579372000000094025"
+            ]
+        },
+        "1964318000001234002": {
+            customFieldIds: [
+                "1964318000002084015",
+                "1964318000002084006"
+            ]
+        }
+    };
+
+    let cachedCollectionProducts = [];
+
+    function getCollections() {
+        Object.keys(collectionsMap).forEach(function (collectionId) {
+            let currentPage = 1;
+
+            function fetchPage(page) {
+                $X.get({
+                    url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+                    handler: function () {
+                        let res = JSON.parse(this.responseText);
+                        if (res && res.payload) {
+                            const { collection, pagination } = res.payload;
+
+                            if (collection && collection.products) {
+                                let collectionProducts = collection.products.map(p => ({
+                                    product_id: p.product_id,
+                                    collection_id: collectionId
+                                }));
+
+                                cachedCollectionProducts = cachedCollectionProducts.concat(collectionProducts);
+                                applyCollectionRules();
+                            }
+
+                            if (pagination && pagination.has_more_page) {
+                                fetchPage(pagination.current_page + 1);
+                            }
+                        }
+                    }
+                });
+            }
+            fetchPage(currentPage);
+        });
+    }
+
+    function addMandatoryMarker(labelEl) {
+        if (labelEl && !labelEl.querySelector(`.${ASTERISK_CLASS}`)) {
+            const star = document.createElement("span");
+            star.className = ASTERISK_CLASS;
+            star.textContent = " *";
+            star.style.color = "red";
+            labelEl.appendChild(star);
+        }
+    }
+
+    function removeMandatoryMarker(labelEl) {
+        const star = labelEl ? labelEl.querySelector(`.${ASTERISK_CLASS}`) : null;
+        if (star) {
+            star.remove();
+        }
+    }
+
+    function applyCollectionRules() {
+        if (window.zs_view === "product" && window.zs_product && window.zs_product.product_id) {
+            let productId = window.zs_product.product_id;
+
+            let matchedCollections = cachedCollectionProducts
+                .filter(p => p.product_id === productId)
+                .map(p => p.collection_id);
+
+            Object.entries(collectionsMap).forEach(([collectionId, data]) => {
+                data.customFieldIds.forEach(fieldId => {
+                    let fieldEls = document.querySelectorAll(`[data-custom-field-id="${fieldId}"]`);
+                    fieldEls.forEach(fieldEl => {
+                        const parent = fieldEl.parentElement;
+                        const labelEl = parent ? parent.querySelector("[data-zs-customfield-label]") : null;
+
+                        if (matchedCollections.includes(collectionId)) {
+                            fieldEl.setAttribute("data-validate", "required");
+                            addMandatoryMarker(labelEl);
+                        } else {
+                            fieldEl.removeAttribute("data-validate");
+                            removeMandatoryMarker(labelEl);
+                        }
+                    });
+                });
+            });
+        }
+    }
+
+    getCollections();
+
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(applyCollectionRules, RECHECK_DELAY);
+    });
+});
+</script>

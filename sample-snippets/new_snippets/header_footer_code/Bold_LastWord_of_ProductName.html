@@ -1,0 +1,21 @@
+<script>
+    let productName = document.querySelectorAll('.theme-product-name span');
+    productName.forEach(product => {
+        let productText = product.textContent;
+        let productTextWords = productText.split(' ');
+        let lastWord = productTextWords[productTextWords.length -1];
+        let createElementSpan = document.createElement('span');
+        createElementSpan.textContent = lastWord;
+        createElementSpan.style.fontWeight = "bold";
+        let updatedText = productText.substring(0, productText.lastIndexOf(lastWord));
+        product.textContent = updatedText;
+        product.appendChild(createElementSpan);
+    })
+</script>
+
+<style>
+ 
+ .theme-product-name, .theme-product-discription-and-pricing, .theme-prod-coupons-code-container{
+        padding-inline-start: 40px !important;
+    }
+</style>

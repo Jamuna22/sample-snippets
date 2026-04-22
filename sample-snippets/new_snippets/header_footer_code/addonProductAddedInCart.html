@@ -1,0 +1,72 @@
+<script data-zs-snippet="snippet to add an addon product in cart page">
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view != "cart") return;
+
+   	// Mapping of MAIN product variant → ADD-ON product variant { mainVariantId : addonVariantId }
+    const productAddOnMap = {
+        "6318244000000342033": "6318244000000093745"
+    };
+
+    let lastCart;
+
+    function syncQty(variantId, qty) {
+        $X.put({
+            url: "/storefront/api/v1/cart",
+            bodyJSON: { product_variant_id: variantId, quantity: qty },
+            headers: zsUtils.getCSRFHeader(),
+            handler: () => location.reload()
+        });
+    }
+
+    function getCurrentCartItems() {
+        const items = window.zs_cart_items || [];
+        const cartMap = {};
+        items.forEach(i => cartMap[i.varaint_id] = i);
+        return { items, cartMap };
+    }
+
+    setTimeout(() => {
+        const { cartMap, items } = getCurrentCartItems();
+        lastCart = items.map(i => i.varaint_id);
+
+        items.forEach(main => {
+            const addonId = productAddOnMap[main.varaint_id];
+            if (!addonId) return;
+
+            const addon = cartMap[addonId];
+            if (!addon || addon.quantity !== main.quantity) {
+                syncQty(addonId, main.quantity);
+            }
+        });
+    }, 500);
+
+    document.addEventListener("zp-event-delete-from-cart-success", () => {
+        const { items: currentItems } = getCurrentCartItems();
+        const currentIds = currentItems.map(i => i.varaint_id);
+        const removedIds = lastCart.filter(id => !currentIds.includes(id));
+
+        removedIds.forEach(parentId => {
+           const addonId = productAddOnMap[parentId];
+					 if (!addonId || !currentItems.some(i => i.varaint_id == addonId)) return;
+
+            const removeBtn = document.querySelector(`[data-zs-product-variant-id="${addonId}"][data-zs-delete]`);
+            if (removeBtn) removeBtn.click();
+        });
+    });
+
+    document.addEventListener("zp-event-update-to-cart-success", e => {
+        const dataset = e.detail?.target?.dataset;
+        const addonId = productAddOnMap[dataset.zsProductVariantId];
+        if (!addonId) return;
+
+        const newQty = dataset.zsOld_value;
+        const { cartMap } = getCurrentCartItems();
+        const addonItem = cartMap[addonId];
+
+        if (!addonItem || addonItem.quantity !== newQty) {
+            syncQty(addonId, newQty);
+        }
+    });
+
+});
+</script>

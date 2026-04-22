@@ -1,0 +1,18 @@
+<style>
+[data-zs-search-container]{
+        display: none !important;
+}
+
+[data-theme-search-cart-group]{
+    align-items: center;
+}
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        let customButton = document.querySelector(".zs-custom-btn");
+        let viewCart = document.querySelector("[data-zs-view-cart]");
+        viewCart.insertAdjacentElement("beforebegin", customButton);
+        customButton.style.marginRight ="20px";
+    })
+</script>

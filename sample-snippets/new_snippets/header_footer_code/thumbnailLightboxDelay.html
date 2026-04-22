@@ -1,0 +1,13 @@
+</script data-zs-snippet="Lightbox Thumbnail delay fix">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view === "product") {
+    let thumbnailContainer = document.querySelector("[data-theme-thumbnail-container]");
+    if (thumbnailContainer) {
+         thumbnailContainer.style.display = "none";
+        document.addEventListener("zp-event-attribute-selected", function () {
+          thumbnailContainer.style.display = "block";
+        }, false);
+  }
+});
+</script>
+

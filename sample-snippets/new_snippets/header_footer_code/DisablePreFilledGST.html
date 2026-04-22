@@ -1,0 +1,9 @@
+<script>
+    function hidegstIn(){
+        const inpGst = document.querySelector('#zs-indian-GST-number-in-address-list:not([value=""])');
+        if(inpGst){
+            inpGst.disabled = true;
+        }
+    }
+    document.addEventListener('zs-event-checkout-onload',hidegstIn);
+</script>

@@ -1,0 +1,53 @@
+<script type="application/javascript">
+	var MORE_PRODUCT= "data-has-more-products";
+	var LAZY_LOAD = "data-lazy-load-products";
+	var isProductDetailsPage = window.location.pathname.includes("products");
+	window.addEventListener("load", function(){
+		if(isProductDetailsPage){
+			setTimeout(selectVariants, 2000);
+		}else{
+			selectVariants();
+		}
+	});
+	
+	document.addEventListener('scroll', _onLazyLoad, false);
+	function selectVariants(){
+		var products = document.querySelectorAll("[data-zs-product-id]")
+		for(var i=0; i < products.length; i++) {
+			var product = products[i];
+			var select_elements = product.querySelectorAll("[data-zs-attribute-select]");
+			if(select_elements.length != 0){
+				if(select_elements.length == 1){
+					/* Check if attribute's are identified by colour*/
+					if(select_elements[0].tagName === "DIV"){
+						select_elements[0].getElementsByTagName("label")[0].click();
+					}else{
+						select_elements[0].selectedIndex = 1
+					}
+					select_elements[0].dispatchEvent(new Event('change'));
+				}else{
+					for(var j=0; j < select_elements.length; j++) {
+						/* Check if attribute's are identified by colour*/
+						if(select_elements[j].tagName === "DIV"){
+							select_elements[j].getElementsByTagName("label")[0].click();
+						}else{
+							select_elements[j].selectedIndex = 1
+						}
+						select_elements[j].dispatchEvent(new Event('change'));
+					}
+				}
+			}
+		}
+	}
+	function _onLazyLoad(){
+		var scroll_area = document.querySelector('[' + LAZY_LOAD + ']');
+	    if(scroll_area && isElementInViewport(scroll_area)) {
+	        setTimeout(selectVariants, 3000);
+	    }
+	    var more_product = document.querySelector('[' + MORE_PRODUCT + ']');
+    	more_product && more_product.addEventListener('click', _loadMore, false);
+	}
+	function _loadMore(){
+		setTimeout(selectVariants, 3000);
+	}
+</script>

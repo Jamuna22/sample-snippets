@@ -1,0 +1,69 @@
+<style>
+    .theme-product-box-inner:hover .hover-container, .theme-product-box-container:hover .hover-container {
+        display: block !important;
+    }
+
+    .theme-product-box-inner:hover .img-container, .theme-product-box-container:hover .img-container {
+        display: none !important;
+    }
+
+    .hover-container {
+        display: none !important;
+    }
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        function getProducts(){
+            $X.get({
+                url: "/storefront/api/v1/products",
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    hoverImageShift(res);
+                }
+            });
+        }
+        //For product-list-1 and Product-list-7  
+        function hoverImageShift(res){
+            let zcs_productIds = document.querySelectorAll('[data-zs-product-id]');
+            zcs_productIds.forEach(id=>{
+                let zcs_pid = id.getAttribute('data-zs-product-id');
+                let zcs_container = id.querySelector('.theme-prod-img-container,.theme-product-image-and-ribbon-container');
+                let zcs_hoverContainer = zcs_container.cloneNode(true);
+                zcs_container.insertAdjacentElement('afterend', zcs_hoverContainer);
+                zcs_container.classList.add('img-container');
+                zcs_hoverContainer.classList.add('hover-container');
+                let zcs_products = res.payload.products;
+                for (let i = 0; i < zcs_products.length; i++) {
+                    if (zcs_pid === zcs_products[i].product_id) {
+                        const zcs_product = zcs_products[i];
+                        const zcs_doc = zcs_product.documents;
+                        if(zcs_doc.length >1){
+                            let zcs_img = zcs_hoverContainer.querySelector('img');
+                            let zcs_src = zcs_img.getAttribute('src');
+                            let zcs_newSrc_1 =  zcs_doc[1].name.replace(/ /g, '+');
+                            let zcs_newSrc_0 = zcs_doc[0].name.replace(/ /g, '+');
+                            let targetSrc = `/product-images/${zcs_newSrc_1}/${zcs_doc[1].document_id}/400x400`;
+                            if(zcs_src){
+                                console.log(zcs_src, targetSrc);
+                                if(zcs_src === targetSrc){
+                                    zcs_img.setAttribute('src',`/product-images/${zcs_newSrc_0}/${zcs_doc[0].document_id}/400x400`);
+                                    zcs_img.setAttribute('data-src',`/product-images/${zcs_newSrc_0}/${zcs_doc[0].document_id}/400x400`);
+                                } else{
+                                    zcs_img.setAttribute('src',`/product-images/${zcs_newSrc_1}/${zcs_doc[1].document_id}/400x400`);
+                                    zcs_img.setAttribute('data-src',`/product-images/${zcs_newSrc_1}/${zcs_doc[1].document_id}/400x400`);
+                                }
+                            } else{
+                                zcs_img.setAttribute('src',`/product-images/${zcs_newSrc_1}/${zcs_doc[1].document_id}/400x400`);
+                                zcs_img.setAttribute('data-src',`/product-images/${zcs_newSrc_1}/${zcs_doc[1].document_id}/400x400`);
+                            }
+                        }
+                    }
+                }
+
+            });
+        }
+        window.addEventListener("load", getProducts);
+        window.addEventListener("zs-event-get-products-list-success", getProducts);
+
+    })
+</script>

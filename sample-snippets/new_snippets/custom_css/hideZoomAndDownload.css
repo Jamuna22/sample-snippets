@@ -1,0 +1,3 @@
+[data-action="zoom"], [data-action="download"]{
+  display : none;
+}

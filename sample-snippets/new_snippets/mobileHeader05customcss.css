@@ -1,0 +1,40 @@
+
+[data-zs-mobile-header-search-icon] svg path, [data-zs-mobile-header-search-back]{
+  fill: #F5B001;
+}
+
+.theme-search-field-container-inner{
+  background: #fff;
+}
+
+.theme-mobile-header-logo {
+  padding-inline: 0px!important;
+}
+
+.theme-mobile-header-icon[data-zs-view-cart]{
+  padding-inline-end: 0!important;
+}
+.theme-mobile-header-icon[data-zs-view-cart] svg{
+  width: 20px!important;
+  height: 20px!important;
+}
+
+.theme-mobile-header-style-05.theme-mobile-header-bottom {
+  border: 0;
+}
+
+[data-zs-mobile-header-slide-open]{
+  padding-inline-end: 0;
+}
+
+.theme-responsive-menu ul li a{
+  color: #fff!important;
+  font-size: 16px!important;
+}
+
+.theme-responsive-menu .theme-menu, .theme-mobile-header-slide-header, .theme-mobile-header-slide-content{
+  background: #000!important;
+}
+
+
+

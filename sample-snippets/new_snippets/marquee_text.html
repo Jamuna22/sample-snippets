@@ -1,0 +1,75 @@
+<style>
+.zcs-marquee-section {
+  background: #bf6a57;
+  padding: 0;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  gap: 1rem;
+}
+
+.zcs-marquee-container {
+  flex-shrink: 0;
+  display: flex;
+  white-space: nowrap;
+  justify-content: space-around;
+  gap: 1rem;
+  min-width: 100%;
+  animation: scroll 25s linear infinite;
+}
+
+@keyframes scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - 1rem));
+  }
+}
+
+.zcs-marquee-content {
+  margin-right: 17px;
+  position: relative;
+  padding-left: 32px;
+  color: white;
+  font-weight: bold;
+  list-style: none;
+  font-family: "Poppins";
+}
+
+.zcs-marquee-content::before {
+  content: "\25CF";
+  position: absolute;
+  color: white;
+  left: 0px;
+  top: 15px;
+  transform: translateY(-50%);
+  font-size: 2.2em;
+}
+</style>
+<script>
+let zcsStripMessage = ["Sustainable", "Cruelty Free", "No Micro Plastic", "Food Grade Silicone", "Durable & Reusable", "BPA Free", "Better for the Planet", "Eco-friendly"];
+let zsStripeClass = 'zcs-marquee-section';
+function addMarqueeStrip() {
+    var zsContainer = document.querySelector('.' + zsStripeClass);
+    const marqueeContainer = document.createElement("ul");
+    marqueeContainer.classList.add("zcs-marquee-container");
+    zcsStripMessage.forEach(word => {
+        const marqueeContent = document.createElement("li");
+        marqueeContent.textContent = word;
+        marqueeContent.classList.add("zcs-marquee-content");
+      	const circle = document.createElement("span");
+      	circle.classList.add("zcs-marquee-circle");
+      	marqueeContent.appendChild(circle);
+        marqueeContainer.appendChild(marqueeContent);
+    });
+    if(zsContainer){
+      zsContainer.appendChild(marqueeContainer);
+      // Clone the entire marquee container
+      const clonedMarquee = marqueeContainer.cloneNode(true);
+      zsContainer.appendChild(clonedMarquee);
+    }
+}
+document.addEventListener("DOMContentLoaded", addMarqueeStrip);
+</script>

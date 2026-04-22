@@ -1,0 +1,74 @@
+<script type="application/javascript">
+
+    /* Snippet to show custom text in product details and cart page */
+
+    var custom_text = "Delivery costs: € 6 including tax, free from € 100 of order";
+    var quick_look_page = false;
+
+    function showCustomTextInProductDetails(prod_parent_container) {
+        if (prod_parent_container) {
+            var add_to_cart_button = prod_parent_container.querySelector("[data-zs-add-to-cart]");
+            var new_div = createCustomTextContainer();
+            var add_to_cart_area_container = add_to_cart_button.parentElement;
+            if (add_to_cart_area_container) {
+                add_to_cart_area_container.parentNode.insertBefore(new_div, add_to_cart_area_container.nextElementSibling);
+            }
+        }
+    }
+
+    function showCustomTextInCart() {
+        var checkout_button_container = document.querySelector("[data-cart-empty-checkout-button]");
+        if (checkout_button_container) {
+            var checkout_button_area_container = checkout_button_container.parentElement;
+            var new_div = createCustomTextContainer();
+            if (checkout_button_area_container) {
+                checkout_button_area_container.parentNode.insertBefore(new_div, checkout_button_area_container.previousElementSibling);
+            }
+        }
+    }
+
+    function createCustomTextContainer() {
+        var new_div = document.createElement("div");
+        new_div.id = "custom-text-button";
+        //new_div.style.fontFamily = "cursive";
+        new_div.style.marginTop = "12px";
+        var span_elem = document.createElement("span");
+        var text_elem = document.createTextNode(custom_text);
+        span_elem.appendChild(text_elem);
+        new_div.appendChild(span_elem);
+        return new_div;
+    }
+
+    function deleteCart(e) {
+        if (document.querySelectorAll("[data-zs-product-id]").length == 1) {
+            if (document.getElementById("custom-text-button")) {
+                document.getElementById("custom-text-button").style.display = "none";
+            }
+        }
+    }
+
+    function showCustomTextInQuickLook() {
+        var quick_look_element = document.getElementById("product_quick_look");
+        if (quick_look_element) {
+            var product_container = quick_look_element.querySelector("[data-zs-product-id]");
+            showCustomTextInProductDetails(product_container);
+        }
+    }
+
+    function loadProducts() {
+        if (window.zs_view == "product") {
+            var prod_id = window.zs_product.product_id;
+            var prod_parent_container = document.querySelector("[data-zs-product-id='" + prod_id + "']");
+            setTimeout(showCustomTextInProductDetails, 500, prod_parent_container);
+        } else if (window.zs_view == "cart") {
+            setTimeout(showCustomTextInCart, 500);
+        }
+    }
+
+
+
+    window.addEventListener("load", loadProducts);
+    document.addEventListener("zp-event-delete-from-cart-success", deleteCart, false);
+    document.addEventListener("quickview:opened", showCustomTextInQuickLook, false);
+
+</script>

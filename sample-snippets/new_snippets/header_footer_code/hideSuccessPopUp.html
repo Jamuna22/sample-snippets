@@ -1,0 +1,11 @@
+<script>
+    document.addEventListener("zp-event-add-to-cart-success", function(){
+        let successMessageClose = document.querySelector('[data-cart-add-success="theme-cart-add-success"] .theme-cart-success-close');
+        if (successMessageClose) {
+            setTimeout(function(){
+                successMessageClose.click();
+        },1000);
+        }
+    });
+</script>
+

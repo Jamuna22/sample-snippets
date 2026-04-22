@@ -1,0 +1,414 @@
+<script data-zs-snippet="Custom 'Get a Quote' Popup with prefilled details using Commerce Forms">
+    var quoteConfig = {
+      isCollectionBased: true,// true if the quote request is based on a specific collection of products
+      collectionId: "5579372000000312039",// Collection ID for the products to be included in the quote request
+      fields: {
+        productName: "Product Name",// Product Name label in the form
+        productLink: "Product Link",// Product URL label in the form
+        productQuantity: "Product Quantity",// Product Quantity label in the form
+        userName: "Name",// User Name label in the form
+        userEmail: "Email"// User Email label in the form
+      },
+      displaySettings: {
+        hideAddToCart: false,// Hide the Add to Cart button for products 
+        hidePrice: false,// Hide the price for products 
+        hideQuantity: false// Hide the quantity input for products 
+      },
+      restrictions: {
+        isForLoggedInUsersOnly: true// Restrict quote requests to logged-in users only
+      },
+      buttonLabel: "Quote Request"// Label for the quote request button
+    };
+    
+    let collectionProductIds = [];
+    let cachedCollectionProducts = null;
+    let storedFormTemplateClone = null;
+    
+    function fetchCollectionProducts(page = 1, callback) {
+      $X.get({
+        url: `/storefront/api/v1/collections/${quoteConfig.collectionId}?per_page=200&page=${page}`,
+        handler: function () {
+          let res = JSON.parse(this.responseText);
+          if (res && res.payload && res.payload.collection && res.payload.collection.products) {
+            let products = res.payload.collection.products;
+            cachedCollectionProducts = cachedCollectionProducts || [];
+            cachedCollectionProducts = cachedCollectionProducts.concat(products);
+            products.forEach(p => collectionProductIds.push(p.product_id));
+            if (res.payload.pagination && res.payload.pagination.has_more_page) {
+              fetchCollectionProducts(page + 1, callback);
+            } else {
+              callback();
+            }
+          } else {
+            console.error("Invalid response fetching collection products", res);
+            callback();
+          }
+        }
+      });
+    }
+    
+    function initializeQuoteRequestUI() {
+      if (!storedFormTemplateClone) {
+        cacheFormTemplate();
+      }
+    
+      let allProducts = document.querySelectorAll("[data-zs-product-id]");
+      allProducts.forEach(product => {
+        updateProductUI(product);
+      });
+    }
+    
+    function cacheFormTemplate() {
+      let formTemplate = document.querySelector(".zs-form");
+      if (formTemplate) {
+        storedFormTemplateClone = formTemplate.cloneNode(true);
+      }
+    }
+    
+    function isProductInCollection(productId) {
+      if (!quoteConfig.isCollectionBased) return true;
+      return collectionProductIds.includes(productId);
+    }
+    
+    function updateProductUI(product) {
+      let productId = product.getAttribute("data-zs-product-id");
+      let inCollection = isProductInCollection(productId);
+    
+      let addToCartBtn = product.querySelector("[data-zs-add-to-cart]");
+      let priceContainer = product.querySelector("[data-zs-pricing-container]");
+      let quantityContainer = product.querySelector("[data-zs-quantity-container]");
+      let quantityLabel = product.querySelector("[data-zs-quantity-label]");
+    
+      if (inCollection) {
+        toggleVisibility(priceContainer, !quoteConfig.displaySettings.hidePrice);
+        toggleVisibility(addToCartBtn, !quoteConfig.displaySettings.hideAddToCart);
+        toggleVisibility(quantityContainer, !quoteConfig.displaySettings.hideQuantity);
+        toggleVisibility(quantityLabel, !quoteConfig.displaySettings.hideQuantity);
+    
+        if (addToCartBtn && !product.querySelector(".quote-request-btn")) {
+          insertQuoteRequestButton(addToCartBtn, product);
+        }
+      } else {
+        toggleVisibility(priceContainer, true);
+        toggleVisibility(addToCartBtn, true);
+        toggleVisibility(quantityContainer, true);
+        toggleVisibility(quantityLabel, true);
+      }
+    }
+    
+    function toggleVisibility(element, show) {
+      if (!element) return;
+      element.style.display = show ? "" : "none";
+    }
+    
+    function insertQuoteRequestButton(referenceElement, product) {
+      let quoteBtn = document.createElement("button");
+      quoteBtn.classList.add("quote-request-btn");
+      quoteBtn.textContent = quoteConfig.buttonLabel;
+      quoteBtn.style.cursor = "pointer";
+      if (referenceElement) {
+      referenceElement.classList.forEach(cls => {
+        if (!quoteBtn.classList.contains(cls)) {
+          quoteBtn.classList.add(cls);
+        }
+      });
+    }
+    
+      referenceElement.insertAdjacentElement("afterend", quoteBtn);
+    
+      quoteBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    
+        if (quoteConfig.restrictions.isForLoggedInUsersOnly && !window.isLoggedInUser) {
+          handleGuestUserRestriction();
+          return;
+        }
+    
+        openQuotePopup(product);
+      });
+    }
+    
+    function setFieldValueByLabel(form, label, value) {
+      let fields = form.querySelectorAll("[data-field-label]");
+      fields.forEach(field => {
+        if (field.getAttribute("data-field-label").trim() === label) {
+          setFieldValue(field, value);
+        }
+      });
+    }
+    
+    
+    function handleGuestUserRestriction() {
+        showSignInPopup();
+    }
+      
+    function showSignInPopup() {
+      let overlay = document.createElement("div");
+      overlay.className = "signin-overlay";
+    
+      let popup = document.createElement("div");
+      popup.className = "signin-popup";
+    
+      let message = document.createElement("p");
+      message.textContent = "Sign in to continue the quote request.";
+    
+      let signInBtn = document.createElement("button");
+      signInBtn.textContent = "Sign In";
+      signInBtn.className = "btn btn-signin";
+      signInBtn.onclick = function () {
+        window.location.href = "/signin";
+      };
+    
+      let cancelBtn = document.createElement("button");
+      cancelBtn.textContent = "Cancel";
+      cancelBtn.className = "btn btn-cancel";
+      cancelBtn.onclick = function () {
+        document.body.removeChild(overlay);
+      };
+    
+      popup.appendChild(message);
+      popup.appendChild(signInBtn);
+      popup.appendChild(cancelBtn);
+      overlay.appendChild(popup);
+      document.body.appendChild(overlay);
+    }
+    
+    
+    let cachedUser = null; 
+    let fetchingUserPromise = null;
+    
+    function fetchCurrentUser() {
+      if (cachedUser) {
+        return Promise.resolve(cachedUser);
+      }
+      if (fetchingUserPromise) {
+        return fetchingUserPromise;
+      }
+      fetchingUserPromise = new Promise((resolve, reject) => {
+        $X.get({
+          url: "/portaluser/getCurrentPortalUser",
+          handler: function () {
+            try {
+              let res = JSON.parse(this.responseText);
+              let user = res?.current_user || null;
+              cachedUser = user;
+              resolve(user);
+            } catch (err) {
+              console.error("Error parsing user data:", err);
+              resolve(null);
+            }
+          }
+        });
+      });
+      return fetchingUserPromise;
+    }
+    
+    
+    function openQuotePopup(product) {
+      if (!storedFormTemplateClone) {
+        console.error("Quote form template not found");
+        return;
+      }
+    
+      let productLink = getProductLink(product);
+      let productName = getProductName(product);
+      let productQuantity = getProductQuantity(product);
+    
+      let formClone = storedFormTemplateClone.cloneNode(true);
+      formClone.style.display = "block";
+      formClone.classList.add("quote-popup-form");
+    
+      prefillFormFields(formClone, {
+        productName,
+        productLink,
+        productQuantity,
+        userName: "",
+        userEmail: ""
+      });
+    
+      if (window.isLoggedInUser) {
+        fetchCurrentUser().then(user => {
+          if (user) {
+            setFieldValueByLabel(formClone, quoteConfig.fields.userName, user.user);
+            setFieldValueByLabel(formClone, quoteConfig.fields.userEmail, user.emailid);
+          }
+        });
+      }
+    
+      createAndShowPopup(formClone);
+    }
+    
+    function getProductLink(product) {
+      let linkElem = product.querySelector(".theme-product-name a, .theme-prod-name a");
+      return linkElem ? linkElem.href : window.location.href;
+    }
+    
+    function getProductName(product) {
+      let nameElem = product.querySelector(".theme-product-name, .theme-prod-name");
+      return nameElem ? nameElem.textContent.trim() : "Product";
+    }
+    
+    function getProductQuantity(product) {
+      let quantityInput = product.querySelector("[data-zs-quantity]");
+      return quantityInput ? quantityInput.value : "1";
+    }
+    
+    function prefillFormFields(form, values) {
+      let fields = form.querySelectorAll("[data-field-label]");
+      fields.forEach(field => {
+        let label = field.getAttribute("data-field-label").trim();
+        switch (label) {
+          case quoteConfig.fields.productName:
+            setFieldValue(field, values.productName);
+            break;
+          case quoteConfig.fields.productLink:
+            setFieldValue(field, values.productLink);
+            break;
+          case quoteConfig.fields.productQuantity:
+            setFieldValue(field, values.productQuantity);
+            break;
+          case quoteConfig.fields.userName:
+            setFieldValue(field, values.userName);
+            break;
+          case quoteConfig.fields.userEmail:
+            setFieldValue(field, values.userEmail);
+            break;
+        }
+      });
+    }
+    
+    function setFieldValue(field, value) {
+      field.value = value;
+      field.readOnly = true;
+      field.disabled = true;
+    }
+    
+    function createAndShowPopup(formClone) {
+      let popup = document.createElement("div");
+      popup.classList.add("quote-popup");
+      let closeBtn = document.createElement("span");
+      closeBtn.textContent = "×";
+
+      closeBtn.addEventListener("click", () => popup.remove());
+    
+      popup.appendChild(closeBtn);
+      popup.appendChild(formClone);
+      document.body.appendChild(popup);
+    
+      let form = formClone.querySelector(".zs-form");
+      if (form) {
+        $E.bind(form, "submit", ZPLPForm.lpFormSubmit);
+      }
+    }
+    
+    function initQuoteRequest() {
+      if (quoteConfig.isCollectionBased) {
+        fetchCollectionProducts(1, initializeQuoteRequestUI);
+      } else {
+        initializeQuoteRequestUI();
+      }
+    }
+    
+    document.addEventListener("DOMContentLoaded", initQuoteRequest);
+    document.addEventListener("zp-event-attribute-selected", initQuoteRequest);
+    document.addEventListener("zp-event-add-to-cart-success", initQuoteRequest);
+    document.addEventListener("zp-event-attribute-group-invalid", initQuoteRequest);
+    document.addEventListener("pricelist:afterLoad", initQuoteRequest);
+    document.addEventListener("zp-event-recommended-products-loaded", initQuoteRequest);
+    document.addEventListener("zs-event-get-products-list-success", () => setTimeout(initQuoteRequest, 1000));
+    document.addEventListener("zp-event-search-success", initQuoteRequest);
+    document.addEventListener("quickview:opened", initQuoteRequest);
+    </script>
+
+<style>
+.quote-popup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  z-index: 9999;
+}
+
+.quote-popup span {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  cursor: pointer;
+  font-size: 30px;
+}
+
+.quote-request-btn{
+  width: 100%;
+  justify-content: center;
+}
+.theme-product-button-area{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center
+}
+
+.signin-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.signin-popup {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 300px;
+  text-align: center;
+}
+
+.signin-popup p {
+  margin-bottom: 20px;
+}
+
+.signin-popup .btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.signin-popup .btn-signin {
+  background-color: #007bff;
+  color: #fff;
+}
+
+.signin-popup .btn-cancel {
+  background-color: #ccc;
+  margin-left: 10px;
+}
+  
+.quote-popup:has(.quote-popup-form) {
+  display: block;
+}
+
+
+@media(max-width: 425px){
+  .quote-request-btn{
+    font-size: 18px !important;
+    padding: 16px 0
+  }
+}
+
+
+
+</style>

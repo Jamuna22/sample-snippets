@@ -1,0 +1,8 @@
+@media screen and (max-width: 786px){
+.zpvideo-bg-container video {
+    display: block !important;
+}
+.zpvideo-bg-container .zpvideo-fallback-image {
+    display: none !important; 
+}
+}

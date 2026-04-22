@@ -1,0 +1,47 @@
+<script data-zs-snippet="snippet to display order summary at payment page">
+document.addEventListener('DOMContentLoaded', function () {
+  if(window.zs_view != "payment-status") return;
+  const text = "Order Details";  
+  const orderData = window.zs_order;
+ 
+  if (orderData?.line_items?.length > 0) {
+    const messageContainer = document.querySelector('.theme-payment-success-message');
+
+    if (messageContainer) {
+      const detailsContainer = document.createElement('div');
+      detailsContainer.classList.add('zs-order-details');
+
+      const heading = document.createElement('h4');
+      heading.textContent = text;
+      detailsContainer.appendChild(heading);
+
+      const ol = document.createElement('ol');
+      ol.classList.add('zs-order-items-list'); 
+
+      orderData.line_items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} - Quantity: ${item.quantity}`;
+        ol.appendChild(li);
+      });
+
+      detailsContainer.appendChild(ol);
+
+      messageContainer.insertAdjacentElement('afterend', detailsContainer);
+    }
+  }
+});
+</script>
+<style>
+.zs-order-details {
+    color: #886d6d;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 500px; 
+  }
+
+  .zs-order-items-list {
+    max-height: 200px; 
+    overflow-y: auto;  
+  }
+</style>

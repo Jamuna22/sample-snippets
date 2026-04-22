@@ -1,0 +1,87 @@
+<script data-zs-snippet="Notify Me - Out of stock product">
+  const config = {
+    notifyButtonText: "Notify Me",
+    formPageName: "notify-me",
+    fieldLabels: {
+      productName: "Product Name",
+      sku: "SKU",
+      productDescription: "Product Description",
+      productUrl: "Product Url"
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const pricingContainer = document.querySelector("[data-zs-pricing-container]");
+
+    if (window.zs_view === "product") {
+      const { name: productName, short_description: productShortDescription, url: productUrl, is_out_of_stock: isOutOfStock } = zs_product;
+      const { sku: productSku } = zs_variant;
+
+      const plainProductDescription = document
+        .createRange()
+        .createContextualFragment(productShortDescription).textContent;
+
+      if (isOutOfStock && pricingContainer) {
+        const notifyButton = document.createElement("button");
+        notifyButton.textContent = config.notifyButtonText;
+        notifyButton.setAttribute("type", "button");
+        notifyButton.setAttribute("aria-label", `Notify me when ${productName} is back in stock`);
+        notifyButton.setAttribute("title", `Notify me when ${productName} is back in stock`);
+        notifyButton.classList.add("zs-notify-button");
+
+        pricingContainer.insertAdjacentElement("afterend", notifyButton);
+
+        notifyButton.addEventListener("click", () => {
+          redirectToFormPage(productName, productSku, plainProductDescription, productUrl);
+        });
+      }
+    }
+
+    if (window.location.pathname === `/${config.formPageName.toLowerCase()}`) {
+      fillFormField(config.fieldLabels.productName, "productName");
+      fillFormField(config.fieldLabels.sku, "productSku");
+      fillFormField(config.fieldLabels.productDescription, "productDescription");
+      fillFormField(config.fieldLabels.productUrl, "productUrl");
+    }
+  });
+
+  function redirectToFormPage(productName, productSku, productDescription, productUrl) {
+    sessionStorage.setItem("productName", productName);
+    sessionStorage.setItem("productSku", productSku);
+    sessionStorage.setItem("productDescription", productDescription);
+
+  const absoluteUrl = productUrl.startsWith("http")
+    ? productUrl
+    : `${window.location.origin}${productUrl}`;
+  sessionStorage.setItem("productUrl", absoluteUrl);
+
+  window.location.href = `/${config.formPageName.toLowerCase()}`;
+  }
+
+  function fillFormField(fieldLabel, sessionKey) {
+    const fieldElement = document.querySelector(`[data-field-label="${fieldLabel}"]`);
+    const storedValue = sessionStorage.getItem(sessionKey);
+
+    if (fieldElement && storedValue) {
+      fieldElement.value = storedValue;
+      fieldElement.readOnly = true;
+      fieldElement.setAttribute("aria-readonly", "true");
+      fieldElement.setAttribute("tabindex", "-1");
+      fieldElement.disabled = true;
+    }
+  }
+</script>
+<style>
+    .zs-notify-button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background-color: #0073e6;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+</style>

@@ -1,0 +1,60 @@
+<script type = "text/javascript">
+
+/* Snippet to hide cart icon,add to cart,price and quantity */
+
+var first_occurence = true;
+
+function hideCartAndPrice(){
+    /** Hiding Add to cart **/
+    var addToCartElem = document.querySelectorAll('[data-zs-add-to-cart]');
+    _hideParentElem(addToCartElem);
+
+    /** Hiding view cart **/
+    var viewcart = document.querySelectorAll('[data-zs-view-cart]');
+    viewcart[0].style.display = 'none'
+
+    /** Hiding selling price **/
+    var priceElem = document.querySelectorAll('[data-zs-selling-price]')
+    _hideParentElem(priceElem);
+
+    /** Hiding retail price **/
+    var retailPriceElem = document.querySelectorAll('[data-zs-label-price]');
+    _hideParentElem(retailPriceElem);
+
+    /** Hiding quantity **/
+    var quantitydiv = document.querySelectorAll('[data-nostock-quantity]');
+    _hideParentElem(quantitydiv);
+    quantitydiv = document.querySelectorAll('[data-zs-quantity]');
+    _hideParentElem(quantitydiv);
+    
+    /* Hiding Quantity Label */
+    var quantityLabelDiv = document.querySelectorAll('[data-zs-quantity-label]');
+    _hideParentElem(quantityLabelDiv);
+
+    if (window.zs_view == "product" && first_occurence){
+        first_occurence = false;
+        setTimeout(hideCartAndPrice, 1000);
+    }
+}
+
+function _hideParentElem(_elem){
+    for (i = 0; i < _elem.length; i++) {
+        _elem[i].parentElement.style.display = 'none'
+    }
+}
+
+function lazyloadproductlistsuccess(){
+    setTimeout(hideCartAndPrice, 1000);
+}
+
+document.addEventListener("zp-event-attribute-selected", hideCartAndPrice, false);
+document.addEventListener("zp-event-add-to-cart-success", hideCartAndPrice, false);
+document.addEventListener("zp-event-attribute-group-invalid", hideCartAndPrice, false);
+
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", hideCartAndPrice, false);
+document.addEventListener("quickview:opened", hideCartAndPrice, false);
+
+window.addEventListener("load", hideCartAndPrice);
+
+</script>

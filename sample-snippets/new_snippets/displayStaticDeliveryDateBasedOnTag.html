@@ -1,0 +1,58 @@
+<script data-zs-snippet="snippet to display static delivery date based on tag">
+  function moveReviewIconsSection() {
+    const sectionToMove = document.querySelector('.zs-review-icons');
+    const reviewSection = document.querySelector('.theme-section[data-zs-product-details-commentbox-section]');
+ 
+    if (sectionToMove && reviewSection) {
+      reviewSection.parentNode.insertBefore(sectionToMove, reviewSection);
+ 
+      if (window.zs_view === 'product') {
+        sectionToMove.style.display = 'block';
+      }
+    }
+  }
+ 
+  function updateDeliveryDate() {
+    const deliveryDaysMap = {
+      "star-0": 2,
+      "star-1": 3,
+      "star-2": 5
+      // Add more tag-to-day mappings as needed
+    };
+ 
+    const productTags = Array.from(document.querySelectorAll("[data-zs-tags-container] .theme-product-tag-name"))
+      .map(el => el.textContent.trim());
+ 
+    let matchedTag = null;
+    for (let tag in deliveryDaysMap) {
+      if (productTags.includes(tag)) {
+        matchedTag = tag;
+        break;
+      }
+    }
+ 
+    const daysToAdd = matchedTag ? deliveryDaysMap[matchedTag] : 7;
+    const deliveryDate = new Date();
+    deliveryDate.setDate(deliveryDate.getDate() + daysToAdd);
+ 
+    const formattedDate = deliveryDate.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+ 
+    const deliveryTextElement = document.querySelector('.zs-delivery-date .zpicon-text-container p');
+    if (deliveryTextElement) {
+      deliveryTextElement.textContent = formattedDate;
+    }
+  }
+  
+  function productPageOnLoad() {
+    if (window.zs_view == "product") {
+        moveReviewIconsSection();
+        updateDeliveryDate();
+    }
+   }
+ 
+   window.addEventListener("load", productPageOnLoad);
+</script>

@@ -1,0 +1,16 @@
+//Img hover Zoom for image elements
+//zs-custom-section is a custom class name
+//Kindly add the custom class name zs-custom-section to the respective section where the image zoom effect is required, and include the following in the custom CSS.
+
+.zs-custom-section figure .zpimage {
+    transition: transform 0.3s ease; 
+    transform-origin: center;
+}
+
+.zs-custom-section figure .zpimage:hover {
+    transform: scale(1.1);
+}
+
+.zs-custom-section .zpimage-container figure, .zpimage-with-text-container figure,.zpimage-container{
+  overflow: visible
+}

@@ -1,0 +1,39 @@
+amountLimitReached = 10000;
+loyaltyPoints = 300;
+salesorderNumber = salesorder.get("salesorder_number");
+totalOrderAmount = salesorder.get("sub_total");
+if(totalOrderAmount > amountLimitReached)
+{
+	loyaltyPoints = 0;
+	customerId = salesorder.get("customer_id");
+	organizationID = organization.get("organization_id");
+	customerresponse = invokeurl
+	[
+		url :"https://ecommerce.zoho.com/store/api/v1/contacts/" + customerId + "?organization_id=" + organizationID
+		type :GET
+		connection:"zc"
+	];
+	contact = customerresponse.get("contact");
+	if(contact)
+	{
+		loyaltyDetails = contact.get("loyalty_details");
+		loyaltyPoints = loyaltyDetails.get("loyalty_points");
+	}
+	totalLoyaltyPoints = loyaltyPoints.toDecimal() + loyaltyPoints;
+	info totalLoyaltyPoints;
+	payload = Map();
+	payload.put("adjustment_value",totalLoyaltyPoints);
+	payload.put("customer_ids",customerId);
+	payload.put("operation","reset");
+	payload.put("remarks","Updated the loyalty points for" + salesorderNumber);
+	multipartData = Map();
+	multipartData.put("JSONString",payload);
+	updateloyatlyPoints = invokeurl
+	[
+		url :"https://ecommerce.zoho.com/store/api/v1/loyalty/loyaltyadjustments/?organization_id=" + organizationID
+		type :POST
+		parameters:multipartData
+		connection:"zc"
+	];
+}
+

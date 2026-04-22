@@ -1,0 +1,48 @@
+<style>
+    .theme-search-minicart-responsive{
+        display: none;
+    }
+    @media (max-width: 991px) {
+        .theme-search-minicart-responsive{
+            display: flex;
+        }
+        .theme-header {
+            .zpcontainer{
+                justify-content: space-between;
+            }
+            .theme-branding-info {
+                margin:0!important;
+                padding:0!important;
+            }
+            .theme-search-icon{
+                padding-left: 0!important;
+            }
+            .theme-search-field-container{
+                right:auto!important;
+            }
+        }
+    }
+</style>
+
+<script>
+    function showOutOfStockButton() {
+        let oos = document.querySelectorAll('.theme-out-of-stock-button');
+        oos.forEach((button) => {
+            button.parentElement.style.opacity = 1;
+        })
+    }
+
+    function replaceCartAndSearch(){
+        let icons = document.querySelector('.theme-search-minicart-responsive')
+        let logo = document.querySelector('.theme-branding-info ')
+        logo.insertAdjacentElement('beforebegin',icons)
+    }
+
+    function loadPage(){
+        showOutOfStockButton();
+        replaceCartAndSearch();
+    }
+    window.addEventListener('load',loadPage);
+    document.addEventListener("zs-event-get-products-list-success", showOutOfStockButton);
+    document.addEventListener("zp-event-search-success", showOutOfStockButton);
+</script>

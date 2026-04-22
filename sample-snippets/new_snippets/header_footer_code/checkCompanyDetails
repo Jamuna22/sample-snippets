@@ -1,0 +1,12 @@
+<script>
+	function checkCompanyDetails(){
+        if(window.zs_view == 'checkout'){
+            let invoiceGen = document.getElementById('zs-toggle-generate-inovice');    
+            if(invoiceGen){
+                invoiceGen.click();
+            }
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded',checkCompanyDetails)
+</script>

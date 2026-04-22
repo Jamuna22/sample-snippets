@@ -1,0 +1,157 @@
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+var transactionDetails = {
+    // The UPI ID to which the customer will send the payment
+    upiId: "9025122439@ptsbi",
+
+    // Percentage of the total amount to be paid in advance (e.g., "25" means 25%).
+    // Leave it empty ("") if there is no advance/prepaid requirement.
+    prepaidpercentage: "",
+
+    // Title text to display above the QR code
+    titleToDisplay: "Scan to Pay",
+
+    // Label of the custom field used to upload payment proof
+    uploadFileLabel: "Choose File",
+
+    // Label of the custom field used to enter the transaction ID
+    transactionIdLabel: "Transaction Id",
+
+    // List of offline payment method names to show QR code for (e.g., "Cash on Delivery")
+    offline_mode_name: ["Cash on Delivery", ""],
+
+    // Whether entering the transaction ID is mandatory (true = required, false = optional)
+    trans_id_mandatory: false,
+
+    // Whether uploading the payment proof file is mandatory (true = required, false = optional)
+    upload_file_mandatory: true
+};
+
+
+    var getFile, offlinePaymentMethods, paymentCustomField, qrCode = document.createElement('div');
+    var offlineMode, amount, currency, transactionId;
+
+function initialLoad() {
+    paymentCustomField = document.querySelector('[payment_method_section] [data-zs-checkout-layout-group-name="paymentoption"]');
+    offlinePaymentMethods = zs_checkout.offline_payment_methods;
+    currency = zs_checkout.currency_code;
+
+    if (paymentCustomField) {
+        if (!document.getElementById('qrcode-title')) {
+            const qrTitle = document.createElement('h4');
+            qrTitle.textContent = transactionDetails.titleToDisplay;
+            qrTitle.id = "qrcode-title";
+            qrTitle.style.marginBottom = "8px";
+            qrTitle.style.fontWeight = "600";
+            qrTitle.style.fontSize = "16px";
+            paymentCustomField.insertBefore(qrTitle, paymentCustomField.firstChild);
+        }
+
+        if (!document.getElementById('qrcode')) {
+            qrCode.id = 'qrcode';
+            paymentCustomField.insertBefore(qrCode, paymentCustomField.firstChild.nextSibling);
+        }
+
+        addQRCode();
+    }
+}
+
+
+    function getCustomField(container, labelText) {
+        for (let cf of container) {
+            let label = cf.querySelector('label');
+            if (label && label.textContent.trim() === labelText.trim()) {
+                return cf.querySelector("[data-salesorder-customfield-type='attachment']") || label.nextElementSibling;
+            }
+        }
+        return null;
+    }
+
+    function processPaymentOptions(paymentOptions) {
+        for (let paymentOption of paymentOptions) {
+            let chargeName = paymentOption.getAttribute("data-zs-charge-name");
+            if (paymentOption.checked && transactionDetails.offline_mode_name.includes(chargeName)) {
+                return {
+                    offlineSelected: true,
+                    offlineMode: parseInt(paymentOption.getAttribute("data-zs-offline-mode")),
+                };
+            }
+        }
+        return { offlineSelected: false, offlineMode: null };
+    }
+
+    function addQRCode() {
+        let checkoutPaymentCF = document.querySelectorAll("[data-zs-checkout-custom-fields-form-container] [data-zs-input-container]");
+        let offlinePaymentOptions = document.querySelectorAll('.zs-choose-offline-payment-option');
+
+        getFile = getCustomField(checkoutPaymentCF, transactionDetails.uploadFileLabel);
+        transactionId = getCustomField(checkoutPaymentCF, transactionDetails.transactionIdLabel);
+
+        let { offlineSelected, offlineMode } = processPaymentOptions(offlinePaymentOptions);
+
+        if (offlineSelected) {
+            paymentCustomField.style.display = "block";
+            let fullAmount = parseFloat(offlinePaymentMethods.find(index => index.mode === offlineMode)?.total || 0);
+            let amountToPay = fullAmount;
+
+            if (transactionDetails.prepaidpercentage) {
+                let percent = parseFloat(transactionDetails.prepaidpercentage);
+                if (!isNaN(percent) && percent > 0 && percent <= 100) {
+                    amountToPay = (fullAmount * percent) / 100;
+                }
+            }
+
+            amountToPay = amountToPay.toFixed(2); // Format to 2 decimal places
+
+            generateQRCode(amountToPay);
+            checkPreferences();
+        } else {
+            paymentCustomField.style.display = "none";
+            getFile?.removeAttribute("data-validate");
+            transactionId?.removeAttribute("data-validate");
+        }
+    }
+
+    function generateUpiUrl(upiId, amount, currency) {
+        return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=&mc=&tid=&tr=&tn=&am=${encodeURIComponent(amount)}&cu=${encodeURIComponent(currency)}`;
+    }
+
+    function generateQRCode(amount) {
+        const upiUrl = generateUpiUrl(transactionDetails.upiId, amount, currency);
+        const typeNumber = 4;
+        const errorCorrectionLevel = 'L';
+
+        const qr = qrcode(typeNumber, errorCorrectionLevel);
+        qr.addData(upiUrl);
+        qr.make();
+
+        document.getElementById('qrcode').innerHTML = qr.createImgTag(4); // scale 4x
+    }
+
+    function setValidationAttribute(element, isMandatory) {
+      if(element){
+                if (isMandatory) {
+            element.setAttribute("data-validate", "required");
+        } else {
+            element.removeAttribute("data-validate");
+        }
+      }
+    }
+
+    function checkPreferences() {
+        setValidationAttribute(transactionId, transactionDetails.trans_id_mandatory);
+        setValidationAttribute(getFile, transactionDetails.upload_file_mandatory);
+    }
+
+    document.addEventListener("zs-event-toggle-online-offline-payment", addQRCode);
+    document.addEventListener("zs-event-checkout-onload", initialLoad);
+    document.addEventListener("zs-event-shipping-method-success", function () {
+        setTimeout(initialLoad, 300);
+    });
+</script>
+
+<style>
+    [payment_method_section] [data-zs-checkout-layout-group-name="paymentoption"] {
+        display: none;
+    }
+</style>

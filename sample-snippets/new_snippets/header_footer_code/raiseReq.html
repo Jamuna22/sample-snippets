@@ -1,0 +1,93 @@
+<style>
+    .zcs_bulk_req_ad{
+    font-family: sans-serif;
+    border: 1px solid #cccbcb;
+    border-radius: 10px;
+    display: flex;
+    padding: 15px;
+    justify-content: space-between;
+    position: relative;
+    margin-top:10px;
+}
+
+.zcs_bulk_req_ad h4{
+    font-size: 14px;
+    line-height: 22px;
+    padding-bottom: 10px;
+}
+
+.zcs_bulk_req_text_container p{
+	display:flex;
+}
+
+.zcs_bulk_req_image_container{
+    width:100px!important;
+    height:100px!important
+}
+
+.zcs_bulk_req_text_container{
+    font-size: 14px;
+    line-height: 22px;
+    padding-bottom: 10px;
+    padding-left: 15px!important;
+    padding-right: 15px!important;
+    flex: 1;
+}
+
+.zcsbutton-icon{
+    padding-top:2px;
+    fill: rgb(10, 166, 10);
+    margin-right:5px
+}
+
+.zcs_bulk_req_btn_container{
+    width: 42%;
+    background: #cccbcb;
+    height: -moz-fit-content;
+    height: fit-content;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+
+.zcs_bulk_req_btn_container button{
+    color: #f33131;
+    justify-content:center;
+    border:1px solid #f33131;
+    border-radius: 5px;
+    background-color: white;
+    width: 100%;
+    padding: 10px;
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 700;
+}
+</style>
+
+<script>
+    function addBulkReq(){
+        if(zs_view === 'product'){
+            let category = zs_product.category_name;
+            let imageUrl = zs_product.images[0].url;
+            let buttonUrl = "https://google.com";//Replace with your link
+            let newElement = document.createElement("div");
+            newElement.className = "zcs_bulk_req";
+            newElement.innerHTML = `<div class="zcs_bulk_req_ad"><div class="zcs_bulk_req_image_container"><img src=`+imageUrl+` alt=""></div><div class="zcs_bulk_req_text_container">
+        <h4>Looking to purchase `+ category +` in bulk? </h4>
+        <p>
+        <span class="zcsbutton-icon ">
+        <svg viewBox="0 0 512 512" height="14" width="14" xmlns="http://www.w3.org/2000/svg">
+        <path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path></svg></span><span>Purchase item in bulk quantity</span</p><p><span class="zcsbutton-icon "><svg viewBox="0 0 512 512" height="14" width="14" xmlns="http://www.w3.org/2000/svg">
+        <path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path>
+    </svg></span><span>Get at best price for your business</span></p></div><div class="zcs_bulk_req_btn_container"> <button id = "raiseReqBtn">CLICK TO RAISE REQUEST</button></div></div>`;
+            let targetDiv = document.querySelector(".theme-product-varient-container");
+            let button = newElement.querySelector("#raiseReqBtn");
+            button.addEventListener("click", function() {
+                window.open(buttonUrl, '_blank');
+            });
+            targetDiv.appendChild(newElement);
+        }
+    }
+    window.addEventListener("load", addBulkReq);
+</script>
+

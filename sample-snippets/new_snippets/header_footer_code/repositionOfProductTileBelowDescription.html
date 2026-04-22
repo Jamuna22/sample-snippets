@@ -1,0 +1,11 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+            let productDescription = document.querySelector("[data-zs-product-short-description]");
+            let productName = document.querySelector(".theme-product-name");
+            if (productDescription && productName) {
+                productDescription.insertAdjacentElement("afterend", productName);
+            }
+        }
+    })
+</script>

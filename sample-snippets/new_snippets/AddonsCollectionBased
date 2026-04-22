@@ -1,0 +1,240 @@
+<script>
+            let addonJson = {
+                "collection_id": "5969798000000893060",
+                "set_addon_products_cf_id": "5969798000000894001",
+                "storefront_chosen_products_cf_id": "5969798000000901051",
+                "add_to_cart_text": "Add to Cart",
+                "collectionName":"addon-collec"
+            };
+
+            let collectionProductsCache = null;
+            function observeCustomFieldContainer() {
+       let attempts = 0;
+    let maxAttempts = 15;
+
+    let interval = setInterval(() => {
+        attempts++;
+
+        if (
+            window.zs_view === "product" &&
+            window.zs_variant &&
+            window.zs_variant.variant_id &&
+            document.querySelector(
+              `[data-variant-id="${window.zs_variant.variant_id}"]
+               [data-zs-custom-field-display-id="${addonJson.set_addon_products_cf_id}"]`
+            )
+        ) {
+            clearInterval(interval);
+            getAddonProducts();
+        }
+
+        if (attempts >= maxAttempts) {
+            clearInterval(interval);
+        }
+    }, 300);
+
+}
+
+
+            async function getAddonProducts() {
+                if (zs_view !== "product")
+                    return;
+
+                if (!collectionProductsCache) {
+                    collectionProductsCache = await getProductDetails(addonJson.collection_id);
+                }
+                let products = collectionProductsCache;
+
+                let selectedVariantRow = document.querySelector(`[data-variant-id="${window.zs_variant.variant_id}"] [data-zs-custom-field-display-id="${addonJson.set_addon_products_cf_id}"]`);
+
+                let mainAddToCart = document.querySelector('[data-zs-add-to-cart]');
+
+                if (!selectedVariantRow) {
+                    if (mainAddToCart)
+                        mainAddToCart.style.display = "inline-flex";
+                    removeAddonContainer();
+                    return;
+                }
+
+                let addonFieldSpan = selectedVariantRow.querySelector('[data-zs-customfield-display-value]');
+                let addonField = addonFieldSpan ? addonFieldSpan.textContent.trim() : "";
+
+                if (!addonField) {
+                    if (mainAddToCart)
+                        mainAddToCart.style.display = "inline-flex";
+                    removeAddonContainer();
+                    return;
+                }
+
+                if (mainAddToCart)
+                    mainAddToCart.style.display = "none";
+
+                let productIds = addonField.split(',').map(id => id.trim()).filter(id => id !== "");
+                let filteredProducts = products.filter(prod => productIds.includes(String(prod.product_id)));
+                if (!filteredProducts.length)
+                    return;
+
+                removeAddonContainer();
+
+                let additionalProductsContainer = document.createElement('div');
+                additionalProductsContainer.classList.add('zcs_additional_products');
+                mainAddToCart.insertAdjacentElement('afterend', additionalProductsContainer);
+
+                filteredProducts.forEach(product => constructCheckField(product, additionalProductsContainer));
+
+                let priceContainer = document.createElement('div');
+                priceContainer.style.display = "none";
+                priceContainer.classList.add("zcs_tot_price_container");
+                let priceLabel = document.createElement('span');
+                priceLabel.innerText = "Total Price : Rs.";
+                let price = document.createElement('span');
+                price.classList.add('zcs_tot_price');
+                price.innerText = document.querySelector('[data-zs-selling-price]').getAttribute('data-zs-selling-price');
+                priceContainer.appendChild(priceLabel);
+                priceContainer.appendChild(price);
+                additionalProductsContainer.appendChild(priceContainer);
+
+                let customCTA = document.createElement('button');
+                customCTA.classList.add('zcs_cta', 'zpbutton', 'zpbutton-type-primary');
+                customCTA.setAttribute('data-zs-bulk-add-to-cart', '');
+                customCTA.addEventListener('click', bulk_add_to_cart);
+                customCTA.innerText = addonJson.add_to_cart_text;
+                additionalProductsContainer.appendChild(customCTA);
+            }
+
+            function removeAddonContainer() {
+                let oldContainer = document.querySelector('.zcs_additional_products');
+                if (oldContainer)
+                    oldContainer.remove();
+            }
+
+            async function getProductDetails(collectionId) {
+                return new Promise( (resolve) => {
+                    $X.get({
+                        url: window.origin + "/storefront/api/v1/collections/"+addonJson.collectionName + "/"+ collectionId + "?include_custom_fields=true",
+                        handler: function() {
+                            let products = JSON.parse(this.responseText).payload.collection.products;
+                            resolve(products);
+                        }
+                    });
+                }
+                );
+            }
+
+            function constructCheckField(product, container) {
+                let row = document.createElement('div');
+                row.classList.add('zcs_addon_product_row');
+
+                let img = document.createElement('img');
+                img.classList.add('zcs_addon_product_img');
+                img.src = product.images[0].url.includes('no-preview') ? product.images[0].url : product.images[0].url + '/400x400';
+
+                let checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = product.product_id;
+                checkbox.name = product.name;
+                checkbox.checked = false;
+                checkbox.setAttribute('data-zcs-addon', product.product_id);
+                checkbox.setAttribute('data-addon-price', product.selling_price);
+                checkbox.setAttribute('data-addon-variant-id', product.variants[0].variant_id);
+                checkbox.addEventListener('click', checkBoxEvent);
+
+                let label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.appendChild(document.createTextNode(checkbox.name));
+
+                let priceDiv = document.createElement('div');
+                priceDiv.classList.add('zcs_addon_product_price');
+                priceDiv.appendChild(document.createTextNode(product.selling_price));
+
+                row.appendChild(checkbox);
+                row.appendChild(img);
+                row.appendChild(label);
+                row.appendChild(priceDiv);
+
+                container.appendChild(row);
+            }
+
+            function checkBoxEvent() {
+                let total_price = parseFloat(window.zs_variant.selling_price);
+                document.querySelectorAll('[data-zcs-addon]').forEach(field => {
+                    if (field.checked) {
+                        total_price += parseFloat(field.getAttribute('data-addon-price'));
+                        document.querySelector('.zcs_tot_price_container').style.display = "block";
+                    }
+                }
+                );
+                document.querySelector('.zcs_tot_price').innerText = total_price.toFixed(2);
+            }
+
+            function bulk_add_to_cart() {
+                let addedProdsCustomField = document.querySelector(`[data-custom-field-id="${addonJson.storefront_chosen_products_cf_id}"]`);
+                let params = {
+                    "variants": []
+                };
+                document.querySelectorAll('[data-zcs-addon]').forEach(field => {
+                    if (field.checked) {
+                        addedProdsCustomField.value += field.getAttribute('data-addon-variant-id') + ',';
+                        params.variants.push({
+                            "variant_id": field.getAttribute('data-addon-variant-id'),
+                            "quantity": 1
+                        });
+                    }
+                }
+                );
+
+                if (params.variants.length > 0) {
+                    $X.post({
+                        url: '/store-user/api/v1/cart/bulkAddProductToCart',
+                        bodyJSON: params,
+                        headers: zsUtils.getCSRFHeader(),
+                        handler: function() {
+                            let res = JSON.parse(this.responseText);
+                            if (res.status_message === "success") {
+                                document.querySelector('[data-zs-product-primary-details] [data-zs-add-to-cart]').click();
+                            }
+                            clearCheck();
+                        }
+                    });
+                } else {
+                    document.querySelector('[data-zs-product-primary-details] [data-zs-add-to-cart]').click();
+                }
+            }
+
+            function clearCheck() {
+                document.querySelectorAll('[data-zcs-addon]').forEach(field => field.checked = false);
+                document.querySelector('.zcs_tot_price_container').style.display = "none";
+            }
+
+            document.addEventListener('DOMContentLoaded', observeCustomFieldContainer);
+
+            document.addEventListener("zp-event-attribute-selected", () => setTimeout(getAddonProducts, 400));
+        </script>
+        <style>
+        [data-zs-bulk-add-to-cart] {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    border-radius: 3px;
+    margin-block: 1rem;
+}
+.zcs_addon_product_row {
+    display: flex;
+    width: 100%;
+    gap: 5%;
+    padding: 1rem;
+    align-items: center;
+    text-align: center;
+}
+.zcs_addon_product_row img {
+    width: 15%;
+}
+.zcs_addon_product_row label {
+    width: 50%;
+}
+.zcs_addon_product_price {
+    width: 20%;
+}
+</style>

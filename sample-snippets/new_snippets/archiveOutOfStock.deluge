@@ -1,0 +1,62 @@
+pageNumber = 1;
+itemIds = {};
+payload = Map();
+right = rightpad("",15).toList("");
+organizationID = organization.get("organization_id");
+apiUrlEndPoint = organization.get("api_root_endpoint");
+hasMorePage = true;
+for each  l in right
+{
+	apiurl = apiUrlEndPoint + "/items?page=" + pageNumber + "&per_page=200&organization_id=" + organizationID;
+	if(!hasMorePage)
+	{
+		break;
+	}
+	response = invokeurl
+	[
+		url :apiurl
+		type :GET
+		connection:"zfbooks"
+	];
+	hasMorePage = response.get("page_context").get("has_more_page");
+	pageNumber = pageNumber + 1;
+	allProducts = response.get("items");
+	for each  product in allProducts
+	{
+		if(product.get("available_stock") >= 0)
+		{
+			itemId = product.get("item_id");
+			itemIds.add(itemId);
+		}
+	}
+}
+maxBatchSize = 200;
+tempBatch = {};
+for each  id in itemIds
+{
+	tempBatch.add(id);
+	if(tempBatch.size() == maxBatchSize)
+	{
+		batchString = tempBatch + ",";
+		inActiveResponse = invokeurl
+		[
+			url :apiUrlEndPoint + "/items/inactive?item_ids=" + batchString + "&organization_id=" + organizationID
+			type :POST
+			connection:"zfbooks"
+		];
+		info inActiveResponse;
+		tempBatch.clear();
+	}
+}
+if(tempBatch.size() > 0 || itemIds.size() < maxBatchSize)
+{
+	batchString = tempBatch + ",";
+	inActiveResponse = invokeurl
+	[
+		url :apiUrlEndPoint + "/items/inactive?item_ids=" + batchString + "&organization_id=" + organizationID
+		type :POST
+		connection:"zfbooks"
+	];
+	info inActiveResponse;
+}
+

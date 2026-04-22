@@ -1,0 +1,25 @@
+<script>
+    let customFieldId = "";//Replace with your custom field ID here. Note it will be display customfield
+    document.addEventListener("zp-event-selected-variant", function () {
+        if (zs_view === "product") {
+            let quantityContainer = document.querySelector("[data-zs-quantity-container]");
+            if (quantityContainer) {
+                let customFields = zs_variant.custom_fields;
+                let field = customFields.find(field => field.customfield_id.includes(customFieldId));
+                if (field) {
+                    let customUnit = document.querySelector(".zs-custom-unit");
+                    if (!customUnit) {
+                        customUnit = document.createElement("span");
+                        customUnit.classList.add("zs-custom-unit");
+                        quantityContainer.insertAdjacentElement("afterend", customUnit);
+                    }
+                    customUnit.innerText = field.value;
+                }
+            }
+            let displayCustomField = document.querySelector(`[data-zs-custom-field-display-id]=${customFieldId}`);
+            if(displayCustomField){
+                displayCustomField.style.display = "none";
+            }
+        }
+    });
+</script>

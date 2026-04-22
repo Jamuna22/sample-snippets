@@ -1,0 +1,173 @@
+<script>
+  let tableJson = {
+    column1: "Select",
+    column2: "Quantity",
+    column3: "Discount"
+  }
+
+  function priceListRadio() {
+    if (window.zs_view !== 'product') return;
+
+    const listItems = document.querySelectorAll('.theme-prod-pricelist-list li');
+    const quantityField = document.querySelector('[data-zs-quantity]');
+    const priceElement = document.querySelector('[data-zs-selling-price]');
+    const retailElement = document.querySelector('[data-zs-label-price]');
+
+    let originalPrice = priceElement ? Number(priceElement.getAttribute("data-zs-selling-price")) : null;
+    let retailPrice = retailElement ? Number(retailElement.getAttribute("data-zs-label-price")) : originalPrice;
+
+    if (!listItems.length || !quantityField || !originalPrice) return;
+
+    let priceOptions = [];
+
+    let headerElement = document.createElement('div');
+    headerElement.innerHTML = `<span class="zcs_pricelist_col_1">${tableJson.column1}</span><span class="zcs_pricelist_col_2">${tableJson.column2}</span><span class="zcs_pricelist_col_3">${tableJson.column3}</span>`
+    headerElement.classList.add('zcs_pricelist_header');
+    listItems[0].parentElement.prepend(headerElement);
+    
+    listItems.forEach((item) => {
+      let [rangeText, priceText] = item.innerText.split('@');
+      let numbers = rangeText.match(/\d+/g)?.map(Number);
+      let price = Number(priceText.match(/[\d,]+(?:\.\d+)?/g)?.[0].replace(/,/g, ''));
+      let discount = (((retailPrice - price) / retailPrice) * 100).toFixed(1);
+
+      if (!numbers?.length || isNaN(price)) return;
+
+      let radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'pricelist-quantity';
+      radio.value = numbers[0];
+      radio.classList.add('zcs-pricelist-radio');
+
+      let discountElement = document.createElement('span');
+      discountElement.innerText = discount + '%';
+      discountElement.classList.add('zcs-pricelist-discount');
+
+      item.prepend(radio);
+      item.append(discountElement);
+
+      priceOptions.push({
+        min: numbers[0],
+        max: numbers[1] || Infinity,
+        price,
+        radio,
+        discount
+      });
+
+      radio.addEventListener('change', () => updateQuantity(numbers[0], price));
+    });
+
+    quantityField.addEventListener('input', () => handleManualInput());
+
+    function updateQuantity(quantity, price) {
+      quantityField.value = quantity;
+      updatePrice(price);
+    }
+
+    function handleManualInput() {
+      let enteredQty = parseInt(quantityField.value, 10) || 0;
+      let matched = false;
+
+      priceOptions.forEach(({ min, max, price, radio }) => {
+        if (enteredQty >= min && enteredQty <= max) {
+          radio.checked = true;
+          updatePrice(price);
+          matched = true;
+        } else {
+          radio.checked = false;
+        }
+      });
+
+      if (!matched) {
+        updatePrice(originalPrice);
+      }
+    }
+
+
+
+    function updatePrice(price) {
+      if (priceElement) priceElement.textContent = `Rs. ${price.toFixed(2)}`;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', priceListRadio);
+</script>
+
+
+<style>
+  .theme-prod-pricelist-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .theme-prod-pricelist-list li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    cursor: pointer;
+    justify-content: flex-start;
+    font-size: 12px;
+  }
+
+  .theme-prod-pricelist-list li input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+  }
+
+  .zcs_pricelist_header{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 1px;
+    height: 50px;
+  }
+
+  .zcs-pricelist-discount {
+    margin-inline-start: auto;
+    width: 15%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .zcs-pricelist-discount {
+    margin-inline-start: auto;
+    width: 15%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .zcs-pricelist-radio {
+    width: 10% !important;
+  }
+
+  .zcs_pricelist_col_1,
+  .zcs_pricelist_col_2,
+  .zcs_pricelist_col_3 {
+    background: #fff;
+    color: #000;
+    height: 100%;
+    padding: 4px;
+    font-size: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .zcs_pricelist_col_1 {
+    width: 10%;
+  }
+
+  .zcs_pricelist_col_2 {
+    flex-grow: 1;
+  }
+
+  .zcs_pricelist_col_3 {
+    width: 15%;
+  }
+</style>

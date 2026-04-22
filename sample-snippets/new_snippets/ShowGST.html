@@ -1,0 +1,35 @@
+<style> 
+    @media (max-width: 767px) {
+        #zcs_gst_element span{
+            display:block;
+			font-size:10px!important;
+            border-inline-start:1px dotted RGBA(54, 66, 83, 0.8);
+            padding-inline-start:13px;
+    	}
+    }
+</style>
+
+<script>
+    let gstIn = '35CWAF109DFE321';//Enter your GST No.
+
+    function addGstElem(){
+        let contactList = document.querySelector('[data-contact-info-inner="zptheme-contact-info-inner"]');
+        let gstElem = document.createElement('li');
+        gstElem.id = 'zcs_gst_element';
+        gstElem.classList.add('theme-topbar-info');
+        gstElem.style.paddingRight = '10px';
+        let anchor = document.createElement('a');
+        let gstNo = document.createElement('span');
+        gstNo.classList.add('theme-topbar-info-icon-text');
+        gstNo.innerHTML = 'GST NO : ' + gstIn + ' ';
+        anchor.appendChild (gstNo);
+        gstElem.appendChild(anchor);
+        let mobileLi = contactList.querySelector('li:nth-child(2)');
+        mobileLi.style.paddingInlineStart = '13px';
+        mobileLi.style.borderInlineStart = '1px dotted RGBA(54, 66, 83, 0.8)';
+        mobileLi.style.marginInlineStart = '13px';    
+        mobileLi.parentNode.insertBefore(gstElem, mobileLi.nextSibling);
+    }
+
+    window.addEventListener('load',addGstElem);
+</script>

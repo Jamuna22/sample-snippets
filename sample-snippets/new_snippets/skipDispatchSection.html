@@ -1,0 +1,55 @@
+<script data-zs-snippet="Skip Dispatch in checkout">
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.zs_view === 'checkout') {
+
+    const handleShippingNav = (shippingNav) => {
+      const observer = new MutationObserver(() => {
+        if (shippingNav.classList.contains('active')) {
+          const form = document.querySelector('#zs-shipping-methods-form');
+          const submitBtn = document.querySelector('#zs-submit-shipping-method');
+
+          if (form && submitBtn) {
+            const inputs = form.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+            const checkedInput = Array.from(inputs).find(input => input.checked);
+
+            if (!checkedInput && inputs.length) {
+              inputs[0].checked = true;
+            }
+
+            submitBtn.click();
+            shippingNav.style.display = 'none';
+          }
+        }
+      });
+
+      observer.observe(shippingNav, { attributes: true, attributeFilter: ['class'] });
+    };
+
+    const bodyObserver = new MutationObserver((mutationsList) => {
+      for (const mutation of mutationsList) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType === 1) { 
+            const shippingNav = node.matches('[data-zs-checkout-nav-shipping-methods]')
+              ? node
+              : node.querySelector('[data-zs-checkout-nav-shipping-methods]');
+            if (shippingNav) {
+              handleShippingNav(shippingNav);
+            }
+          }
+        }
+      }
+    });
+
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
+
+    const existingNav = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+    if (existingNav) handleShippingNav(existingNav);
+
+  }
+});
+</script>
+<style>
+  .theme-checkout-steps li:nth-child(2),[data-zs-change-shipping-method],#shipping-method-pickup-tab-container,#zs-shipping-methods-form {
+  display: none !important;
+}
+</style>

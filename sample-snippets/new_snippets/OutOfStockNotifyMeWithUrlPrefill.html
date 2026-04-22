@@ -1,0 +1,86 @@
+<script data-zs-snippet="snippet to add notify button with url prefill">
+var loggedInBtnText = "Exclusive Contact";
+var loggedInBaseLink = "";
+var guestBtnText = "Contact Us";
+var guestBtnLink = "";
+
+let current_user = "null",
+    user_data_fetched = false,
+    api_call_initiated = false,
+    is_signed_user = false;
+
+function checkUserStatus() {
+  if (!user_data_fetched && !api_call_initiated) {
+    api_call_initiated = true;
+    $X.get({
+      url: '/portaluser/getCurrentPortalUser',
+      handler: getCurrentUserData
+    });
+  }
+}
+
+function getCurrentUserData() {
+
+  let { user } = JSON.parse(this.responseText).current_user || {};
+  current_user = user || "null";
+  user_data_fetched = true;
+  is_signed_user = current_user !== "null";
+  appendCustomButton();
+}
+
+function generateFinalLink() {
+  let customerName = is_signed_user ? current_user : "";
+  let productName = encodeURIComponent(window.zs_product?.name || "");
+  let sku = encodeURIComponent(window.zs_variant?.sku || "");
+  let productUrl = encodeURIComponent(window.location.href || "");
+
+  let finalLink = is_signed_user
+    ? `${loggedInBaseLink}?product_name=${productName}&sku=${sku}&customer_name=${encodeURIComponent(customerName)}&product_url=${productUrl}`
+    : `${guestBtnLink}?product_name=${productName}&sku=${sku}&product_url=${productUrl}`;
+
+  return finalLink;
+}
+
+function appendCustomButton() {
+
+  if (window.zs_view !== "product") {
+    return;
+  }
+
+  let customBtn = document.querySelector(".zs-custom-btn");
+
+  if (!customBtn) {
+    customBtn = document.createElement("button");
+    customBtn.classList.add("zs-custom-btn");
+    customBtn.addEventListener("click", function () {
+      let link = generateFinalLink();
+      window.open(link, "_blank");
+    });
+
+    let priceContainer = document.querySelector("[data-zs-pricing-container]");
+    if (priceContainer) {
+      priceContainer.insertAdjacentElement("beforebegin", customBtn);
+    }
+ 	}
+
+  customBtn.textContent = is_signed_user ? loggedInBtnText : guestBtnText;
+  customBtn.style.display = window.zs_variant?.is_out_of_stock ? "inline-block" : "none";
+  
+}
+document.addEventListener("DOMContentLoaded", () => checkUserStatus());
+document.addEventListener("zp-event-attribute-selected", () => setTimeout(appendCustomButton, 300));
+</script>
+<style>
+.zs-custom-btn {
+    padding: 10px;
+    width:  fit-content;  
+    font-size: 14px;
+    font-weight: 600;
+    background-color: #ff5a5f;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+.zs-custom-btn:hover {
+    background-color: #e04e53;
+}
+</style>

@@ -1,0 +1,46 @@
+<script data-zs-snippet="Dynamic Cart Add via URL Params">
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof zs_view === 'undefined' || zs_view !== 'cart') return;
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const ids = (urlParams.get('variant_ids') || '').split(',').filter(Boolean);
+    const qtys = (urlParams.get('qtys') || '').split(',').map(q => parseInt(q, 10) || 1);
+
+    if (!ids.length) return; 
+
+    const variantsFromURL = ids.map((id, i) => ({
+        variant_id: id,
+        quantity: qtys[i] || 1
+    }));
+
+    const existingItems = window.zs_cart_items || [];
+    const variantsToAdd = variantsFromURL.filter(v =>
+        !existingItems.some(item => item.variant_id === v.variant_id && item.quantity === v.quantity)
+    );
+
+    if (!variantsToAdd.length) return;
+
+    const payload = { variants: variantsToAdd };
+
+    $X.post({
+        url: '/store-user/api/v1/cart/bulkAddProductToCart',
+        bodyJSON: payload,
+        headers: zsUtils.getCSRFHeader(),
+        handler: function() {
+            try {
+                const res = JSON.parse(this.responseText);
+                if (res.status_message === "success") {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    location.reload();
+                }
+            } catch {
+                return; 
+            }
+        },
+        errorHandler: function() {
+            return; 
+        }
+    });
+});
+</script>

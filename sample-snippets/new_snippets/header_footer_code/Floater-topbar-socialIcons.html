@@ -1,0 +1,44 @@
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+let socialProfile = document.querySelector("[data-socialprofile_container]");
+let cartGroup = document.querySelector("[data-theme-search-cart-group]");
+cartGroup.appendChild(socialProfile);
+let socilaIcon = document.querySelectorAll("[data-socialicon-inner-parent] li");
+let socialParent = document.querySelector("[data-socialicon-parent]");
+socilaIcon.forEach(socilaIcon => {
+if(socilaIcon){
+    socialParent.appendChild(socilaIcon);
+}});
+})
+</script>
+<style>
+.zpsocialicon-floater {
+    position: fixed;
+    display: block !important;
+    right: 0;
+    top: 50%;
+    transform: translate(0, -50%);
+    border-inline-start: 0 none;
+    margin-inline-start: 0;
+    box-shadow: 0 0px 4px RGBA(0, 0, 0, 0.21);
+    padding: 0;
+    z-index: 290;
+}
+
+.theme-socialicon-list{
+    background: #26d266;
+    padding: 12px 12px 0;
+    list-style: none;
+}
+
+.zpsocialicon-floater li a svg {
+    width: 30px;
+    height:30px;
+    fill: #ffffff;
+}
+
+[data-theme-search-cart-group]{
+    align-items: center;
+}
+</style>
+

@@ -1,0 +1,87 @@
+<script>
+    var errorMessageText = "Items in your cart belong to different categories. Please remove additional items to proceed.";
+    function updateCartRestrictions() {
+        if (window.zs_view === "cart") {
+            var cartItems = document.querySelectorAll('[data-cart-item]');
+            var checkoutButton = document.querySelector('[data-zs-checkout]');
+
+            var errorMessage = document.querySelector('.error-message');
+            if (!errorMessage) {
+                errorMessage = document.createElement('div');
+                errorMessage.classList.add('error-message');
+                errorMessage.style.color = 'red';
+                errorMessage.style.marginBottom = '10px';
+
+                var cartTable = document.querySelector('[data-cart-table]');
+                cartTable.parentNode.insertBefore(errorMessage, cartTable);
+            }
+
+            var visibleItems = Array.from(cartItems).filter(function (item) {
+                return getComputedStyle(item).display !== 'none';
+            });
+            if (visibleItems.length >= 2) {
+                $X.get({
+                    url: '/storefront/api/v1/cart',
+                    handler: function () {
+                        let res = JSON.parse(this.responseText);
+                        let lineItems = res.payload.line_items;
+                        checkCategory(lineItems);
+                    }
+                });
+            } else if (visibleItems.length === 1) {
+                checkoutButton.disabled = false;
+                errorMessage.style.display = 'none';
+            } else {
+                checkoutButton.disabled = true;
+                errorMessage.style.display = 'block';
+                errorMessage.textContent = 'Your cart is empty. Please add items to proceed.';
+            }
+
+            function checkCategory(lineItems) {
+                if (visibleItems.length > 1) {
+                    var sameCategory = true;
+                    var firstCategoryId = lineItems[0].category_id;
+                    lineItems.forEach(function(item) {
+                        if (item.category_id !== firstCategoryId) {
+                            sameCategory = false;
+                            var categoryName = item.category;
+                            var productElement = document.querySelector('[data-zs-product-id="' + item.item_id + '"]');
+                            if(categoryName && productElement){
+                                var message = document.createElement('div');
+                                message.style.color = 'green';
+                                message.textContent = 'Category:' + categoryName;
+                                productElement.appendChild(message);
+                            }
+                            return;
+                        } else {
+                            var categoryName = item.category;
+                            var productElement = document.querySelector('[data-zs-product-id="' + item.item_id + '"]');
+                            if(categoryName && productElement){
+                                var message = document.createElement('div');
+                                message.style.color = 'green';
+                                message.textContent = 'Category:' + categoryName;
+                                productElement.appendChild(message);
+                            }
+                        }
+                    });
+                    if (sameCategory || lineItems.length === 1) {
+                        checkoutButton.disabled = false;
+                        errorMessage.style.display = 'none';
+                    } else {
+                        checkoutButton.disabled = true;
+                        errorMessage.style.display = 'block';
+                        errorMessage.textContent = errorMessageText;
+                    }
+                }
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updateCartRestrictions();
+
+        document.addEventListener('zp-event-delete-from-cart-success', function () {
+            updateCartRestrictions();
+        });
+    });
+</script>

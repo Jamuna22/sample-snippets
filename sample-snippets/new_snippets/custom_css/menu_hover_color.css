@@ -1,0 +1,7 @@
+@media (min-width: 992px){
+    .theme-navigation-and-icons .theme-menu-area .theme-menu ul li:hover>a, .theme-navigation-and-icons .theme-menu-area .theme-menu ul li.theme-menu-selected>a {
+        background: transparent;
+        color: #E71324;
+    }
+}
+

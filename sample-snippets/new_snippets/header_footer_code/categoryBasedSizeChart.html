@@ -1,0 +1,116 @@
+<script>
+    var sizeChartJson = {
+// Update the category IDs with their respective images
+        "categoryImages": {
+            "5579372000000106001": "https://example.com/size-chart-456.jpg",
+            "5579372000000106301": "https://example.com/size-chart-456.jpg",
+            "5579372000000106551": "https://example.com/size-chart-789.jpg"
+        },
+        "attributeNames": ["Color", "Bottom Size", "Waist Size", "Hip Size"],// Update the attribute names here for which the Size Chart button is needed.
+        "buttonLabel": "Size Chart"//Size chart button label
+    };
+   document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view !== "product") return;
+    let productCategoryId = zs_product.category_id;
+
+    if (sizeChartJson.categoryImages[productCategoryId]) {
+        let sizeChartUrl = sizeChartJson.categoryImages[productCategoryId];
+
+        sizeChartJson.attributeNames.forEach(attribute => {
+            let variantContainer = document.querySelector(`[data-zs-product-variant-container="${attribute}"]`);
+            if (variantContainer) {
+                let sizeChartButton = document.createElement("button");
+                sizeChartButton.className = "size-chart-btn";
+                sizeChartButton.textContent = sizeChartJson.buttonLabel;
+                sizeChartButton.onclick = function () {
+                    showSizeChartPopup(sizeChartUrl);
+                };
+
+                variantContainer.appendChild(sizeChartButton);
+            }
+        });
+    }
+
+    function showSizeChartPopup(imageUrl) {
+        let popupOverlay = document.createElement("div");
+        popupOverlay.className = "size-chart-overlay";
+
+        let popupContent = document.createElement("div");
+        popupContent.className = "size-chart-popup";
+
+        let closeButton = document.createElement("span");
+        closeButton.className = "size-chart-close";
+        closeButton.innerHTML = "&times;";
+        closeButton.onclick = function () {
+            document.body.removeChild(popupOverlay);
+        };
+
+        let imageElement = document.createElement("img");
+        imageElement.src = imageUrl;
+        imageElement.alt = "Size Chart";
+        imageElement.className = "size-chart-image";
+
+        popupContent.appendChild(closeButton);
+        popupContent.appendChild(imageElement);
+        popupOverlay.appendChild(popupContent);
+        document.body.appendChild(popupOverlay);
+    }
+});
+</script>
+<style>
+  .size-chart-btn {
+    display: block;
+    margin-top: 5px;
+    padding: 8px 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.size-chart-btn:hover {
+    background-color: #0056b3;
+}
+
+.size-chart-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.size-chart-popup {
+    position: relative;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 90%;
+    max-height: 90%;
+    overflow: auto;
+    text-align: center;
+}
+
+.size-chart-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #333;
+}
+
+.size-chart-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+}
+
+</style>

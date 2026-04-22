@@ -1,0 +1,81 @@
+<script>
+    var phoneNumber = "13";// Add phone number
+
+    function addCallForPricing(productElement) {
+        if (!productElement.querySelector('.call-for-pricing-button')) {
+            let callButton = document.createElement("button");
+            callButton.innerText = "Call for Pricing";
+            callButton.className = "call-for-pricing-button";
+            callButton.onclick = () => window.location.href = `tel:${phoneNumber}`;
+
+            let addToCartElement = productElement.querySelector('[data-zs-add-to-cart]');
+            if (!addToCartElement) {
+                addToCartElement = productElement.querySelector('[data-zs-selling-price]').parentElement;
+                callButton.classList.add("zpbutton", "zpbutton-type-primary", "zpbutton-style-roundcorner", "zpbutton-size-sm");
+            }
+
+            if (addToCartElement) {
+                let addToCartClass = addToCartElement.className;
+                callButton.classList.add(...addToCartClass.split(' ')); 
+                addToCartElement.style.display = "none";
+                addToCartElement.parentNode.insertBefore(callButton, addToCartElement.nextSibling);
+            }
+
+            productElement.querySelectorAll('[data-zs-selling-price], [data-zs-label-price]').forEach(element => {
+                element.style.display = "none";
+            });
+        }
+    }
+
+    function fetchData() {
+        document.querySelectorAll('[data-zs-product-id]').forEach(productElement => {
+            let priceElement = productElement.querySelector('[data-zs-selling-price]');
+            if (priceElement && (priceElement.getAttribute('data-zs-selling-price') === "0" || priceElement.getAttribute('data-zs-selling-price') === "0.0")) {
+                addCallForPricing(productElement);
+                callForPricing();
+            }
+        });
+    }
+
+
+    function callForPricing() {
+        document.querySelectorAll('[data-zs-product-id]').forEach(product => {
+            let callForPricingButton = product.querySelector('.call-for-pricing-button');
+            if (!callForPricingButton) {
+                product.querySelectorAll('[data-zs-selling-price], [data-zs-label-price]').forEach(element => {
+                    element.classList.add('displayBlock');
+                });
+            }
+        });
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(fetchData, 1000);
+    }
+    document.addEventListener("DOMContentLoaded", fetchData);
+
+    document.addEventListener("zp-event-attribute-selected", fetchData, false);
+    document.addEventListener("zp-event-add-to-cart-success", fetchData, false);
+    document.addEventListener("zp-event-attribute-group-invalid", fetchData, false);
+    document.addEventListener("pricelist:afterLoad", fetchData, false);
+
+    document.addEventListener("zs-event-get-products-list-success", fetchData, false);
+    document.addEventListener("zp-event-search-success", fetchData, false);
+    document.addEventListener("quickview:opened", fetchData, false);
+    document.addEventListener("zp-event-recommended-products-loaded", fetchData)
+
+</script>
+<style>
+    [data-zs-selling-price],
+    [data-zs-label-price] {
+        display: none !important;
+    }
+
+    .displayBlock {
+        display: block !important;
+    }
+
+    .call-for-pricing-button {
+        background: #07a6ef !important;
+    }
+</style>

@@ -1,0 +1,59 @@
+<script>
+    function loadFunction(){
+    	if(zs_view === "checkout"){
+            let checkbox = document.getElementById("zs-toggle-generate-inovice");
+            console.log(checkbox)
+            if(checkbox){
+                checkbox.addEventListener("change", toggleMandatoryField);
+            }
+    	}
+    }
+
+    function toggleMandatoryField() {
+        let continueBtn = document.querySelector("[data-zs-checkout-continue-address]");
+        let errorSpan = document.createElement("span");
+        let mandatorySpan = document.createElement("span");
+        let innerSpan = document.createElement("span");
+        let gstNumberInput = document.getElementById("zs-indian-GST-number");
+        
+        mandatorySpan.className = "mandotry-field";
+        mandatorySpan.textContent = " * ";
+        
+        errorSpan.className = "error_msg";
+        errorSpan.style.cssText = "clear: both; display: block; padding: 7px 0px; width: 100%;";
+
+        
+        innerSpan.style.color = "#E54D42";
+        innerSpan.style.whiteSpace = "normal";
+        innerSpan.textContent = "Cannot be empty";
+
+        errorSpan.appendChild(innerSpan);
+        
+        if(gstNumberInput){
+            updateErrorMessageVisibility(gstNumberInput,continueBtn,errorSpan)
+            gstNumberInput.addEventListener("input", function () {
+                updateErrorMessageVisibility(gstNumberInput, continueBtn, errorSpan);
+            });
+            if(!gstNumberInput.parentElement.querySelector(".error_msg, .mandotry-field")){
+                let gstLabel = gstNumberInput.parentElement.querySelector("label");
+                gstLabel.appendChild(mandatorySpan);
+                gstNumberInput.parentElement.appendChild(errorSpan)
+                gstNumberInput.setAttribute("data-validate", "required");
+            }
+        }
+    }   
+
+    function updateErrorMessageVisibility(gstNumberInput,continueBtn,errorSpan){
+        if(gstNumberInput.value.trim() === "" && document.getElementById("zs-toggle-generate-inovice").checked){
+            errorSpan.style.display = "block";
+            continueBtn.disabled = true;
+        }
+        else {
+            errorSpan.style.display = "none";
+            continueBtn.disabled = false;
+        }
+    }
+    
+    window.addEventListener("load",loadFunction);
+    
+</script>

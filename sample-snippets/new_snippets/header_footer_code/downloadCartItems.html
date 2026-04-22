@@ -1,0 +1,91 @@
+<script>
+    var cartDetailsButtonText = "Download Cart Details";
+    document.addEventListener("DOMContentLoaded", function () {
+        let downloadButton = document.createElement('button');
+        downloadButton.innerText = cartDetailsButtonText;
+        downloadButton.classList.add('download-button');
+
+        let cartSummaryContainer = document.querySelector('.theme-cart-summary-container');
+        if (cartSummaryContainer) {
+            cartSummaryContainer.insertBefore(downloadButton, cartSummaryContainer.firstChild);
+        }
+
+        function generateCartCanvas() {
+            let cartItems = document.querySelectorAll('[data-cart-item]');
+            let subtotalItemCount = document.querySelector('[data-zs-cart-itemcount]');
+            let subtotalAmount = document.querySelector('[data-zs-cart-subtotal]');
+
+            if (cartItems.length === 0) {
+                return;
+            }
+
+            let scale = 2;
+            let lineHeight = 30;
+            let padding = 20;
+            let canvasHeight = padding + (cartItems.length * (lineHeight * 3 + padding * 2)) + 80;
+
+            let canvas = document.createElement('canvas');
+            canvas.width = 800 * scale;
+            canvas.height = canvasHeight * scale;
+            let ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#f4f4f4';
+            ctx.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
+            ctx.font = '14px Arial';
+            ctx.fillStyle = '#006400';
+
+            let yPosition = padding;
+
+            cartItems.forEach(item => {
+                let productName = item.querySelector('.theme-cart-item-info a') ? item.querySelector('.theme-cart-item-info a').textContent.trim() : 'Unknown Product';
+                let quantity = item.querySelector('[data-zs-quantity]') ? item.querySelector('[data-zs-quantity]').value : 'N/A';
+                let sellingPrice = item.querySelector('.theme-cart-selling-price') ? item.querySelector('.theme-cart-selling-price').textContent.trim() : 'N/A';
+
+                ctx.fillText(`Product Name: ${productName}`, 10, yPosition);
+                yPosition += lineHeight;
+                ctx.fillText(`Quantity: ${quantity}`, 10, yPosition);
+                yPosition += lineHeight;
+                ctx.fillText(`Selling Price: ${sellingPrice}`, 10, yPosition);
+                yPosition += lineHeight + padding;
+
+                ctx.strokeStyle = '#999999';
+                ctx.beginPath();
+                ctx.moveTo(10, yPosition);
+                ctx.lineTo(canvas.width / scale - 10, yPosition);
+                ctx.stroke();
+                yPosition += padding;
+            });
+
+            if (subtotalItemCount && subtotalAmount) {
+                let itemCountText = `Subtotal (${subtotalItemCount.textContent} Items):`;
+                let subtotalText = subtotalAmount.textContent;
+
+                yPosition += 20;
+                ctx.fillStyle = '#333333';
+                ctx.fillText(itemCountText, 10, yPosition);
+                ctx.fillStyle = '#FF4500';
+                ctx.fillText(subtotalText, 140, yPosition);
+            }
+
+            let dataURL = canvas.toDataURL('image/png');
+            let link = document.createElement('a');
+            link.href = dataURL;
+            link.download = 'cart-details.png';
+            link.click();
+        }
+
+        downloadButton.addEventListener('click', generateCartCanvas);
+    });
+
+</script>
+<style>
+    .download-button {
+        margin: 10px;
+        padding: 10px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+</style>

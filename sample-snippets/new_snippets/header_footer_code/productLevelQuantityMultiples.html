@@ -1,0 +1,153 @@
+//Update the initial quantity associated with a set of productIds.
+<script type="application/javascript">
+    var mappings = [
+        { initialQuantity: "5", mappedProductIds: ["4476924000000087002", "4476924000000079561"] },
+        { initialQuantity: "20", mappedProductIds: ["4476924000000145714", "4476924000000145746"] },
+        { initialQuantity: "2", mappedProductIds: ["4476924000000145808", "4476924000000145778"] }
+    ], lineItemsMap = {};
+
+    var isCartView = window.zs_view === "cart";
+    function getProducts() {
+        mappings.forEach(({ mappedProductIds, initialQuantity }) => {
+            if (isCartView) {
+                getProductsCart(mappedProductIds, initialQuantity);
+            } else {
+                checkProduct(mappedProductIds, initialQuantity);
+            }
+        });
+    }
+
+    function getProductsCart(storedProductIds, setQuantity) {
+        if (isCartView) {
+            $X.get({
+                url: `/storefront/api/v1/cart`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    let lineItems = res.payload.line_items;
+                    Array.from(lineItems).forEach(lineItem => {
+                        lineItemsMap[lineItem.item_id] = lineItem.product_id;
+                    });
+                    checkProduct(storedProductIds, setQuantity);
+                }
+            });
+        }
+    }
+
+    function checkProduct(storedProductIds, setQuantity) {
+        let allProducts = document.querySelectorAll("[data-zs-product-id]");
+        allProducts.forEach(product => {
+            let currentProductId = getProductId(product, isCartView);
+            if (storedProductIds.includes(currentProductId)) {
+                updateProductQuantity(product, setQuantity);
+            }
+        });
+        makeQuantitiesVisible();
+        updateQuantity(setQuantity);
+    }
+
+    function getProductId(product, isCartView) {
+        let productId = product.getAttribute("data-zs-product-id");
+        if (isCartView) {
+            productId = lineItemsMap[productId];
+        }
+        return productId;
+    }
+
+    function updateProductQuantity(product, setQuantity) {
+        let quantity = product.querySelector("[data-zs-quantity]");
+        if (quantity) {
+            quantity.value = setQuantity;
+            quantity.readOnly = true;
+            quantity.setAttribute("initial-quantity", setQuantity);
+        } else {
+            addQuantityInput(product, setQuantity);
+        }
+    }
+
+    function addQuantityInput(product, setQuantity) {
+        let addToCart = product.querySelector("[data-zs-add-to-cart]");
+        if (addToCart) {
+            let productId = product.getAttribute("data-zs-product-id");
+            let quantityInput = createQuantityInput(productId, setQuantity);
+            addToCart.insertAdjacentElement("afterend", quantityInput);
+        }
+    }
+
+    function createQuantityInput(productId, setQuantity) {
+        let quantityInput = document.createElement("div");
+        quantityInput.innerHTML = `<input type="text" name="qty" data-quantity="${productId}" maxlength="999" title="quantity" value="${setQuantity}" initial-quantity="${setQuantity}" readonly onkeypress="return productQuantity(event);" data-theme-quantity="" data-zs-quantity="" class="theme-product-list-quantity-field">`;
+        return quantityInput;
+    }
+
+    function makeQuantitiesVisible() {
+        let quantities = document.querySelectorAll("[data-zs-quantity]");
+        quantities.forEach(quantity => {
+            quantity.style.visibility = "visible";
+        });
+    }
+
+    function updateQuantity(setQuantity) {
+        let inputFields = document.querySelectorAll(`[initial-quantity="${setQuantity}"]`);
+        inputFields.forEach(inputField => {
+            let productElement = inputField.closest("[data-zs-product-id]");
+            if (productElement) {
+                let decreaseButton = productElement.querySelector("[onclick='decreaseCount(this)']");
+                let increaseButton = productElement.querySelector("[onclick='increaseCount(this)']");
+
+                if (decreaseButton) {
+                    decreaseButton.onclick = function (e) {
+                        e.preventDefault();
+                        decreaseQuantity(inputField, setQuantity);
+                    };
+                }
+
+                if (increaseButton) {
+                    increaseButton.onclick = function (e) {
+                        e.preventDefault();
+                        increaseQuantity(inputField, setQuantity);
+                    };
+                }
+            }
+        });
+    }
+
+    function increaseQuantity(inputField, setQuantity) {
+        var quantity = parseInt(inputField.value);
+        setQuantity = parseInt(setQuantity);
+        if (!isNaN(quantity)) {
+            quantity += (setQuantity);
+            quantity = quantity - (quantity % setQuantity);
+            inputField.value = quantity;
+        }
+    }
+function decreaseQuantity(inputField, setQuantity) {
+    let currentQuantity = parseInt(inputField.value);
+    let step = parseInt(setQuantity);
+
+    if (isNaN(currentQuantity) || isNaN(step)) return;
+
+    if (currentQuantity > step) {
+        currentQuantity -= step;
+    } else {
+        currentQuantity = step;
+    }
+
+    inputField.value = currentQuantity;
+}
+
+    window.addEventListener("load", function () {
+        getProducts();
+    });
+    document.addEventListener("quickview:opened", () => {
+        setTimeout(getProducts, 500);
+    });
+    document.addEventListener("zp-event-add-to-cart-success", () => {
+        setTimeout(getProducts, 500)
+    });
+
+</script>
+<style>
+    [data-zs-quantity] {
+        visibility: hidden;
+    }
+</style>

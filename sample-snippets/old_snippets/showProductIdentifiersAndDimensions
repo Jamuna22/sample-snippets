@@ -1,0 +1,87 @@
+<script type="application/javascript" >
+
+/* Snippet to display Product idenfiers , dimensions and weight in product details page */
+
+function showProductIdentifiersAndDimensions(product) {
+    var product_container = document.querySelector('[data-zs-product-id="' + window.zs_product.product_id + '"]');
+    var price_container_array = product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+    for (var i = 0; i < price_container_array.length; i++) {
+        var variants = product.variants;
+        var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+        if (!window.zs_product.has_variants) {
+            price_container_array[i].style.display = "block";
+        }
+        for (var j = 0; j < variants.length; j++) {
+            if (variants[j].variant_id == variant_id) {
+                
+                /* Adding product idenfiers - isbn,upc,ean and mpn */
+                addProductIdentifiers(variants[j], price_container_array[i]);
+
+                /* Adding Dimensions - Length,Width,Height and weight */
+                addDimensionAndWeight(variants[j].package_details, price_container_array[i]);
+            }
+        }
+    }
+
+}
+
+function addProductIdentifiers(variant, main_container) {
+    if(variant.isbn != ""){
+        addParagraphElement("ISBN",variant.isbn,main_container);
+    }
+    if(variant.upc_formatted != ""){
+        addParagraphElement("UPC",variant.upc_formatted,main_container);
+    }
+    if(variant.ean_formatted != ""){
+        addParagraphElement("EAN",variant.ean_formatted,main_container);
+    }
+    if(variant.part_number != ""){
+        addParagraphElement("MPN",variant.part_number,main_container);
+    }
+}
+
+function addDimensionAndWeight(package_details, main_container) {
+    if (package_details) {
+        if(package_details.length != ""){
+            addParagraphElement("LENGTH",package_details.length + package_details.dimension_unit,main_container);
+        }
+        if(package_details.width != ""){
+            addParagraphElement("WIDTH",package_details.width + package_details.dimension_unit,main_container);
+        }
+        if(package_details.height != ""){
+            addParagraphElement("HEIGHT",package_details.height + package_details.dimension_unit,main_container);
+        }
+        if(package_details.weight != ""){
+            addParagraphElement("WEIGHT",package_details.weight + package_details.weight_unit,main_container);
+        }
+    }
+}
+
+function addParagraphElement(title,content,main_container) {
+    var paragraph_elem = document.createElement("p");
+    paragraph_elem.style = "font-size:14px;margin-bottom:5px;";
+    paragraph_elem.innerHTML = "<b>"+title+"&nbsp;:&nbsp;</b>" + content;
+    main_container.appendChild(paragraph_elem);
+}
+
+function getProductDetails(product_id) {
+    $X.get({
+        url: window.origin + "/zos-api/products/" + product_id,
+        handler: function(args) {
+            var response = JSON.parse(this.responseText);
+            if (response.code == 0) {
+                showProductIdentifiersAndDimensions(response.product);
+            }
+        }
+    });
+}
+
+function productPageOnLoad() {
+    if (window.zs_view == "product") {
+        getProductDetails(zs_product.product_id);
+    }
+}
+
+window.addEventListener("load", productPageOnLoad);
+
+</script>

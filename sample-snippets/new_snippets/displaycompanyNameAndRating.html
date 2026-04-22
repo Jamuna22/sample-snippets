@@ -1,0 +1,41 @@
+<script data-zs-snippet="snippet to display company name and rating in product detail">
+  const companyText = "GOLDTIPS HAIR";
+  function enhanceProductPage() {
+    
+    if (window.zs_view !== 'product') return;
+    
+    const productNameContainer = document.querySelector("[data-zs-product-primary-details] .theme-product-name");
+    if (!productNameContainer) return;
+
+    const companyName = document.createElement("div");
+    companyName.textContent = companyText;
+    companyName.classList.add("zscompany-name");
+    productNameContainer.prepend(companyName);
+
+    const productTitle = productNameContainer.querySelector("[data-zs-product-name]");
+    const reviewContainer = document.querySelector(".theme-product-review-container");
+    if (!reviewContainer) return;
+
+    const observer = new MutationObserver(() => {
+      const starRatingContainer = document.querySelector(
+        ".zpcomment-rating-result .zpform-comment-rating-container"
+      );
+      if (productTitle && starRatingContainer) {
+        const starsClone = starRatingContainer.cloneNode(true);
+        productNameContainer.insertBefore(starsClone, productTitle.nextSibling);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(reviewContainer, { childList: true, subtree: true });
+  }
+
+  document.addEventListener("DOMContentLoaded", enhanceProductPage);
+</script>
+
+<style>
+  .zscompany-name {
+    margin-bottom: 5px;
+    letter-spacing: 1.5px;
+  }
+</style>

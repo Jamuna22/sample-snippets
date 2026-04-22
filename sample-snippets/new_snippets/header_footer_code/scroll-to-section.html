@@ -1,0 +1,12 @@
+<script>
+    let mainContent = document.querySelector('.zcs-shop-by-categories'); // replace the section class here
+    document.addEventListener('DOMContentLoaded', () => {
+    let isMobile = window.matchMedia('(max-width: 1024px)').matches;
+    
+        if (isMobile && mainContent) {
+        requestAnimationFrame(() => {
+            mainContent.scrollIntoView();
+        });
+        }
+    });
+</script>

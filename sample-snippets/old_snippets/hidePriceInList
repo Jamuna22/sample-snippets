@@ -1,0 +1,36 @@
+<script type = "application/javascript" >
+
+/* Snippet to hide price in product list layout */
+
+function hidePriceInList() {
+    var products_list = document.querySelectorAll("[data-zs-product-id]");
+    var i = (window.zs_view == "product") ? 1 : 0;
+    for (; i < products_list.length; i++) {
+        var product_container = products_list[i];
+        var selling_price_elem = product_container.querySelectorAll("[data-zs-selling-price]");
+        _hideParentElem(selling_price_elem);
+        var label_price_elem = product_container.querySelectorAll("[data-zs-label-price]");
+        _hideParentElem(label_price_elem);
+    }
+}
+
+function _hideParentElem(_elem){
+    for (i = 0; i < _elem.length; i++) {
+        _elem[i].style = "display:none !important";
+    }
+}
+
+function lazyloadproductlistsuccess() {
+    setTimeout(hidePriceInList, 500);
+}
+
+function searchProductSuccess() {
+    setTimeout(hidePriceInList, 500);
+}
+
+window.addEventListener("load", hidePriceInList);
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", searchProductSuccess, false);
+document.addEventListener("pricelist:afterLoad", hidePriceInList, false);
+
+</script>

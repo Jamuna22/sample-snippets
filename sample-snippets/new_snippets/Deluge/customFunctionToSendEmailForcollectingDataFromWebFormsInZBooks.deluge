@@ -1,0 +1,28 @@
+//Create a webform using a custom module in ZBooks and map it to Zoho Commerce. Then, create a custom function for this module and add the necessary script to it. Finally, map this function to a workflow action that triggers when the form is created and the status is set to 'Pending'.
+customerEmail = cm_zbooks.get("cf_email");
+htmlMessageContent = "" 
++ "<div style='background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; max-width: 600px; margin: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-family: Arial, sans-serif;'>"
++ "<div style='font-size: 20px; font-weight: bold; margin-bottom: 15px;'>"
++ "Hello " + customerEmail + ","
++ "</div>"
++ "<div style='font-size: 16px; margin-bottom: 10px;'>"
++ "Thank you for signing up with us! We're excited to have you onboard."
++ "</div>"
++ "<div style='font-size: 16px; margin-bottom: 10px;'>"
++ "Please review our <span style='color: #007BFF; font-weight: bold;'>Terms and Conditions</span> before getting started."
++ "</div>"
++ "<div style='font-size: 16px;'>"
++ "You can download the full document by clicking the link below."
++ "</div>"
++ "</div>"
++ "<a href='https://success.zohoecommerce.com/sample.pdf' download='sample.pdf' class='attachment-link'>Download Terms and Conditions</a>";
+
+sendmail
+[
+	from :zoho.adminuserid
+	to :customerEmail
+	subject :"Welcome Email"
+	message :htmlMessageContent
+]
+
+

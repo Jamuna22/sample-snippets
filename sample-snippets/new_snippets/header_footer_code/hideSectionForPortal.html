@@ -1,0 +1,19 @@
+<script>
+  infoJson = {
+    hidewhen : 'loggedin', // loggedin or loggedout
+    hideSection : '.zcs_hide_section'
+  }
+
+  function hideSection(){
+    let sectionsToBeHidden = document.querySelectorAll(infoJson.hideSection);
+    let portal = document.querySelector(`[data-portal-${infoJson.hidewhen}]`);
+    let portalStyle = portal.style.display == 'block' ? 1 : 0;
+    if(portal && portalStyle && sectionsToBeHidden.length > 0 ){
+      sectionsToBeHidden.forEach(section => {
+        section.style.display = 'none';
+      })
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', hideSection);
+</script>

@@ -1,0 +1,22 @@
+<script>
+function toggleMenu() {
+  let menuContainer = document.querySelectorAll("[data-zs-menu-container] li");
+  let headerSlider = document.querySelector("[data-zs-mobile-header-slide-wrapper].active");
+  if (headerSlider) {
+    let menuDrawer = headerSlider.querySelector("[data-zs-drawer-content].active");
+    menuContainer.forEach((menu) => {
+      menu.addEventListener('click', () => {
+        if (headerSlider.classList.contains('active')) {
+          headerSlider.classList.remove('active');
+        }
+
+      if (menuDrawer && menuDrawer.classList.contains('active')) {
+        menuDrawer.classList.remove('active');
+      }
+    });
+  });
+}
+
+}
+document.addEventListener('DOMContentLoaded',toggleMenu)
+</script>

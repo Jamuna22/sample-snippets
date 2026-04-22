@@ -1,0 +1,45 @@
+<script>
+    var custom_txt = "Comming Soon";
+    var collectionId = "";
+    document.addEventListener("DOMContentLoaded", getCollections);
+    function getCollections() {
+        if (collectionId) {
+            $X.get({
+                url: `/storefront/api/v1/collections/${collectionId}`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    var Collectionproducts = res.payload.collection.products;
+                    if (Collectionproducts) {
+                        renamingOutOfStock(Collectionproducts);
+                    }
+                }
+            });
+        }
+    }
+
+    function renamingOutOfStock(Collectionproducts) {
+        Collectionproducts.forEach(Collectionproduct => {
+            let collection_prod_id = Collectionproduct.product_id;
+            let allProducts = document.querySelectorAll("[data-zs-product-id]");
+            if(allProducts){
+                allProducts.forEach(product => {
+                let product_id = product.getAttribute("data-zs-product-id");
+                if(collection_prod_id && product_id){
+                    if(collection_prod_id ===  product_id){
+                    let outOfStockBadges = product.querySelector(".theme-ribbon-stock, .theme-out-of-stock-button, .theme-out-of-stock");
+                    if (outOfStockBadges && outOfStockBadges.length > 0) {
+                        outOfStockBadges.forEach(outOfStockBadge => {
+                            outOfStockBadge.textContent = custom_txt;
+                        })
+                    }
+                }
+                }
+            })
+            }
+        })
+    }
+    document.addEventListener("zs-event-get-products-list-success", getCollections, false);
+    document.addEventListener("zp-event-search-success", getCollections, false);
+    document.addEventListener("quickview:opened", getCollections, true);
+    document.addEventListener("quickview:closed", getCollections, false);
+</script>

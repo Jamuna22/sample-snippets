@@ -1,0 +1,102 @@
+<script type = "application/javascript">
+
+var is_out_of_stock_calculated = false;
+var is_out_of_stock = false;
+var product_ids = [];
+var variant_ids = [];
+
+function showOutOfStockWarningMessageInCheckout() {
+	if (!is_out_of_stock_calculated) {
+		isOutOfStockProductPresentInCart();
+	} else {
+		if (is_out_of_stock && !document.getElementById("outofstock-warning-container")) {
+			var html_str = "<p style='padding:3px;margin:3px;'>Note that one of the products in the cart is not in stock</p>";
+			var div_elem = document.createElement("div");
+			div_elem.innerHTML = html_str;
+			div_elem.style.background = "#FFF9EA";
+			div_elem.style.textAlign = "center";
+			div_elem.style.border = "1px solid #ffe39e";
+			div_elem.id = "outofstock-warning-container";
+			div_elem.style.margin = "auto";
+			div_elem.style.marginTop = "5px";
+			var cart_item_container = $D.getByClass("theme-cart-view-wrap")[0];
+			if (cart_item_container) {
+				var parent_elm = cart_item_container.parentElement;
+				if (parent_elm) {
+					parent_elm.insertBefore(div_elem, cart_item_container.nextElementSibling);
+				}
+			}
+		}
+	}
+}
+
+function isOutOfStockProductPresentInCart() {
+	var cart_items = document.getElementsByClassName("theme-cart-view-list");
+	for (var i = 0; i < cart_items.length; i++) {
+		var anchor_element = cart_items[i].getElementsByTagName("a")[0];
+		if (anchor_element) {
+			var pathname = anchor_element.pathname;
+			var product_id = pathname.substring(pathname.lastIndexOf("/") + 1);
+			if (!product_ids.includes(product_id)) {
+				product_ids.push(product_id);
+			}
+			var queryString = anchor_element.search;
+			var urlParams = new URLSearchParams(queryString);
+			var variant_id = urlParams.get('variant');
+			if (variant_id) {
+				variant_ids.push(variant_id);
+			}
+		}
+	}
+	for (var i = 0; i < product_ids.length; i = i + 20) {
+		var temp = product_ids.slice(i, i + 20);
+		if (!is_out_of_stock) {
+			getProductDetailsByIds(temp.toString());
+		}
+	}
+}
+
+function getProductDetailsByIds(product_ids) {
+	$X.get({
+		url: window.origin + "/zos-api/products?product_ids=" + product_ids,
+		handler: function (args) {
+			var response = JSON.parse(this.responseText);
+			if (response.code == 0) {
+				var products = response.products;
+				products.forEach(function (product) {
+					var variants = product.variants;
+					for (var i = 0; i < variants.length; i++) {
+						if (variant_ids.includes(variants[i].variant_id)) {
+							if (variants[i].available_sale_stock <= 0) {
+								is_out_of_stock = true;
+								is_out_of_stock_calculated = true;
+								showOutOfStockWarningMessageInCheckout();
+								return;
+							}
+						}
+					}
+				});
+				is_out_of_stock_calculated = true;
+			}
+		}
+	});
+}
+
+function shippingMethodSuccess(e) {
+	setTimeout(showOutOfStockWarningMessageInCheckout, 100);
+}
+document.addEventListener("zs-event-shipping-method-success", shippingMethodSuccess, false);
+
+function couponSuccess(e) {
+	setTimeout(showOutOfStockWarningMessageInCheckout, 100);
+}
+document.addEventListener("zs-event-coupon-success", couponSuccess, false);
+
+function checkoutPageOnLoad() {
+	if (window.zs_view == "checkout") {
+		setTimeout(showOutOfStockWarningMessageInCheckout, 100);
+	}
+}
+checkoutPageOnLoad();
+
+</script>

@@ -1,0 +1,12 @@
+<script data-zs-snippet="snippet to move the custom accordion to product details tab section">
+document.addEventListener('DOMContentLoaded', function () {
+    const customAccordionClass = 'product-accordion';
+    let productAccordion = document.querySelector(`.${customAccordionClass}`);
+    if (window.zs_view !== 'product') return;
+    let productDetailsTabSection = document.querySelector('[data-zs-product-details-primary-section] [data-zs-product-primary-details] [data-zs-product-details-tab-section]');
+    if (productDetailsTabSection && productAccordion) {
+        productAccordion.style.display = 'block';
+        productDetailsTabSection.appendChild(productAccordion);
+    }
+});
+</script>

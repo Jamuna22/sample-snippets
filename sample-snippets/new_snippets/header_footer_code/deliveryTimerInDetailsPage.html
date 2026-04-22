@@ -1,0 +1,92 @@
+<script>
+    var startCountDown = true;
+    var isTomorrowDelivery = false;  // Set this based on your condition
+    var customFieldLabel = "Date"; // The label for the custom field where the date is stored
+    var customMessageTemplate = `Hurry! Fastest delivery by, {date}. Order within {hours} hrs {minutes} mins {seconds} secs.`;
+
+    function getMatchingCustomFields() {
+        let variantId = zs_variant.variant_id; 
+        let variants = document.querySelectorAll("[data-custom-field-main-container] [data-variant-id]");
+        
+        for (let variant of variants) {
+            if (variant.getAttribute("data-variant-id").trim() === variantId.trim()) {
+                let customFieldLabels = variant.querySelectorAll('[data-zs-customfield-label]');
+                
+                for (let element of customFieldLabels) {
+                element.parentElement.style.display = "none";
+                    if (element.textContent.toLowerCase().trim() === customFieldLabel.toLowerCase().trim()) {
+                       return element.parentElement.querySelector("[data-zs-customfield-display-value]").textContent;
+                    }
+                }
+            }
+        }
+        return null;  
+    }
+
+    function getFastestDeliveryMessage() {
+        if (!startCountDown) {
+            return;
+        }
+
+        let currentDate = new Date();
+        let nextDay = new Date(currentDate);
+        nextDay.setDate(currentDate.getDate() + 1); // Move to the next day
+
+        let deliveryDate = '';
+        
+        if (isTomorrowDelivery) {
+            let options = { day: 'numeric', month: 'long' };
+            deliveryDate = nextDay.toLocaleDateString(undefined, options);
+        } else {
+            let customField = getMatchingCustomFields();
+            if (customField) {
+                deliveryDate = customField; 
+            } else {
+                deliveryDate = "";
+            }
+        }
+
+        if (!deliveryDate) {
+            let deliveryMessageElement = document.getElementById('deliveryMessage');
+            if (deliveryMessageElement) {
+                deliveryMessageElement.remove(); 
+            }
+            return;
+        }
+
+        let hoursUntilMidnight = 23 - currentDate.getHours();
+        let minutesUntilMidnight = 59 - currentDate.getMinutes();
+        let secondsUntilMidnight = 59 - currentDate.getSeconds();
+
+        let message = customMessageTemplate
+            .replace('{date}', deliveryDate)
+            .replace('{hours}', hoursUntilMidnight)
+            .replace('{minutes}', minutesUntilMidnight)
+            .replace('{seconds}', secondsUntilMidnight);
+
+        let deliveryMessageElement = document.getElementById('deliveryMessage');
+        if (!deliveryMessageElement) {
+            deliveryMessageElement = document.createElement('div');
+            deliveryMessageElement.id = 'deliveryMessage';
+            deliveryMessageElement.style.marginTop = '8px'; 
+
+            let pricingContainer = document.querySelector('[data-zs-pricing-container]');
+            if (pricingContainer) {
+                pricingContainer.insertAdjacentElement('afterend', deliveryMessageElement);
+            }
+        }
+
+        deliveryMessageElement.innerText = message;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        getFastestDeliveryMessage(); 
+        setInterval(getFastestDeliveryMessage, 1000); // Update every 1000 ms (1 second)
+    });
+</script>
+<style>
+    #deliveryMessage{
+    color: green
+}
+
+</style>

@@ -1,0 +1,36 @@
+<script>
+  /**
+   * Attaches a click event listener to all anchor tags with target="_blank"
+   * to warn the user before opening a new tab.
+   */
+  const confirmMessage = 'This link will open in a new tab/window. Do you want to proceed?';
+  function warnOnBlankLinkClick() {
+    // 1. Select all <a> tags that have the target="_blank" attribute
+    const currentHost = window.location.hostname;
+    const allLinks = document.querySelectorAll('a[href]');
+    // 2. Iterate over the selected links and attach the event listener
+    allLinks.forEach(link => {
+      // Check if the event listener has already been attached to prevent duplicates
+      let linkUrl = new URL(link.href);
+      if (linkUrl.host !== currentHost && linkUrl.protocol.startsWith('http')) {
+        if (!link.hasAttribute('data-warning-attached')) {
+          link.addEventListener('click', function(event) {
+            // Prevent the default navigation action temporarily
+            event.preventDefault();
+            // Get the URL of the link
+            let url = this.href;
+            // Display the warning alert
+            const userConfirmed = confirm(confirmMessage);
+            // If the user confirms, manually open the link in a new tab/window
+            if (userConfirmed) {
+              window.open(url, '_blank');
+            }
+          });
+          // Mark the link so we don't attach the listener again if the function runs multiple times
+          link.setAttribute('data-warning-attached', 'true');
+        }
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', warnOnBlankLinkClick);
+</script>

@@ -1,0 +1,175 @@
+<script data-zs-snippet>
+var product_variant_id = "5579372000000164561";
+
+function getCartItems() {
+    let cartItems = document.querySelectorAll("[data-zs-checkout-cart-item]");
+    let existingItems = new Set();
+    cartItems.forEach(item => {
+        let link = item.querySelector("a[href]");
+        if (link) {
+            let urlParams = new URLSearchParams(link.getAttribute("href").split("?")[1]);
+            let variantId = urlParams.get("variant");
+            if (variantId) {
+                existingItems.add(variantId);
+            }
+               if (variantId === product_variant_id) {
+                item.style.display = "none";
+              }
+        }
+    });
+    return existingItems;
+}
+
+function storeSelectedChargeName() {
+    let selectedPaymentInput = document.querySelector('[data-zs-checkout-pg-container-newflow] input:checked');
+    if (selectedPaymentInput) {
+        let chargeName = selectedPaymentInput.getAttribute('data-zs-charge-name');
+        if (chargeName) {
+            sessionStorage.setItem("selected_payment_charge_name", chargeName);
+        }
+    }
+}
+
+function processCartAddition() {
+    let checkedOffline = document.querySelector("input.zs-choose-offline-payment-option:checked");
+    let cartItems = getCartItems();
+
+    if (checkedOffline && !cartItems.has(product_variant_id)) {
+        fetch('/storefront/api/v1/cart', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...zsUtils.getCSRFHeader()
+            },
+            body: JSON.stringify({
+                product_variant_id: product_variant_id,
+                quantity: 1,
+                custom_fields: []
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status_code === "0") {
+                storeSelectedChargeName();
+                sessionStorage.setItem("checkout_step", "order_review");
+                sessionStorage.setItem("selected_payment_method", "offline");
+                setTimeout(() => window.location.reload(), 300);
+            }
+        });
+    }
+}
+
+function processCartRemoval() {
+    let checkedOnline = document.querySelector("input.zs-choose-online-payment-option:checked");
+    let cartItems = getCartItems();
+
+    if (checkedOnline && cartItems.has(product_variant_id)) {
+        let storedShippingId = document.querySelector('#zs-shipping-methods-form input[name="shipping_method_id"]:checked')?.value;
+        if (storedShippingId) {
+            sessionStorage.setItem("shipping_charge_id", storedShippingId);
+        }
+
+        fetch(`/storefront/api/v1/cart?product_variant_id=${product_variant_id}`, {
+            method: 'DELETE',
+            headers: zsUtils.getCSRFHeader()
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status_code === "0") {
+                storeSelectedChargeName();
+                sessionStorage.setItem("checkout_step", "order_review");
+                sessionStorage.setItem("selected_payment_method", "online");
+                setTimeout(() => window.location.reload(), 300);
+            }
+        });
+    }
+}
+
+function checkPaymentSelectionOnLoad() {
+    let cartItems = getCartItems();
+    let storedChargeName = sessionStorage.getItem("selected_payment_charge_name");
+
+    if (storedChargeName) {
+        let targetInput = document.querySelector(`[data-zs-checkout-pg-container-newflow] input[data-zs-charge-name="${storedChargeName}"]`);
+        if (targetInput) {
+            targetInput.click();
+        }
+    }
+}
+
+function storeUserSelection() {
+    let onlineChecked = document.querySelector("input.zs-choose-online-payment-option:checked");
+    let offlineChecked = document.querySelector("input.zs-choose-offline-payment-option:checked");
+
+    if (offlineChecked) {
+        sessionStorage.setItem("selected_payment_method", "offline");
+    } else if (onlineChecked) {
+        sessionStorage.setItem("selected_payment_method", "online");
+    }
+
+    storeSelectedChargeName();
+}
+
+function observeCheckoutSteps() {
+    const observer = new MutationObserver(() => {
+const addressSection = document.querySelector("[data-zs-checkout-nav-address]");
+const addressBtns = document.querySelectorAll("#zs-address-box-form [data-zs-checkout-continue-address]");
+const isAddressActive = addressSection?.classList.contains("active");
+
+if (
+    isAddressActive &&
+    addressBtns.length > 0 &&
+    window.zs_checkout?.shipping_address_available === true
+) {
+    addressBtns.forEach(addressBtn => {
+        const isBtnVisible = addressBtn.offsetParent !== null;
+        if (isBtnVisible) {
+            setTimeout(() => addressBtn.click(), 200);
+        }
+    });
+}
+
+
+        if (document.querySelector("[data-zs-checkout-nav-shipping-methods].active")) {
+            let storedShippingId = sessionStorage.getItem("shipping_charge_id");
+            if (storedShippingId) {
+                let shippingInput = document.querySelector(`#zs-shipping-methods-form input[value="${storedShippingId}"]`);
+                if (shippingInput && !shippingInput.checked) {
+                    shippingInput.click();
+                    setTimeout(() => {
+                        let continueToReviewBtn = document.querySelector("#zs-submit-shipping-method[data-open-review-order]");
+                        if (continueToReviewBtn) {
+                            setTimeout(() => continueToReviewBtn.click(), 500);
+                        }
+                    }, 300);
+                }
+            }
+        }
+
+        if (document.querySelector("[data-zs-checkout-nav-order-review].active")) {
+   if (window.zs_checkout?.customer?.shipping_charge_id) {
+        sessionStorage.setItem("shipping_charge_id", window.zs_checkout.customer.shipping_charge_id);
+    }
+            checkPaymentSelectionOnLoad();
+            processCartAddition();
+            processCartRemoval();
+
+            setTimeout(() => observer.disconnect(), 500);
+        }
+    });
+
+    setTimeout(() => {
+        observer.observe(document.body, { childList: true, subtree: true });
+    }, 100);
+}
+
+if (performance.navigation.type === performance.navigation.TYPE_RELOAD) {
+setTimeout(() =>observeCheckoutSteps(), 500);
+}
+
+document.addEventListener("zs-event-toggle-online-offline-payment", () => {
+    storeUserSelection();
+    processCartAddition();
+    processCartRemoval();
+});
+</script>

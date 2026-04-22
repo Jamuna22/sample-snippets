@@ -1,0 +1,86 @@
+<script>
+    document.addEventListener("zp-event-selected-variant", function(){
+        setTimeout(loadFunction, 2000);
+    });
+    document.addEventListener("DOMContentLoaded", loadFunction);
+    
+        
+        function loadFunction() {
+            if (window.zs_view === "product") {
+                let product_id = zs_product.product_id;
+                let variantImages;
+                if(zs_variant.images[0].id !== "-1"){
+                     variantImages = zs_variant.images;
+                } else {
+                     variantImages = zs_product.images;
+                }
+
+                let currentImgContainer = document.querySelector("[data-zs-product-img-container] .theme-prod-detail-img-inner");
+                setImages(variantImages, currentImgContainer, product_id);
+                startSlideshow(currentImgContainer);
+            }
+        }
+        
+            function setImages(variantImages, currentImgContainer, product_id) {
+            if (currentImgContainer && variantImages && variantImages.length > 0) {
+                let pictures = currentImgContainer.querySelectorAll("picture");
+                pictures.forEach(picture => picture.remove());
+                variantImages.forEach((image, index) => {
+                    let pictureElement = document.createElement("picture");
+                    let imgElement = document.createElement("img");
+                    imgElement.alt = image.alternate_text || ''; 
+                    imgElement.title = image.title || ''; 
+                    imgElement.setAttribute("data-detail-image", "theme-detail-image-" + product_id); 
+                    imgElement.src = image.url + "/600x600";
+                    pictureElement.appendChild(imgElement); 
+                    currentImgContainer.appendChild(pictureElement);
+                });
+            }
+        }
+            
+        function startSlideshow(currentImgContainer) {
+            var slides = currentImgContainer.querySelectorAll("picture");
+            var currentSlideIndex = 0;
+        
+            function showSlide(index) {
+                slides.forEach(function(slide) {
+                    slide.style.display = "none";
+                });
+                slides[index].style.display = "block";
+            }
+        
+            function nextSlide() {
+                currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+                showSlide(currentSlideIndex);
+            }
+         nextSlide(); 
+            setInterval(nextSlide, 4000); 
+        }
+        </script>
+        
+        <style>
+        [data-zs-product-img-container] {
+          position: relative;
+          width: 100%;
+          height: 300px;
+        }
+        
+        [data-zs-product-img-container] picture {
+          display: none;
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+        }
+        
+        [data-zs-product-img-container] picture:first-child {
+          display: block;
+        }
+        .data-theme-image-overlay {
+        display: block;
+        }
+    
+        [data-zs-product-img-container] picture:first-child + .data-theme-image-overlay {
+        display: none;
+        }
+        </style>

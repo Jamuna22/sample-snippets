@@ -1,0 +1,13 @@
+<script>
+function showISBN() {
+    let getISBN = window.zs_variant.isbn;
+    if (getISBN) {
+        let displayISBN = document.createElement('div');
+        displayISBN.innerHTML = `ISBN: ${getISBN}`;
+        displayISBN.style.paddingTop = '40px';
+        let priceTag = document.querySelector('[data-zs-pricing-container]');
+        priceTag.insertAdjacentElement('afterend', displayISBN);
+    }
+}
+document.addEventListener("DOMContentLoaded", showISBN);
+</script>

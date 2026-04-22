@@ -1,0 +1,11 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        if(window.zs_view === "category"){
+            let contentContainer = document.querySelector(".theme-store-front-container");
+        let footerContainer = document.querySelector(".theme-footer-area");
+        if(contentContainer && footerContainer){
+            footerContainer.insertAdjacentElement("beforebegin",contentContainer);
+        }
+        }
+    })
+</script>

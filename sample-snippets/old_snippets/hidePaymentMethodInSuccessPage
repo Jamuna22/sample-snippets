@@ -1,0 +1,17 @@
+<script type="application/javascript">
+
+  function hidePaymentMethod() {
+    if(window.zs_view == "payment-status") {
+      var payment_info_list = $D.getByClass("theme-payment-info-list");
+      if(payment_info_list && payment_info_list.length > 2) {
+        var payment_method_elm = payment_info_list[2];
+        if(payment_method_elm) {
+          payment_method_elm.style.display = "none";
+        }
+      }
+    }
+  }
+
+  window.addEventListener("load", hidePaymentMethod);
+
+</script>

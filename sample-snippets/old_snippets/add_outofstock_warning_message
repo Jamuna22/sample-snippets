@@ -1,0 +1,76 @@
+<script type="application/javascript">
+
+/* Snippet to display warning message for 0 or less stock in product details page */
+
+var warning_message = "This item is back-ordered. You can purchase this item but your delivery will be delayed. For more information, please call 919-283-4155 or email <a href = 'mailto: info@bonziniusa.com.' style='font-size:15px;'>info@bonziniusa.com.</a>"; //message can be replaced
+
+function addOutOfStockWarningMessage() {
+  var str=  "<p style='padding:3px;margin:3px;font-size:15px;'>"+ warning_message +"</p>";
+  var product_id = window.zs_product.product_id;
+  var product_container = document.querySelector("[data-zs-product-id='"+product_id+"']");
+  var addtocart_button = product_container.querySelectorAll("[data-zs-add-to-cart]");
+  /* Adding div for out of stock warning message */
+  if(addtocart_button[0] && !document.getElementById("outofstock-warning-container")){
+    var elem1=document.createElement("div");
+    elem1.innerHTML=str;
+    elem1.style.background="#FFF9EA";
+    elem1.style.textAlign="center";
+    elem1.style.border= "1px solid #ffe39e";
+    elem1.style.display='none';
+    elem1.id="outofstock-warning-container";
+    elem1.style.margin = "auto";
+    elem1.style.marginTop = "5px";
+    var parent = addtocart_button[0].parentElement.parentElement;
+    if(parent){
+      parent.appendChild(elem1);
+    }
+  }
+  attributeSelect();
+  if(window.zs_product.has_variants){
+    document.addEventListener("zp-event-attribute-selected", attributeSelect, false);
+    document.addEventListener("zp-event-add-to-cart-success", hideErrorContainer, false);
+    document.addEventListener("zp-event-attribute-group-invalid", attributeSelect, false);
+  }
+}
+
+function attributeSelect(e){
+  if(document.getElementById("outofstock-warning-container")){
+    hideErrorContainer();
+  }else{
+    return;
+  }
+  var product_id = window.zs_product.product_id;
+  var product_container = document.querySelector("[data-zs-product-id='"+product_id+"']");
+  var price_container_array =  product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+     for(var i=0; i< price_container_array.length; i++) {
+        var variants = window.zs_product.variants;
+        if(price_container_array[i].style.display == "none"){
+          continue;
+        }
+        var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+        for(var j = 0; j < variants.length; j++) {
+           if(variants[j].variant_id == variant_id) {
+                if(variants[j].stock_available <= 0 && !variants[j].is_out_of_stock) {
+                   document.getElementById("outofstock-warning-container").style.display = '';
+                }
+                break;
+            }
+        }
+    }
+}
+
+function hideErrorContainer(){
+  if(document.getElementById("outofstock-warning-container")){
+    document.getElementById("outofstock-warning-container").style.display = 'none';
+  }
+}
+
+function productPageOnLoad() {
+  if(window.zs_view == "product") {
+    addOutOfStockWarningMessage();
+  }
+}
+
+window.addEventListener("load", productPageOnLoad);
+
+</script>

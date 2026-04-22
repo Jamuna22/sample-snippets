@@ -1,0 +1,252 @@
+<style>
+
+/* The Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1000; /* Sit on top */
+  /*padding-top: 100px;  Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  margin-top: 180px;
+  padding: 0;
+  border: 1px solid #888;
+  width: 80%;
+  max-width: 400px;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s
+}
+
+/* Add Animation */
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+/* The Close Button */
+.close {
+  color: white;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modal-header {
+  padding: 2px 16px;
+  color: black;
+}
+
+.modal-body {padding: 2px 16px;}
+
+.lds-dual-ring {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+}
+.lds-dual-ring:after {
+  content: " ";
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 5px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  border-color: #fff transparent #fff transparent;
+  animation: lds-dual-ring 1.2s linear infinite;
+}
+@keyframes lds-dual-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+</style>
+
+<script>
+function addModal() {
+ var header_container = document.querySelector("[data-search-cart-position-responsive]").parentElement;
+ var open_modal_btn = '<!-- Trigger/Open The Modal --><button id="myBtn" class="zpbutton-wrapper zpbutton zpbutton-type-primary zpbutton-size-md zpbutton-style-none">Check delivery availability</button>'
+ var newDiv = document.createElement("div");
+ newDiv.innerHTML= open_modal_btn;
+ header_container.insertBefore(newDiv, header_container.childNodes[0]);
+
+var modal_container = '<div id="myModal" class="modal"><!-- Modal content --><div class="modal-content" style="border-radius: 30px;"><div class="modal-header" style="text-align: center;"><span class="close" style="color: black;">×</span><h4><b style="font-family: Arial, Helvetica, sans-serif;">CHECK DELIVERY AVAILABILITY</b></h4></div><div class="modal-body" style="text-align: center;"><p>&nbsp;</p><select id="country" style="width: 70%;margin-top: 20px;"><option value="">Select Country</option></select><select id="state" style="width: 70%;margin-top: 20px; display:none;"><option value="">Select State</option></select><input type="text" id="zipcode" placeholder="Zipcode" style="width: 70%;margin-top: 20px;margin-bottom: 10px;"><p>&nbsp;</p><button id="check" class="zpbutton-wrapper zpbutton zpbutton-type-primary zpbutton-size-md zpbutton-style-none">Check&nbsp;<div id="loader" class="lds-dual-ring" style="display:none;"></div></button><button id="cancel" class="zpbutton zpbutton-type-primary zpbutton-outline zpbutton-size-md" style="margin-left: 20px;">Cancel</button><p>&nbsp;</p><p id="msg_elm" style="display:none;"></p><p>&nbsp;</p></div></div></div>';
+
+  var elem=document.createElement("div");
+  elem.innerHTML= modal_container;
+  if(document.body){
+    document.body.appendChild(elem);
+  }
+
+  function removeExistingOptions(select_elm) {
+		for (var index = 0; index < select_elm.options.length; ) {
+			var select_elm_option = select_elm.options[index];
+			if (select_elm_option.value != "") {
+				select_elm.remove(index);
+			} else {
+				index = index + 1;
+			}
+		}
+	}
+
+  var country_elm = document.getElementById("country");
+  var state_elm = document.getElementById("state");
+  var loader_elm = document.getElementById("loader");
+  var states = {};
+  $X.get({
+  	url : "/zos-api/shippingsupportedcountries",
+    handler : function() {
+    	var response = JSON.parse(this.responseText);
+  		if(response.code == 0) {
+  			var resp_data = response.data;
+        removeExistingOptions(country_elm);
+        
+        for (var i = 0; i < resp_data.length; i++) {
+    			var country_data = resp_data[i];
+    			var singleCountry = document.createElement("option");
+    			singleCountry.value = country_data.country_code;
+    			singleCountry.innerHTML = country_data.country_name;
+          country_elm.appendChild(singleCountry);
+          states[country_data.country_code] = country_data.states;
+    		}
+        
+      }
+    }
+  });
+
+
+country_elm.onchange = function() {
+  removeExistingOptions(state_elm);
+  var selected_country = country_elm.value;
+  if(selected_country == "") {
+    state_elm.style.display = "none";
+    return;
+  }
+  var states_of_selected_country = states[selected_country];
+
+  for (var i = 0; i < states_of_selected_country.length; i++) {
+    var state_data = states_of_selected_country[i];
+    var singleState = document.createElement("option");
+    singleState.value = state_data.state_code;
+    singleState.innerHTML = state_data.state_name;
+    state_elm.appendChild(singleState);
+  }
+
+  if(states_of_selected_country.length > 0) {
+    state_elm.style.display = "";
+  } else {
+    state_elm.style.display = "none";
+  }
+  
+}
+  
+
+var check_btn = document.getElementById("check");
+var msg_elm = document.getElementById("msg_elm");
+check_btn.onclick = function() {
+  loader_elm.style.display = "inline-block";
+  var country = document.getElementById("country").value;
+  var state = document.getElementById("state").value;
+  var zipcode = document.getElementById("zipcode").value;
+  if(country=="" || (state=="" && state_elm.style.display=="") || zipcode=="") {
+    msg_elm.innerHTML = "Please enter all details.";
+    msg_elm.style.color = "red";
+    msg_elm.style.display = "block";
+    loader_elm.style.display = "none";
+    return;
+  }
+  var params = {};
+  params.country = country;
+  params.state = state;
+  params.zip = zipcode;
+  $X.get({
+  	url : "/zos-api/address/isserviceable",
+    params: params,
+    handler : function() {
+    	var response = JSON.parse(this.responseText);
+  		if(response.code == 0) {
+  			var result = response.result;
+  			if(result.is_serviceable) {
+          msg_elm.innerHTML = "Delivery available in this location.";
+          msg_elm.style.color = "green";          
+        } else {
+          msg_elm.innerHTML = "Sorry, delivery not available in this location.";
+          msg_elm.style.color = "red";          
+        }
+      } else {
+        msg_elm.innerHTML = "Sorry, Internal error.";
+        msg_elm.style.color = "red";         
+      }
+      msg_elm.style.display = "block";
+      loader_elm.style.display = "none";
+    }
+  });
+}
+
+// Get the modal
+var modal = document.getElementById("myModal");
+
+// Get the button that opens the modal
+var btn = document.getElementById("myBtn");
+
+// Get the button that closes the modal
+var cancel_btn = document.getElementById("cancel");
+
+// Get the <span> element that closes the modal
+var span = document.getElementsByClassName("close")[0];
+
+// When the user clicks the button, open the modal 
+btn.onclick = function() {
+  msg_elm.style.display = "none";
+  modal.style.display = "block";
+}
+
+// When the user clicks the button, close the modal 
+cancel_btn.onclick = function() {
+  modal.style.display = "none";
+}
+
+// When the user clicks on <span> (x), close the modal
+span.onclick = function() {
+  modal.style.display = "none";
+}
+
+// When the user clicks anywhere outside of the modal, close it
+window.onclick = function(event) {
+  if (event.target == modal) {
+    modal.style.display = "none";
+  }
+}
+
+}
+window.addEventListener("load", addModal);
+</script>

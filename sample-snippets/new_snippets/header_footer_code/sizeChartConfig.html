@@ -1,0 +1,139 @@
+<script>
+  let sizeChartConfig = {
+    sizeChartImgUrl: "https://www.example.com/size-chart", // URL of the size chart image
+    sizeChartButtonText: "View Size Chart", // Text for the button
+    sizeChartImageAlt: "Size Chart" // Alt text for the size chart image
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+      // Create overlay
+      let overlay = document.createElement("div");
+      overlay.id = "overlay";
+
+      // Create popup container
+      let popupContainer = document.createElement("div");
+      popupContainer.id = "popup-container";
+      popupContainer.setAttribute("role", "dialog");
+
+      // Create popup content
+      let popupContent = document.createElement("div");
+      popupContent.id = "popup-content";
+
+      // Create close button
+      let closeIcon = document.createElement("button");
+      closeIcon.className = "close-popup";
+      closeIcon.innerHTML = "&times;";
+      closeIcon.setAttribute("aria-label", "Close popup");
+
+      // Create image element for size chart
+      let popupImg = document.createElement("img");
+      popupImg.id = "image-popup";
+      popupImg.src = sizeChartConfig.sizeChartImgUrl;
+      popupImg.alt = sizeChartConfig.sizeChartImageAlt;
+
+      // Append elements to popup
+      popupContent.appendChild(closeIcon);
+      popupContent.appendChild(popupImg);
+      popupContainer.appendChild(popupContent);
+      document.body.appendChild(overlay);
+      document.body.appendChild(popupContainer);
+
+      // Add the "View Size Chart" button inside .theme-product-quantity-cart-area
+      let sizeChartTrigger = document.createElement("button");
+      sizeChartTrigger.id = "size-chart-trigger";
+      sizeChartTrigger.textContent = sizeChartConfig.sizeChartButtonText;
+      sizeChartTrigger.className =
+        "zpbutton zpbutton-type-secondary zpbutton-size-lg zpbutton-outline";
+
+      let quantityCartArea = document.querySelector(".theme-product-quantity-cart-area");
+      if (quantityCartArea) {
+        quantityCartArea.appendChild(sizeChartTrigger);
+      }
+
+      // Event listener to open the popup
+      sizeChartTrigger.addEventListener("click", function (e) {
+        e.preventDefault();
+        overlay.style.display = "block";
+        popupContainer.style.display = "block";
+      });
+
+      // Function to close the popup
+      function closePopup() {
+        overlay.style.display = "none";
+        popupContainer.style.display = "none";
+      }
+
+      // Close events
+      closeIcon.addEventListener("click", closePopup);
+      overlay.addEventListener("click", closePopup);
+    }
+  });
+
+</script>
+
+
+<style>
+  #popup-container,
+  #overlay {
+    display: none;
+    position: fixed;
+    z-index: 1;
+  }
+
+  #popup-container {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    background-color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px #00000033;
+    z-index: 999
+  }
+
+  #overlay {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+    background-color: #00000080;
+  }
+
+  .close-popup {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    z-index: 1;
+    color: #000;
+    border-radius: 4px;
+    border: 1px solid #fff;
+    background: rgba(2555, 255, 255, 0.5)
+  }
+
+  .close-popup:hover {
+    color: #ff0000;
+  }
+
+  #image-popup {
+    width: 100%;
+    height: auto;
+  }
+
+  [data-zs-product-short-description] img {
+    display: none;
+  }
+
+  #size-chart-trigger {
+    display: flex;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 20px;
+  }
+</style>

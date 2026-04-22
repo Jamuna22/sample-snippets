@@ -1,0 +1,191 @@
+customFieldId = "6174653000000501008";
+salesorderID = salesorder.get("salesorder_id");
+organizationID = organization.get("organization_id");
+
+orderDetailsApiUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesorderID + "?organization_id=" + organizationID;
+
+orderDetailsResponse = invokeurl
+[
+    url : orderDetailsApiUrl
+    type : GET
+    connection : "zc"
+];
+
+soData = orderDetailsResponse.get("salesorder");
+lineItems = soData.get("line_items");
+
+// 1. CONFIG BASED ON CUSTOM FIELD VALUE
+vendorConfigBasedOnCustomFields =
+{
+    "Vendor1" :
+    {
+        "email" :
+        {
+            "to"      : "vendor1@gmail.com",
+            "subject" : "Order Update - Vendor1",
+            "message" : "Custom field is Vendor1. Vendor 1 notified."
+        },
+        "webhook" :
+        {
+            "url" : "https://project.free.beeceptor.com"
+        }
+    },
+
+    "Vendor2" :
+    {
+        "email" :
+        {
+            "to"      : "vendor2@gmail.com",
+            "subject" : "Order Update - Vendor2",
+            "message" : "Custom field is Vendor2. Vendor 2 notified."
+        },
+        "webhook" :
+        {
+            "url" : "https://project.free.beeceptor.com"
+        }
+    },
+
+    "both" :
+    {
+        "webhook" :
+        {
+            "url" : "https://project.free.beeceptor.com"
+        }
+    }
+};
+
+
+
+// 2. CONFIG BASED ON SKU (You can add more SKUs here)
+vendorConfigBasedOnSKU =
+{
+    "SKU001" :
+    {
+        "email" :
+        {
+            "to"      : "sku_vendor1@gmail.com",
+            "subject" : "SKU Vendor1 Notification",
+            "message" : "Triggered based on SKU001."
+        },
+        "webhook" :
+        {
+            "url" : "https://example.com/webhook/sku1"
+        }
+    },
+
+    "SKU002" :
+    {
+        "webhook" :
+        {
+            "url" : "https://example.com/webhook/sku2"
+        }
+    }
+};
+
+for each item in lineItems
+{
+    itemSKU = ifnull(item.get("sku"), "");   
+    customFields = item.get("item_custom_fields");
+
+    // CUSTOM FIELD BASED TRIGGER
+    for each field in customFields
+    {
+        if(field.get("customfield_id") == customFieldId)
+        {
+            fieldValue = field.get("value");
+
+            if(vendorConfigBasedOnCustomFields.containsKey(fieldValue))
+            {
+                config = vendorConfigBasedOnCustomFields.get(fieldValue);
+
+                // Email Trigger
+                if(config.containsKey("email"))
+                {
+                    emailInfo = config.get("email");
+                    sendmail
+                    [
+                        from    : zoho.adminuserid
+                        to      : emailInfo.get("to")
+                        subject : emailInfo.get("subject")
+                        message : emailInfo.get("message") +
+                                  "\nItem: " + item.get("name") +
+                                  "\nSKU: " + itemSKU +
+                                  "\nOrder ID: " + salesorderID
+                    ];
+                    info "Email sent based on custom field: " + fieldValue;
+                }
+
+                // Webhook Trigger
+                if(config.containsKey("webhook"))
+                {
+                    wh = config.get("webhook");
+                    webhookResponse = invokeurl
+                    [
+                        url : wh.get("url")
+                        type : POST
+                        parameters :
+                        {
+                            "order_id" : salesorderID,
+                            "item_name" : item.get("name"),
+                            "sku" : itemSKU,
+                            "custom_field_value" : fieldValue
+                        }
+                    ];
+                    info "Webhook (custom field) sent → " + wh.get("url");
+                }
+            }
+            else
+            {
+                info "No custom-field rule configured for: " + fieldValue;
+            }
+        }
+    }
+
+    // SKU BASED TRIGGER
+    if(vendorConfigBasedOnSKU.containsKey(itemSKU))
+    {
+        skuConfig = vendorConfigBasedOnSKU.get(itemSKU);
+
+        // Email
+        if(skuConfig.containsKey("email"))
+        {
+            emailSKU = skuConfig.get("email");
+
+            sendmail
+            [
+                from    : zoho.adminuserid
+                to      : emailSKU.get("to")
+                subject : emailSKU.get("subject")
+                message : emailSKU.get("message") +
+                          "\nItem: " + item.get("name") +
+                          "\nSKU: " + itemSKU +
+                          "\nOrder ID: " + salesorderID
+            ];
+            info "Email (SKU based) sent for SKU: " + itemSKU;
+        }
+
+        // Webhook
+        if(skuConfig.containsKey("webhook"))
+        {
+            whSKU = skuConfig.get("webhook");
+
+            webhookResponseSKU = invokeurl
+            [
+                url : whSKU.get("url")
+                type : POST
+                parameters :
+                {
+                    "order_id" : salesorderID,
+                    "item_name" : item.get("name"),
+                    "sku" : itemSKU
+                }
+            ];
+            info "Webhook (SKU based) sent → " + whSKU.get("url");
+        }
+    }
+    else
+    {
+        info "No SKU rule configured for: " + itemSKU;
+    }
+}
+

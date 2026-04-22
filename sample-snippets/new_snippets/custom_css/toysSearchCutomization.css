@@ -1,0 +1,27 @@
+/* For Case 1 */
+body {
+  cursor: auto !important;
+}
+
+/* For Case 2 */
+.zpheader-style-08 .theme-header .theme-neobrutalism-header .theme-neobrutal-search-field-container {
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+.zpheader-style-08 .theme-header .theme-neobrutalism-header .theme-neobrutal-search-open .theme-neobrutal-search-field-container {
+  translate: -50% -50%;
+  animation: slideSearchInRight 0.3s linear;
+  opacity: 1;
+}
+
+@keyframes slideSearchInRight {
+  from {
+    transform: translateX(150px);
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

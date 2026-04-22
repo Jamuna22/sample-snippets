@@ -1,0 +1,213 @@
+<script>
+    // Nigerian States with their codes and major pincodes
+    let statesOfNigeria = [
+        {
+            "state_code": "FC",
+            "state_name": "Abuja",
+            "pincode": "900001"
+        },
+        {
+            "state_code": "LA",
+            "state_name": "Lagos",
+            "pincode": "100001"
+        },
+        {
+            "state_code": "OY",
+            "state_name": "Ibadan",
+            "pincode": "200001"
+        },
+        {
+            "state_code": "DE",
+            "state_name": "Warri",
+            "pincode": "320001"
+        },
+        {
+            "state_code": "KW",
+            "state_name": "Ilorin",
+            "pincode": "240001"
+        }
+    ];
+
+    function createNigeriaStateDropdown() {
+        // Only run if not on checkout page
+        if (window.zs_view === "checkout") return;
+
+        let availabilityElements = document.querySelectorAll('[data-zs-checkout-availablity]');
+        if (availabilityElements.length === 0) return;
+
+        // Get stored state from localStorage
+        let storedStateCode = localStorage.getItem('delivery-availabilitty-state-code');
+        let storedPincode = localStorage.getItem('delivery_postal_code');
+
+        // Insert dropdown after each availability element
+        availabilityElements.forEach((element, index) => {
+            // Create unique ID for each dropdown
+            let dropdownId = `nigeria-states-${index}`;
+
+            // Create the dropdown HTML
+            let dropdownHTML = `
+                <div class="nigeria-state-selector">
+                    <label for="${dropdownId}">Select State:</label>
+                    <select id="${dropdownId}" name="nigeria_state">
+                        <option value="">Select State</option>
+                    </select>
+                </div>
+            `;
+
+            // Insert the dropdown after this availability element
+            element.insertAdjacentHTML('afterend', dropdownHTML);
+
+            // Hide this availability element
+            element.style.display = 'none';
+
+            // Populate the dropdown with states
+            let stateSelect = document.getElementById(dropdownId);
+            if (stateSelect) {
+                statesOfNigeria.forEach(state => {
+                    let option = document.createElement('option');
+                    option.value = state.pincode;
+                    option.textContent = state.state_name;
+
+                    // Set as selected if it matches stored state
+                    if (storedPincode && state.pincode === storedPincode) {
+                        option.selected = true;
+                    }
+
+                    stateSelect.appendChild(option);
+                });
+
+                // Add event listener for state change
+                stateSelect.addEventListener('change', onStateChange);
+            }
+        });
+
+        // Hide delivery availability popup elements
+        let popupElements = document.querySelectorAll('[data-zs-delivery-availability-popup]');
+        popupElements.forEach(element => {
+            element.style.display = 'none';
+        });
+    }
+
+    function onStateChange(event) {
+        let stateSelect = event.target;
+        let selectedPincode = stateSelect.value;
+
+        if (selectedPincode) {
+            // Find the selected state info
+            let selectedState = statesOfNigeria.find(state => state.pincode === selectedPincode);
+            if (selectedState) {
+                // Store in existing localStorage keys
+                localStorage.setItem('delivery-availabilitty-state-code', selectedState.state_code);
+                localStorage.setItem('delivery-availabilitty-country-code', 'NG');
+                localStorage.setItem('delivery_postal_code', selectedPincode);
+            }
+
+            // Set the pincode in the delivery location input
+            let pincodePopup = document.getElementById('delivery_availability_popup');
+            let pincodeInput = pincodePopup ? pincodePopup.querySelector('[data-zs-delivery-location-postalcode]') : null;
+            if (pincodeInput) {
+                pincodeInput.value = selectedPincode;
+
+                // Hide delivery availability popup elements after setting value
+                let popupElements = document.querySelectorAll('[data-zs-delivery-availability-popup]');
+                popupElements.forEach(element => {
+                    element.style.display = 'none!important';
+                });
+
+                // Trigger the apply button click
+                let applyButton = pincodePopup.querySelector('#delivery-availability-apply-postalcode');
+                if (applyButton) {
+                    applyButton.click();
+                }
+            } else {
+                // If pincode input doesn't exist, click availability element to create it
+                let availabilityElement = document.querySelector('[data-zs-checkout-availablity]');
+                if (availabilityElement) {
+                    availabilityElement.click();
+
+                    // Wait for the popup to load before proceeding
+                    document.addEventListener('zp-event-delivery-availability-popup-loaded', function handlePopupLoaded() {
+                        // Hide the popup that was just displayed
+                        let popupElements = document.querySelectorAll('[data-zs-delivery-availability-popup]');
+                        popupElements.forEach(element => {
+                            element.style.display = 'none!important';
+                        });
+
+                        let pincodePopup = document.getElementById('delivery_availability_popup');
+                        let pincodeInput = pincodePopup ? pincodePopup.querySelector('[data-zs-delivery-location-postalcode]') : null;
+                        if (pincodeInput) {
+                            pincodeInput.value = selectedPincode;
+
+                            let applyButton = pincodePopup.querySelector('#delivery-availability-apply-postalcode');
+                            if (applyButton) {
+                                applyButton.click();
+                            }
+                        }
+
+                        // Remove the event listener after use
+                        document.removeEventListener('zp-event-delivery-availability-popup-loaded', handlePopupLoaded);
+                    });
+                }
+            }
+        }
+    }
+
+    // Function to apply stored values in checkout
+    function applyStoredValuesInCheckout() {
+        if (window.zs_view === "checkout") {
+            let storedCountry = localStorage.getItem('delivery-availabilitty-country-code');
+            let storedState = localStorage.getItem('delivery-availabilitty-state-code');
+
+            if (storedCountry && storedState) {
+                // Set country
+                let countrySelect = document.getElementById('zs-shipping-address-country');
+                if (countrySelect) {
+                    countrySelect.value = storedCountry;
+                    countrySelect.dispatchEvent(new Event('change'));
+                    countrySelect.setAttribute('disabled', '');
+                }
+
+                // Set state after country change
+                setTimeout(() => {
+                    let stateDropdown = document.getElementById('zs-shipping-address-states');
+                    if (stateDropdown) {
+                        stateDropdown.value = storedState;
+                        stateDropdown.setAttribute('disabled', '');
+                    }
+                }, 100);
+            }
+        }
+    }
+
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', createNigeriaStateDropdown);
+    document.addEventListener('DOMContentLoaded', applyStoredValuesInCheckout);
+</script>
+
+<style>
+    .nigeria-state-selector {
+        margin-inline-start: auto;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: #f6f6f6;
+        padding: 4px;
+        border-radius: 10px;
+        label {
+            flex-shrink: 0;
+        }
+        select {
+            background: #fff;
+            color: #000;
+            padding: 6px;
+            margin: 0;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+            height: fit-content;
+        }
+    }
+</style>
+

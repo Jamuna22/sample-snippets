@@ -1,0 +1,12 @@
+<script>
+    if (window.location.pathname.startsWith('/cart')) {
+        window.location.href = '/unauthorised';
+    }
+</script>
+<style>
+    [data-zs-view-cart],
+    .theme-product-list-quantity-addcart,
+    .theme-product-quantity-cart-container {
+        display: none !important;
+    }
+</style>

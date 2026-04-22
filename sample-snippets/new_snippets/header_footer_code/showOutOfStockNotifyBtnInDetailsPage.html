@@ -1,0 +1,40 @@
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var customText = "Notify Me";
+
+    if (zs_view === 'product' && zs_product.is_out_of_stock) {
+        let priceContainer = document.querySelector("[data-zs-pricing-container]");
+
+        if (priceContainer) {
+            let notifyMeButton = document.createElement("div");
+            notifyMeButton.textContent = customText;
+            notifyMeButton.classList.add("zs-notify-button");
+
+            priceContainer.insertAdjacentElement("afterend", notifyMeButton);
+
+            notifyMeButton.addEventListener("click", function() {
+                notifyEmail(zs_product.name);
+            });
+        }
+    }
+
+    function notifyEmail(productName) {
+        let emailAddress = ''; // Add the email address here
+        let subject = 'Product Availability Notification';
+        let bodyContent = `Hello,\n\nPlease notify me when the product "${productName}" is back in stock.\n\nThank you.`;
+        let mailtoLink = `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyContent)}`;
+
+        window.location.href = mailtoLink;
+    }
+});
+</script>
+<style>
+    .zs-notify-button{
+        width: 100px;
+        height: 45px;
+        margin: 20px 0;
+        padding: 5px;
+        background: #1d94f0;
+        color: #fff;
+    }
+</style>

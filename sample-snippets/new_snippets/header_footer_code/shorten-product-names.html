@@ -1,0 +1,19 @@
+<style>
+.shorten-product-name {
+  white-space: nowrap ;
+  overflow: hidden ;
+  text-overflow: ellipsis ;
+  max-width: 300px ;
+}
+</style>
+<script>
+let productListNames = document.querySelectorAll('.theme-product-name');
+    productListNames.forEach(product => {
+        product.classList.add("shorten-product-name");
+    })
+if(window.zs_view === 'product'){
+    let productNameDescription = document.querySelector('[data-zs-product-name]')
+    productNameDescription.classList.remove("shorten-product-name");
+}
+ 
+</script>

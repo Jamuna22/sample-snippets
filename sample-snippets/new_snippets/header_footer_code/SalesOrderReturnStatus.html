@@ -1,0 +1,196 @@
+<script>
+    var dataInput = {
+        salesOrderIdLabel: "Sales Order No",//Label for Sales order Number
+        returnStatusLabel: "Return Status",//Label for Return Status in table
+        checkButtonLabel:"Update Status"//Label for Check Button
+    };
+   // Kindly ask the cx to provide the above details and add the class name "zs-custom-section" to the section where the custom section needs to be added for the return status in the site builder
+  // Kindly ask the cx to add the following code in the header section and include the CSS inside the style tag in the custom CSS. Note: The style tag is not required in the custom CSS
+
+    document.addEventListener('DOMContentLoaded', function () {
+        let customSection = document.querySelector('.zs-custom-section');
+
+        if (!customSection) {
+            return;
+        }
+
+        let salesOrderContainer = document.createElement('div');
+        salesOrderContainer.innerHTML = `
+            <label for="sales-order-id">${dataInput.salesOrderIdLabel}</label>
+            <input type="text" class="sales-order-input" id="sales-order-id" aria-label="Sales Order Number" required>
+        `;
+        customSection.appendChild(salesOrderContainer);
+
+        let returnStatusContainer = document.createElement('div');
+        returnStatusContainer.innerHTML = `
+            <label for="return-status">Products Return Status</label>
+            <table class="return-status-table" aria-labelledby="return-status" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>${dataInput.returnStatusLabel}</th>
+                    </tr>
+                </thead>
+                <tbody id="product-return-status">
+                </tbody>
+            </table>
+        `;
+        customSection.appendChild(returnStatusContainer);
+
+        let updateButton = document.createElement('button');
+        updateButton.textContent = `${dataInput.checkButtonLabel}`;
+        updateButton.classList.add('update-status-btn');
+        updateButton.setAttribute('aria-label', 'Update return status for the products');
+        customSection.appendChild(updateButton);
+
+        fetch('/zos-api/salesorders')
+            .then(response => response.json())
+            .then(data => {
+                let salesOrderInput = document.querySelector('.sales-order-input');
+                let productReturnStatusContainer = document.getElementById('product-return-status');
+                let returnStatusTable = document.querySelector('.return-status-table');
+
+                if (!salesOrderInput || !productReturnStatusContainer || !returnStatusTable) {
+                    return;
+                }
+
+                function updateReturnStatus() {
+                    let orderId = salesOrderInput.value.trim();
+                    productReturnStatusContainer.innerHTML = '';
+                    returnStatusTable.style.display = 'none';
+
+                    if (orderId) {
+                        let salesOrder = data.salesorders.find(order =>
+                            order.salesorder_number.trim() === orderId
+                        );
+
+                        if (salesOrder) {
+                            salesOrder.line_items.forEach(item => {
+                                let row = document.createElement('tr');
+                                let productNameCell = document.createElement('td');
+                                let returnStatusCell = document.createElement('td');
+                                
+                                productNameCell.textContent = item.name || 'Unnamed Product';
+                                returnStatusCell.textContent = item.is_returnable ? 'Returnable' : 'Not Returnable';
+                                returnStatusCell.style.color = item.is_returnable ? '#399916' : '#361699';
+
+                                row.appendChild(productNameCell);
+                                row.appendChild(returnStatusCell);
+                                productReturnStatusContainer.appendChild(row);
+                            });
+
+                            returnStatusTable.style.display = 'table';
+                        } else {
+                            let row = document.createElement('tr');
+                            let noOrderCell = document.createElement('td');
+                            noOrderCell.colSpan = 2;
+                            noOrderCell.textContent = 'Sales Order Not Found';
+                            noOrderCell.style.color = 'lightcoral';
+                            row.appendChild(noOrderCell);
+                            productReturnStatusContainer.appendChild(row);
+                            
+                            returnStatusTable.style.display = 'table';
+                        }
+                    }
+                }
+
+                updateButton.addEventListener('click', updateReturnStatus);
+            })
+            .catch(error => {
+               return;
+            });
+    });
+</script>
+
+<style>
+    .zs-custom-section {
+        margin: 20px;
+        padding: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+
+    .zs-custom-section div {
+        margin-bottom: 15px;
+    }
+
+    .zs-custom-section label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    .zs-custom-section input[type="text"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    .zs-custom-section input[readonly] {
+        background-color: #f9f9f9;
+        color: #555;
+    }
+
+    .zs-custom-section input[readonly]:focus {
+        outline: none;
+    }
+
+    .update-status-btn {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .update-status-btn:hover {
+        background-color: #0056b3;
+    }
+
+    .return-status-table {
+        width: 100%;
+        border-collapse: collapse;
+        display: none;
+    }
+
+    .return-status-table th, .return-status-table td {
+        padding: 8px;
+        text-align: left;
+        border: 1px solid #ddd;
+    }
+
+    .return-status-table th {
+        background-color: #f4f4f4;
+    }
+
+    .return-status-table td {
+        font-size: 14px;
+    }
+    @media  (max-width: 768px) {
+        .zs-custom-section {
+            margin: 10px;
+            padding: 10px;
+        }
+
+        .zs-custom-section input[type="text"] {
+            padding: 5px;
+        }
+
+        .zs-custom-section .update-status-btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .zs-custom-section .return-status-table th, .return-status-table td {
+            padding: 5px;
+        }
+
+        .zs-custom-section .return-status-table td,.zs-custom-section .return-status-table th {
+            font-size: 14px;
+        }
+    }
+</style>

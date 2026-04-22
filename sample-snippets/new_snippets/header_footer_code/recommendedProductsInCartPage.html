@@ -1,0 +1,49 @@
+<script>
+function recommendedProductsInCartPage(){
+  let  collectionId = "163040000000112512";
+  $X.get({
+    url: `api/product-list?page_number=1&sort_by=popularity&send_facet=false&type=collections&send_ticket=true&id=`+ collectionId ,
+    handler: function () {
+      var res = JSON.parse(this.responseText);
+      let product_list_content = res.content;
+      let productItem = document.createElement('div');
+      productItem.classList.add('theme-prod-box-content'); 
+      productItem.innerHTML = product_list_content;
+      let imgTags = productItem.getElementsByTagName('img');
+      for (let i = 0; i < imgTags.length; i++) {
+        let imgDataSrc = imgTags[i].getAttribute('data-src');
+        if (imgDataSrc) {
+          imgTags[i].setAttribute('src', imgDataSrc);
+        }
+      }
+      let recommendedHeading = document.createElement('div');
+      recommendedHeading.classList.add('recommended-products-heading');
+      recommendedHeading.textContent = 'Something You might like';
+      let cartAreaContainer = document.querySelector('.theme-cart-area-container');
+      if (cartAreaContainer){
+        cartAreaContainer.parentNode.insertBefore(recommendedHeading, cartAreaContainer.nextSibling);
+        cartAreaContainer.parentNode.insertBefore(productItem, recommendedHeading.nextSibling);
+      }
+      zsUtils.onDocumentReady(cart.init);
+    }
+  })
+  document.addEventListener('zp-event-add-to-cart-success',() => {
+    location.reload();
+  })
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if(window.zs_view  === 'cart' ){
+    $X.get({
+      url: `/storefront/api/v1/cart` ,
+      handler: function () {
+        var res = JSON.parse(this.responseText);
+        let cartItems = res.payload.items;
+        if(cartItems.length > 0){
+          recommendedProductsInCartPage();
+        }
+      }
+    });                     
+  }          
+})
+</script>
+

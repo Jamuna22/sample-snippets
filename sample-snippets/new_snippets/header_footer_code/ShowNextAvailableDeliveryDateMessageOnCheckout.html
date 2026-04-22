@@ -1,0 +1,80 @@
+<script data-zs-snippet="Used to display next delivery date message on the checkout page">
+    // Configuration
+    const CUSTOM_MESSAGE_PREFIX_DATE = 'Order will be delivered on ';
+    const DELIVERY_DAYS = [0, 1, 4]; // Sunday, Monday, Thursday (0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed, 4 = Thu, 5 = Fri, 6 = Sat)
+    const BUFFER_TIME = '15:00'; // HH:MM
+
+    const [BUFFER_HOUR, BUFFER_MINUTE] = BUFFER_TIME.split(':').map((v) => parseInt(v, 10));
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    function getCurrentTimeInIST() {
+        const localTimeString = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+        return new Date(localTimeString);
+    }
+    function isDeliveryDayOfWeek(dayOfWeek) {
+        return DELIVERY_DAYS.indexOf(dayOfWeek) !== -1;
+    }
+    function hasPassedBufferTime(dateInIST) {
+        const minutesNow = dateInIST.getHours() * 60 + dateInIST.getMinutes();
+        const bufferMinutes = BUFFER_HOUR * 60 + BUFFER_MINUTE;
+        return minutesNow >= bufferMinutes;
+    }
+    function getNextAvailableDeliveryDayName(currentDayOfWeek, hasPassedBufferTimeForToday) {
+        // If today is a delivery day and we are after buffer, start from tomorrow; otherwise start from today
+        const startDay = (isDeliveryDayOfWeek(currentDayOfWeek) && hasPassedBufferTimeForToday)
+            ? (currentDayOfWeek + 1) % 7
+            : currentDayOfWeek;
+
+        for (let offset = 0; offset < 7; offset++) {
+            const candidateDay = (startDay + offset) % 7;
+            if (isDeliveryDayOfWeek(candidateDay)) {
+                return dayNames[candidateDay];
+            }
+        }
+        return '';
+    }
+
+    function showDeliveryMessage() {
+        if (document.querySelector('.zs-delivery-message')) return;
+
+        const currentTimeIST = getCurrentTimeInIST();
+        const currentDayOfWeek = currentTimeIST.getDay();
+        const hasPassedBufferTimeForToday = hasPassedBufferTime(currentTimeIST);
+        const shouldDisplayMessage = !isDeliveryDayOfWeek(currentDayOfWeek) || hasPassedBufferTimeForToday;
+
+        if (!shouldDisplayMessage) {
+            return;
+        }
+
+        const nextDeliveryDayName = getNextAvailableDeliveryDayName(currentDayOfWeek, hasPassedBufferTimeForToday);
+        if (!nextDeliveryDayName) {
+            return;
+        }
+        const messageText = CUSTOM_MESSAGE_PREFIX_DATE + nextDeliveryDayName + '.';
+        const messageElement = document.createElement('div');
+        messageElement.className = 'zs-delivery-message';
+        messageElement.textContent = messageText;
+        const messageTargets = document.querySelector('.theme-checkout-body > .theme-checkout-details');
+        messageTargets.prepend(messageElement);
+    }
+
+    document.addEventListener('zs-event-checkout-onload', function () {
+        if (window.zs_view !== 'checkout') return;
+        showDeliveryMessage();
+    });
+</script>
+<style>
+    #zs-theme-checkout-wrap:has([data-zs-checkout-nav-address].active) .zs-delivery-message {
+        display: none;
+    }
+
+    .zs-delivery-message {
+        display: inline-block;
+        padding: 10px 20px;
+        background: rgba(75, 189, 75, 0.9);
+        margin-inline-end: 20px;
+        border-radius: 10px;
+        color: white;
+        font-size: 16px;
+    }
+</style>

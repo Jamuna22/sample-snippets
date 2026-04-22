@@ -1,0 +1,24 @@
+<style>
+.theme-cart-label-price + span {
+    white-space: nowrap;
+    font-weight:900;
+    color: #000000;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let hamburgerIcon = document.querySelector('[data-zs-mobile-header-slide-open]');
+    let menu = document.querySelector('[data-zs-menu-container]');
+    let drawer = document.querySelector('[data-zs-drawer]');
+    hamburgerIcon.addEventListener('click', (event) => {;
+        if(drawer.classList.contains('active')){
+            event.stopPropagation();
+            document.addEventListener('click', (event) => {
+                if (!menu.contains(event.target)) {
+                    drawer.classList.remove('active');
+                }
+            });
+        }
+    })
+})
+</script>

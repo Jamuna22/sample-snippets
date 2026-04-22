@@ -1,0 +1,91 @@
+<script data-zs-snippet="snippet to INC/DEC based on MOQ on cart page">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "cart") return;
+  
+  const cartQtyMap = {}; 
+  
+  function updateCartAPI(variantId, qty) {
+    $X.put({
+      url: "/storefront/api/v1/cart",
+      bodyJSON: {
+        product_variant_id: variantId,
+        quantity: qty
+      },
+      headers: zsUtils.getCSRFHeader()
+    });
+  }
+
+  function fetchCartAndInit() {
+    $X.get({
+      url: "/storefront/api/v1/cart",
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        const items = JSON.parse(this.responseText)?.payload?.line_items || [];
+        items.forEach(item => {
+          cartQtyMap[item.item_id] = item.minimum_order_quantity || 1;
+        });
+        attachMOQHandlers();
+      }
+    });
+  }
+
+  function ceilToMOQ(value, moq) {
+    if (value <= 0) return 0;
+    return Math.ceil(value / moq) * moq;
+  }
+
+  function attachQtyButton(btn, qtyInput, moq, variantId, type = "inc") {
+    if (!btn) return;
+
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      let currentQty = Number(qtyInput.value) || 0;
+      let newQty;
+
+      if (type === "inc") {
+        newQty = currentQty + moq;
+      } else {
+        if (currentQty <= moq) return;
+        newQty = currentQty - moq;
+      }
+
+      qtyInput.value = newQty;
+      updateCartAPI(variantId, newQty);
+    }, true);
+  }
+
+  function attachMOQHandlers() {
+    document.querySelectorAll(".theme-cart-table-row").forEach(row => {
+      const variantId = row.getAttribute("data-zs-product-id");
+      const moq = cartQtyMap[variantId];
+      if (!moq || moq <= 1) return;
+
+      const qtyInput = row.querySelector('input[data-zs-quantity]');
+      if (!qtyInput) return;
+
+      const initialQty = Number(qtyInput.value) || 0;
+      if (initialQty > 0 && initialQty % moq !== 0) {
+        const correctedQty = ceilToMOQ(initialQty, moq);
+        qtyInput.value = correctedQty;
+        updateCartAPI(variantId, correctedQty);
+      }
+
+      const incBtn = row.querySelector('.theme-product-list-quantity-increase .theme-cart-qty-inc-dec');
+      attachQtyButton(incBtn, qtyInput, moq, variantId, "inc");
+
+      const decBtn = row.querySelector('.theme-product-list-quantity-decrease .theme-cart-qty-inc-dec');
+      attachQtyButton(decBtn, qtyInput, moq, variantId, "dec");
+
+      qtyInput.addEventListener("blur", function () {
+        const finalQty = ceilToMOQ(Number(qtyInput.value) || 0, moq);
+        qtyInput.value = finalQty;
+        updateCartAPI(variantId, finalQty);
+      });
+    });
+  }
+
+  fetchCartAndInit();
+});
+</script>

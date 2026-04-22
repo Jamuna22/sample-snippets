@@ -1,0 +1,4 @@
+//zs_category_section - custom classname
+.zs_category_section [data-element-type="heading"]{
+    display:none;
+}

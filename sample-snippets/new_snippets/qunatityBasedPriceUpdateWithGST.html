@@ -1,0 +1,112 @@
+<script data-zs-snippet="Quantity-Based Price Calculation">
+    function parsePrice(priceText) {
+        if (!priceText || typeof priceText !== "string") return 0;
+        let numeric = priceText.replace(/[^\d.]/g, '');
+        return parseFloat(numeric) || 0;
+    }
+
+    function extractCurrencySymbol(priceText) {
+        if (!priceText || typeof priceText !== "string") return '';
+        const match = priceText.match(/^([^\d]+)/);
+        return match ? match[1].trim() : '';
+    }
+
+    function updatePriceDisplay(productElem) {
+        let quantityInput = productElem.querySelector('[data-zs-quantity]');
+        if (!quantityInput) return;
+
+        let quantity = parseInt(quantityInput.value) || 1;
+        const mainPriceElem = productElem.querySelector('[data-zs-selling-price]');
+        if (!mainPriceElem) return;
+
+        let originalSellingPriceText = mainPriceElem.getAttribute('data-selling-price') || mainPriceElem.textContent.trim();
+        if (!mainPriceElem.getAttribute('data-selling-price')) {
+            mainPriceElem.setAttribute('data-selling-price', originalSellingPriceText);
+        }
+
+        let originalInclTaxPrice = parsePrice(originalSellingPriceText);
+        let currencySymbol = extractCurrencySymbol(originalSellingPriceText);
+
+        let baseUnitPrice = parsePrice(mainPriceElem.getAttribute('data-base-price')) || 0;
+        if (baseUnitPrice === 0) {
+            baseUnitPrice = originalInclTaxPrice / 1.18;
+        }
+
+        let currentQuantityPriceInclTaxFixed = (originalInclTaxPrice * quantity).toFixed(2);
+        mainPriceElem.textContent = `${currencySymbol} ${currentQuantityPriceInclTaxFixed}`;
+
+        const gstLineElem = productElem.querySelector('.dynamic-gst-line');
+        if (gstLineElem) {
+            let gstPercentage = 18.00;
+            let calculatedGstAmount = (baseUnitPrice * quantity * (gstPercentage / 100)).toFixed(2);
+            let totalBasePrice = (baseUnitPrice * quantity).toFixed(2);
+            gstLineElem.textContent = `${currencySymbol} ${totalBasePrice} (+${gstPercentage.toFixed(2)}% GST extra)`;
+        }
+
+        const packPerPieceLineElem = productElem.querySelector('.dynamic-pack-per-piece-line');
+        if (packPerPieceLineElem) {
+            let currentPerPiecePrice = baseUnitPrice.toFixed(2);
+            packPerPieceLineElem.textContent = `${currencySymbol} ${(baseUnitPrice * quantity).toFixed(2)} / (pack of 1 x ${quantity} quantity) = ${currencySymbol} ${currentPerPiecePrice} per piece`;
+        }
+    }
+
+    function initPriceUpdate(scope) {
+        let products = scope.querySelectorAll('[data-zs-product-id]');
+        products.forEach(product => {
+            const pricingContainer = product.querySelector('[data-zs-pricing-container]');
+            if (!pricingContainer) return;
+
+            if (!pricingContainer.querySelector('.dynamic-gst-line')) {
+                const gstLine = document.createElement('div');
+                gstLine.className = 'dynamic-gst-line';
+                const inclTaxText = pricingContainer.querySelector('.incl-tax-text');
+                if (inclTaxText) {
+                    inclTaxText.insertAdjacentElement('afterend', gstLine);
+                } else {
+                    pricingContainer.appendChild(gstLine);
+                }
+            }
+
+            if (!pricingContainer.querySelector('.dynamic-pack-per-piece-line')) {
+                const packLine = document.createElement('div');
+                packLine.className = 'dynamic-pack-per-piece-line';
+                pricingContainer.appendChild(packLine);
+            }
+
+            let quantityInput = product.querySelector('[data-zs-quantity]');
+            if (!quantityInput) return;
+
+            quantityInput.addEventListener('input', () => updatePriceDisplay(product));
+
+            product.querySelectorAll('[onclick="increaseCount(this)"], [onclick="decreaseCount(this)"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTimeout(() => updatePriceDisplay(product), 50);
+                });
+            });
+
+            updatePriceDisplay(product);
+        });
+    }
+
+    function lazyload() {
+        setTimeout(() => initPriceUpdate(document), 500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => initPriceUpdate(document));
+    window.addEventListener('quickview:opened', () => {
+        let quickView = document.querySelector('#product_quick_look');
+        if (quickView) {
+            initPriceUpdate(quickView);
+        }
+    });
+
+    document.addEventListener('pricelist:afterLoad', lazyload);
+    document.addEventListener('zs-event-get-products-list-success', lazyload);
+    document.addEventListener('zp-event-search-success', lazyload);
+    document.addEventListener('zp-event-recommended-products-loaded', lazyload);
+    document.addEventListener('zp-event-attribute-selected', lazyload);
+</script>
+<style>.dynamic-gst-line,.dynamic-pack-per-piece-line {
+  margin-top: 20px
+}
+</style>

@@ -1,0 +1,11 @@
+<script>
+    document.addEventListener('zp-event-add-to-cart-success', () => {
+        setTimeout(() => {
+            var cartAddSuccess = document.querySelectorAll('[data-cart-add-success="theme-cart-add-success"]')[0];
+            if (cartAddSuccess) {
+                cartAddSuccess.classList.add('theme-cart-success-remove');
+                cartAddSuccess.classList.remove('theme-cart-success');
+            }
+        }, 1000);
+    });
+</script>

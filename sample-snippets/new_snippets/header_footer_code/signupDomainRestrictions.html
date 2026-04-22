@@ -1,0 +1,41 @@
+<script>
+/*Kindly inform the customer to add the allowed domains and the custom message in the respective sections.
+"allowedDomains" array holds the list of email domains that are allowed for signup.
+"customErrorMessage" variable is where you can set the error message displayed when an email does not match any of the allowed domains.
+Note:
+Ensure that the email domains are added with the @ prefix (e.g., @domain.com).
+*/
+    let allowedDomains = ['@hind.com', '@example.com']; // Add allowed domains here
+    let customErrorMessage = 'Please enter a valid company email address.'; // Custom error message
+
+    function allowSelectedDomain() {
+        if (window.zs_view === "signup") {
+            document.querySelector('[name="email"]').addEventListener('input', function () {
+                let email = this.value;
+                let nextBtn = document.querySelector('.signup-button');
+                let existingError = document.getElementById('error-message');
+
+                if (existingError) {
+                    existingError.remove();
+                }
+
+                let isDomainAllowed = allowedDomains.some(domain => email.endsWith(domain));
+
+                if (!isDomainAllowed && email.length > 0) {
+                    nextBtn.disabled = true;
+
+                    let errorMessage = document.createElement('div');
+                    errorMessage.id = 'error-message';
+                    errorMessage.style.color = 'red';
+                    errorMessage.textContent = customErrorMessage 
+                    this.parentNode.appendChild(errorMessage);
+                } else {
+                    nextBtn.disabled = false;
+                }
+            });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", allowSelectedDomain);
+</script>
+

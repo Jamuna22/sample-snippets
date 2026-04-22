@@ -1,0 +1,10 @@
+[data-megamenu-content].zpmm .zpmm-title a {
+  font-weight: 600 !important;
+  font-size: 18px !important;
+}
+
+@media(max-width: 992px) {
+  [data-zs-submenu-container] .zpmm-inner .zpelem-col:has(.zpmm-title) .zpmm-text {
+    padding-left: 50px;
+  }
+}

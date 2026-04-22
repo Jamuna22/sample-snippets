@@ -1,0 +1,91 @@
+<script>
+function updateHiddenVariants(event) {
+    const changedElement = event.target; 
+    const dropdowns = changedElement.closest('[data-zs-product-variant-container]')
+        ?.querySelectorAll('[data-zs-attribute-select-container][data-zs-attribute-select]');
+    
+    const selectedAttributes = Array.from(dropdowns).reduce((acc, select) => {
+        const value = select.value;
+        if (value !== "-1") {
+            acc.push(value);
+        }
+        return acc;
+    }, []);
+
+    let hideConditions = [];
+
+    function generateConditions(variantArrays) {
+        let conditions = [];
+        variantArrays.forEach(variantArray => {
+            for (let i = 0; i < variantArray.length; i++) {
+                let selected = variantArray.filter((_, index) => index !== i);
+                let hide = variantArray[i];
+                conditions.push({ selected, hide });
+            }
+        });
+        return conditions;
+    }
+    
+    const options = changedElement.closest('[data-zs-product-variant-container]').querySelectorAll("select[data-zs-variants] option[hide-variant]");
+    let variantArrays = [];
+    options.forEach(option => {
+        let selected = JSON.parse(option.getAttribute("data-zs-attributes"));
+        variantArrays.push(selected);
+    });
+    
+    hideConditions = generateConditions(variantArrays);
+        
+    dropdowns.forEach(dropdown => {
+        const options = dropdown.querySelectorAll("option[data-zs-attribute-option]");
+
+        options.forEach(option => {
+            const optionValue = option.value;
+            let shouldHide = hideConditions.some(condition => 
+                condition.selected.every(attr => selectedAttributes.includes(attr)) && 
+                optionValue === condition.hide
+            );
+            if (shouldHide) {
+                option.hidden = true;
+                option.classList.add("blur-option");
+            } else {
+                option.hidden = false;
+                option.classList.remove("blur-option");
+            }
+        });
+    });
+}
+
+
+
+function preSelectVariant () {
+        const variantDropdowns = document.querySelectorAll("[data-zs-product-variant-container] [data-zs-variants-attribute-container][data-zs-variants]");
+        variantDropdowns.forEach(variantDropdown => {
+            if(variantDropdown.options) {
+                const selectedOption = [...variantDropdown.options].find(option => !option.hasAttribute("hide-variant"));
+                const selectedAttributes = JSON.parse(selectedOption.getAttribute("data-zs-attributes") || "[]");
+                document.querySelectorAll("[data-zs-attribute-select-container]").forEach(selectContainer => {
+                    if (selectContainer) {
+                        const matchingValue = selectedAttributes.find(attr => selectContainer.querySelector(`[value="${attr}"]`));
+                        if (matchingValue) {
+                            selectContainer.value = matchingValue;
+                            selectContainer.dispatchEvent(new Event("change")); 
+                        }
+                    }
+                });
+            }
+           
+        });
+    
+    
+}
+
+document.querySelectorAll('[data-zs-product-variant-container] [data-zs-attribute-select-container][data-zs-attribute-select]').forEach(select => {
+    select.addEventListener("change", () => {
+        updateHiddenVariants(event);
+    });
+});
+document.addEventListener('DOMContentLoaded', () => {
+        preSelectVariant();    
+})
+
+</script>

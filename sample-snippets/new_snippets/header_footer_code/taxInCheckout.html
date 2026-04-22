@@ -1,0 +1,57 @@
+<style>
+    .zcs_total{
+        display: flex;
+        flex-direction: column;
+    }
+
+    
+    .theme-checkout-list-content:has(label[for="shipping-type-01"]) p{
+    	display:none;
+    }
+
+    .zcs_tax_included{
+        font-size: 10px;
+        max-inline-size: 100%!important;
+    }
+
+    #zs-tax-container{
+        display:none;
+    }
+</style>
+
+<script>
+    function showTaxInTotal(){
+        if(zs_view === 'checkout'){
+            let taxAmount = zs_checkout.bcy_tax_total_formatted;
+            let summaryItemSpans = document.querySelectorAll('.theme-cart-details-summary-list-item span');
+            let subTotalSpan = null;
+            summaryItemSpans.forEach((span) => {
+              if (span.textContent.includes('Subtotal')) {
+                let priceMatch = taxAmount.match(/([^\d]+)/);
+                subTotalSpan = span;
+                subTotalSpan.classList.add('zcs_total');
+                let siblingSpanElement = subTotalSpan.nextElementSibling;
+                if(siblingSpanElement){
+                    let subTotnumericVariable = parseFloat(siblingSpanElement.textContent.replace('Rs.', '').trim());
+                    let taxAmt = parseFloat(taxAmount.replace('Rs.', '').trim());
+                    let subTotIncTax = (subTotnumericVariable + taxAmt).toFixed(2);
+                    siblingSpanElement.innerHTML = zs_checkout.currency_symbol + subTotIncTax;
+                }
+              }
+            });
+            let total = document.querySelector('.theme-cart-details-summary-total').children[0];
+            total.classList.add('zcs_total');
+            let taxIncluded = document.querySelector('.zcs_tax_included');
+            if(!taxIncluded){
+                taxIncluded = document.createElement('span');
+                taxIncluded.classList.add('zcs_tax_included');
+                taxIncluded.innerHTML = 'Including '+ taxAmount + ' in taxes.';
+                total.appendChild(taxIncluded);
+            }
+        }
+    }
+    document.addEventListener('zs-event-toggle-make-payment',showTaxInTotal);
+    document.addEventListener('zs-event-change-shipping-method',showTaxInTotal);
+    document.addEventListener('zs-event-shipping-method-success',showTaxInTotal);
+    document.addEventListener('zs-event-address-success',showTaxInTotal);
+</script>

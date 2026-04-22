@@ -1,0 +1,27 @@
+<script>
+//To append the created hidden footer section in details page
+// cuatom class - zs-custom-section
+function showSectionInDetails(){
+    if(window.zs_view === "product"){
+        let detailsContainer = document.querySelector("[data-zs-product-primary-details]");
+        let secondPart = detailsContainer.children[1];
+        let custom_section_footer = document.querySelector(".theme-footer-area .zs-custom-section");
+        secondPart.appendChild(custom_section_footer);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", showSectionInDetails);
+
+</script>
+<style>
+.zs-custom-section{
+    display: flex !important;
+}
+.zs-custom-section [data-element-type="row"]{
+    flex-direction:column !important;
+}
+
+.zs-custom-section [data-element-type="column"]{
+    width: 300px;
+}
+</style>

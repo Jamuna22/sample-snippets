@@ -1,0 +1,22 @@
+<script>
+    function descriptionHeader() {
+    	const parentElement = document.querySelector('.theme-product-detail-varients-container');
+    	const description = document.querySelector('.theme-product-short-description');
+    	const header = document.createElement('div');
+    	header.className = 'theme-product-short-description-header';
+    	header.textContent = 'About the item:';
+    		
+    	parentElement.insertBefore(header, description);
+    }
+    
+    window.addEventListener('load', () => {
+    	if (zs_view === 'product') descriptionHeader();
+    });
+</script>
+<style>
+    .theme-product-short-description-header {
+        font-weight: 700;
+        font-size: large;
+        padding: 1rem 0;
+    }
+</style>

@@ -1,0 +1,20 @@
+<script>
+
+/*Replace 11112222 with secondary number */
+
+var mobileNumber = document.getElementsByClassName("theme-topbar-info")[1];
+var cloned = mobileNumber.cloneNode(true);
+
+cloned.style.marginLeft="13px";
+cloned.style.paddingLeft="13px";
+cloned.style.borderLeft=" 1px dotted";
+
+var innerElem = cloned.getElementsByClassName("theme-topbar-info-icon-text")[0];
+innerElem.innerText="11112222";
+var aTag = cloned.getElementsByTagName("a")[0];
+aTag.href="tel:11112222";
+
+mobileNumber.parentNode.insertBefore(cloned,mobileNumber);
+
+
+</script>

@@ -1,0 +1,11 @@
+<script>
+/* Facebook Pixel add_to_cart event trigger - start */
+/*
+ * It is a custom event which will be triggered from system JS 
+ */
+function addToCartSuccessCustom (e) {
+    fbq('track', 'AddToCart');
+}
+document.addEventListener("zp-event-add-to-cart-success", addToCartSuccessCustom, false);
+/* Facebook Pixel add_to_cart event trigger - end */
+</script>

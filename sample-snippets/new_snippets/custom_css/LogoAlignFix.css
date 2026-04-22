@@ -1,0 +1,14 @@
+@media (max-width: 992px) {
+  [data-zs-branding].theme-branding-info {
+    display: flex;
+    align-items: center;
+  }
+  [data-zs-logo-container] [data-zs-logo] {
+    object-fit: contain;
+    width: 55px !important;
+    height: 55px !important;
+  }
+  .theme-site-name-caption{
+    font-size: 14px;
+  }
+}

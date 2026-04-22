@@ -1,0 +1,140 @@
+<script data-zs-snippet="show and hide custom fields based on a custom field">
+const config = {
+  checkboxFieldId: "6318244000000754035", // customField id of the checkbox
+  dependentFieldIds: [    // custom fields ids of the fields need to be hidden based on the checkbox
+    "6318244000000754083",
+    "6318244000000754107"
+  ],
+  backSideRequiredMessage: "Please add an image or text for the back-side print"
+};
+
+function showToast(message) {
+  let toast = document.getElementById("zs-custom-toast");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "zs-custom-toast";
+    document.body.appendChild(toast);
+  }
+
+  toast.textContent = message;
+  toast.style.opacity = "1";
+
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => {
+    toast.style.opacity = "0";
+  }, 3000);
+}
+
+function getVariantFieldRow(fieldId, variantId) {
+  const input = document.getElementById(`${fieldId}-${variantId}`);
+  return input?.closest(".theme-product-varients-row") || null;
+}
+
+function toggleDependentFields(variantId, show) {
+  config.dependentFieldIds.forEach(fieldId => {
+    const row = getVariantFieldRow(fieldId, variantId);
+    if (row) row.style.display = show ? "" : "none";
+  });
+}
+
+function applyBackPrintLogic(variantId) {
+  const checkbox = document.getElementById(`${config.checkboxFieldId}-${variantId}`);
+  if (!checkbox) return;
+  toggleDependentFields(variantId, checkbox.checked);
+}
+
+function clearBackSideData(variantId) {
+  config.dependentFieldIds.forEach(fieldId => {
+    const input = document.getElementById(`${fieldId}-${variantId}`);
+    if (!input) return;
+
+    if (input.type === "file") {
+      const row = input.closest(".theme-product-varients-row");
+      if (!row) return;
+
+      const removeBtn = row.querySelector("[data-zs-remove-attachment]");
+      if (removeBtn) {
+        removeBtn.click();
+      }
+    } else {
+      input.value = "";
+    }
+  });
+}
+
+function attachCheckboxListener(variantId) {
+  const checkbox = document.getElementById(`${config.checkboxFieldId}-${variantId}`);
+  if (!checkbox || checkbox.dataset.listenerAttached) return;
+
+  checkbox.dataset.listenerAttached = "true";
+
+  checkbox.addEventListener("change", () => {
+    toggleDependentFields(variantId, checkbox.checked);
+  });
+}
+
+function handleActiveVariant() {
+  const variantId = zs_variant.variant_id;
+  applyBackPrintLogic(variantId);
+  attachCheckboxListener(variantId);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  handleActiveVariant();
+/* We need to ensure that when the “Print on Back Side” checkbox is checked, at least one back-side input (text or image) is provided. If the checkbox is unchecked, automatically remove any text or image added for the back side. */
+  const addToCartButton = document.querySelector('[data-zs-add-to-cart]');
+  if (!addToCartButton) return;
+
+  function handleAddToCart(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const variantId = addToCartButton.dataset.zsProductVariantId;
+    const checkbox = document.getElementById(`${config.checkboxFieldId}-${variantId}`);
+
+    if (checkbox?.checked) {
+      const hasValue = config.dependentFieldIds.some(fieldId => {
+        const input = document.getElementById(`${fieldId}-${variantId}`);
+        if (!input) return false;
+        if (input.type === "file") return input.files.length > 0;
+        return input.value.trim() !== "";
+      });
+
+      if (!hasValue) {
+        showToast(config.backSideRequiredMessage);
+        return;
+      }
+    } else {
+      clearBackSideData(variantId);
+    }
+
+    addToCartButton.removeEventListener("click", handleAddToCart, true);
+    addToCartButton.click();
+  }
+
+  addToCartButton.addEventListener("click", handleAddToCart, true);
+});
+document.addEventListener("zp-event-attribute-selected", () => {
+  setTimeout(handleActiveVariant, 300);
+});
+</script>
+
+<style>
+#zs-custom-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+</style>
+

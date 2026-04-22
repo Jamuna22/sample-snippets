@@ -1,0 +1,4 @@
+[data-theme-content-container]:has(.theme-porduct-bredcrumb:empty) .theme-product-page-breadcrumb {
+    display: none;
+}
+

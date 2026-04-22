@@ -1,0 +1,44 @@
+<script>
+  let addressJson = {
+  address: "Building Number",
+  city: "Street Name",
+  zipCode: "Zone"
+};
+
+function reOrderAddressInCheckout() {
+  if(zs_view == 'checkout'){
+    const fields = [
+      { key: "address", label: addressJson.address },
+      { key: "city", label: addressJson.city },
+      { key: "postal_code", label: addressJson.zipCode },
+      { key: "country" },
+      { key: "state" }
+    ];
+
+    const addressTypes = ["shipping", "billing"];
+
+    addressTypes.forEach(type => {
+      const areas = {};
+      const rows = {};
+
+      fields.forEach(field => {
+        areas[field.key] = document
+          .querySelector(`[data-bind="${type}_address.${field.key}"]`)
+          .closest("[data-zs-input-container]");
+
+        if (field.label) {
+          areas[field.key].querySelector("label").innerText = field.label;
+        }
+      });
+
+      rows.country = areas.country.closest(".theme-form-row");
+      rows.zipCode = areas.postal_code.closest(".theme-form-row");
+
+      rows.country.appendChild(areas.postal_code);
+      rows.zipCode.appendChild(areas.country);
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', reOrderAddressInCheckout);
+</script>

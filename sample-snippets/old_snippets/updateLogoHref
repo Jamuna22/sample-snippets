@@ -1,0 +1,9 @@
+<script type="application/javascript">
+
+  function updateLogoHref() {
+    var target_elm = document.querySelectorAll("[data-zs-logo]")[0].parentElement;
+    target_elm.setAttribute("href", "https://zcrmhelp.com/");
+  }
+ window.addEventListener("load", updateLogoHref);
+
+</script>

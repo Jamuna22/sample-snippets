@@ -1,0 +1,122 @@
+<style>
+.theme-checkout-list.zs-shipping-method-hidden{
+  display:none !important;
+}
+</style>
+
+<script data-zs-snippet="hide-shipping-when-other-shown">
+
+const shippingVisibilityRules = [
+  { triggerMethodLabel: "Next-Day Delivery", methodsToHide: ["Standard Shipping"] },
+  { triggerMethodLabel: "Shipping", methodsToHide: ["Express Delivery"] },
+  { triggerMethodLabel: "Economy Shipping", methodsToHide: ["Next-Day Delivery","Express Delivery"] }
+];
+
+function normalizeLabel(text){
+  return (text || "").trim().toLowerCase();
+}
+
+function doesLabelMatchRule(methodLabel, ruleLabel){
+  return methodLabel === ruleLabel || methodLabel.includes(ruleLabel);
+}
+
+function applyShippingVisibilityRules(){
+
+  const shippingForm = document.getElementById("zs-shipping-methods-form");
+  if(!shippingForm) return;
+
+  const shippingMethodItems = shippingForm.querySelectorAll(".theme-checkout-list");
+  const shippingMethods = [];
+
+  shippingMethodItems.forEach(item=>{
+
+    const labelElement = item.querySelector(".theme-checkout-list-content label");
+    if(!labelElement) return;
+
+    const methodLabel = normalizeLabel(labelElement.textContent);
+
+    item.classList.remove("zs-shipping-method-hidden");
+
+    shippingMethods.push({
+      label: methodLabel,
+      element: item
+    });
+
+  });
+
+  shippingVisibilityRules.forEach(rule=>{
+
+    const triggerLabel = normalizeLabel(rule.triggerMethodLabel);
+
+    const triggerMethod = shippingMethods.find(method =>
+      doesLabelMatchRule(method.label, triggerLabel)
+    );
+
+    if(!triggerMethod || !triggerMethod.element.offsetWidth) return;
+
+    const methodsToHide = new Set(rule.methodsToHide.map(normalizeLabel));
+
+    shippingMethods.forEach(method=>{
+      methodsToHide.forEach(hiddenLabel=>{
+        if(doesLabelMatchRule(method.label, hiddenLabel) && method !== triggerMethod){
+          method.element.classList.add("zs-shipping-method-hidden");
+        }
+      });
+    });
+
+  });
+
+}
+
+function selectFirstVisibleShippingMethod(){
+
+  const shippingForm = document.getElementById("zs-shipping-methods-form");
+  if(!shippingForm) return;
+
+  const firstVisibleRadio = shippingForm.querySelector(
+    ".theme-checkout-list:not(.zs-shipping-method-hidden) input[type='radio']"
+  );
+
+  if(firstVisibleRadio && !firstVisibleRadio.checked){
+    firstVisibleRadio.click();
+  }
+
+}
+
+function runWhenShippingTabReady(){
+
+  const shippingTab = document.querySelector("[data-zs-checkout-nav-shipping-methods]");
+  if(!shippingTab || !shippingTab.classList.contains("active")) return;
+
+  requestAnimationFrame(()=>{
+    applyShippingVisibilityRules();
+    selectFirstVisibleShippingMethod();
+  });
+
+}
+
+function runWithDelay(){
+  setTimeout(runWhenShippingTabReady,200);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+  const shippingTab = document.querySelector("[data-zs-checkout-nav-shipping-methods]");
+  if(!shippingTab) return;
+
+  new MutationObserver(runWhenShippingTabReady).observe(shippingTab,{
+    attributes:true,
+    attributeFilter:["class"]
+  });
+
+  document.addEventListener("zs-event-address-success", runWithDelay);
+  document.addEventListener("zs-event-shipping-method-success", runWithDelay);
+  document.addEventListener("zs-event-change-shipping-method", runWithDelay);
+
+  if(shippingTab.classList.contains("active")){
+    runWhenShippingTabReady();
+  }
+
+});
+
+</script>

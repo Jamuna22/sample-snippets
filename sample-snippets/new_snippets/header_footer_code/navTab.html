@@ -1,0 +1,319 @@
+<style>
+    .zcs_tab_container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Tab navigation styles */
+    .zcs_tab-nav {
+        display: flex;
+        list-style: none;
+        padding: 0;
+    }
+
+    .zcs_tab-nav li {
+        flex: 1;
+        text-align: center;
+        background-color: #f0f0f0;
+        cursor: pointer;
+        padding: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px 5px 0 0;
+    }
+
+    .zcs_tab-nav li.active {
+        background-color: #fff3b6;
+        color: #f11c23;
+        border-bottom: none;
+    }
+
+    /* Tab content styles */
+    .zcs_tab-content {
+        background-color: #fff3b6;
+        border: 1px solid #ccc;
+        border-radius: 0 0 5px 5px;
+        padding: 20px;
+    }
+
+    /* Single Variant Text Style */
+    .zcs_text_for_single_variant{
+        padding-inline-start: 28px;
+        padding-inline-end: 28px;
+        padding-block-start: 20px;
+    }
+
+</style>
+
+
+
+
+
+
+
+<script>
+    let jsonData = {
+        tab1: {
+            title: "Discount Slab Value Wise",
+            description_1: "",
+            table: [
+                {
+                    heading: '5000+',
+                    content: '5%'
+                },
+                {
+                    heading: '1000+',
+                    content: '10%'
+                },
+                {
+                    heading: '15000+',
+                    content: '15%'
+                },
+                {
+                    heading: '25000+',
+                    content: '25%'
+                }
+            ],
+            description_2: "",
+        },
+        tab2: {
+            title: "Minimum Order Quantity",
+            description_1: "The Minimum Order Quantity for this product is 5.",
+            table: [
+            ],
+            description_2: "If you require fewer than 5, please chat with us.",
+        },
+        tab3: {
+            title: "CUSTOMISATION & DELIVERY",
+            description_1: "Most of our products are made to order, as we customize the product specially for you. We have an inventory of popular items with a wide range of products and customization.",
+            table: [
+                {
+                    heading: 'Priority / Express Delivery:',
+                    content: 'Products in Stock will be dispatched within 24 hours and reach you within 3 working days (Air Charges Extra).'
+                },
+                {
+                    heading: 'Regular / Standard delivery:',
+                    content: 'Products in stock will reach you within 5 - 7 working days. Products made to order will reach you within 15 working days. (Manufactured Specially for your order).'
+                },
+                {
+                    heading: 'Personalization: + 2 days',
+                    content: 'Delivery will take 2 days more than the delivery schedule, as stated above. Mostly delivered within the above mentioned timeline, if artwork is approved/confirmed on the same day or next day of order placement by you.'
+                }
+            ],
+            description_2: "During sale and promotion periods delivery might take a little longer. When you order different products, your order might arrive in different packages and arrive on different days."
+        },
+        tab4: {
+            title: "TERMS & CONDITIONS",
+            description_1: "Most of our products are made to order, as we customize the product specially for you. We have an inventory of popular items with a wide range of products and customization.",
+            table: [
+                {
+                    heading: 'Priority / Express Delivery:',
+                    content: 'Products in Stock will be dispatched within 24 hours and reach you within 3 working days (Air Charges Extra).'
+                },
+                {
+                    heading: 'Regular / Standard delivery:',
+                    content: 'Products in stock will reach you within 5 - 7 working days. Products made to order will reach you within 15 working days. (Manufactured Specially for your order).'
+                },
+                {
+                    heading: 'Personalization: + 2 days',
+                    content: 'Delivery will take 2 days more than the delivery schedule, as stated above. Mostly delivered within the above mentioned timeline, if artwork is approved/confirmed on the same day or next day of order placement by you.'
+                }
+            ],
+            description_2: "During sale and promotion periods delivery might take a little longer. When you order different products, your order might arrive in different packages and arrive on different days."
+        },
+    };
+
+    let tabContainer = `<div class="zcs_tab_container">
+        <!-- Tab navigation -->
+        <ul class="zcs_tab-nav">
+            ${Object.keys(jsonData).map((tabId, index) => `
+                <li class="${index === 0 ? 'active' : ''}" onclick="showTab('${tabId}')">${jsonData[tabId].title}</li>
+            `).join('')}
+        </ul>
+        <!-- Tab content -->
+        ${Object.keys(jsonData).map(tabId => `
+            <div class="zcs_tab-content" id="${tabId}">
+                <p>${jsonData[tabId].description_1}</p>
+                <table>
+                    ${jsonData[tabId].table.map(rowData => `
+                        <tr>
+                            <td><strong>${rowData.heading}</strong></td>
+                            <td>${rowData.content}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <p>${jsonData[tabId].description_2}</p>
+            </div>
+        `).join('')}
+    </div>`;
+
+    function insertTabContainer() {
+        let targetContainer = document.querySelector('[data-zs-product-details-tab-section]');
+        let tempContainer = document.createElement('div');
+        tempContainer.innerHTML = tabContainer;
+        if (targetContainer) {
+            targetContainer.appendChild(tempContainer);
+        }
+        showTab(Object.keys(jsonData)[0]); // Show the first tab
+    }
+
+    function showTab(tabId) {
+        const tabs = document.querySelectorAll('.zcs_tab-content');
+        tabs.forEach(tab => {
+            if (tab.id === tabId) {
+                tab.style.display = 'block';
+            } else {
+                tab.style.display = 'none';
+            }
+        });
+        const navItems = document.querySelectorAll('.zcs_tab-nav li');
+        navItems.forEach(item => {
+            if (item.getAttribute('onclick') === `showTab('${tabId}')`) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+    }
+
+    /* Snippet to display Product idenfiers , dimensions and weight in product details page */
+    function showProductIdentifiersAndDimensions(product) {
+        var product_container = document.querySelector('[data-zs-product-id="' + window.zs_product.product_id + '"]');
+        var price_container_array = product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        for (var i = 0; i < price_container_array.length; i++) {
+            var variants = product.variants;
+            var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+            if (!window.zs_product.has_variants) {
+                price_container_array[i].style.display = "block";
+            }
+            for (var j = 0; j < variants.length; j++) {
+                if (variants[j].variant_id == variant_id) {
+                    
+                    /* Adding product idenfiers - isbn,upc,ean and mpn */
+                    //addProductIdentifiers(variants[j], price_container_array[i]);
+    
+                    /* Adding Dimensions - Length,Width,Height and weight */
+                    addDimensionAndWeight(variants[j].package_details, price_container_array[i]);
+                }
+            }
+        }
+    
+    }
+    
+    function addProductIdentifiers(variant, main_container) {
+        if(variant.isbn != ""){
+            addParagraphElement("ISBN",variant.isbn,main_container);
+        }
+        if(variant.upc_formatted != ""){
+            addParagraphElement("UPC",variant.upc_formatted,main_container);
+        }
+        if(variant.ean_formatted != ""){
+            addParagraphElement("EAN",variant.ean_formatted,main_container);
+        }
+        if(variant.part_number != ""){
+            addParagraphElement("MPN",variant.part_number,main_container);
+        }
+    }
+    
+    function addDimensionAndWeight(package_details, main_container) {
+        if (package_details) {
+            if(package_details.length != ""){
+                addParagraphElement("LENGTH",package_details.length + package_details.dimension_unit,main_container);
+            }
+            if(package_details.width != ""){
+                addParagraphElement("WIDTH",package_details.width + package_details.dimension_unit,main_container);
+            }
+            if(package_details.height != ""){
+                addParagraphElement("HEIGHT",package_details.height + package_details.dimension_unit,main_container);
+            }
+            if(package_details.weight != ""){
+                addParagraphElement("WEIGHT",package_details.weight + package_details.weight_unit,main_container);
+            }
+        }
+    }
+    
+    function addParagraphElement(title,content,main_container) {
+        var paragraph_elem = document.createElement("p");
+        paragraph_elem.style = "font-size:14px;margin-bottom:5px;";
+        paragraph_elem.innerHTML = "<b>"+title+"&nbsp;:&nbsp;</b>" + content;
+        main_container.appendChild(paragraph_elem);
+    }
+    
+    function getProductDetails(product_id) {
+        $X.get({
+            url: window.origin + "/zos-api/products/" + product_id,
+            handler: function(args) {
+                var response = JSON.parse(this.responseText);
+                if (response.code == 0) {
+                    showProductIdentifiersAndDimensions(response.product);
+                }
+            }
+        });
+    }
+
+    // Snippet for single Variant Products
+    function createVariantElement(option) {
+        const variant = document.createElement('div');
+        variant.classList.add('theme-product-variant');
+        variant.setAttribute('data-zs-product-color-variants', 'data-zs-product-variant-container');
+
+        const variantLabel = document.createElement('div');
+        variantLabel.classList.add('theme-product-variant-label');
+        variantLabel.setAttribute('data-zs-product-variant-label', '');
+        variantLabel.innerHTML = option.name;
+
+        const options = document.createElement('div');
+        options.classList.add('theme-product-color-variations');
+        options.setAttribute('data-zs-attribute-select', '');
+        options.setAttribute('data-zs-attribute-name', option.name);
+
+        if (option.color_code !== "") {
+            const color = document.createElement('span');
+            color.classList.add('theme-product-color');
+            const label = document.createElement('label');
+            label.style.cssText = "width: 24px;height: 24px;display: block;margin-top: 10px;padding: 10px;border-radius: 100%;background: indianred;cursor:pointer;";
+            color.appendChild(label);
+            options.appendChild(color);
+        } else {
+            const label = document.createElement('label');
+            label.innerHTML = option.value;
+            label.style.cssText = "border: 1px solid #000;padding: 5px 10px;cursor: pointer;";
+            options.style.marginTop = "20px";
+            options.appendChild(label);
+        }
+
+        variantLabel.appendChild(options);
+        variant.appendChild(variantLabel);
+
+        return variant;
+    }
+
+    function displaySingleVariantOption() {
+        const hasVariants = window.zs_product.has_variants;
+        const variantDetails = window.zs_variant.options;
+        const targetArea = document.querySelector('[data-zs-pricings]');
+
+        if (!hasVariants && variantDetails) {
+            const variantArea = document.createElement('div');
+            variantArea.classList.add('theme-product-variants-area');
+
+            variantDetails.forEach(option => {
+                const variantRow = createVariantElement(option);
+                variantRow.style = "margin-top:20px";
+                variantArea.appendChild(variantRow);
+            });
+
+            targetArea.insertAdjacentElement('afterend', variantArea);
+        }
+    }
+    
+    function productPageOnLoad() {
+        if (window.zs_view == "product") {
+            getProductDetails(zs_product.product_id);
+            insertTabContainer();
+            displaySingleVariantOption();
+        }
+    }
+    
+    window.addEventListener("load", productPageOnLoad);
+</script>

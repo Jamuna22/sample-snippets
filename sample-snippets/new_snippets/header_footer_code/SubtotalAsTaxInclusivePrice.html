@@ -1,0 +1,35 @@
+<script>
+    function subtotalAsTaxIncluded() {
+        let totalAmount = zs_checkout.bcy_sub_total + zs_checkout.bcy_tax_total;
+        let result = zs_checkout.currency_symbol + totalAmount.toFixed(2);
+        let summaryContainer = document.querySelector("#zs-order-summary-content .theme-cart-details-summary-main");
+        if (summaryContainer) {
+            let spans = summaryContainer.querySelectorAll("span");
+            if (spans.length > 0 && spans[0].textContent.trim().includes("Subtotal")) {
+                let lastSpan = spans[spans.length - 1];
+                lastSpan.textContent = result;
+            }
+        }
+    }
+
+    function lazyload() {
+        setTimeout(subtotalAsTaxIncluded, 200);
+    }
+    document.addEventListener("zs-event-checkout-onload", subtotalAsTaxIncluded);
+    document.addEventListener("zs-event-shipping-method-success", lazyload);
+    window.addEventListener("load", subtotalAsTaxIncluded);
+    document.addEventListener("zs-event-add-address-success", lazyload);
+    document.addEventListener("zs-event-address-success", lazyload);
+    document.addEventListener("zs-event-change-address", lazyload);
+    document.addEventListener("zs-event-shipping-method-success", lazyload);
+    document.addEventListener("zs-event-change-shipping-method", lazyload);
+
+</script>
+<style>
+    #zs-tax-container,.zpmo-order-payment .zpmo-order-payment-list:nth-child(1),
+    .zpmo-order-payment .zpmo-order-payment-list:nth-child(2),
+    .zpmo-order-payment .zpmo-order-payment-list:nth-child(3),
+    .zpmo-order-list-table .zpmo-order-list-table-cell:last-child,.theme-cart-view-head-subtotal,.theme-cart-view-product-subtotal-wrap {
+        display: none
+    }
+</style>

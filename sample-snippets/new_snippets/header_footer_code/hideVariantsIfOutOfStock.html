@@ -1,0 +1,237 @@
+<script>
+    function displayOutOfStock(cartElement) {
+        let isoutOfStock = cartElement.closest("[data-zs-product-id]").querySelector(".zs-display-out-of-stock");
+        if (isoutOfStock) return;
+        let outOfStock = document.createElement("div");
+        outOfStock.textContent = "Out Of Stock";
+        outOfStock.className = "zs-display-out-of-stock";
+        outOfStock.style.display = "none";
+        outOfStock.style.color = "#E24040";
+        cartElement.parentElement.insertAdjacentElement("afterend", outOfStock);
+    }
+
+    function hideProductInList() {
+
+        let allProducts = [];
+        let currentPage = 1;
+
+        function fetchProducts(page) {
+            $X.get({
+                url: `${window.origin}/storefront/api/v1/products?&include_products=true&page=${page}&per_page=200`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    var products = res.payload.products;
+                    allProducts = allProducts.concat(products);
+                    if (res.payload.pagination.has_more_page) {
+                        fetchProducts(page + 1);
+                    } else {
+                        handleStock();
+                    }
+                }
+            });
+        }
+
+        fetchProducts(currentPage);
+
+        function handleStock() {
+            console.log(allProducts);
+            allProducts.forEach(product => {
+                if (product.variants.length === 1 && product.variants[0].is_out_of_stock) {
+                    let outOfStockProduct = document.querySelector(`[data-zs-product-id='${product.product_id}']`);
+                    console.log(`[data-zs-product-id='${product.product_id}']`,document.querySelector(`[data-zs-product-id='${product.product_id}']`))
+                    if (outOfStockProduct) {
+                        outOfStockProduct.style.display = "none";
+                    }
+                } else {
+                    let fetchedProductVariants = product.variants;
+                    function updateVariantOptionsVisibility() {
+                        let inStorevariants = document.querySelectorAll(`[data-zs-product-id='${product.product_id}'] [data-zs-attribute-name]`);
+                        inStorevariants.forEach(selectElement => {
+                            let cartElement = selectElement.closest("[data-zs-product-id]").querySelector("[data-zs-add-to-cart]");
+                            if (cartElement) {
+                                displayOutOfStock(cartElement);
+                            }
+                            let options = selectElement.querySelectorAll('option, input');
+                            options.forEach(element => {
+                                if (element.tagName.toLowerCase() === 'option') {
+                                    element.style.display = '';
+                                    element.closest("[data-zs-product-id]").querySelector("[data-zs-add-to-cart]").style.display = "block";
+                                    element.closest("[data-zs-product-id]").querySelector(".zs-display-out-of-stock").style.display = "none";
+                                } else if (element.tagName.toLowerCase() === 'input') {
+                                    element.closest("label").style.display = '';
+                                    element.closest("[data-zs-product-id]").querySelector("[data-zs-add-to-cart]").style.display = "block";
+                                    element.closest("[data-zs-product-id]").querySelector(".zs-display-out-of-stock").style.display = "none";
+                                }
+                            });
+                        });
+
+                        fetchedProductVariants.forEach(variant => {
+                            if (variant.is_out_of_stock) {
+                                let variantOptions = variant.options;
+                                if (inStorevariants.length > 0) {
+                                    if (inStorevariants[0].value === variantOptions[0].id && inStorevariants.length === 2) {
+                                        let selectElement1 = inStorevariants[1];
+                                        for (let i = 1; i < variantOptions.length; i++) {
+                                            let variantOptionElement = selectElement1.querySelector(`[value="${variantOptions[i].id}"]`);
+                                            if (variantOptionElement) {
+                                                hideVariantOption(variantOptionElement);
+                                            }
+                                        }
+                                    }
+                                    if (inStorevariants.length === 3 && inStorevariants[0].value === variantOptions[0].id && inStorevariants[1].value === variantOptions[1].id) {
+                                        let selectElement2 = inStorevariants[2];
+                                        for (let i = 2; i < variantOptions.length; i++) {
+                                            let variantOptionElement = selectElement2.querySelector(`[value="${variantOptions[i].id}"]`);
+                                            if (variantOptionElement) {
+                                                hideVariantOption(variantOptionElement);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+
+                    document.addEventListener("zp-event-attribute-selected", updateVariantOptionsVisibility);
+                    updateVariantOptionsVisibility();
+
+                }
+            });
+        }
+    }
+
+
+    function hideVariantOption(variantOptionElement) {
+        if (variantOptionElement.tagName.toLowerCase() === 'option') {
+            variantOptionElement.style.display = 'none';
+            variantOptionElement.closest("[data-zs-product-id]").querySelector("[data-zs-add-to-cart]").style.display = "none";
+            variantOptionElement.closest("[data-zs-product-id]").querySelector(".zs-display-out-of-stock").style.display = "block";
+        } else if (variantOptionElement.tagName.toLowerCase() === 'input') {
+            variantOptionElement.parentElement.style.display = 'none';
+            variantOptionElement.closest("[data-zs-product-id]").querySelector("[data-zs-add-to-cart]").style.display = "none";
+            variantOptionElement.closest("[data-zs-product-id]").querySelector(".zs-display-out-of-stock").style.display = "block";
+        }
+    }
+
+    function strikeoutOutOfStockVariants() {
+        let zcs_variantsStock = zs_product.variants
+            .filter(variant => variant.is_out_of_stock)
+            .map(option => option.options);
+
+        let zcs_stockMap = {};
+        zcs_variantsStock.forEach((element) => {
+            let currentLevel = zcs_stockMap;
+            element.forEach((opt, index) => {
+                let labelText = opt.value;
+                if (!currentLevel[labelText]) {
+                    currentLevel[labelText] = index === element.length - 1 ? "" : {};
+                }
+                currentLevel = currentLevel[labelText];
+            });
+        });
+
+
+        let checkedLabels = document.querySelectorAll(".chekedLabel");
+
+        let getAttributeValue = (element) => {
+            return element ? element.textContent.trim() || element.querySelector('[data-zs-attribute-option]').getAttribute('data-text').trim() : null;
+        };
+
+        if (checkedLabels.length > 0) {
+            let zcs_attribute_1 = getAttributeValue(checkedLabels[0]);
+            let zcs_attribute_2 = getAttributeValue(checkedLabels[1]);
+
+            let attributeElements = document.querySelectorAll('[data-zs-product-primary-details] [data-zs-attribute-name]');
+            let iterationArrays = [];
+
+            attributeElements.forEach((element, index) => {
+                let childrenArray = Array.from(element.children);
+                iterationArrays.push(childrenArray);
+            });
+
+            if (typeof zcs_stockMap[zcs_attribute_1] === 'object' && zcs_stockMap[zcs_attribute_1] !== null) {
+                let secondLevelKeys = Object.keys(zcs_stockMap[zcs_attribute_1]);
+
+                secondLevelKeys.forEach(key => {
+                    if (typeof zcs_stockMap[zcs_attribute_1][key] === 'object' && zcs_stockMap[zcs_attribute_1][key] !== null) {
+                        let thirdLevelKeys = Object.keys(zcs_stockMap[zcs_attribute_1][key]);
+
+                        if (thirdLevelKeys.length === iterationArrays[iterationArrays.length - 1].length) {
+                            applyStyleToKeys(key, iterationArrays[1]);
+                        } else {
+                            document.querySelector(`[data-text="${key}"]`).closest("span").classList.remove("attribute-disabled");
+                        }
+                        if (iterationArrays[2]) {
+                            removeAttribute(iterationArrays[2]);
+                            thirdLevelKeys.forEach(key => {
+                                applyStyleToKeys(key, iterationArrays[2]);
+                            });
+
+                        }
+
+                        if (zcs_attribute_2 && typeof zcs_stockMap[zcs_attribute_1][zcs_attribute_2] === 'object') {
+                            let thirdLevelKeys = Object.keys(zcs_stockMap[zcs_attribute_1][zcs_attribute_2]);
+                            removeAttribute(iterationArrays[2]);
+                            thirdLevelKeys.forEach(key => {
+                                applyStyleToKeys(key, iterationArrays[2]);
+                            });
+                        } else {
+                            removeAttribute(iterationArrays[2]);
+                        }
+                    } else {
+                        if (iterationArrays[1]) {
+                            removeAttribute(iterationArrays[1]);
+                            secondLevelKeys.forEach(key => {
+                                applyStyleToKeys(key, iterationArrays[1]);
+                            });
+                        }
+                    }
+                });
+            }
+            else {
+                let topLevelKeys = Object.keys(zcs_stockMap);
+                topLevelKeys.forEach(key => {
+                    let hasObject = zcs_stockMap[key] && typeof zcs_stockMap[key] === 'object' && Object.keys(zcs_stockMap[key]).length > 0;
+                    if (!hasObject) {
+                        applyStyleToKeys(key, iterationArrays[0]);
+                    } else {
+                        if (iterationArrays[1]) {
+                            removeAttribute(iterationArrays[1]);
+                        }
+                        if (iterationArrays[2]) {
+                            removeAttribute(iterationArrays[2]);
+                        }
+
+                    }
+                });
+            }
+
+        }
+        function applyStyleToKeys(key, iterationArray) {
+            iterationArray.forEach(item => {
+                let elements = item.querySelectorAll(`[data-zs-attribute-option]`);
+                elements.forEach(element => {
+                    let dataTextValue = element.getAttribute('data-text').trim();
+                    if (dataTextValue === key.trim()) {
+                        item.classList.add("attribute-disabled");
+                    }
+                });
+            });
+        }
+
+        function removeAttribute(iterationArrays) {
+            iterationArrays.forEach(element => {
+                element.classList.remove("attribute-disabled");
+            });
+        }
+    }
+    document.addEventListener("zp-event-attribute-selected", function () {
+        if (window.zs_view === "product") {
+            strikeoutOutOfStockVariants();
+        } else {
+            hideProductInList;
+        }
+    });
+    document.addEventListener("DOMContentLoaded", hideProductInList);
+    document.addEventListener("")
+</script>

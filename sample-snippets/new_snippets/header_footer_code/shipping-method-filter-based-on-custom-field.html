@@ -1,0 +1,143 @@
+<style>
+  .cf-disabled {
+    pointer-events: none !important;
+    opacity: 0.55 !important;
+  }
+</style>
+
+<script data-zs-snippet="shipping-method-filter-based-on-custom-field">
+document.addEventListener("DOMContentLoaded", () => {
+
+  const DELIVERY_TYPE_FIELD_ID = "6174653000000755012";
+  const CF_SELECTOR = `[data-salesorder-customfield-id="${DELIVERY_TYPE_FIELD_ID}"]`;
+
+  // Fields to hide if Courier to Door is selected
+  const schoolCustomFieldIDs = [
+    "6174653000000760137",
+    "6174653000000760141"
+  ];
+
+  const SHIPPING_OPTIONS_BY_DELIVERY_TYPE = {
+    "Courier to Door": ["Standard Shipping", "Next-Day Delivery"],
+    "Courier to School": ["Free shipping", "School Shipping"]
+  };
+
+  const getSelectedDeliveryType = () => {
+    const drop = document.querySelector(CF_SELECTOR);
+    return drop ? drop.value.trim() : "";
+  };
+
+  function toggleFieldDisableState() {
+    const field = document.querySelector(CF_SELECTOR);
+    const addressActive = document.querySelector("[data-zs-checkout-nav-address].active");
+    if (!field) return;
+
+    const hasValue = field.value && field.value.trim() !== "";
+    if (addressActive && hasValue) {
+      field.classList.add("cf-disabled");
+    } else {
+      field.classList.remove("cf-disabled");
+    }
+  }
+
+function hideFieldsForSchool() {
+  const isSchool = getSelectedDeliveryType() === "Courier to School";
+
+  schoolCustomFieldIDs.forEach(id => {
+    const el = document.querySelector(`.theme-form-row [data-salesorder-customfield-id="${id}"]`);
+    if (el) {
+      el.closest(".theme-form-row").style.display = isSchool ? "" : "none";
+    }
+  });
+}
+
+
+  function updateVisibleShippingMethods() {
+    const deliveryType = getSelectedDeliveryType();
+    if (!deliveryType) return;
+
+    const allowed = SHIPPING_OPTIONS_BY_DELIVERY_TYPE[deliveryType] || [];
+
+    document.querySelectorAll("#zs-shipping-methods-form .theme-checkout-list")
+      .forEach(item => {
+        const label = item.querySelector("label")?.textContent.trim();
+        const radio = item.querySelector("input.shipping-method");
+        const show = allowed.includes(label);
+        item.style.display = show ? "" : "none";
+        if (show && radio) radio.checked = true;
+      });
+  }
+
+  function applyDirectChangeListener() {
+    const field = document.querySelector(CF_SELECTOR);
+    if (!field) {
+      setTimeout(applyDirectChangeListener, 200);
+      return;
+    }
+    field.addEventListener("change", () => {
+      toggleFieldDisableState();
+      hideFieldsForSchool();
+      updateVisibleShippingMethods();
+    });
+  }
+
+  const observer = new MutationObserver(() => {
+    if (document.querySelector("[data-zs-checkout-nav-address].active")) {
+      setTimeout(() => {
+        toggleFieldDisableState();
+        hideFieldsForSchool();
+      }, 150);
+    }
+    if (document.querySelector("[data-zs-checkout-nav-shipping-methods].active")) {
+      setTimeout(updateVisibleShippingMethods, 150);
+    }
+  });
+
+  observer.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  setTimeout(() => {
+    applyDirectChangeListener();
+    toggleFieldDisableState();
+    hideFieldsForSchool();
+    updateVisibleShippingMethods();
+  }, 500);
+
+});
+</script>
+
+<script data-zs-snippet="update-custom-field-on-payment">
+document.addEventListener("DOMContentLoaded", () => {
+  const CUSTOM_FIELD_ID = "6174653000000755012";
+
+  const doorBtn = document.getElementById("mode-door");
+  const payBtn = document.getElementById("m4a-pay");
+  if (!doorBtn || !payBtn) {
+    return;
+  }
+
+  const updateCustomField = (value) => {
+    $X.post({
+      url: "/storefront/api/v1/checkout/customfield",
+      bodyJSON: {
+        custom_fields: [
+          { customfield_id: CUSTOM_FIELD_ID, value }
+        ]
+      },
+      headers: {
+        "Content-Type": "application/json",
+        "X-ZCSRF-TOKEN": "csrfp=" + getCookie("csrfc")
+      }
+    });
+  };
+
+  payBtn.addEventListener("click", () => {
+    const selectedValue =
+      doorBtn.getAttribute("aria-selected") === "true" ? "Courier to Door" : "Courier to School";
+    updateCustomField(selectedValue);
+  });
+});
+</script>

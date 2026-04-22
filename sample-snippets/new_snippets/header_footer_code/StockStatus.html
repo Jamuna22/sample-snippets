@@ -1,0 +1,72 @@
+<script>
+    var userInput = {
+        customText: "Contact Us",//custom text for out of Stock Status
+        phoneNum: ""//contact Number 
+    }
+
+    function handleStockStatus() {
+    if (zs_view === 'product') {
+        let productName = zs_product.name;
+        let outOfStock = zs_variant.is_out_of_stock;
+        let priceContainer = document.querySelector("[data-zs-pricing-container]");
+        let stockStatusContainer = document.querySelector(".zs-stock-status");
+        let stockStatus = document.querySelector(".zs-stock-status a");
+
+        if (!stockStatus) {
+            stockStatusContainer = document.createElement("div");
+            stockStatusContainer.classList.add("zs-stock-status");
+            stockStatus = document.createElement("a");
+            stockStatusContainer.appendChild(stockStatus);
+            priceContainer.insertAdjacentElement("afterend", stockStatusContainer);
+        }
+
+        if (outOfStock) {
+            stockStatus.href = `tel:${userInput.phoneNum}`;
+            stockStatus.innerHTML = userInput.customText;
+
+            stockStatusContainer.removeEventListener('mouseenter', handleMouseEnter);
+            stockStatusContainer.removeEventListener('mouseleave', handleMouseLeave);
+
+            stockStatusContainer.addEventListener('mouseenter', handleMouseEnter);
+            stockStatusContainer.addEventListener('mouseleave', handleMouseLeave);
+        } else {
+            stockStatus.href = '#';
+            stockStatus.innerHTML = 'In stock';
+
+            stockStatusContainer.removeEventListener('mouseenter', handleMouseEnter);
+            stockStatusContainer.removeEventListener('mouseleave', handleMouseLeave);
+            stockStatus.removeAttribute('href');
+        }
+    }
+}
+
+function handleMouseEnter() {
+    let stockStatus = document.querySelector(".zs-stock-status a");
+    stockStatus.innerHTML = userInput.phoneNum;
+}
+
+function handleMouseLeave() {
+    let stockStatus = document.querySelector(".zs-stock-status a");
+    stockStatus.innerHTML = userInput.customText;
+}
+
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(handleStockStatus, 300);
+    });
+
+</script>
+<style>
+    .zs-stock-status {
+        width: max-content;
+        max-width: 500px;
+        height: 30px;
+        padding: 5px;
+        text-align: center;
+        background: #1d94f0;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    .zs-stock-status a{
+        color: #fff;
+    }
+</style>

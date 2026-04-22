@@ -1,0 +1,12 @@
+@media (min-width: 1200px) {
+    .theme-header .zpcontainer {
+        justify-content: center;
+    }
+    [data-headercontainer] .theme-navigation-and-icons {
+        flex: 0 auto;
+        margin-inline-start: 0;
+    }
+    .theme-header .zpcontainer .theme-branding-info {
+        margin-inline-end: 0
+    }
+}

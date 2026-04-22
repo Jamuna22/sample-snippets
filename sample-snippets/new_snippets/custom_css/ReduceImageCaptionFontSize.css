@@ -1,0 +1,5 @@
+@media(max-width: 767px){
+    [data-element-type="image"] .zpimage-container figcaption span{
+    font-size: 12px !important
+}
+}

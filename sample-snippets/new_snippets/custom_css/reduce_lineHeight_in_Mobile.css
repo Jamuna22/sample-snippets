@@ -1,0 +1,10 @@
+@media(max-width: 767px){
+
+.zphero{
+	min-height: 585px !important;
+}
+
+.zphero h3{
+	line-height: 30px !important;
+}
+}

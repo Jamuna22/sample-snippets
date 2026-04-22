@@ -1,0 +1,178 @@
+<script data-zs-snippet="Multiple product popups">
+document.addEventListener("DOMContentLoaded", () => {
+  const PRODUCT_POPUPS = [
+    {
+      imageUrl: "https://via.placeholder.com/80",
+      productName: "Smartwatch Pro X1",
+      productDescription: "Track your fitness and health like never before.",
+      productLink: "/products/smartwatch-pro-x1",
+    },
+    {
+      imageUrl: "", // This one will be skipped 
+      productName: "Noise-Cancelling Headphones",
+      productDescription: "Immerse yourself in pure sound clarity.",
+      productLink: "/products/noise-cancelling-headphones",
+    },
+    {
+      imageUrl: "https://via.placeholder.com/80",
+      productName: "Wireless Charger Pad",
+      productDescription: "Charge all your devices without clutter.",
+      productLink: "/products/wireless-charger",
+    },
+    {
+      imageUrl: "",
+      productName: "4K Action Camera",
+      productDescription: "Capture every moment in stunning detail.",
+      productLink: "/products/4k-action-camera",
+    },
+    {
+      imageUrl: "https://via.placeholder.com/80",
+      productName: "Bluetooth Speaker Mini",
+      productDescription: "Small size, big sound – perfect for travel.",
+      productLink: "/products/bluetooth-speaker-mini",
+    }
+  ];
+
+  const POPUP_VISIBLE_DURATION = 5000;   // 5 seconds visible
+  const POPUP_INTERVAL_DURATION = 10000; // 10 seconds gap
+  const POPUP_CYCLE_DURATION = POPUP_VISIBLE_DURATION + POPUP_INTERVAL_DURATION;
+
+  const popupContainer = document.createElement("div");
+  popupContainer.id = "product-popup-container";
+  popupContainer.setAttribute("aria-live", "polite");
+  document.body.appendChild(popupContainer);
+
+  const VALID_POPUPS = PRODUCT_POPUPS.filter(item =>
+    item.imageUrl && item.imageUrl.trim() !== "" &&
+    item.productName && item.productDescription && item.productLink
+  );
+
+  if (VALID_POPUPS.length === 0) return;
+
+  let currentPopupIndex = 0;
+  let previousTimestamp = 0;
+  let hidePopupTimeout;
+  let isPaused = false;
+
+  function createProductPopup({ imageUrl, productName, productDescription, productLink }) {
+    const popupElement = document.createElement("div");
+    popupElement.className = "product-popup";
+    popupElement.setAttribute("role", "button");
+    popupElement.setAttribute("tabindex", "0");
+    popupElement.setAttribute("aria-label", `${productName}: ${productDescription}`);
+
+    popupElement.innerHTML = `
+      <img src="${imageUrl}" alt="${productName}" class="popup-image" />
+      <div class="popup-content">
+        <h4 class="popup-title">${productName}</h4>
+        <p class="popup-description">${productDescription}</p>
+      </div>
+    `;
+
+    popupElement.addEventListener("click", () => {
+      window.location.href = productLink;
+    });
+
+    popupElement.addEventListener("keypress", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        window.location.href = productLink;
+      }
+    });
+
+    return popupElement;
+  }
+
+  function displayNextProductPopup() {
+    clearTimeout(hidePopupTimeout);
+
+    const popupData = VALID_POPUPS[currentPopupIndex];
+    const popupElement = createProductPopup(popupData);
+
+    popupContainer.replaceChildren(popupElement);
+    requestAnimationFrame(() => popupElement.classList.add("visible"));
+
+    hidePopupTimeout = setTimeout(() => {
+      popupElement.classList.remove("visible");
+    }, POPUP_VISIBLE_DURATION);
+
+    currentPopupIndex = (currentPopupIndex + 1) % VALID_POPUPS.length;
+  }
+
+  function startPopupAnimationLoop(timestamp) {
+    if (!isPaused && timestamp - previousTimestamp >= POPUP_CYCLE_DURATION) {
+      displayNextProductPopup();
+      previousTimestamp = timestamp;
+    }
+    requestAnimationFrame(startPopupAnimationLoop);
+  }
+
+  popupContainer.addEventListener("mouseenter", () => (isPaused = true));
+  popupContainer.addEventListener("mouseleave", () => (isPaused = false));
+
+  setTimeout(() => {
+    displayNextProductPopup();
+    requestAnimationFrame(startPopupAnimationLoop);
+  }, 300);
+});
+</script>
+
+<style>
+#product-popup-container {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+}
+
+.product-popup {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  padding: 12px 16px;
+  width: 280px;
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  cursor: pointer;
+}
+
+.product-popup.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.popup-image {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-right: 12px;
+}
+
+.popup-content {
+  flex: 1;
+}
+
+.popup-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.popup-description {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-popup {
+    transition: none !important;
+  }
+}
+</style>

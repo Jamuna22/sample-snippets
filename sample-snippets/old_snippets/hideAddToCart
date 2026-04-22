@@ -1,0 +1,77 @@
+<script type="application/javascript">
+
+function hideAddToCart(){
+  if(document.querySelector("[data-zs-add-to-cart]").style.display != "none"){
+      document.querySelector("[data-zs-add-to-cart]").style.display = "none";
+  }else{
+    return;
+  }
+  var price_container_array =  document.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+  for(var i=0; i< price_container_array.length; i++) {
+    var variants = window.zs_product.variants;
+    if(variants.length > 1){
+      if(price_container_array[i].style.display != "block"){
+        continue;
+      }
+    }
+    var variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+    for(var j = 0; j < variants.length; j++) {
+      if(variants[j].variant_id == variant_id) {
+        if(variants[j].stock_available >= 1) {
+          $X.get({
+              url: window.location.origin + '/storefront/api/v1/cart',
+              args:{
+                variant_id:variant_id,
+                stock_available:variants[j].stock_available
+              },
+              handler: function(args) {
+                var res = JSON.parse(this.responseText);
+                var item_present = false;
+                if (res.payload.line_items && res.payload.line_items.length>0) {
+                  res.payload.line_items.forEach(function(items){
+                    if(items.item_id == args.variant_id && (args.stock_available - items.quantity) <= 0){
+                      item_present = true;
+                    }
+                  });
+                  if(!item_present){
+                    document.querySelector("[data-zs-add-to-cart]").style.display = "";
+                  }
+                }else{
+                  document.querySelector("[data-zs-add-to-cart]").style.display = "";
+                }
+              }
+          });
+        }else{
+          document.querySelector("[data-zs-add-to-cart]").style.display = "";
+        }
+        break;
+      }
+      if(j ==( variants.length - 1) ){
+        document.querySelector("[data-zs-add-to-cart]").style.display = "";
+      }
+    }
+  }
+}
+
+function addToCartSuccess() {
+  if(window.zs_product.variants.length > 1){
+    if(document.querySelector("[data-zs-add-to-cart]")){
+      document.querySelector("[data-zs-add-to-cart]").style.display = "";
+    }
+  }else{
+    hideAddToCart();
+  }
+}
+
+function productPageOnLoad() {
+  if(window.zs_view == "product") {
+    setTimeout(hideAddToCart,100);
+  }
+}
+
+document.addEventListener("zp-event-attribute-selected", hideAddToCart, false);
+document.addEventListener("zp-event-add-to-cart-success", addToCartSuccess, false);
+
+productPageOnLoad();
+
+</script>

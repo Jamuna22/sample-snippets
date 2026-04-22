@@ -1,0 +1,61 @@
+<script>
+    let currentPage = 1;
+    function hideOutOfStockPrices() {
+        var res;
+        $X.get({
+            url: `/zos-api/products?page=${currentPage}`,
+            handler: function () {
+                res = JSON.parse(this.responseText);
+                let allVariants = [];
+                res.products.forEach(product => {
+                    allVariants = allVariants.concat(product.variants);
+                });
+                allVariants.forEach(variant => {
+                    processVariant(variant);
+                });
+                if (res.page_context.has_more_page) {
+                    currentPage++;
+                }
+            }
+        });
+    }
+
+    function processVariant(zs_variant) {
+        let isOutOfStock = (zs_variant && zs_variant.available_sale_stock < 0);
+        let variantId = zs_variant.variant_id;
+        if (isOutOfStock) {
+            let priceContainers = document.querySelectorAll("[data-zs-pricing-container]");
+            priceContainers.forEach(priceContainer => {
+                let variantElements = priceContainer.querySelectorAll("[data-zs-variant-id]");
+                variantElements.forEach(variantElement => {
+                    let variant_id = variantElement.getAttribute("data-zs-variant-id");
+                    if (variant_id === variantId) {
+                        hidePrices(variantElement);
+                    }
+                });
+            });
+        }
+    }
+
+    function hidePrices(variantElement) {
+        let sellingPriceElement = variantElement.querySelector("[data-zs-selling-price]");
+        let labelPriceElement = variantElement.querySelector("[data-zs-label-price]");
+        if (sellingPriceElement) {
+            sellingPriceElement.style.display = "none";
+        }
+        if (labelPriceElement) {
+            labelPriceElement.style.display = "none";
+        }
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(hideOutOfStockPrices, 300);
+    }
+    document.addEventListener("DOMContentLoaded", hideOutOfStockPrices);
+    document.addEventListener("DOMContentLoaded", lazyloadproductlistsuccess);
+    document.addEventListener("zp-event-attribute-selected", hideOutOfStockPrices);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", hideOutOfStockPrices, false);
+    document.addEventListener("pricelist:afterLoad", hideOutOfStockPrices, false);
+    document.addEventListener("quickview:opened", hideOutOfStockPrices, false);
+</script>

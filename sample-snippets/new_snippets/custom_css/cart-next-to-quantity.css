@@ -1,0 +1,9 @@
+    
+@media (min-width: 992px){
+   .theme-product-list-quantity-addcart{
+      flex-direction: row !important;
+   }
+   .theme-product-button-area {
+      margin: 0 !important;
+   }
+}

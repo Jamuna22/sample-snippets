@@ -1,0 +1,60 @@
+<script>
+    // Map of units to arrays of category IDs
+    let unitCategoryMap = {
+        "kg": ["6174653000000135003", "6174653000000199999"],
+        "ltr": ["6174653000000145611", "6174653000000145617"],
+        "piece": ["2488813000000848243", "2488813000000555555"]
+    };
+
+    function getUnitForCategory(categoryId) {
+        for (let [unit, categoryIds] of Object.entries(unitCategoryMap)) {
+            if (categoryIds.includes(categoryId)) {
+                return unit;
+            }
+        }
+        return null;
+    }
+
+    function updatePriceWithUnit(element, unit) {
+        let priceElement = element.querySelector('[data-zs-selling-price]');
+        if (priceElement) {
+            let priceText = priceElement.textContent.trim();
+            priceText = priceText.replace(/[\s\/]+[a-zA-Z]+$/, ''); 
+            priceElement.textContent = `${priceText} / ${unit}`;
+        }
+    }
+
+    function applyUnitLabels() {
+        if (window.zs_view === 'product') {
+            let categoryId = zs_product?.category_id;
+            let unit = getUnitForCategory(categoryId);
+            if (unit) {
+                let productDetails = document.querySelector('[data-zs-product-details-section-container] [data-zs-product-id]');
+                if (productDetails) {
+                    updatePriceWithUnit(productDetails, unit);
+                }
+            }
+        }
+
+        document.querySelectorAll('.theme-prod-box[data-zs-product-id][data-zs-category-id], .theme-product-box[data-zs-product-id][data-zs-category-id]')
+            .forEach(productBox => {
+                let categoryId = productBox.getAttribute('data-zs-category-id');
+                let unit = getUnitForCategory(categoryId);
+                if (unit) {
+                    updatePriceWithUnit(productBox, unit);
+                }
+            });
+    }
+
+    function lazyloadproductlist() {
+        setTimeout(applyUnitLabels, 500);
+    }
+
+    document.addEventListener('DOMContentLoaded', applyUnitLabels);
+    document.addEventListener("zp-event-attribute-selected", applyUnitLabels, false);
+    document.addEventListener("zp-event-recommended-products-loaded", applyUnitLabels, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlist, false);
+    document.addEventListener("zp-event-search-success", lazyloadproductlist, false);
+    document.addEventListener("pricelist:afterLoad", lazyloadproductlist, false);
+    document.addEventListener("quickview:opened", applyUnitLabels, false);
+</script>

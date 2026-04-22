@@ -1,0 +1,117 @@
+<script type="application/javascript">
+    let quantity_increment_json = {"collection_id":"4790635000000231407","increment_value":10};
+    let includeURLS = [];
+
+    async function getCollection(collectionId) {
+        return new Promise((resolve, reject) => {
+            $X.get({
+                url: `/storefront/api/v1/collections/` + collectionId,
+                headers: zsUtils.getCSRFHeader(),
+                handler: function () {
+                    if (this.status === 200) {
+                        setIncludeURLS.call(this);
+                        resolve();
+                    } else {
+                        reject(new Error('Failed to fetch collection data.'));
+                    }
+                }
+            });
+        });
+    }
+
+    function setIncludeURLS(){
+        let products = JSON.parse(this.response).payload.collection.products;
+        products.forEach(function(product){
+            includeURLS.push(product.product_id);
+        })
+    }
+
+    function increaseQuantityBy10(inputField) {
+        let value = parseInt(inputField.value);
+        if (value % quantity_increment_json.increment_value !== 0) {
+            inputField.value = quantity_increment_json.increment_value;
+        }
+        let increaseEvent = inputField.parentElement.querySelectorAll('[onclick="increaseCount(this)"]');
+        let decreaseEvent = inputField.parentElement.querySelectorAll('[onclick="decreaseCount(this)"]');
+        increaseEvent.forEach((e) => {
+            e.addEventListener('click', () => { customIncreaseCount(e) })
+        })
+        decreaseEvent.forEach((e) => {
+            e.addEventListener('click', () => { customDecreaseCount(e) })
+        })
+        function getTargetContainer(element) {
+            var targetContainer = (element) ? element.closest("[data-zs-product-id]") : "";
+            return targetContainer;
+        }
+        function customIncreaseCount(e) {
+            var targetContainer = getTargetContainer(e);
+            var quantity_input = (targetContainer && targetContainer != "") ? targetContainer.querySelector("[data-zs-quantity]") : "";
+            var quantity = parseInt(quantity_input.value);
+            if (!isNaN(quantity)) {
+                quantity += quantity_increment_json.increment_value;
+                quantity = quantity - (quantity % quantity_increment_json.increment_value);
+                quantity_input.value = quantity;
+            }
+            return false;
+        }
+        function customDecreaseCount(e) {
+            var targetContainer = getTargetContainer(e);
+            var quantity_input = (targetContainer && targetContainer != "") ? targetContainer.querySelector("[data-zs-quantity]") : "";
+            var quantity = parseInt(quantity_input.value);
+            if (!isNaN(quantity) && quantity > quantity_increment_json.increment_value) {
+                quantity = parseInt(quantity) - quantity_increment_json.increment_value;
+            }
+            quantity_input.value = quantity + 1;
+            return false;
+        }
+    }
+
+    function updateQtyField() {
+        var products_list = document.querySelectorAll("[data-zs-product-id]");
+        var i = 0;
+        for(; i<products_list.length; i++) {
+            var product_container = products_list[i];
+            var product_id = product_container.getAttribute("data-zs-product-id");
+            let inputField = product_container.querySelector('[data-zs-quantity]');
+            if(includeURLS.includes(product_id) && inputField && window.zs_view != 'cart') {
+                inputField.setAttribute('disabled','');
+                inputField.value = quantity_increment_json.increment_value;
+                increaseQuantityBy10(inputField);
+            }
+            if (window.zs_view === 'cart') {
+                cartItems = window.zs_cart_items;
+                cartItems.forEach((cart) => {
+                    if(cart.varaint_id === product_id){
+                        inputField.setAttribute('disabled','');
+                        inputField.value = quantity_increment_json.increment_value;
+                        increaseQuantityBy10(inputField);
+                    }
+                })
+            }
+        }
+        
+    }
+
+
+
+    async function quickviewpage(){
+        await getCollection(quantity_increment_json.collection_id)        
+        var quick_view_container = document.querySelector(".theme-product-quick-view-inner");
+        var product_id = quick_view_container.getAttribute("data-zs-product-id");
+        if(includeURLS.includes(product_id)) {
+            let inputField = quick_view_container.querySelector('[data-zs-quantity]');
+            inputField.setAttribute('disabled','');
+            inputField.value = quantity_increment_json.increment_value;
+            increaseQuantityBy10(inputField);
+        }
+    }
+
+    async function loadProducts() {
+        await getCollection(quantity_increment_json.collection_id);
+        updateQtyField();
+    }
+    window.addEventListener("load", loadProducts);
+    document.addEventListener("zs-event-get-products-list-success", updateQtyField, false);
+    document.addEventListener("zp-event-search-success", loadProducts, false);
+    document.addEventListener("quickview:opened", quickviewpage, true);
+</script>

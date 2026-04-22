@@ -1,0 +1,19 @@
+<style>
+#whatsapp{
+    display : flex;
+    align-items : center;
+    gap : 4px;
+}
+</style>
+<script>
+function replaceWhatsappWidget() {
+    let supportIcon = "supportIcon";
+    let whatsappWidget = document.getElementById('whatsapp'); 
+    if (whatsappWidget) {  
+      let needSupportTextContent = `<img src="${supportIcon}" alt="need support"><span>Need Support?</span>`;
+      whatsappWidget.innerHTML = needSupportTextContent;
+    }
+}
+document.addEventListener('DOMContentLoaded', replaceWhatsappWidget);
+</script>
+

@@ -1,0 +1,6 @@
+@media screen and (max-width: 768px) {
+ .theme-product-detail-container .theme-product-detail-image-container .theme-product-detail-thumbnail-container .theme-product-detail-thumbnail{
+width: 120px !important;     
+height: 120px !important;
+ }
+}

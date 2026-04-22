@@ -1,0 +1,24 @@
+<script>
+    var custom_text = "excl. GST";
+    function addingCustomText() {
+        let priceContainers = document.querySelectorAll("[data-zs-selling-price]");
+        let className = "excl-gst";
+        priceContainers.forEach(priceTag => {
+            if (!priceTag.classList.contains(className)) {
+                let custom_text_elem = document.createElement("span");
+                custom_text_elem.innerText = `(${custom_text})`;
+                priceTag.insertAdjacentElement("afterend", custom_text_elem);
+                priceTag.classList.add(className);
+            }
+        });
+    }
+    
+    document.addEventListener("zs-event-get-products-list-success", function() {
+        setTimeout(addingCustomText, 500);
+    });
+    document.addEventListener("quickview:opened", addingCustomText);
+    document.addEventListener("DOMContentLoaded", function() {
+        addingCustomText();
+    });
+    
+    </script>

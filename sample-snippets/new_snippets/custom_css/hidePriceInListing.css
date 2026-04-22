@@ -1,0 +1,3 @@
+[class*="theme-product-list-style-"] [data-zs-selling-price], [class*="theme-product-list-style-"] [data-zs-label-price] {
+  display: none !important;
+}

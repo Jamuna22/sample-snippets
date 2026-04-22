@@ -1,0 +1,65 @@
+<script type="application/javascript" data-zs-snippet=" Toggle visibility of text/upload custom fields based on dropdown selection">
+const customFieldConfig = {
+  dropdownFieldId: "6174653000000600002",
+  options: {
+    text: "TEXT",
+    image: "IMG"
+  },
+  fieldIds: {
+    textInputId: "6174653000000501004",
+    imageUploadId: "6174653000000600030"
+  }
+};
+
+function handleCustomFieldToggle(variantId) {
+  const dropdownField = document.querySelector(
+    `[data-custom-field-main-container] [data-variant-id="${variantId}"] [data-custom-field-id="${customFieldConfig.dropdownFieldId}"]`
+  );
+  const textFieldContainer = document.querySelector(
+    `[data-custom-field-main-container] [data-variant-id="${variantId}"] [data-custom-field-id="${customFieldConfig.fieldIds.textInputId}"]`
+  );
+  const imageFieldContainer = document.querySelector(
+    `[data-custom-field-main-container] [data-variant-id="${variantId}"] [data-custom-field-id="${customFieldConfig.fieldIds.imageUploadId}"]`
+  );
+
+  if (!dropdownField || !textFieldContainer || !imageFieldContainer) return;
+
+  const selectedOption = dropdownField.value;
+
+  if (selectedOption === customFieldConfig.options.text) {
+    textFieldContainer.closest("[data-variant-id]").style.display = "block";
+    imageFieldContainer.closest("[data-variant-id]").style.display = "none";
+  } else if (selectedOption === customFieldConfig.options.image) {
+    textFieldContainer.closest("[data-variant-id]").style.display = "none";
+    imageFieldContainer.closest("[data-variant-id]").style.display = "block";
+  } else {
+    textFieldContainer.closest("[data-variant-id]").style.display = "none";
+    imageFieldContainer.closest("[data-variant-id]").style.display = "none";
+  }
+}
+
+function attachDropdownListener(variantId) {
+  const dropdownField = document.querySelector(
+    `[data-custom-field-main-container] [data-variant-id="${variantId}"] [data-custom-field-id="${customFieldConfig.dropdownFieldId}"]`
+  );
+  if (dropdownField) {
+    dropdownField.addEventListener("change", () => handleCustomFieldToggle(variantId));
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const initialVariantId =
+    window.zs_variant?.variant_id || zs_product?.variants?.[0]?.variant_id;
+  handleCustomFieldToggle(initialVariantId);
+  attachDropdownListener(initialVariantId);
+});
+
+document.addEventListener("zp-event-attribute-selected", function (event) {
+  setTimeout(() => {
+    const updatedVariantId = event?.detail?.variantId;
+    handleCustomFieldToggle(updatedVariantId);
+    attachDropdownListener(updatedVariantId);
+  }, 300);
+});
+</script>
+

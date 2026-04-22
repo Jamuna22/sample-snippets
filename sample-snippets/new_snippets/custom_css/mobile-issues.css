@@ -1,0 +1,15 @@
+@media (max-width: 991px) {
+  /* Move the burger icon to the left */
+  .theme-header [data-zs-responsive-menu-area] {
+      order:-1;
+  }
+  /* Move the search and cart icon to the right */
+  .theme-header-topbar .zpcontainer {
+    justify-content: flex-end;
+  }
+  /* Align branding info */
+  .theme-header .zpcontainer [data-zs-branding]  {
+    margin-inline-end: 0;
+    margin-inline-start: 10%;
+  }
+}

@@ -1,0 +1,104 @@
+<script data-zs-snippet="light-box-modal">
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+
+            let images = Array.from(document.querySelectorAll('[data-zs-product-img-container] [data-image-id] img'));
+            let currentIndex = 0;
+
+            let modal = document.createElement("div");
+            modal.className = "image-modal";
+            modal.innerHTML = `
+        <span class="image-modal-close">&times;</span>
+        <span class="image-modal-prev">&#10094;</span>
+        <img class="image-modal-content" />
+        <span class="image-modal-next">&#10095;</span>
+      `;
+            document.body.appendChild(modal);
+
+            let modalImage = modal.querySelector(".image-modal-content");
+            let closeBtn = modal.querySelector(".image-modal-close");
+            let prevBtn = modal.querySelector(".image-modal-prev");
+            let nextBtn = modal.querySelector(".image-modal-next");
+
+            function showImage(index) {
+                if (index < 0) index = images.length - 1;
+                if (index >= images.length) index = 0;
+                currentIndex = index;
+                modalImage.src = images[currentIndex].src.replace(/\/\d+x\d+(?=\.\w+$|$)/, "/1400x1400");
+                modal.style.display = "flex";
+            }
+
+            images.forEach((img, i) => {
+                img.addEventListener("click", () => showImage(i));
+            });
+
+            closeBtn.addEventListener("click", () => {
+                modal.style.display = "none";
+            });
+
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    modal.style.display = "none";
+                }
+            });
+
+            prevBtn.addEventListener("click", () => showImage(currentIndex - 1));
+
+            nextBtn.addEventListener("click", () => showImage(currentIndex + 1));
+        };
+    });
+</script>
+<style>
+    .image-modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .image-modal-content {
+        max-width: 90%;
+        max-height: 80%;
+    }
+
+    .image-modal-close,
+    .image-modal-prev,
+    .image-modal-next {
+        position: absolute;
+        color: white;
+        font-size: 32px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10000;
+    }
+
+    .image-modal-close {
+        top: 20px;
+        right: 30px;
+    }
+
+    .image-modal-prev,
+    .image-modal-next {
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 10px;
+    }
+
+    .image-modal-prev {
+        left: 20px;
+    }
+
+    .image-modal-next {
+        right: 20px;
+    }
+
+    @media(max-width: 768px) {
+        .image-modal {
+            display: none !important
+        }
+    }
+</style>

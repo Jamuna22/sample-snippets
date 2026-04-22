@@ -1,0 +1,93 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+            var categories;
+            //get the collections 
+            $X.get({
+                url: "/storefront/api/v1/collections",
+                handler:
+                function () {
+                    var res = JSON.parse(this.responseText);
+                    getCollections(res.payload.collections);
+    
+                }
+            });
+            //get the categories
+            $X.get({
+                url: "/storefront/api/v1/categories",
+                handler:
+                function () {
+                    var res = JSON.parse(this.responseText);
+                    categories = res.payload.categories;
+                }
+            });
+            let shop = [{   
+                            sitename: "NASEEM ALANDALOS ",// replace with store Name 
+                            name: "Summer",//collection Name
+                            id: "179879000000115518", //collectionId
+                            logo: "fire.png",// replace the logo file
+                            menu: [//replace your menu here
+                                    "Ramadhan",
+                                    "Demi Couture",
+                                    "Haute Couture",
+                                    "Products",
+                                    "Contact Us",
+                                ],
+                            footer: {
+                                logo: "Logo", //replace your footer Logo file
+                                address: "Office 31 Building 636 Block 915 Riffa, Bahrain", //replace with your address
+                                mob: "+973 17003001", //replace your mobile no
+                                mail: "admin@naseemalandalos.com", //mailId
+                                instagram: "naseemalandalos" //instagramAccount
+                            }}];
+
+            function getCollections(collections){
+                shop.forEach(shop => {
+                    collections.forEach(collection => {
+                        if(shop.id === collection.id){
+                            $X.get({
+                            url: `/storefront/api/v1/collections/${collection.id}`,
+                            handler:
+                            function () {
+                                var res = JSON.parse(this.responseText);
+                                getProducts(res.payload.collection, shop);
+                            }
+                        });
+                        }
+                    });
+                });
+            }
+        let footerAddressId = "elm_Oq1SgnoOCJyvdGLvlGEjOg";//replace with footerAddress attribute data-element-id
+        let footerMobileId = "elm_WWWVTlUFomdPAXWLfZc--Q";//replace with footerMobile attribute data-element-id
+        let footerEmailId = "elm_Gb4xDiYuFOzESE6E5VKyTw";//replace with footerEmail attribute data-element-id
+        function getProducts(collection, shop){
+        let products = collection.products;
+        if(window.zs_product){
+            products.forEach(product => {
+                if(product.product_id === window.zs_product.product_id){
+                    let logo = document.querySelector("[data-zs-logo]");
+                    logo.src = `/files/${shop.logo}`;
+                    let sitename = document.querySelector("[data-zs-sitename]");
+                    sitename.textContent = shop.sitename;
+                    let footerAddress = document.querySelector(`[data-element-id="${footerAddressId}"] p`);
+                    footerAddress.textContent = shop.footer.address;
+                    let footerMobile = document.querySelector(`[data-element-id="${footerMobileId}"] h5`);
+                    footerMobile.textContent = shop.footer.mob;
+                    let footerEmail = document.querySelector(`[data-element-id="${footerEmailId}"] p`);
+                    footerEmail.textContent = shop.footer.mail;
+                let menuLink = document.querySelectorAll("[data-zs-menu-container] > li > a");
+                for (let i = 0; i < menuLink.length; i++) {
+                    categories.forEach(category => {
+                        if(category.name.toLowerCase() === shop.menu[i].toLowerCase()){
+                            menuLink[i].setAttribute("href",category.url);
+                        }
+                    });
+                let menuContainer = menuLink[i].querySelector("[data-theme-menu-name]");
+                    menuContainer.textContent = shop.menu[i];
+                    }
+
+                }
+            })
+        }
+    } 
+ })
+</script>

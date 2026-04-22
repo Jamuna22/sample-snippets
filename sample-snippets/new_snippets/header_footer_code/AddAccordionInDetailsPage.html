@@ -1,0 +1,95 @@
+<script>
+  function createAccordion(logoSrc, accordionName, redirectUrl, accordionImgSrc) {
+    const productInfo = document.querySelector('[data-zs-product-details-tab-section]');
+    const innerHtmlvalue = `<details name=${accordionName}>
+      <summary class="theme-prod-content-summary custom-accordion">
+        <img src="${logoSrc}" alt="">
+        <span>
+          ${accordionName}
+          <a href="${redirectUrl}">Learn More</a>
+        </span>
+        <a href="${redirectUrl}">
+          <img src="${accordionImgSrc}" alt="">
+        </a>
+      </summary>
+    </details>`
+    productInfo.innerHTML += innerHtmlvalue;
+  }
+
+  function createPaymentOption(containerName, itemNames) {
+    const productInfo = document.querySelector('[data-zs-product-details-tab-section]');
+    const container = document.createElement('div');
+    container.className = 'accordionPaymentContainer';
+
+    const heading = document.createElement('p');
+    heading.textContent = containerName;
+
+    const itemContainer = document.createElement('div');
+    itemContainer.className = 'itemContainer';
+    for (let i = 0; i < itemNames.length; i++) {
+      itemContainer.append(createBoxElement(itemNames[i]));
+    }
+    container.append(heading, itemContainer);
+    productInfo.appendChild(container)
+  }
+  function createBoxElement(value) {
+    const item = document.createElement('p');
+    item.textContent = value;
+    return item;
+  }
+
+  function addAccordionAndPaymentOption() {
+    if (window.zs_view === 'product') {
+      createAccordion(
+        'https://img.icons8.com/fluency-systems-regular/48/verified-badge.png', // URL of the main icon shown in the tab (user can replace this with any icon URL)
+        'Warrenty', // Display name of the tab (user can change the label text)
+        'https://www.zoho.com/commerce/', // Redirect URL when the tab is clicked (user should replace this with their own page link)
+        'https://img.icons8.com/sf-ultralight/50/forward.png' // URL of the arrow/forward icon (user can replace with any arrow icon URL)
+      )
+      createAccordion(
+        'https://img.icons8.com/pulsar-line/48/1A1A1A/grinning-face-with-smiling-eyes-icon.png', // URL of the main icon shown in the tab (user can replace this with any icon URL)
+        'Replacement', // Display name of the tab (user can change the label text)
+        'https://www.zoho.com/commerce/', // Redirect URL when the tab is clicked (user should replace this with their own page link)
+        'https://img.icons8.com/sf-ultralight/50/forward.png' // URL of the arrow/forward icon (user can replace with any arrow icon URL)
+      )
+      createPaymentOption('Payments On: ', ['Cash On Delivary', 'Card On Delivary', 'Online Payments']) // ask the user to add as many option as comma separated value to show under the payment Option.
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', addAccordionAndPaymentOption);
+</script>
+<style>
+  .custom-accordion img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .custom-accordion a {
+    color: rgb(27, 109, 224) !important;
+  }
+
+  .accordionPaymentContainer {
+    display: flex;
+    flex-direction: column;
+    row-gap: 20px;
+    margin-block-start: 5px;
+  }
+
+  .accordionPaymentContainer .itemContainer {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .accordionPaymentContainer .itemContainer>* {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 250px;
+    height: 50px;
+    color: white;
+    background: black;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+</style>

@@ -1,0 +1,52 @@
+<script data-zs-snippet="add custom button to redirect and prefill the url in custom field">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "product") return;
+
+  const config = {
+    buttonText: "Sales Assists", //custom button text
+    serviceProductId: "",   //product id of the service product
+    targetProductUrl: "", // product url of the service product
+    customFieldId: "" //custom field Id to be prefilled
+  };
+
+  const prevUrl = sessionStorage.getItem("previousProductUrl");
+
+  if (zs_product.product_id === config.serviceProductId) {
+    if (prevUrl) {
+      const customFieldInput = document.querySelector(`[data-custom-field-id="${config.customFieldId}"]`);
+      if (customFieldInput) {
+        customFieldInput.value = prevUrl;
+      }
+      sessionStorage.removeItem("previousProductUrl"); 
+    }
+    return;
+  }
+
+  if (document.querySelector(".custom-redirect-btn")) return;
+
+  const referenceButton = document.querySelector("[buy-now-button]") || document.querySelector("[data-zs-add-to-cart]");
+  if (!referenceButton) return;
+
+  const btn = document.createElement("button");
+  btn.className = "custom-redirect-btn";
+  btn.textContent = config.buttonText;
+
+  referenceButton.insertAdjacentElement("afterend", btn);
+
+  btn.addEventListener("click", function () {
+    sessionStorage.setItem("previousProductUrl", window.location.href);
+    window.location.href = config.targetProductUrl;
+  });
+});
+</script>
+
+<style>
+.custom-redirect-btn {
+  display: inline-block;
+  padding: 12px 24px;
+  margin-top: 10px;
+  background-color: #ff6f61;
+  font-weight: 600;
+  border-radius: 6px;
+}
+</style>

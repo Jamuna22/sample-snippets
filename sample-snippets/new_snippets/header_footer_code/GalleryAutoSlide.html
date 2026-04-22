@@ -1,0 +1,29 @@
+<script>
+    document.addEventListener("DOMContentLoaded", setTimeInterval);
+    setTimeInterval(imageSlides);
+    function setTimeInterval(){
+        let imageSlides = document.querySelectorAll("[data-element-type='gallery'] .hb-lightbox__img-wrapper");
+        function addClassToCurrentSlide() {
+            imageSlides.forEach(slide => slide.classList.remove("hb-current"));
+            imageSlides[currentIndex].classList.add("hb-current");
+            let thumbnailSlides = document.querySelectorAll(".hb-lightbox__thumbs img");
+            thumbnailSlides.forEach((thumbnailSlide, index) => {
+                if (index === currentIndex) {
+                    thumbnailSlide.classList.add("hb-active");
+                } else {
+                    thumbnailSlide.classList.remove("hb-active");
+                }
+            });
+        }
+        let currentIndex = 0;
+        let interval = setInterval(function() {
+            addClassToCurrentSlide();
+            currentIndex++;
+            if (currentIndex >= imageSlides.length) {
+                currentIndex = 0; 
+            }
+        }, 3000);
+        
+    }
+</script>
+

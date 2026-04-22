@@ -1,0 +1,110 @@
+<script data-zs-snippet="Add a gift product in cart based on collection or subtotal">
+
+var giftConfig = {
+    giftVariantId: "6318244000000413158", //variant id of the gift product
+    collectionId: "6318244000000736061", // collection id
+    minCartAmount: 2000 //minimum cart amount
+};
+
+var collectionVariantSet = new Set();
+var collectionFetched = false;
+var isProcessingGift = false;
+
+function fetchCollectionVariants() {
+    if (collectionFetched) return;
+
+    var currentPage = 1;
+
+    function fetchPage(page) {
+        $X.get({
+            url: `/storefront/api/v1/collections/${giftConfig.collectionId}?per_page=200&page=${page}`,
+            handler: function () {
+                var res;
+                try {
+                    res = JSON.parse(this.responseText);
+                } catch (e) {
+                    return;
+                }
+
+                var products = res?.payload?.collection?.products || [];
+                products.forEach(product => {
+                    (product.variants || []).forEach(variant => {
+                        if (variant.variant_id) collectionVariantSet.add(variant.variant_id);
+                    });
+                });
+
+                var pagination = res?.payload?.pagination;
+                if (pagination?.has_more_page) {
+                    fetchPage(pagination.current_page + 1);
+                } else {
+                    collectionFetched = true;
+                    evaluateGiftRule();
+                }
+            }
+        });
+    }
+
+    fetchPage(currentPage);
+}
+
+function getCartSubtotal() {
+    var cartSubtotalEl = document.querySelector('[data-zs-cart-subtotal]');
+    if (!cartSubtotalEl) return 0;
+
+    const subtotalText = cartSubtotalEl.textContent.trim();
+    const numericPart = subtotalText.replace(/[^0-9.]/g, '').replace(/^\.*/, '');
+    let subtotal = Math.floor(parseFloat(numericPart));
+
+    return isNaN(subtotal) ? 0 : subtotal;
+}
+
+function evaluateGiftRule() {
+    if (!collectionFetched || isProcessingGift) return;
+
+    var cartItems = window.zs_cart_items || [];
+    var cartSubtotal = getCartSubtotal();
+
+    var hasCollectionItem = false;
+    var hasGiftItem = false;
+    var hasAmountCondition = cartSubtotal >= giftConfig.minCartAmount;
+
+    for (var i = 0; i < cartItems.length; i++) {
+        var variantId = cartItems[i].varaint_id; 
+        if (variantId === giftConfig.giftVariantId) hasGiftItem = true;
+        if (collectionVariantSet.has(variantId)) hasCollectionItem = true;
+        if (hasGiftItem && hasCollectionItem) break;
+    }
+
+    var shouldHaveGift = hasCollectionItem || hasAmountCondition;
+
+    if (shouldHaveGift && !hasGiftItem) addGiftToCart();
+    if (!shouldHaveGift && hasGiftItem) removeGiftFromCart();
+}
+
+function addGiftToCart() {
+    isProcessingGift = true;
+    $X.put({
+        url: "/storefront/api/v1/cart",
+        bodyJSON: {
+            product_variant_id: giftConfig.giftVariantId,
+            quantity: 1
+        },
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+            location.reload();
+        }
+    });
+}
+
+function removeGiftFromCart() {
+    var removeBtn = document.querySelector(`[data-zs-delete][data-zs-product-variant-id="${giftConfig.giftVariantId}"]`);
+    if (removeBtn) removeBtn.click();
+}
+
+document.addEventListener("zp-event-update-to-cart-success", () => setTimeout(evaluateGiftRule, 300));
+document.addEventListener("zp-event-delete-from-cart-success", () => setTimeout(evaluateGiftRule, 300));
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (window.zs_view === "cart") fetchCollectionVariants();
+});
+</script>

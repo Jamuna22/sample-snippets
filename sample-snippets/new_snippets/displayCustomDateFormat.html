@@ -1,0 +1,37 @@
+<script data-zs-snippet="snippet to display customized date format for custom fields">
+  document.addEventListener("DOMContentLoaded", function () {
+
+    if (window.zs_view !== "product"){
+      return;
+    }
+    
+    function formatDateForDisplay(dateStr) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", 
+                      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const [year, month, day] = dateStr.split("-");
+      return (year && month && day)
+        ? `${day} ${months[parseInt(month, 10) - 1]} ${year}`
+        : "";
+    }
+
+    document.querySelectorAll('[data-custom-field-main-container').forEach((container, i) => {
+      const dateInput = container.querySelector('input[data-zs-app="datepicker_app"]');
+      if (!dateInput) {
+        return;
+      }
+
+      const dateDisplayDiv = document.createElement("div");
+      container.appendChild(dateDisplayDiv);
+
+      const updateDateSummary = () => {
+        const dateVal = dateInput.value;
+        dateDisplayDiv.textContent = dateVal
+          ? `Selected Date: ${formatDateForDisplay(dateVal)}`
+          : "Selected Date: -";
+      };
+
+      dateInput.addEventListener("change", updateDateSummary);
+      updateDateSummary(); 
+    });
+  });
+</script>

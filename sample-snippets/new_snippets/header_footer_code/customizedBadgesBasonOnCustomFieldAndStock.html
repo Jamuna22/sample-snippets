@@ -1,0 +1,104 @@
+<script type="application/javascript" data-zs-snippet="customized badges based on custom field">
+var customFieldId = "6174653000000713056"; 
+let activeDropdownElement = null;
+
+function findVariantCustomFieldDropdown() {
+    const selector = 
+        `[data-custom-field-main-container]
+         [data-variant-id="${zs_variant?.variant_id}"]
+         [data-custom-field-id="${customFieldId}"]`;
+    return document.querySelector(selector);
+}
+
+function setupBadgeSystem() {
+    const dropdown = findVariantCustomFieldDropdown();
+
+    if (!dropdown) {
+        removeBadge();
+        activeDropdownElement = null;
+        return;
+    }
+
+    if (activeDropdownElement !== dropdown) {
+        if (activeDropdownElement) {
+            activeDropdownElement.removeEventListener("change", updateBadgeBasedOnSelection);
+        }
+        dropdown.addEventListener("change", updateBadgeBasedOnSelection);
+        activeDropdownElement = dropdown;
+    }
+
+    updateBadgeBasedOnSelection();
+}
+
+function updateBadgeBasedOnSelection() {
+    const dropdown = findVariantCustomFieldDropdown();
+    if (!dropdown) {
+        removeBadge();
+        return;
+    }
+
+    const selectedValue = dropdown.value.trim();
+    let badgeLabel = "";
+
+    switch (selectedValue) {
+        case "Yes":
+            badgeLabel = "Back Order";
+            break;
+        case "No":
+            badgeLabel = "Special Order";
+            break;
+        case "Dropship":
+            badgeLabel = "Drop Ship";
+            break;
+    }
+
+    if (!badgeLabel) {
+        removeBadge();
+        return;
+    }
+
+    renderBadge(badgeLabel);
+}
+
+function renderBadge(label) {
+    const productImageContainer = document.querySelector("[data-zs-product-img-container]");
+    if (!productImageContainer) return;
+
+    removeBadge();
+
+    const badgeElement = document.createElement("div");
+    badgeElement.className = "product-badge-label";
+    badgeElement.innerText = label;
+    badgeElement.setAttribute("role", "status");
+    badgeElement.setAttribute("aria-live", "polite");
+    badgeElement.setAttribute("tabindex", "0");
+    badgeElement.setAttribute("aria-label", label);
+
+    productImageContainer.style.position = "relative";
+    productImageContainer.appendChild(badgeElement);
+}
+
+function removeBadge() {
+    const badge = document.querySelector(".product-badge-label");
+    if (badge) badge.remove();
+}
+
+document.addEventListener("DOMContentLoaded", setupBadgeSystem);
+document.addEventListener("zp-event-attribute-selected", function () {
+    setTimeout(setupBadgeSystem, 300);
+});
+</script>
+<style>
+.product-badge-label {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #d9534f;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 20;
+}
+</style>

@@ -1,0 +1,245 @@
+<script>
+const quantityLimitConfig = {
+    redirectFormUrl: "https://forms.zoho.com/zohocorporation/form/Quote",
+    maximumLimit: 50,
+    customErrorMessage: "The quantity exceeds the maximum limit of 50. To request a higher quantity, please click the link below:",
+    customButtonText: "Go to Quote Form"
+};
+
+function createErrorModal() {
+    let modal = document.createElement("div");
+    modal.id = "errorModal";
+    modal.className = "modal";
+    modal.style.display = "none";
+
+    let modalContent = document.createElement("div");
+    modalContent.className = "modal-content";
+
+    let modalHeader = document.createElement("h4");
+    modalHeader.textContent = "Quantity Limit Exceeded";
+
+    let modalMessage = document.createElement("p");
+    modalMessage.id = "modal-message";
+    modalMessage.textContent = quantityLimitConfig.customErrorMessage;
+
+    let redirectLink = document.createElement("a");
+    redirectLink.id = "redirectLink";
+    redirectLink.href = "#";
+    redirectLink.target = "_blank";
+    redirectLink.className = "btn";
+    redirectLink.textContent = quantityLimitConfig.customButtonText; 
+
+    let modalFooter = document.createElement("div");
+    modalFooter.className = "modal-footer";
+
+    let closeModalButton = document.createElement("button");
+    closeModalButton.id = "closeModal";
+    closeModalButton.className = "btn";
+    closeModalButton.textContent = "x";
+
+    modalFooter.appendChild(closeModalButton);
+    modalContent.appendChild(modalHeader);
+    modalContent.appendChild(modalMessage);
+    modalContent.appendChild(redirectLink);
+    modal.appendChild(modalContent);
+    modal.appendChild(modalFooter);
+
+    document.body.appendChild(modal);
+
+    closeModalButton.addEventListener("click", closeModal);
+    redirectLink.addEventListener("click", function(event) {
+        event.preventDefault();
+        let quantityInput = document.querySelector('[data-zs-quantity]');
+        if (quantityInput) {
+            quantityInput.value = 1; 
+        }
+        closeModal();
+        window.location.href = redirectLink.href; 
+    });
+}
+
+function handleQuantityChange(event, item = null) {
+    let quantityInput = event.target.closest('[data-zs-quantity]') || event.target;
+    let quantity = parseInt(quantityInput.value);
+    let variantId = quantityInput.getAttribute("data-zs-product-variant-id")
+        || window.zs_variant?.variant_id
+        || window.zs_product?.variants?.[0]?.variant_id
+        || getVariantIdFromItem(item || quantityInput.closest("[data-zs-product-id]"));
+
+    if (isNaN(quantity)) return;
+
+    if (quantity > quantityLimitConfig.maximumLimit) {
+        let productUrl = getProductUrl(item);
+        let productName = getProductName(item);
+
+        if (productUrl && productName) {
+            productUrl = window.location.origin + productUrl;
+            showErrorModal(productUrl, productName);
+        }
+    }
+}
+
+function getProductUrl(item) {
+    if (window.zs_view === "cart") {
+        return item?.querySelector("a")?.getAttribute("href");
+    } else if (window.zs_view === "product") {
+        return window.zs_product?.url;
+    } else {
+        return item?.querySelector("[data-zs-product-url]")?.getAttribute("data-zs-product-url");
+    }
+}
+
+function getProductName(item) {
+    if (window.zs_view === "product") {
+        return window.zs_product?.name;
+    } else if (window.zs_view === "cart") {
+        return item?.querySelector(".theme-cart-item-info a")?.textContent;
+    } else {
+        return item?.querySelector(".theme-product-name")?.textContent;
+    }
+}
+
+function showErrorModal(productUrl, productName) {
+    let modal = document.getElementById("errorModal");
+    let modalMessage = document.getElementById("modal-message");
+    let redirectLink = document.getElementById("redirectLink");
+    modalMessage.textContent = quantityLimitConfig.customErrorMessage;
+    redirectLink.href = `${quantityLimitConfig.redirectFormUrl}?product_url=${encodeURIComponent(productUrl)}&product_name=${productName}`;
+    modal.style.display = "block";
+}
+
+function closeModal() {
+    let modal = document.getElementById("errorModal");
+    modal.style.display = "none";
+}
+function setupQuantityChangeHandlers() {
+    let quantityInputs = document.querySelectorAll("[data-zs-quantity]");
+    quantityInputs.forEach(quantityInput => {
+        let item = quantityInput.closest(".theme-prod-box[data-zs-product-id], .theme-product-box[data-zs-product-id], [data-cart-item], [data-zs-product-details-section-container]");
+
+        quantityInput.addEventListener("change", () => {
+            handleQuantityChange({ target: quantityInput }, item);
+        });
+
+        let decreaseButton = item?.querySelector("[onclick='decreaseCount(this)']");
+        let increaseButton = item?.querySelector("[onclick='increaseCount(this)']");
+
+        if (decreaseButton) {
+            decreaseButton.addEventListener("click", () => {
+                handleQuantityChange({ target: quantityInput }, item);
+            });
+        }
+
+        if (increaseButton) {
+            increaseButton.addEventListener("click", () => {
+                handleQuantityChange({ target: quantityInput }, item);
+            });
+        }
+    });
+}
+
+
+function lazyloadproductlistsuccess() {
+    setTimeout(setupQuantityChangeHandlers, 300);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    createErrorModal();  
+    setupQuantityChangeHandlers();
+});
+document.addEventListener("zp-event-attribute-selected", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-add-to-cart-success", setupQuantityChangeHandlers, false);
+document.addEventListener("zp-event-attribute-group-invalid", setupQuantityChangeHandlers, false);
+document.addEventListener("pricelist:afterLoad", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-recommended-products-loaded", setupQuantityChangeHandlers, false);
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", lazyloadproductlistsuccess, false);
+document.addEventListener("quickview:opened", setupQuantityChangeHandlers, false);
+</script>
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    padding-top: 60px;
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 500px;
+    border-radius: 10px;
+    text-align: center;
+    position: relative;
+}
+
+.modal-content h4 {
+    margin-top: 0;
+    font-size: 24px;
+    color: #333;
+}
+
+.modal-content p {
+    font-size: 16px;
+    color: #666;
+    margin: 20px 0;
+}
+
+.modal .btn {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.modal .btn:hover {
+    background-color: #45a049;
+}
+
+.modal-footer {
+    text-align: center;
+    padding-top: 10px;
+}
+
+#closeModal {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: #f44336;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 20px;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+}
+
+#closeModal:hover {
+    background-color: #e53935;
+}
+
+.modal-content, .modal .btn {
+    transition: all 0.3s ease;
+}
+
+.modal-content {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+</style>

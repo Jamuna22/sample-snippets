@@ -1,0 +1,78 @@
+<script data-zs-snippet="Sq ft based quantity update">
+function initializeSquareFeetCalculator() {
+
+  if (!window.zs_view || window.zs_view !== "product") return;
+  const widthFieldId = "6174653000001048091";
+  const heightFieldId = "6174653000001048105";
+
+  const activeVariantId = window.zs_variant.variant_id;
+  const pricePerSquareFoot = parseFloat(window.zs_variant.selling_price);
+
+  if (!activeVariantId || isNaN(pricePerSquareFoot)) return;
+
+  const widthInputField = document.querySelector(`[data-variant-id="${activeVariantId}"] [data-custom-field-id="${widthFieldId}"]`);
+  const heightInputField = document.querySelector(`[data-variant-id="${activeVariantId}"] [data-custom-field-id="${heightFieldId}"]`);
+
+  if (!widthInputField || !heightInputField) return;
+
+  const quantityInputField = document.querySelector(`[data-zs-quantity]`);
+  const pricingContainerElement = document.querySelector("[data-zs-pricing-container]");
+
+  if (!pricingContainerElement) return;
+
+  let calculatedPriceElement = document.querySelector(".zs-calculated-sqft-price");
+
+  if (!calculatedPriceElement) {
+    calculatedPriceElement = document.createElement("div");
+    calculatedPriceElement.className = "zs-calculated-sqft-price";
+    pricingContainerElement.after(calculatedPriceElement);
+  }
+
+  function updateCalculatedPrice() {
+
+    const widthValue = parseFloat(widthInputField.value);
+    const heightValue = parseFloat(heightInputField.value);
+
+    if (isNaN(widthValue) || isNaN(heightValue) || widthValue <= 0 || heightValue <= 0) {
+
+      if (quantityInputField) {
+        quantityInputField.value = "1";
+        quantityInputField.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      calculatedPriceElement.textContent = "";
+      return;
+    }
+
+    const widthInFeet = widthValue / 12;
+    const heightInFeet = heightValue / 12;
+
+    const totalSquareFeet = widthInFeet * heightInFeet;
+    const totalCalculatedPrice = totalSquareFeet * pricePerSquareFoot;
+
+    if (quantityInputField) {
+      quantityInputField.value = totalSquareFeet.toFixed(2);
+      quantityInputField.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    calculatedPriceElement.textContent = "Calculated Price (" + totalSquareFeet.toFixed(2) + " sq.ft): ₹" + totalCalculatedPrice.toFixed(2);
+  }
+
+  widthInputField.removeEventListener("input", updateCalculatedPrice);
+  heightInputField.removeEventListener("input", updateCalculatedPrice);
+
+  widthInputField.addEventListener("input", updateCalculatedPrice);
+  heightInputField.addEventListener("input", updateCalculatedPrice);
+
+  setTimeout(updateCalculatedPrice, 200);
+}
+
+document.addEventListener("DOMContentLoaded", function () { initializeSquareFeetCalculator(); });
+
+document.addEventListener("zp-event-attribute-selected", function () { setTimeout(initializeSquareFeetCalculator, 300); });
+</script>
+<style>
+[data-zs-product-primary-details] [data-zs-quantity-container]{
+display: none !important
+}
+</style>

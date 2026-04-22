@@ -1,0 +1,36 @@
+<script data-zs-snippet="sign in iframe styles">
+    function modifyIframeStyles(iframe) {
+        const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+        if (!iframeDocument || !iframeDocument.head) return;
+        
+        const style = iframeDocument.createElement("style");
+        style.textContent = `
+          #signin_div #nextbtn,
+          #signin_div #login_id {
+            width: 100%;
+            border-radius: 5px;
+          }
+          #signin_div #getusername,
+          #signin_div #nextbtn {
+            margin-block-end: 10px;
+          }
+          #headtitle,
+          .signin_head .service_name {
+            display: inline;
+            font-size: 20px;
+          }
+          #headtitle{
+            font-weight: bold;
+          }
+        `;
+        iframeDocument.head.appendChild(style);
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.zs_view !== "signin") return;
+        const signiniframe = document.querySelector(".signin-iframe");
+        if (!signiniframe) return;
+        signiniframe.addEventListener("load", () => {
+            modifyIframeStyles(signiniframe);
+        });
+    });
+</script>

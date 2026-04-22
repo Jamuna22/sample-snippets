@@ -1,0 +1,46 @@
+
+<script>
+function updateImageSrc(element, suffix) {
+    let currentSrc = element.querySelector("img").src;
+    if (currentSrc.includes("/product-images/")) {
+        var parts = currentSrc.split('/');
+        parts[parts.length - 1] = suffix;
+        var newSrc = parts.join('/');
+        element.querySelector("img").setAttribute("src", newSrc);
+    }
+}
+
+function productImageList() {
+    let productContainer = document.querySelectorAll("[data-zs-product-id]");
+    productContainer.forEach(product => {
+        updateImageSrc(product, '1400x1400');
+    });
+}
+
+function productDetailImg() {
+    let prodImgContainer = document.querySelector("[data-zs-product-img-container]");
+    updateImageSrc(prodImgContainer, '1400x1400');
+}
+
+function productThumbnail() {
+    let thumbnailContainer = document.querySelectorAll("[data-thumbnail]");
+    thumbnailContainer.forEach(product => {
+        updateImageSrc(product, '1400x1400');
+    });
+}
+
+document.addEventListener("zs-event-get-products-list-success", function () {
+    setTimeout(function () {
+        productImageList();
+    }, 2000); 
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(function () {
+        productImageList();
+        if(window.zs_view === "product")
+        productDetailImg();
+        productThumbnail();
+    }, 2000); 
+});
+</script>

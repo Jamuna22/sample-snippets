@@ -1,0 +1,104 @@
+<script data-zs-snippet="snippet to check delivery availability in INDIA without state">
+  document.addEventListener("DOMContentLoaded", function () {
+    function addDeliveryChecker() {
+      if (window.zs_view !== "product") return;
+
+      const pricingContainer = document.querySelector("[data-zs-product-details-primary-section] [data-zs-pricing-container]");
+      if (!pricingContainer) return;
+
+      const formHTML = `
+        <div id="delivery-checker">
+          <h4><b>CHECK DELIVERY AVAILABILITY</b></h4>
+          <input type="text" id="zipcode" placeholder="Zipcode">
+          <button id="check">
+            Check
+            <div id="loader" class="lds-dual-ring" style="display:none;"></div>
+          </button>
+          <p id="msg_elm" style="display:none; margin-top:10px;"></p>
+        </div>
+      `;
+
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = formHTML;
+      pricingContainer.parentNode.insertBefore(wrapper, pricingContainer.nextSibling);
+
+      const loaderElm = document.getElementById("loader");
+      const msgElm = document.getElementById("msg_elm");
+
+      document.getElementById("check").onclick = function () {
+        loaderElm.style.display = "inline-block";
+
+        const zipcode = document.getElementById("zipcode").value;
+
+        if (!zipcode) {
+          msgElm.textContent = "Please enter a zipcode.";
+          msgElm.style.color = "red";
+          msgElm.style.display = "block";
+          loaderElm.style.display = "none";
+          return;
+        }
+
+        const params = { country: "IN", zip: zipcode };
+
+        $X.get({
+          url: "/zos-api/address/isserviceable",
+          params,
+          handler: function () {
+            const response = JSON.parse(this.responseText);
+            if (response.code === 0) {
+              msgElm.textContent = response.result.is_serviceable
+                ? "Delivery available in this location."
+                : "Sorry, delivery not available in this location.";
+              msgElm.style.color = response.result.is_serviceable ? "green" : "red";
+            } else {
+              msgElm.textContent = "Sorry, Internal error.";
+              msgElm.style.color = "red";
+            }
+            msgElm.style.display = "block";
+            loaderElm.style.display = "none";
+          }
+        });
+      };
+    }
+    addDeliveryChecker();
+  });
+</script>
+
+<style>
+#delivery-checker {
+  margin-top: 20px;
+  padding: 15px;  
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  background: #fafafa;
+  max-width: 400px; 
+}
+
+#delivery-checker h4 {
+  font-size: 16px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+#zipcode {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#delivery-checker #check {
+  background: #ffc107;
+  color: #000;
+  padding: 5px 10px;
+  border-radius: 6px;   
+  cursor: pointer;
+}
+
+#delivery-checker #check:hover {
+  background: #e0a800;
+}
+</style>
+

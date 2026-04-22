@@ -1,0 +1,316 @@
+<script>
+  var config = {
+    // Configuration for logged-in users based on their designation
+    designation: {
+      // Business Verified users will see the collections specified in collectionIds
+      "Business Verified": {
+        collectionIds: ["4790635000000231407"], // List of collection IDs for Business Verified users
+        showOrHide: "show", // Business Verified users should see the collections
+        showGetQuote: false, // Show getquote
+        hideCTA: false, // Hide CTA
+        hidePrices: false, // Hide prices
+        mov: true, // Enable Minimum Order Value
+        movVal: 500000, // Set Minimum Order Value
+        restrictPaymentMethod: true,// Restrict Payment Methods
+        allowedPaymentMethods: ['Card'], // Allowed Payment Methods
+      },
+
+      // KYC Verified users will not see the collections
+      "KYC Verified": {
+        collectionIds: ["4790635000000231409"], // List of collection IDs for KYC Verified users
+        showOrHide: "show", // KYC Verified users should hide the collections
+        showGetQuote: false, // Show getquote
+        hideCTA: false, // Hide CTA
+        hidePrices: false, // Hide prices
+        mov: true, // Enable Minimum Order Value
+        movVal: 300000, // Set Minimum Order Value
+        restrictPaymentMethod: true, // Restrict Payment Methods
+        allowedPaymentMethods: ['Continue without Payment'], // Allowed Payment Methods
+      },
+
+      // Default behavior for users not falling under Business Verified or KYC Verified
+      "others": {
+        isAllProductsHide: false, // Don't hide all products for "others"
+        isCollectionBasedHandling: false, // Don't use collection-based handling for "others"
+        collectionIds: [], // Collection IDs for "others" (if not using collection-based handling)
+        showOrHide: "show", // "Others" should see the collections
+        showGetQuote: false, // Show getquote
+        hideCTA: false, // Hide CTA
+        hidePrices: false, // Hide prices
+        mov: false, // Enable Minimum Order Value
+        movVal: 600000, // Set Minimum Order Value
+        restrictPaymentMethod: false, // Restrict Payment Methods
+        allowedPaymentMethods: [], // Allowed Payment Methods
+      },
+    },
+
+    // Configuration for users who are not logged in
+    unloggedInUsers: {
+      isAllProductsHide: false, // Hide all products for unlogged-in users
+      isCollectionBasedHandling: false, // Use collection-based handling for unlogged-in users
+      collectionIds: [], // Collection IDs for unlogged-in users
+      showOrHide: "show", // Unlogged-in users should see the specified collections
+      showGetQuote: false, // Show getquote
+      hideCTA: false, // Hide CTA
+      hidePrices: false, // Hide prices
+      mov: false, // Enable Minimum Order Value
+      movVal: 400000, // Set Minimum Order Value
+      restrictPaymentMethod: false, // Restrict Payment Methods
+      allowedPaymentMethods: [] // Allowed Payment Methods
+    },
+
+    hideUnmatchedCollections: true, // Hide products that are not mapped for designation
+    customText: "", // Get Quote Custom Button Text (If getQuote Needed)
+    customLink: "", // Get Quote Custom Button link (If getQuote Needed)
+  };
+
+  var cachedCollectionProducts = null;
+
+  function loadFunction() {
+    if (cachedCollectionProducts !== null) {
+      applyCollectionRules(cachedCollectionProducts);
+    } else {
+      fetchUserProfile();
+    }
+  }
+
+  function fetchUserProfile() {
+    $X.get({
+      url: "/portaluser/getCurrentPortalUser",
+      handler: function () {
+        var res = JSON.parse(this.responseText);
+        if (!res.current_user.user || res.current_user.user === "null") {
+          handleUserConfig(null);
+        } else {
+          $X.get({
+            url: "/portaluser/userProfile",
+            handler: function () {
+              let userProfileRes = JSON.parse(this.responseText);
+              let designation = userProfileRes.payload.contact_person_details.designation || "others";
+              handleUserConfig(designation);
+            }
+          });
+        }
+      }
+    });
+  }
+
+  function handleUserConfig(designation) {
+    if (designation === null) {
+      var userConfig = config.unloggedInUsers;
+    }
+    var userConfig = config.designation[designation];
+    if (window.zs_view !== 'cart' && window.zs_view !== 'checkout') {
+      if (userConfig === config.designation["others"] || userConfig === config.designation["unloggedInUsers"]) {
+        if (userConfig.isAllProductsHide) {
+          hideAllProducts();
+        } else if (userConfig.isCollectionBasedHandling) {
+          getCollections(userConfig);
+        } else {
+          showAllProducts();
+        }
+      }
+      else {
+        getCollections(userConfig);
+      }
+    }
+    if (userConfig.mov && window.zs_view === 'cart') {
+      minimumOrderValidation(userConfig);
+      document.addEventListener('zp-event-update-to-cart-success', () => minimumOrderValidation(userConfig));
+      document.addEventListener('zp-event-delete-from-cart-success', () => minimumOrderValidation(userConfig));
+    }
+
+    if (userConfig.restrictPaymentMethod && window.zs_view === 'checkout') {
+      observeOrderReviewSection(userConfig.allowedPaymentMethods);
+    }
+  }
+
+  function getCollections(userConfig) {
+    userConfig.collectionIds.forEach(function (collectionId) {
+      let currentPage = 1;
+      let hasMorePages = true;
+
+      function fetchPage(page) {
+        $X.get({
+          url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+          handler: function () {
+            let res = JSON.parse(this.responseText);
+
+            if (res && res.payload) {
+              const { collection, pagination } = res.payload;
+
+              if (collection && collection.products) {
+                let collectionProducts = collection.products;
+
+                cachedCollectionProducts = cachedCollectionProducts || [];
+                cachedCollectionProducts = cachedCollectionProducts.concat(collectionProducts);
+
+                applyCollectionRules(cachedCollectionProducts, userConfig);
+              } else {
+                return;
+              }
+
+              if (pagination) {
+                currentPage = pagination.current_page;
+                hasMorePages = pagination.has_more_page;
+                if (hasMorePages) {
+                  fetchPage(currentPage + 1);
+                }
+              } else {
+                console.error("Pagination data missing or incomplete", res);
+                hasMorePages = false;
+              }
+            } else {
+              return;
+            }
+          }
+        });
+      }
+
+      fetchPage(currentPage);
+    });
+  }
+
+  function applyCollectionRules(collectionProducts, userConfig) {
+    let allProducts = document.querySelectorAll("[data-zs-product-id]");
+    allProducts.forEach(productElement => {
+      let productId = productElement.getAttribute("data-zs-product-id");
+      let matchingProduct = collectionProducts.find(product => product.product_id === productId);
+      if (userConfig.showOrHide === "show") {
+        if (matchingProduct) {
+          productElement.style.display = "block"; // Show matching products
+          let cta = productElement.querySelector('[data-zs-add-to-cart]');
+          let pricingCtr = productElement.querySelector('[data-zs-pricing-container]');
+          let qty = productElement.querySelector('[data-zs-quantity]');
+          let qtyInc = productElement.querySelector('.theme-quantity-increase');
+          let qtyDec = productElement.querySelector('.theme-quantity-decrease');
+
+          if (cta && userConfig.showGetQuote) {
+            getQuoteHandling(cta);
+          }
+
+          if (cta && userConfig.hideCTA) {
+            cta.style.display = 'none';
+          }
+
+          if (pricingCtr && userConfig.hidePrices) {
+            pricingCtr.style.display = 'none';
+          }
+        }
+        else {
+          if (config.hideUnmatchedCollections) {
+            productElement.style.display = "none"; // Hide non-matching products
+          }
+          else {
+            productElement.style.display = "block"; // Show non-matching products
+          }
+        }
+      }
+      else {
+        if (matchingProduct) {
+          productElement.style.display = "none"; // Hide the matching product
+        }
+        else if (!matchingProduct && !config.hideUnmatchedCollections) {
+          productElement.style.display = "block";
+        }
+      }
+    });
+  }
+
+  function minimumOrderValidation(userConfig) {
+    let subTotalFormatted = document.querySelector('[data-zs-cart-subtotal]');
+    let checkoutBtn = document.querySelector('[data-zs-checkout]');
+
+    if (subTotalFormatted && checkoutBtn) {
+      let subTotal = parseFloat(
+        subTotalFormatted.innerText
+          .replace(/[^\d.,]/g, "") // Remove all non-numeric characters except `.` and `,`
+          .replace(/,/g, "") // Remove commas
+          .replace(/^\.*/, "") // Remove any leading dots
+          .replace(/\.(?=.*\.)/g, "") // Remove all dots except the last one
+      ) || 0;
+      if (subTotal < userConfig.movVal) {
+        checkoutBtn.setAttribute('disabled', '');
+        alert(`Order Value must be greater than ${userConfig.movVal}`);
+      }
+      else {
+        checkoutBtn.removeAttribute('disabled');
+      }
+    }
+  }
+
+  function getQuoteHandling(cta) {
+    let quoteButton = document.createElement('a');
+    quoteButton.innerText = config.customText;
+    quoteButton.setAttribute('href', config.customLink);
+    quoteButton.setAttribute('data-zs-custom-link', "");
+    cta.insertAdjacentElement('afterend', quoteButton);
+  }
+
+  function movHandling(qty, userConfig) {
+    let enteredQty = parseInt(qty.value);
+    if (isNaN(enteredQty) || enteredQty < userConfig.movVal) {
+      alert(`Minimum quantity is ${userConfig.movVal}`);
+      qty.value = userConfig.movVal;
+    }
+  }
+
+  function hideAllProducts() {
+    let allProducts = document.querySelectorAll("[data-zs-product-id]");
+    allProducts.forEach(product => {
+      product.style.display = "none";
+    });
+  }
+
+  function showAllProducts() {
+    let allProducts = document.querySelectorAll("[data-zs-product-id]");
+    allProducts.forEach(product => {
+      product.style.display = "block";
+    });
+  }
+
+  function observeOrderReviewSection(allowedPaymentMethods) {
+    let orderReviewElement = document.querySelector('[data-zs-checkout-nav-order-review]');
+    if (orderReviewElement) {
+      configurePaymentOptions(allowedPaymentMethods);
+      let observer = new MutationObserver(mutations => {
+        mutations.forEach(mutation => {
+          if (mutation.type === 'attributes' && orderReviewElement.classList.contains('active')) {
+            configurePaymentOptions(allowedPaymentMethods);
+          }
+        });
+      });
+      observer.observe(orderReviewElement, { attributes: true });
+    }
+  }
+
+  function configurePaymentOptions(allowedOptions) {
+    document.querySelectorAll('[data-zs-checkout-pg-option]').forEach(optionElement => {
+      let paymentType = optionElement.getAttribute('data-zs-checkout-pg-option');
+      if (allowedOptions.includes(paymentType)) {
+        optionElement.style.display = "block";
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", loadFunction);
+  document.addEventListener("zp-event-search-success", loadFunction, false);
+  document.addEventListener("pricelist:afterLoad", loadFunction, false);
+  document.addEventListener("zs-event-get-products-list-success", function () {
+    setTimeout(loadFunction, 1000);
+  });
+</script>
+<style>
+  [data-zs-product-id] {
+    display: none;
+  }
+
+  [data-zs-custom-link] {
+    font-size: 1rem !important;
+    line-height: 1.5rem !important;
+  }
+
+  [data-zs-checkout-pg-container-newflow] [data-zs-checkout-pg-option] {
+    display: none;
+  }
+</style>

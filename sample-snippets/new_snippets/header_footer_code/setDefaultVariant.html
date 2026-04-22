@@ -1,0 +1,19 @@
+<script>
+    function setDefaultVariant() {
+        if (window.zs_view === "product") {
+            let attributeSelects = document.querySelectorAll('[data-zs-attribute-select]');
+            attributeSelects.forEach(attributeSelect => {
+                let firstAttributeOption = attributeSelect.firstElementChild;
+                while (firstAttributeOption) {
+                    let label = firstAttributeOption.querySelector('label');
+                    if (label && window.getComputedStyle(label).display === 'block') {
+                        label.click();
+                        break;
+                    }
+                    firstAttributeOption = firstAttributeOption.nextElementSibling;
+                }
+            });
+        }
+    }
+    document.addEventListener('DOMContentLoaded', setDefaultVariant);
+</script>

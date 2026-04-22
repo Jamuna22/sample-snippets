@@ -1,0 +1,10 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === 'product') {
+            let detailsAccordian = document.querySelectorAll('[data-zs-product-details-tab-section] details,[data-custom-field-accordion]');
+            detailsAccordian.forEach((accordian) => {
+                accordian.setAttribute('open', '');
+            });
+        }
+    })
+</script>

@@ -1,0 +1,18 @@
+<script type="text/javascript" data-zs-snippet="empty-cart-redirect">
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.zs_view === 'cart') {
+    const checkoutBtn = document.querySelector('[data-zs-checkout]');
+
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', function (e) {
+        const cartItems = window.zs_cart_items || [];
+        if (cartItems.length === 0) {
+          e.preventDefault();
+          window.location.href = '/';
+        }
+      });
+    }
+  }
+});
+</script>
+

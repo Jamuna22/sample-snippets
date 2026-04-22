@@ -1,0 +1,56 @@
+<script>
+    let quantityIncrease; 
+    let quantityDecrease; 
+        document.addEventListener("DOMContentLoaded", function(){
+            if(window.zs_view === "product"){
+                let productId = zs_product.product_id;
+                quantityIncrease = document.querySelector(".theme-quantity-increase");
+                quantityDecrease = document.querySelector(".theme-quantity-decrease");
+                getRestriction(productId);
+            }
+        });
+        function getRestriction(productId){
+            $X.get({
+                url: `/zos-api/products/${productId}`,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    let variants = res.product.variants;
+                    quantityRestriction(variants);
+                }
+            });
+        }
+    
+        function quantityRestriction(variants){
+            let errorMessage = document.createElement("div");
+            errorMessage.style.display = "none";
+            errorMessage.style.color = "#ef3434";
+            errorMessage.style.marginBottom = "20px";
+            let quantityContainer = document.querySelector("[data-zs-quantity-container]");
+            quantityContainer.insertAdjacentElement("afterend", errorMessage);
+            quantityIncrease.addEventListener("click", function() {
+                updateErrorMessage(variants, errorMessage);
+            });
+            quantityDecrease.addEventListener("click", function() {
+                updateErrorMessage(variants, errorMessage);
+            });
+            
+        }
+    
+        function updateErrorMessage(variants, errorMessage){
+            let variantId = zs_variant.variant_id;
+            variants.forEach(variant => {
+              if(variant.variant_id === variantId){
+                let maximumOrderQuantity = variant.maximum_order_quantity;
+                errorMessage.innerText = `you can order only ${maximumOrderQuantity} of this product at a time`;
+                let quantityValue = document.querySelector("[data-quantity]").value;
+                if(quantityValue > maximumOrderQuantity){
+                    errorMessage.style.display = "block";
+                    quantityIncrease.disabled = true;
+                } else {
+                    errorMessage.style.display = "none";
+                    quantityIncrease.disabled = false;
+                }
+              }  
+            });
+        }
+    </script>

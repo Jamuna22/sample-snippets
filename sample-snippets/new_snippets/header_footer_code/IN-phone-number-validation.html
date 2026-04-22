@@ -1,0 +1,36 @@
+<script data-zs-snippet="Indian Phone Validation in Signup">
+window.addEventListener('load', function () {
+  if (window.zs_view === 'signup') { 
+    let countryInput = document.querySelector('.country-code-select'); 
+    let phoneInput = document.querySelector('[name="r_address/2.phone"]'); 
+    let signupButton = document.querySelector('.signup-button'); 
+    let errorElement = phoneInput.closest('.form-field-and-message')?.querySelector('.field-error-msg');
+    const errorTextContent = 'Please enter a valid 10-digit phone number.';
+    function validatePhone() { 
+        let country = countryInput?.value; 
+        let phone = phoneInput.value?.trim(); 
+        if (country === 'IN') { 
+            let defaultErrorMsg = document.querySelector('.phone-input-wrapper .field-msg'); 
+            if (defaultErrorMsg) defaultErrorMsg.style.display = 'none'; 
+            let isValid = /^\d{10}$/.test(phone); 
+            if (!isValid && errorElement) { 
+                errorElement.textContent = errorTextContent; 
+                errorElement.style.display = 'block'; 
+                signupButton.disabled = true; 
+            } else { 
+                if (errorElement) errorElement.style.display = 'none'; 
+                signupButton.disabled = false; 
+            } 
+        } else { 
+            if (errorElement) errorElement.style.display = 'none'; 
+            signupButton.disabled = false; 
+        } 
+    } 
+    if (countryInput && phoneInput && signupButton) { 
+        phoneInput.addEventListener('input', validatePhone); 
+        countryInput.addEventListener('change', validatePhone); 
+        validatePhone(); 
+    } 
+  }
+});
+</script>

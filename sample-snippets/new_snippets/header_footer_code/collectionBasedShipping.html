@@ -1,0 +1,151 @@
+<script>
+// This script is performance-intensive. Do not share with the customer directly.
+// If the customer requests it, please consult with the team before proceeding.
+
+/*
+⚠️ Important Notes:
+- Products are mutually exclusive across collections — i.e., a product belongs to only one of the collections defined.
+- If all products in the cart belong to a single known collection, that collection's config is applied.
+- If cart has products from multiple configured collections, the 'mixed' rule is used.
+- If none of the products belong to any known collection, the 'nonCollection' rule is applied.
+*/
+
+const collectionBasedShipping = {
+    // Configuration for Collection 1 (Products in this collection are exclusive to it)
+    collection1: {
+        collectionId: "5579372000000094013", // Unique ID of Collection 1
+        allShippingsOrCertain: "certain",     // Only specific shipping methods are affected
+        allShippingsShowOrHide: "hide",       // Not used when "certain" is selected, included for completeness
+        shippingMethods: ["Standard Shipping", "Air Track"], // Only these methods are affected
+        showOrHide: "show"                    // Show only these shipping methods
+    },
+
+    // Configuration for Collection 2 (Products here are not in any other collection)
+    collection2: {
+        collectionId: "5579372000001542078", // Unique ID of Collection 2
+        allShippingsOrCertain: "all",         // All shipping methods will be affected
+        allShippingsShowOrHide: "show",       // Show all shipping methods
+        shippingMethods: [""],                // Ignored when "all" is selected
+        showOrHide: "show"                    // Not used when "all" is selected
+    },
+
+    // Mixed collection logic: Used when products from multiple configured collections are in the cart
+    mixed: {
+        allShippingsOrCertain: "certain",     // Only specific methods are affected
+        allShippingsShowOrHide: "show",       // Not applicable for "certain", but kept for structure
+        shippingMethods: [
+            "Free shipping",
+            "FastTrack"
+        ],
+        showOrHide: "show"                    // Show only the above methods
+    },
+
+    // Fallback when none of the cart products belong to any known collection
+    nonCollection: {
+        allShippingsOrCertain: "certain",     // Apply rules to specific shipping methods
+        allShippingsShowOrHide: "show",       // Not applicable here
+        shippingMethods: ["SpeedyDeliver"],   // Only show this shipping method
+        showOrHide: "show"                    // Show only this method
+    }
+};
+
+
+
+
+const cachedCollectionProductIds = {};
+const allKnownProductIds = new Set();
+
+async function fetchAllCollections() {
+    for (const entry of Object.values(collectionBasedShipping)) {
+        const { collectionId } = entry;
+        if (!collectionId) continue;
+
+        cachedCollectionProductIds[collectionId] = new Set();
+        let page = 1;
+
+        while (true) {
+            try {
+                const res = await fetch(`/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`);
+                const json = await res.json();
+                const { collection, pagination } = json.payload || {};
+
+                if (collection?.products?.length) {
+                    collection.products.forEach(p => {
+                        cachedCollectionProductIds[collectionId].add(p.product_id);
+                        allKnownProductIds.add(p.product_id);
+                    });
+                }
+
+                if (!pagination?.has_more_page) break;
+                page = pagination.current_page + 1;
+            } catch (err) {
+                console.error(`Failed to fetch collection ${collectionId}`, err);
+                break;
+            }
+        }
+    }
+}
+
+function getCartCollectionConfig() {
+    const cartProductIds = window.zs_checkout?.line_items?.map(item => item.product_id) || [];
+
+    const matchingCollections = [];
+
+    for (const [key, entry] of Object.entries(collectionBasedShipping)) {
+        const { collectionId } = entry;
+        if (!collectionId || !cachedCollectionProductIds[collectionId]) continue;
+
+        const set = cachedCollectionProductIds[collectionId];
+
+        const allInThisCollection = cartProductIds.every(id => set.has(id));
+        if (allInThisCollection) return entry;
+
+        const someInThisCollection = cartProductIds.some(id => set.has(id));
+        if (someInThisCollection) matchingCollections.push(key);
+    }
+
+    if (matchingCollections.length > 0) {
+        return collectionBasedShipping.mixed;
+    }
+
+    const allUnknown = cartProductIds.every(id => !allKnownProductIds.has(id));
+    if (allUnknown) return collectionBasedShipping.nonCollection;
+    return collectionBasedShipping.mixed;
+}
+
+document.addEventListener('DOMContentLoaded', async function () {
+    if (window.zs_view !== 'checkout') return;
+
+    await fetchAllCollections();
+
+    const selectedConfig = getCartCollectionConfig();
+
+    const shippingMethodsElement = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+    if (!shippingMethodsElement) return;
+
+    const observer = new MutationObserver(() => {
+        if (!shippingMethodsElement.classList.contains('active')) return;
+
+        const options = document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list');
+
+        options.forEach(option => {
+            const label = option.querySelector('label');
+            const method = label?.textContent.trim();
+
+            if (selectedConfig.allShippingsOrCertain === "all") {
+                option.style.display = selectedConfig.allShippingsShowOrHide === "show" ? "" : "none";
+            } else if (selectedConfig.shippingMethods.includes(method)) {
+                option.style.display = selectedConfig.showOrHide === "show" ? "" : "none";
+                if (selectedConfig.showOrHide === "show") {
+                    const input = option.querySelector('input');
+                    if (input) input.click();
+                }
+            } else {
+                option.style.display = selectedConfig.showOrHide === "show" ? "none" : "";
+            }
+        });
+    });
+
+    observer.observe(shippingMethodsElement, { attributes: true });
+});
+</script>

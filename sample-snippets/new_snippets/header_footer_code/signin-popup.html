@@ -1,0 +1,45 @@
+<script data-zs-snippet='open sign-in popup on first visit'>
+document.addEventListener('DOMContentLoaded', function () {
+
+  let STORAGE_KEY = 'isPortalPopupOpened';
+
+  function checkUserLoginStatus() {
+    let usernameSpan = document.querySelector(
+      '.theme-portal-username[data-portal-user-name]'
+    );
+    let signInBtn = document.querySelector('[data-portal-signin]');
+
+    if (!signInBtn) return;
+
+    let username = usernameSpan ? usernameSpan.textContent.trim() : '';
+
+    if (username) {
+      let closePopupbtn = document.querySelector('.theme-close-portal-button');
+      if(closePopupbtn) closePopupbtn.click();
+      sessionStorage.setItem(STORAGE_KEY, 'true');
+      return;
+    }
+
+    if (sessionStorage.getItem(STORAGE_KEY) !== 'true') {
+      signInBtn.click();
+      sessionStorage.setItem(STORAGE_KEY, 'true');
+    }
+  }
+
+  checkUserLoginStatus();
+
+  let observerTarget = document.querySelector('.theme-portal-username[data-portal-user-name]');
+  if (!observerTarget) return;
+
+  let observer = new MutationObserver(() => {
+    checkUserLoginStatus();
+  });
+
+  observer.observe(observerTarget, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+
+});
+</script>

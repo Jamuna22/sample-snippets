@@ -1,0 +1,14 @@
+//Map this code to schedulers according to customer time.
+collectionId = "5579372000000094013";//update the collection id
+organizationID = organization.get("organization_id");
+apiUrlEndPoint = "https://ecommerce.zoho.com";
+itemID = itemgroup.get("group_id");
+addCollectionUrl = apiUrlEndPoint + "/store/api/v1/collections/" + collectionId + "/products?organization_id=" + organizationID + "&product_ids=" + itemID;
+info addCollectionUrl;
+updateResponse = invokeurl
+[
+	url :addCollectionUrl
+	type :POST
+	connection:"zc"//update your connection name here
+];
+info updateResponse;

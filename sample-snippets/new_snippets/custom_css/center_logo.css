@@ -1,0 +1,10 @@
+@media (min-width: 992px) {
+    [data-headercontainer="zptheme-data-headercontainer"] > div:nth-child(2) {
+      padding: 10px 0;
+    }
+    .zpcontainer .theme-branding-info  {
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%);
+    }
+}

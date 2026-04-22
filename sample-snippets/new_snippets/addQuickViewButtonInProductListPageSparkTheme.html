@@ -1,0 +1,64 @@
+<script data-zs-snippet="snippet to add quick view in product list">
+
+function applyQuickView() {
+    if (window.innerWidth <= 768) return;
+
+    const productBoxes = document.querySelectorAll("[data-zs-product-id].theme-prod-box .theme-product-box-content");
+
+    productBoxes.forEach(box => {
+        const cartArea = box.querySelector(".theme-product-button-area");
+        const productLink = box.querySelector(".theme-product-image-area > a");
+
+        if (!cartArea || !productLink || box.querySelector(".zs-quick-view")) return;
+
+        const productURL = productLink.getAttribute("href");
+
+        const quickBtn = document.createElement("a");
+        quickBtn.className = "zs-quick-view";
+        quickBtn.setAttribute("role", "button");
+        quickBtn.setAttribute("tabindex", "0");
+        quickBtn.setAttribute("aria-label", "Quick View");
+        quickBtn.setAttribute("data-zs-quick-view", "");
+        quickBtn.setAttribute("data-zs-product-url", productURL);
+        quickBtn.setAttribute("onclick", "viewProductQuickLook(this)");
+        quickBtn.innerHTML = `<span>Quick View</span>`;
+
+        cartArea.parentNode.insertBefore(quickBtn, cartArea.nextSibling);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", applyQuickView);
+document.addEventListener("pricelist:afterLoad", applyQuickView, false);
+document.addEventListener("zp-event-recommended-products-loaded", applyQuickView, false);
+document.addEventListener("zs-event-get-products-list-success", applyQuickView, false);
+document.addEventListener("zp-event-search-success", applyQuickView, false);
+
+</script>
+
+<style>
+ @media (min-width: 769px) {
+  .theme-prod-box[data-zs-product-id] .theme-product-list-addcart {
+      display: flex;
+      align-items: center;
+      gap:10px;
+      justify-content:center;
+  }
+
+  .zs-quick-view {
+      margin-block-start: 0.5rem;
+      padding: 8px 16px;     
+      background: #ffffff;
+      border: 2px solid #222;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #222; 
+  }
+
+  .zs-quick-view:hover {
+      background: #222;
+      color: #fff;
+  }
+}
+</style>

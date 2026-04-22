@@ -1,0 +1,42 @@
+<script>
+    function getpickup() {
+        if (window.zs_view === "checkout") {
+            let pickup = document.getElementById("pickup-tab");
+            if (pickup) {
+                pickup.addEventListener("click", getDays);
+            }
+        }
+    }
+
+    function getDays() {
+        if (window.zs_view === "checkout") {
+            let locationsList = document.getElementById("pickup-locations-list");
+            let allParagraphs = locationsList.querySelectorAll("p");
+            if (locationsList && allParagraphs && allParagraphs.length > 0) {
+                allParagraphs.forEach(pElement => {
+                    if (pElement.textContent.includes('day')) {
+                        translateToFrench(pElement);
+                    }
+                })
+            }
+        }
+    }
+
+    function translateToFrench(pElement) {
+        let dayTranslations = {
+            'Monday': 'Lundi',
+            'Tuesday': 'Mardi',
+            'Wednesday': 'Mercredi',
+            'Thursday': 'Jeudi',
+            'Friday': 'Vendredi',
+            'Saturday': 'Samedi',
+            'Sunday': 'Dimanche'
+        };
+        Object.keys(dayTranslations).forEach(day => {
+            pElement.textContent = pElement.textContent.replace(day, dayTranslations[day]);
+        });
+    }
+    document.addEventListener("DOMContentLoaded", getpickup);
+    document.addEventListener("zs-event-checkout-onload", getDays);
+    document.addEventListener("zs-event-address-success", function () { setTimeout(getDays, 1000) });
+</script>

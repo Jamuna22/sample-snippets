@@ -1,0 +1,3 @@
+.theme-blog-category-container:nth-child(-n+2){
+  display: none !important;
+}

@@ -1,0 +1,82 @@
+
+<script>
+    document.addEventListener('DOMContentLoaded', function(){
+    let zcs_variantsStock = zs_product.variants
+      .filter(variant => variant.is_out_of_stock === false)
+      .map(option => option.options);
+    let zcs_stockMap = {};
+    let zcs_checkedLabel = document.querySelectorAll('.chekedLabel');
+    let zcs_input = [];
+    let zcs_attributes = zs_product.attributes;
+    zcs_attributes.forEach(attribute => {
+      zcs_input.push(attribute.id);
+    })
+    let zcs_label = {};
+    
+    zcs_input.forEach((input,index) => {
+      let itemsInput = document.querySelectorAll(`input[name="${input}"]`);
+      zcs_label[index]= Array.from(itemsInput).map(label =>{ 
+       return label.parentElement;
+      });
+    })
+    
+    zcs_variantsStock.forEach((element, index) => {
+  let zcs_Label1 = element[0].value;
+  let zcs_Label2 = element[1].value;
+
+  if (!zcs_stockMap[zcs_Label1]) {
+    zcs_stockMap[zcs_Label1] = [];
+  }
+
+  if (!zcs_stockMap[zcs_Label1].includes(zcs_Label2)) {
+    zcs_stockMap[zcs_Label1].push(zcs_Label2);
+  }
+});
+
+    
+    zcs_label[0].forEach(zcs_Label1 => {
+      if (zcs_stockMap[zcs_Label1.innerText]) {
+        zcs_Label1.style.textDecoration = "none";
+      } else {
+        zcs_Label1.style.textDecoration = "line-through";
+      }
+    
+      zcs_label[1].forEach(zcs_Label2 => {
+        if (zcs_stockMap[zcs_Label1.innerText]) {
+            if(zcs_stockMap[zcs_Label1.innerText].includes(zcs_Label2.innerText))
+          zcs_Label2.style.textDecoration = "none";
+        } else {
+          zcs_Label2.style.textDecoration = "line-through";
+        }
+    
+      });
+    
+    zcs_label[0].forEach(zcs_Label1 => {
+      zcs_Label1.addEventListener('change', function () {
+        if (zcs_stockMap[zcs_Label1.innerText]) {
+          zcs_Label1.style.textDecoration = "none";
+          zcs_label[1].forEach(zcs_Label2 => {
+            if (zcs_stockMap[zcs_Label1.innerText].includes(zcs_Label2.innerText)) {
+              zcs_Label2.style.textDecoration = "none";
+              
+            
+            } else {
+              zcs_Label2.style.textDecoration = "line-through";
+            }
+          });
+        } else {
+          zcs_Label1.style.textDecoration = "line-through";
+          zcs_label[1].forEach(zcs_Label2 => {
+          zcs_Label2.style.textDecoration = "line-through";
+          });
+        }
+      });
+    });
+    
+    });
+    });
+    </script>
+    
+  
+  
+    

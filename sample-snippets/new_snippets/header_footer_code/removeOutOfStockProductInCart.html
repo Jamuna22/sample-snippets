@@ -1,0 +1,84 @@
+<script data-zs-snippet="Stock-Based Cart Update">
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.zs_view === "cart") {
+
+function showCartUpdatedPopup() {
+  const popup = document.createElement('div');
+  popup.textContent = 'Cart updated to match current stock levels';
+  popup.classList.add('cart-updated-popup');
+
+  document.body.appendChild(popup);
+
+  requestAnimationFrame(() => {
+    popup.style.opacity = '1';
+  });
+
+  setTimeout(() => {
+    popup.style.opacity = '0';
+    popup.addEventListener('transitionend', () => {
+      popup.remove();
+    });
+  }, 3000);
+}
+
+    $X.get({
+      url: `/storefront/api/v1/cart`,
+      handler: function () {
+        var res = JSON.parse(this.responseText);
+        let cartChanged = false;
+
+        if (res && res.payload && res.payload.line_items) {
+          res.payload.line_items.forEach(function(item) {
+            var availableStock = item.available_sale_stock;
+            var itemId = item.item_id;
+
+            var productElem = document.querySelector(`[data-zs-product-id="${itemId}"]`);
+            if (!productElem) return;
+
+            if (availableStock === 0) {
+              var removeBtn = productElem.querySelector('.theme-cart-remove-button');
+              if (removeBtn) {
+                removeBtn.click();
+                cartChanged = true;
+              }
+            } else if (availableStock > 0) {
+              var quantityInput = productElem.querySelector('[data-zs-quantity]');
+              if (quantityInput) {
+                var currentQty = parseInt(quantityInput.value, 10) || 0;
+                if (currentQty > availableStock) {
+                  quantityInput.value = availableStock;
+                  var event = new Event('change', { bubbles: true });
+                  quantityInput.dispatchEvent(event);
+                  cartChanged = true;
+                }
+              }
+            }
+          });
+        }
+
+        if (cartChanged) {
+          showCartUpdatedPopup();
+        }
+      }
+    });
+  }
+});
+
+</script>
+<style>
+  .cart-updated-popup {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-size: 16px;
+  z-index: 9999;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+</style>

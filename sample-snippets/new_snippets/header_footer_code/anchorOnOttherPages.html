@@ -1,0 +1,29 @@
+<!-- 
+Add custom class "scroll-target-SECTIONNAME" to the anchor sections
+For Ex., scroll-target-contactus
+
+Add the function goToSection('PAGE_URL', 'SECTIONNAME') to the link or button element in js onClick in sitebuilder
+For Ex., goToSection('services', 'contactus');
+
+Add the Below snippet to the header code. 
+-->
+
+
+
+<script>
+  function goToSection(page, section) {
+    location.href = `${window.location.origin
+      + '/' + page}?scroll=${section}`;
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const scrollTarget = params.get('scroll');
+
+    if (scrollTarget) {
+      const targetElement = document.querySelector(`.scroll-target-${scrollTarget}`);
+      if (targetElement) {
+        targetElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  });
+</script>

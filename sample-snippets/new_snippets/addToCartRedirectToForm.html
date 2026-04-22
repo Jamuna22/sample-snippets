@@ -1,0 +1,17 @@
+<script>
+    var formName = "contact";
+    var addToCartCustomTxt = "Contact US";
+    function initialLoading(){
+        let addToCart_buttons = document.querySelectorAll("[data-zs-add-to-cart]");
+        if(addToCart_buttons && addToCart_buttons.length > 0){
+            addToCart_buttons.forEach(addToCart => {
+                addToCart.textContent = addToCartCustomTxt;
+                addToCart.addEventListener("click",function(){
+                    window.location.href = window.location.origin + "/"+formName;
+                });
+            })
+        }
+    }
+    document.addEventListener("DOMContentLoaded", initialLoading);
+   
+</script>

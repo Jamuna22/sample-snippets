@@ -1,0 +1,25 @@
+<script data-zs-snippet>
+    let shippingLabelsToHideDescription = ["Free Shipping", "Express Delivery", "Fast Dispatch"];
+
+    function hideShippingDescriptions() {
+        document.querySelectorAll('.theme-checkout-list-content').forEach(checkoutItem => {
+            let shippingLabelElement = checkoutItem.querySelector('label');
+            let shippingDescriptionElement = checkoutItem.querySelector('p');
+
+            let shippingLabelText = shippingLabelElement?.textContent.trim();
+
+            if (shippingLabelText && shippingLabelsToHideDescription.includes(shippingLabelText)) {
+                if (shippingDescriptionElement) {
+                    shippingDescriptionElement.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    function handleDelay() {
+        setTimeout(hideShippingDescriptions, 300); 
+    }
+
+    document.addEventListener('zs-event-address-success', handleDelay);
+    document.addEventListener('zs-event-checkout-onload', handleDelay);
+</script>

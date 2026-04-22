@@ -1,0 +1,14 @@
+<style>
+    @media (min-width: 992px){
+        [data-theme-responsive-search-cart]{
+            display: none;
+        }
+    }
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', function(){
+        let zcs_searchCart = document.querySelector('[data-theme-responsive-search-cart]');
+        let zcs_searchCartResponsive = document.querySelector('[data-search-cart-position-non-responsive]');
+        zcs_searchCartResponsive.insertAdjacentElement('afterend', zcs_searchCart);
+    });
+</script>

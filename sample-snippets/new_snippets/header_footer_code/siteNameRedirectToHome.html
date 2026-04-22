@@ -1,0 +1,11 @@
+<script>
+    function redirectToHome() {
+        let siteName = document.querySelector("[data-zs-sitename]");
+        if (siteName) {
+            siteName.addEventListener("click", function () {
+                window.location.href = window.location.origin;
+            })
+        }
+    }
+    document.addEventListener("DOMContentLoaded", redirectToHome);
+</script>

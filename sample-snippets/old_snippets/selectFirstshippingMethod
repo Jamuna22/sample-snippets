@@ -1,0 +1,16 @@
+<script type="application/javascript">
+
+  function selectFirstShippingMethod() {
+    var first_shipping_method = document.getElementById("shipping-type-01");
+    if(first_shipping_method) {
+      first_shipping_method.click();
+    }
+  }
+
+  function addressSuccess(e) {
+    setTimeout(selectFirstShippingMethod, 1000);
+  }
+  document.addEventListener("zs-event-address-success", addressSuccess, false);
+
+
+</script>

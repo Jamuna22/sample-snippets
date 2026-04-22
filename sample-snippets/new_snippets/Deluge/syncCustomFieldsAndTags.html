@@ -1,0 +1,137 @@
+
+// Get Organization ID
+organizationId = organization.get("organization_id");
+info "Org ID : " + organizationId;
+// Fetch Sales Order Fields
+commerceCustomFieldsUrl = "https://ecommerce.zoho.com/store/api/v1/settings/fields?entity=salesorder&organization_id=" + organizationId;
+salesOrderFieldsResp = invokeurl
+[
+	url :commerceCustomFieldsUrl
+	type :GET
+	connection:"zc"
+];
+salesOrderFields = salesOrderFieldsResp.get("fields");
+// Fetch Inventory Tags
+inventoryTagsUrl = "https://inventory.zoho.com/api/v1/settings/tags?sort_column=tag_name&sort_order=A&usestate=false&organization_id=" + organizationId;
+inventoryTagsResp = invokeurl
+[
+	url :inventoryTagsUrl
+	type :GET
+	connection:"inventory"
+];
+inventoryTags = inventoryTagsResp.get("reporting_tags");
+// Build Existing Field Map
+existingFieldMap = Map();
+for each  field in salesOrderFields
+{
+	if(field.get("is_custom_field") == true)
+	{
+		existingFieldMap.put(field.get("field_name_formatted"),field);
+	}
+}
+// Create / Update Fields
+for each  tag in inventoryTags
+{
+	tagName = tag.get("tag_name");
+	tagOptionsStr = tag.get("tag_options");
+	if(tagOptionsStr == null || tagOptionsStr == "")
+	{
+		continue;
+	}
+	tagOptionsList = tagOptionsStr.toList(",");
+	valuesList = List();
+	orderNo = 1;
+	for each  opt in tagOptionsList
+	{
+		valMap = Map();
+		valMap.put("name",opt.trim());
+		valMap.put("order",orderNo);
+		valMap.put("is_active",true);
+		valuesList.add(valMap);
+		orderNo = orderNo + 1;
+	}
+	// Create Field
+	if(!existingFieldMap.containsKey(tagName))
+	{
+		createBody = Map();
+		createBody.put("entity","salesorder");
+		createBody.put("label",tagName);
+		createBody.put("data_type","dropdown");
+		createBody.put("is_custom_field",true);
+		createBody.put("values",valuesList);
+		createBody.put("is_unique",false);
+		createBody.put("show_on_pdf",true);
+		createBody.put("show_in_store",true);
+		createBody.put("edit_on_store",true);
+		createBody.put("is_mandatory",true);
+		createUrl = "https://ecommerce.zoho.com/store/api/v1/settings/fields?entity=salesorder&organization_id=" + organizationId;
+		createResp = invokeurl
+		[
+			url :createUrl
+			type :POST
+			body:createBody.toString()
+			connection:"zc"
+		];
+		info "Created Field : " + tagName;
+	}
+	// Update Field
+	else
+	{
+		existingField = existingFieldMap.get(tagName);
+		fieldId = existingField.get("field_id");
+		updateBody = Map();
+		updateBody.put("values",valuesList);
+		updateUrl = "https://ecommerce.zoho.com/store/api/v1/settings/fields/" + fieldId + "?entity=salesorder&organization_id=" + organizationId;
+		updateResp = invokeurl
+		[
+			url :updateUrl
+			type :PUT
+			body:updateBody.toString()
+			connection:"zc"
+		];
+		info "Updated Field : " + tagName;
+	}
+}
+// Build Tag Name Set (Normalized)
+tagNameSet = List();
+for each  tag in inventoryTags
+{
+	tagName = tag.get("tag_name");
+	if(tagName != null)
+	{
+		tagNameSet.add(tagName.trim().toLowerCase());
+	}
+}
+info "Tag Name Set : " + tagNameSet;
+// Delete Removed Fields
+for each  field in salesOrderFields
+{
+	if(field.get("is_custom_field") == true)
+	{
+		fieldLabel = field.get("field_name_formatted");
+		if(fieldLabel == null)
+		{
+			continue;
+		}
+		normalizedFieldLabel = fieldLabel.trim().toLowerCase();
+		if(!tagNameSet.contains(normalizedFieldLabel))
+		{
+			fieldName = field.get("api_name");
+			info field;
+			deleteUrl = "https://ecommerce.zoho.com/store/api/v1/settings/fields/" + fieldName + "?entity=salesorder&force_delete=true&organization_id=" + organizationId;
+			deleteResp = invokeurl
+			[
+				url :deleteUrl
+				type :DELETE
+				connection:"zc"
+			];
+			info deleteResp;
+			info "Deleted Field : " + fieldLabel;
+		}
+		else
+		{
+			info "Kept Field : " + fieldLabel;
+		}
+	}
+}
+

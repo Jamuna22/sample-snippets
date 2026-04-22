@@ -1,0 +1,168 @@
+<script>
+    let infoJson = {
+        need_collection_handling: true,
+        collections: [{
+            id: "3293100000000087847",
+            customText: "New"
+        }, {
+            id: "293890000045317428",
+            customText: "Like New (A++)"
+        }, {
+            id: "293890000045317473",
+            customText: "Superb (A+)"
+        }, {
+            id: "293890000045317483",
+            customText: "Very Good (A)"
+        }],
+        cs_collections_data: {}
+    };
+    var zcsIsCollectionFetched = false;
+
+    function checkCollectionAndShowBadge() {
+        if (infoJson.need_collection_handling && !zcsIsCollectionFetched) {
+            infoJson.collections.forEach((collection) => {
+                $X.get({
+                    url: `${window.origin}/api/collections/${collection.id}`,
+                    handler: function() {
+                        zcsIsCollectionFetched = true;
+                        let { collection = {} } = JSON.parse(this.responseText).payload || {};
+                        let { products = [] } = collection;
+                        infoJson.cs_collections_data[collection.id] = products.map((product) => product.product_id);
+                        displayBadges();
+                    }
+                });
+            });
+        } else {
+            displayBadges();
+        }
+    }
+
+    function displayBadges() {
+        if (window.zs_view === 'product') {
+            createCustomBadgeForProductDetails();
+        } else {
+            createCustomBadgeForList();
+        }
+    }
+
+    function getCanShowBadge(productElementId) {
+        if (infoJson.need_collection_handling) {
+           return Object.values(infoJson.cs_collections_data)
+    .some(productIds => Array.isArray(productIds) && productIds.includes(productElementId));
+
+        }
+        return true;
+    }
+
+    function getCustomTexts(productElementId) {
+        let customTexts = [];
+        for (let collection of infoJson.collections) {
+            let ids = infoJson.cs_collections_data[collection.id];
+            if (Array.isArray(ids) && ids.includes(productElementId)) {
+                customTexts.push(collection.customText);
+            }
+        }
+        return customTexts;
+    }
+
+
+    function createCustomBadgeForProductDetails() {
+        let productId = zs_product.product_id;
+        let canShowBadge = getCanShowBadge(productId);
+        let customTexts = getCustomTexts(productId);
+
+        if (canShowBadge) {
+            let image_container = document.querySelector('[data-zs-product-img-container]');
+            if (!image_container) return;
+
+            image_container.style.position = 'relative';
+
+            // Clear any existing badges before appending new ones
+            image_container.querySelectorAll('.zcs_custom_badge').forEach(badge => badge.remove());
+
+            customTexts.forEach(customText => {
+                let product_badge = createCustomBadge(customText);
+                product_badge.style.position = 'absolute';
+                product_badge.style.top = `${10 + image_container.querySelectorAll('.zcs_custom_badge').length * 30}px`;  // Adjust top position for each badge
+                product_badge.style.left = '10px';
+                image_container.appendChild(product_badge);
+            });
+        }
+    }
+
+    function createCustomBadgeForList() {
+        let products = document.querySelectorAll("[data-zs-product-id]");
+        products.forEach((product) => {
+            let productId = product.getAttribute('data-zs-product-id');
+            let canShowBadge = getCanShowBadge(productId);
+            let customTexts = getCustomTexts(productId);
+
+            if (canShowBadge) {
+                let ribbonArea = product.querySelector('.theme-product-ribbon-area, .theme-ribbon-prod-box');
+                if (!ribbonArea) return;
+
+                // Clear existing badges before adding new ones
+                ribbonArea.querySelectorAll('.zcs_custom_badge').forEach(badge => badge.remove());
+
+                customTexts.forEach(customText => {
+                    let list_badge = createCustomBadge(customText);
+                    list_badge.classList.add("zcs_custom_badge_list");
+                    ribbonArea.appendChild(list_badge.cloneNode(true));
+                });
+            }
+        });
+    }
+
+    function createCustomBadge(customText) {
+        let badge = document.createElement("div");
+        badge.classList.add("zcs_custom_badge");
+        badge.innerHTML = customText;
+        return badge;
+    }
+
+    function lazyloadproductlistsuccess() {
+        checkCollectionAndShowBadge();
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(this, arguments), wait);
+        };
+    }
+
+    document.addEventListener("zp-event-attribute-selected", debounce(checkCollectionAndShowBadge, 100), false);
+    document.addEventListener("zp-event-add-to-cart-success", debounce(checkCollectionAndShowBadge, 100), false);
+    document.addEventListener("zp-event-attribute-group-invalid", debounce(checkCollectionAndShowBadge, 100), false);
+    document.addEventListener("zs-event-get-products-list-success", debounce(lazyloadproductlistsuccess, 100), false);
+    document.addEventListener("zp-event-search-success", debounce(checkCollectionAndShowBadge, 100), false);
+    document.addEventListener("zp-event-recommended-products-loaded", debounce(checkCollectionAndShowBadge, 100), false);
+    document.addEventListener('DOMContentLoaded', debounce(lazyloadproductlistsuccess, 100));
+</script>
+<style>
+    .theme-product-ribbon-area,.theme-ribbon-prod-box {
+    display: flex;
+    flex-direction: column; 
+    align-items: flex-start !important; 
+    position: absolute;
+    left: 14px;
+    top: 14px;
+}
+
+.zcs_custom_badge {
+    background: orange;
+    margin-bottom: 4px; 
+    width: auto;
+    height: auto;
+    padding-block-start: 4px;
+    padding-block-end: 4px;
+    padding-inline-start: 8px;
+    padding-inline-end: 8px;
+    border-radius: 2px;
+    font-size: 13px;
+    color: #ffffff;
+    line-height: 15px;
+}
+
+</style>

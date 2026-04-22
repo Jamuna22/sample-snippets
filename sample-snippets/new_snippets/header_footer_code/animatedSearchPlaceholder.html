@@ -1,0 +1,40 @@
+<script data-zs-snippet="Animated Search Placeholder">
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInputField = document.getElementById("search-with-suggestion");
+
+    const rotatingPlaceholderTexts = [
+        "Search for milk",
+        "Search for vegetables",
+        "Search for snacks",
+        "Search for fruits"
+    ];
+
+    let currentPlaceholderIndex = 0;
+
+    function updateSearchPlaceholder() {
+        searchInputField.classList.add("placeholder-fade-out");
+
+        setTimeout(() => {
+            searchInputField.placeholder = rotatingPlaceholderTexts[currentPlaceholderIndex];
+            searchInputField.classList.remove("placeholder-fade-out");
+        }, 250);
+
+        currentPlaceholderIndex = (currentPlaceholderIndex + 1) % rotatingPlaceholderTexts.length;
+    }
+
+    updateSearchPlaceholder();
+    setInterval(updateSearchPlaceholder, 2500);
+});
+</script>
+
+<style data-zs-snippet="Animated Search Placeholder CSS">
+#search-with-suggestion::placeholder {
+  opacity: 1;
+  transition: opacity 0.25s ease-in-out;
+}
+
+#search-with-suggestion.placeholder-fade-out::placeholder {
+  opacity: 0;
+}
+</style>
+

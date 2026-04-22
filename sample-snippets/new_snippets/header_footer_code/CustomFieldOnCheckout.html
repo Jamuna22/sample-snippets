@@ -1,0 +1,110 @@
+<script data-zs-snippet="Custom field to shown on checkout page">
+  function customFieldCustomization() {
+    const config = {
+      checkboxFieldId: "323147000000408423", // customField id of the checkbox to be shown
+      dependentFieldIds: [  // custom fields ids of the fields need to be hidden based on the checkbox value
+        "323147000000408493",
+        "323147000000408510",
+        "323147000000437007",
+        "323147000000437013"
+      ]
+    };
+
+    const checkboxField = document.querySelector(`[data-salesorder-customfield-id="${config.checkboxFieldId}"]`);
+    if (!checkboxField) return;
+    checkboxField.addEventListener('change', toggleDependentFields);
+
+    const dependentFields = document.querySelectorAll(
+      config.dependentFieldIds.map(id => `[data-salesorder-customfield-id="${id}"]`).join(',')
+    );
+
+    function toggleDependentFields() {
+      dependentFields.forEach(field => {
+        field.classList.toggle('remove-content', !checkboxField.checked);
+        if (!checkboxField.checked) {
+          field.value = '';
+        }
+      });
+    }
+
+    toggleDependentFields();
+
+    const submitbtn = document.querySelector('#zs-submit-shipping-method');
+    if (!submitbtn) return;
+
+    let errorMes = null;
+
+    submitbtn.addEventListener('click', function (e) {
+      const customFieldSection = document.querySelector(
+        '[shipping_methods_afterend_section] [data-zs-checkout-layout-group-name="shippingmethods"]'
+      );
+
+      if (!validateDependentFields()) {
+        if (!errorMes) {
+          errorMes = addErrorMessage(customFieldSection);
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else {
+        if (errorMes) {
+          removeErrorMessage(customFieldSection, errorMes);
+          errorMes = null;
+        }
+      }
+    }, true);
+
+    function validateDependentFields() {
+      if (checkboxField && checkboxField.checked) {
+        for (const field of dependentFields) {
+          if (field && !field.value.trim()) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function addErrorMessage(customFieldSection) {
+      const msg = document.createElement('div');
+      msg.className = 'error-msg';
+      msg.textContent =
+        'Provide the value for Recurring order field or uncheck recurring order option';
+      customFieldSection.appendChild(msg);
+      return msg;
+    }
+
+    function removeErrorMessage(customFieldSection, errorMes) {
+      if (errorMes && customFieldSection.contains(errorMes)) {
+        customFieldSection.removeChild(errorMes);
+      }
+    }
+
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    let dispatchNav = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+    if (dispatchNav) {
+      let observer = new MutationObserver(function (mutationsList) {
+        mutationsList.forEach(function (mutation) {
+          if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+            if (dispatchNav.classList.contains('active')) {
+              customFieldCustomization();
+            }
+          }
+        });
+      });
+      observer.observe(dispatchNav, { attributes: true });
+    }
+  });
+</script>
+<style>
+  .theme-form-row:has(.remove-content) {
+    display: none;
+  }
+
+  .error-msg {
+    margin-top: 10px;
+    color: #E54D42;
+    white-space: normal;
+  }
+</style>

@@ -1,0 +1,72 @@
+<script type="application/javascript">
+
+    /* Snippet to show cart total in cart page summary of cart page */
+
+    var custom_text = "Total Cart Amount : "; //can be changed
+
+    function showCartTotalInCartSummary(item_count, sub_total) {
+        var custom_cart_total_elm = document.querySelector("[data-zs-custom-cart-total]");
+        var checkout_button_container = document.querySelector("[data-cart-empty-checkout-button]");
+        if (checkout_button_container) {
+            var checkout_button_area_container = checkout_button_container.parentElement;
+            var new_div = createCartTotalContainer(sub_total);
+            if (item_count == 0) {
+                new_div.style.display = "none";
+            } else {
+                new_div.style.removeProperty("display");
+            }
+            if (checkout_button_area_container) {
+                checkout_button_area_container.parentNode.insertBefore(new_div, checkout_button_area_container.previousElementSibling);
+            }
+        }
+    }
+
+    function createCartTotalContainer(sub_total) {
+        var cart_total_container = document.querySelector("#custom-text-button")
+        if (!cart_total_container) {
+            var new_div = document.createElement("div");
+            new_div.id = "custom-text-button";
+            //new_div.style.fontFamily = "cursive";
+            new_div.style.marginTop = "12px";
+            var span_elem = document.createElement("span");
+            var text_elem = document.createTextNode(custom_text + sub_total);
+            span_elem.appendChild(text_elem);
+            new_div.appendChild(span_elem);
+            return new_div;
+        } else {
+            cart_total_container.innerHTML = custom_text + sub_total;
+            return cart_total_container;
+        }
+    }
+
+
+    function showCartTotalAmountOnLoad() {
+        if (window.zs_view == "cart") {
+            if (document.querySelectorAll("[data-zs-product-id]").length > 0) {
+                $X.get({
+                    url: "/storefront/api/v1/cart",
+                    handler: function () {
+                        var res = JSON.parse(this.responseText);
+                        if (!res || res.status_code != 0) {
+                            return;
+                        }
+                        var res_payload = res.payload;
+                        var item_count = res_payload.count || "0";
+                        var sub_total = res_payload.sub_total_formatted || "";
+                        showCartTotalInCartSummary(item_count, sub_total);
+                    }
+                })
+            }
+        }
+    }
+    window.addEventListener("load", showCartTotalAmountOnLoad);
+
+    function showCartTotalAmountOnSuccess(e) {
+        var item_count = e.detail.cart.count;
+        var sub_total = e.detail.cart.sub_total_formatted;
+        showCartTotalInCartSummary(item_count, sub_total);
+    }
+    document.addEventListener("zp-event-update-to-cart-success", showCartTotalAmountOnSuccess, false);
+    document.addEventListener("zp-event-delete-from-cart-success", showCartTotalAmountOnLoad, false);
+
+</script>

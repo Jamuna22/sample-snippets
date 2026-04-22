@@ -1,0 +1,147 @@
+<script>
+    var CategoryBasedShipping = {
+        // Configuration for a specific category (e.g., "CategoryA")
+        "TestCategory": {
+            shippingMethods: ["Standard Shipping", "Air Track"], // List of shipping methods applicable for this category
+            showOrHide: "show" // Determines whether to show or hide these shipping methods
+        },
+
+        // Configuration for another specific category (e.g., "CategoryB")
+        "SubCategory": {
+            shippingMethods: ["Standard Shipping", "Express Shipping"], // List of shipping methods applicable for this category
+            showOrHide: "hide" // Determines whether to show or hide these shipping methods
+        },
+
+        // Configuration for handling mixed categories in the cart (i.e., when items belong to different categories)
+        MixedCategories: {
+            allShippingsOrCertainShippings: "certainShippings",
+            // Specifies how to handle shipping methods for mixed categories:
+            // - "allShippings": Apply the rules defined in the "allShippings" block.
+            // - "certainShippings": Apply the rules defined in the "certainShippings" block.
+
+            allShippings: {
+                showOrHide: "hide", //Determines whether to show or hide these shipping methods
+                customMessage: "Certain shipping methods are not available due to mixed categories in your cart."
+                // Custom message displayed when all shipping methods are hidden for mixed categories
+            },
+
+            certainShippings: {
+                showOrHide: "show", // Determines whether to show or hide specific shipping methods
+                shippingMethods: ["Standard Shipping", "Express Shipping"]
+                // List of specific shipping methods to show when handling mixed categories
+            }
+        }
+    };
+
+
+    function validateShippingMethods() {
+        let applicableShippingMethods = [];
+        let categoryIdsInCart = zs_checkout.line_items.map(item => item.category);
+        if (categoryIdsInCart.some(category => category === "")) {
+            return;
+        }
+
+        let hasMixedCategories = new Set(categoryIdsInCart).size > 1;
+        if (!hasMixedCategories) {
+            let categoryId = categoryIdsInCart[0];
+            if (CategoryBasedShipping[categoryId]) {
+                applicableShippingMethods = CategoryBasedShipping[categoryId].shippingMethods;
+                updateShippingMethod(applicableShippingMethods);
+            }
+        } else {
+            let shippingSetting = CategoryBasedShipping.MixedCategories.allShippingsOrCertainShippings;
+
+            if (shippingSetting === "allShippings") {
+                let allShippingConfig = CategoryBasedShipping.MixedCategories.allShippings;
+
+                if (allShippingConfig.showOrHide === "show") {
+                    return;
+                } else {
+                    displayCustomMessage(allShippingConfig.customMessage);
+                    updateShippingMethod([]);
+                }
+            } else if (shippingSetting === "certainShippings") {
+                let certainShippingConfig = CategoryBasedShipping.MixedCategories.certainShippings;
+
+                applicableShippingMethods = certainShippingConfig.shippingMethods;
+                updateShippingMethod(applicableShippingMethods);
+            }
+
+        }
+
+        checkShippingSelection();
+    }
+
+    function displayCustomMessage(message) {
+        let shippingMethodContainer = document.getElementById("zs-shipping-methods-form");
+        if (shippingMethodContainer && !document.getElementById("custom-shipping-message")) {
+            let errorMsg = `<p id="custom-shipping-message" style="color: red; padding: 16px;">${message}</p>`;
+            shippingMethodContainer.insertAdjacentHTML('afterend', errorMsg);
+        }
+    }
+
+    function updateShippingMethod(applicableMethods) {
+        setTimeout(function () {
+            var shippingLabels = document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list-content label');
+            shippingLabels.forEach(function (label) {
+                let shouldHide = true;
+
+                if (applicableMethods.includes(label.textContent.trim())) {
+                    shouldHide = false;
+                }
+
+                if (shouldHide) {
+                    label.closest('.theme-checkout-list').style.display = 'none';
+                } else {
+                    label.closest('.theme-checkout-list').style.display = 'flex';
+                }
+            });
+        }, 100);
+    }
+
+function checkShippingSelection() {
+    let submitButton = document.getElementById('zs-submit-shipping-method');
+
+    let visibleMethod = document.querySelector('#zs-shipping-methods-form .theme-checkout-list[style*="display: flex"]');
+
+    let checkedRadio = visibleMethod ? visibleMethod.querySelector('input[type="radio"]:checked') : null;
+
+    submitButton.disabled = !checkedRadio;
+}
+
+document.querySelectorAll('#zs-shipping-methods-form input[type="radio"]').forEach(radio => {
+  radio.addEventListener('change', checkShippingSelection);
+});
+
+
+    function autoSelectFirstVisibleShippingMethod() {
+        setTimeout(function () {
+            let firstVisibleRadioButton = document.querySelector('#zs-shipping-methods-form .theme-checkout-list[style="display: flex;"] input[type="radio"]');
+
+            if (firstVisibleRadioButton && !firstVisibleRadioButton.checked) {
+                firstVisibleRadioButton.checked = true;
+                checkShippingSelection();
+            }
+        }, 500);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        let shippingMethodsNav = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+
+        if (shippingMethodsNav) {
+            let observer = new MutationObserver(function (mutationsList) {
+                mutationsList.forEach(function (mutation) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                        if (shippingMethodsNav.classList.contains('active')) {
+                            validateShippingMethods();
+                            autoSelectFirstVisibleShippingMethod();
+                        }
+                    }
+                });
+            });
+
+            observer.observe(shippingMethodsNav, { attributes: true });
+        }
+    });
+
+</script>

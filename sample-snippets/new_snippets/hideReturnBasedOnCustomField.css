@@ -1,0 +1,4 @@
+#order_return_form [data-zs-cart-line-item-id]:has(a[data-zs-custom-field-id="6318244000000384083"]) 
+    .zpmo-item-cancell-row {
+    display: none;
+}

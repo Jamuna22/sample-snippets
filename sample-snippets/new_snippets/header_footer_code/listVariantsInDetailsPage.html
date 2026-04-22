@@ -1,0 +1,555 @@
+<script data-zs-snippet="Variant-Wise Quantity Selection & Bulk Add to Cart">
+var STORE_CURRENCY_SYMBOL = "₹";
+var ITEM_OPTION_PANEL_ID = "zs-item-option-purchase-panel";
+
+function initializeItemOptionPurchaseExperience() {
+
+if (window.zs_product && zs_product.variants && zs_product.variants.length > 1) { 
+document.body.classList.add("zs-hide-default-purchase-ui"); 
+} else 
+{ 
+document.body.classList.remove("zs-hide-default-purchase-ui"); 
+}
+
+if (document.getElementById(ITEM_OPTION_PANEL_ID) ||window.zs_view !== "product" ||!window.zs_product ||!Array.isArray(zs_product.variants) ||zs_product.variants.length < 2
+) {
+  return;
+}
+
+  var itemOptionList = zs_product.variants;
+
+  var itemOptionQuantityState = Object.create(null);
+  var itemOptionUnitAmountMap = Object.create(null);
+  var itemOptionMinimumUnitsMap = Object.create(null);
+  var itemOptionAvailableUnitsMap = Object.create(null);
+
+  itemOptionList.forEach(function (itemOptionEntry) {
+    var optionId = itemOptionEntry.variant_id;
+    itemOptionQuantityState[optionId] = 0;
+    itemOptionUnitAmountMap[optionId] = +itemOptionEntry.selling_price || 0;
+    itemOptionMinimumUnitsMap[optionId] =
+      +itemOptionEntry.minimum_order_quantity || 1;
+    itemOptionAvailableUnitsMap[optionId] =
+      +itemOptionEntry.stock_available || 0;
+  });
+
+
+  var toastNode = document.createElement("div");
+  toastNode.className = "zs-toast";
+  document.body.appendChild(toastNode);
+
+  function showToast(message, type) {
+    toastNode.textContent = message;
+    toastNode.className =
+      "zs-toast " + (type === "success"? "zs-toast-success": "zs-toast-error");
+
+    toastNode.style.display = "block";
+    clearTimeout(toastNode._t);
+    toastNode._t = setTimeout(function () {
+      toastNode.style.display = "none";
+    }, 3000);
+  }
+  
+  var cartLoaderNode = document.createElement("div"); 
+  cartLoaderNode.className = "zs-cart-loader"; 
+  cartLoaderNode.innerHTML = "<div class='zs-cart-loader-spinner'></div>"; 
+  document.body.appendChild(cartLoaderNode);
+
+  function showCartLoader() { cartLoaderNode.style.display = "flex"; }
+  function hideCartLoader() { cartLoaderNode.style.display = "none"; }
+
+  function buildItemOptionLabel(itemOptionEntry) {
+    return itemOptionEntry.options && itemOptionEntry.options.length
+      ? itemOptionEntry.options.map(o => o.name + " : " + o.value).join("<br>"): "";
+  }
+
+  function createAvailabilityIndicator(itemOptionEntry) {
+    var node = document.createElement("span");
+
+    if (itemOptionEntry.is_out_of_stock) {
+      node.className = "zs-stock-out";
+      node.textContent = "Out of stock";
+      return node;
+    }
+
+    node.className = "zs-stock-available";
+    node.textContent =
+      itemOptionEntry.stock_available > 0
+        ? "Stock: " + itemOptionEntry.stock_available
+        : "Available";
+
+    return node;
+  }
+
+  function recalculateTotals() {
+    var totalUnits = 0;
+    var totalAmount = 0;
+
+    for (var id in itemOptionQuantityState) {
+      totalUnits += itemOptionQuantityState[id];
+      totalAmount += itemOptionQuantityState[id] * itemOptionUnitAmountMap[id];
+    }
+
+    totalUnitsNode.textContent = totalUnits;
+    totalAmountNode.textContent = totalAmount.toFixed(2);
+  }
+  
+  function resetAllQuantities() { 
+for (var id in itemOptionQuantityState) {
+ itemOptionQuantityState[id] = 0; 
+} 
+var inputs = document.querySelectorAll("#" + ITEM_OPTION_PANEL_ID + " .zs-qty-control input"); 
+for (var i = 0; i < inputs.length; i++)
+ { inputs[i].value = "0"; }
+ recalculateTotals(); 
+}
+
+
+function createQuantityInputControl(itemOptionEntry) {
+
+  if (itemOptionEntry.is_out_of_stock === true) {
+    return document.createTextNode("-");
+  }
+
+  var optionId = itemOptionEntry.variant_id;
+
+  var wrapper = document.createElement("div");
+  wrapper.className = "zs-qty-control";
+
+  var input = document.createElement("input");
+  input.type = "text";               
+  input.inputMode = "numeric";        
+  input.value = "0";
+
+  function setQuantity(value) {
+    var safeValue = Math.max(0, Math.floor(value) || 0);
+    itemOptionQuantityState[optionId] = safeValue;
+    input.value = safeValue;
+    recalculateTotals();
+  }
+
+  input.addEventListener("keydown", function (e) {
+    var allowedKeys = [
+      "Backspace", "Delete",
+      "ArrowLeft", "ArrowRight", "Tab"
+    ];
+
+    if (allowedKeys.includes(e.key)) return;
+
+    if (!/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+    }
+  });
+  input.addEventListener("input", function () {
+    setQuantity(input.value);
+  });
+
+  var minusButton = document.createElement("button");
+  minusButton.textContent = "-";
+  minusButton.onclick = function () {
+    setQuantity(+input.value - 1);
+  };
+
+  var plusButton = document.createElement("button");
+  plusButton.textContent = "+";
+  plusButton.onclick = function () {
+    setQuantity(+input.value + 1);
+  };
+
+  wrapper.append(minusButton, input, plusButton);
+  return wrapper;
+}
+
+  var itemOptionPurchasePanel = document.createElement("div");
+  itemOptionPurchasePanel.id = ITEM_OPTION_PANEL_ID;
+  itemOptionPurchasePanel.className = "zs-variant-bulk-container";
+
+  var itemOptionGrid = document.createElement("table");
+  itemOptionGrid.className = "zs-variant-bulk-table";
+
+  itemOptionGrid.innerHTML = `
+    <thead>
+      <tr>
+        <th>Option</th>
+        <th>Amount</th>
+        <th>Availability</th>
+        <th>Units</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  `;
+
+  var gridBody = itemOptionGrid.querySelector("tbody");
+
+  itemOptionList.forEach(function (itemOptionEntry) {
+    var row = document.createElement("tr");
+    row.className = "zs-variant-bulk-row";
+
+    var image =
+      itemOptionEntry.images && itemOptionEntry.images[0]
+        ? `<img src="${itemOptionEntry.images[0].url}">`: "";
+
+    row.innerHTML = `
+      <td>
+        <div class="zs-variant-info">
+          ${image}
+          <div>
+            <div class="zs-variant-options">
+              ${buildItemOptionLabel(itemOptionEntry)}
+            </div>
+            <div class="zs-variant-sku">
+              ${itemOptionEntry.sku}
+            </div>
+          </div>
+        </div>
+      </td>
+      <td>${STORE_CURRENCY_SYMBOL} ${itemOptionEntry.selling_price}</td>
+      <td></td>
+      <td></td>
+    `;
+
+    row.children[2].appendChild(
+      createAvailabilityIndicator(itemOptionEntry)
+    );
+    row.children[3].appendChild(
+      createQuantityInputControl(itemOptionEntry)
+    );
+
+    gridBody.appendChild(row);
+  });
+
+  itemOptionPurchasePanel.appendChild(itemOptionGrid);
+
+  var summary = document.createElement("div");
+  summary.className = "zs-order-summary";
+  summary.innerHTML = `
+    <div class="zs-order-row">
+      <span>Total Units</span>
+      <strong id="zs-total-units">0</strong>
+    </div>
+    <div class="zs-order-row">
+      <span>Total Amount</span>
+      <strong>${STORE_CURRENCY_SYMBOL} <span id="zs-total-amount">0.00</span></strong>
+    </div>
+  `;
+
+  itemOptionPurchasePanel.appendChild(summary);
+
+  var totalUnitsNode = summary.querySelector("#zs-total-units");
+  var totalAmountNode = summary.querySelector("#zs-total-amount");
+
+  var addButton = document.createElement("button");
+  addButton.className = "zs-bulk-add-btn";
+  addButton.textContent = "Add to Cart";
+
+  addButton.onclick = function () {
+    var body = { variants: [] };
+
+    for (var id in itemOptionQuantityState) {
+      var qty = itemOptionQuantityState[id];
+      var stock = itemOptionAvailableUnitsMap[id];
+      var moq = itemOptionMinimumUnitsMap[id];
+
+      if (qty > 0 && qty < moq) {
+        showToast("Minimum order quantity is " + moq, "error");
+        return;
+      }
+
+      if (qty > 0 && stock > 0 && qty > stock) {
+        showToast("Limited stock available (" + stock + " left)", "error");
+        return;
+      }
+
+      if (qty > 0) {
+        body.variants.push({ variant_id: id, quantity: qty });
+      }
+    }
+
+    if (!body.variants.length) {
+      showToast("Please select a quantity", "error");
+      return;
+    }
+    showCartLoader();
+
+    $X.post({
+      url: "/store-user/api/v1/cart/bulkAddProductToCart",
+      bodyJSON: body,
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        try {
+    var res = JSON.parse(this.responseText);
+    var hasErrors = res.cart_details.errors && res.cart_details.errors.length > 0;
+    var isSuccess = res.status_message === "success" && !hasErrors;
+
+    showToast(
+      isSuccess
+        ? "Added to cart successfully"
+        : (hasErrors && res.cart_details && res.cart_details.errors && res.cart_details.errors[0] && (res.cart_details.errors[0].message + (res.cart_details.errors[0].info && res.cart_details.errors[0].info.length ? " (" + res.cart_details.errors[0].info.join(", ") + ")" : "")))
+ || res.cart_details.message || "Unable to add to cart",
+      isSuccess ? "success" : "error"
+    );
+          if (isSuccess) { resetAllQuantities(); }
+hideCartLoader();
+
+        } catch (e) {
+          hideCartLoader();
+          showToast("Something went wrong", "error");
+        }
+      }
+    });
+  };
+
+  itemOptionPurchasePanel.appendChild(addButton);
+
+  var pricingNode =
+    document.querySelector("[data-zs-pricing-container]");
+  if (!pricingNode || !pricingNode.parentNode) return;
+
+  var wrapper = document.createElement("div");
+  wrapper.className = "zs-variant-bulk-layout";
+
+  pricingNode.parentNode.insertBefore(wrapper, pricingNode);
+  wrapper.append(pricingNode, itemOptionPurchasePanel);
+}
+
+document.addEventListener("DOMContentLoaded",initializeItemOptionPurchaseExperience);
+</script>
+<style>
+    .zs-hide-default-purchase-ui [data-zs-pricing-container],
+.zs-hide-default-purchase-ui [data-nostock-cart-add],
+.zs-hide-default-purchase-ui .theme-product-varients-area {
+  display: none !important;
+}
+
+.zs-variant-bulk-layout {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.zs-variant-bulk-container {
+  flex: 1;
+  margin-left: 24px;
+}
+
+
+.zs-variant-bulk-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.zs-variant-bulk-table thead tr {
+  background: #f5f5f5;
+}
+
+.zs-variant-bulk-table th,
+.zs-variant-bulk-table td {
+  padding: 10px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.zs-variant-bulk-row {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.zs-variant-info {
+  display: flex;
+  align-items: flex-start;
+}
+
+.zs-variant-info img {
+  width: 40px;
+  height: auto;
+  margin-right: 8px;
+}
+
+.zs-variant-options {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.zs-variant-sku {
+  font-size: 12px;
+  color: #777;
+  margin-top: 2px;
+}
+
+.zs-stock-available {
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+.zs-stock-out {
+  color: #c62828;
+  font-weight: 500;
+}
+
+.zs-qty-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 96px;
+  height: 32px;
+  border: 1px solid #cfcfcf;
+  border-radius: 2px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.zs-qty-control button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: #f5f5f5;
+  color: #666;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zs-qty-control button:hover {
+  background: #e6e6e6;
+}
+
+.zs-qty-control input {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: #ffffff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #444;
+  line-height: 32px;
+}
+
+.zs-variant-bulk-table td {
+  vertical-align: middle;
+}
+
+.zs-order-summary {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  background: #fafafa;
+}
+
+.zs-order-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.zs-order-row + .zs-order-row {
+  margin-top: 6px;
+}
+
+.zs-bulk-add-btn {
+  margin-top: 12px;
+  padding: 12px 24px;
+  background: #d32f2f;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  justify-content: center;
+  font-size: 16px;
+  width: 100%;
+  border-radius: 2px;
+}
+
+.zs-bulk-add-btn:hover {
+  background: #b71c1c;
+}
+
+.zs-cart-loader {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.7);
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.zs-cart-loader-spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid #ddd;
+  border-top-color: #d32f2f;
+  border-radius: 50%;
+  animation: zs-spin 0.9s linear infinite;
+}
+
+@keyframes zs-spin {
+  to { transform: rotate(360deg); }
+}
+
+
+
+.zs-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  padding: 14px 22px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 15px;
+  text-align: center;
+  display: none;
+  max-width: 420px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.zs-toast-success {
+  background-color: #0fa346;
+}
+
+.zs-toast-error {
+  background-color: #ea3c3c;
+}
+
+
+@media (max-width: 768px) {
+
+  .zs-variant-bulk-layout {
+    flex-direction: column;
+  }
+
+  .zs-variant-bulk-container {
+    margin-left: 0;
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  .zs-variant-bulk-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .zs-variant-bulk-table {
+    min-width: 640px; 
+  }
+
+  .zs-qty-control {
+    width: 104px;
+    height: 36px;
+  }
+
+  .zs-qty-control button,
+  .zs-qty-control input {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
+</style>

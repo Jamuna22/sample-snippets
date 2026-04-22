@@ -1,0 +1,10 @@
+<script data-zs-snippet="change the state code from AP to AD for delivery availability">
+  if (localStorage.getItem('delivery-availabilitty-state-code') == 'AP') {
+    localStorage.setItem('delivery-availabilitty-state-code', 'AD');
+  } else {
+		let stateCode =  (document.cookie.split('; ').find((cookie) => cookie.startsWith('zcgeo_location=')) ?? '').split('=')[1]?.split('|')[1] ?? '';
+    if (stateCode === "AP") {
+	    localStorage.setItem('delivery-availabilitty-state-code', 'AD');
+    }
+  }
+</script>

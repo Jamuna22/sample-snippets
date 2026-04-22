@@ -1,0 +1,55 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "product") {
+    return;
+  }
+
+  const dateInputs = document.querySelectorAll("[data-zs-product-primary-details] [data-zs-customfield-container] input[data-zs-app='datepicker_app']");
+
+  dateInputs.forEach((input) => {
+    input.addEventListener("change", () => validateDate(input));
+  });
+
+  function validateDate(input) {
+    const enteredValue = input.value;
+    const parentContainer = input.closest("[data-zs-customfield-container] .zpform-field-container");
+    if (!parentContainer) return;
+
+    let errorEl = parentContainer.querySelector(".zsdate-error");
+
+    if (!enteredValue) {
+      if (errorEl) errorEl.style.display = "none";
+      return;
+    }
+
+    const enteredDate = new Date(enteredValue);
+    const todayDate = new Date();
+    todayDate.setHours(0, 0, 0, 0);
+
+    if (enteredDate < todayDate) {
+      input.value = "";
+
+      if (!errorEl) {
+        errorEl = document.createElement("div");
+        errorEl.className = "zsdate-error";
+        errorEl.textContent = "Past dates are not allowed.";
+        parentContainer.appendChild(errorEl);
+      }
+
+      errorEl.style.display = "block";
+    } else {
+      if (errorEl) errorEl.style.display = "none";
+    }
+  }
+});
+</script>
+<style>
+    .zsdate-error {
+  color: red;
+  font-size: 12px;
+  margin-top: 4px;
+  width: 100%;
+  display: none;
+}
+</style>
+

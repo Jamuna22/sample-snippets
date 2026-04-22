@@ -1,0 +1,88 @@
+<script>
+    const inputDateString = "2/6/2025 9:00 AM";//Set desired Time(Month, Day, Year,Hours, Minutes,AM/PM format)
+    document.addEventListener("DOMContentLoaded", function () {
+        let countdownContainer = document.createElement("div");
+        countdownContainer.classList.add("countdown");
+
+        let timeUnits = ["days", "hours", "minutes", "seconds"];
+        timeUnits.forEach((unit) => {
+            let timeBox = document.createElement("div");
+            timeBox.classList.add("time-box");
+
+            let span = document.createElement("span");
+            span.id = unit;
+            span.innerText = "0";
+
+            timeBox.appendChild(span);
+            timeBox.innerHTML += `<br>${unit.toUpperCase()}`;
+            countdownContainer.appendChild(timeBox);
+        });
+
+        let countDown = document.querySelector(".zs-custom-countdown");
+        if (countDown) {
+            countDown.appendChild(countdownContainer);
+        }
+
+        function parseDateString(dateString) {
+            let parts = dateString.match(/(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})\s?(AM|PM)/);
+            if (!parts) return null;
+
+            let [, month, day, year, hours, minutes, ampm] = parts;
+            month = parseInt(month, 10) - 1;
+            day = parseInt(day, 10);
+            year = parseInt(year, 10);
+            hours = parseInt(hours, 10);
+            minutes = parseInt(minutes, 10);
+
+            if (ampm === "PM" && hours !== 12) hours += 12;
+            if (ampm === "AM" && hours === 12) hours = 0;
+
+            return new Date(year, month, day, hours, minutes, 0);
+        }
+
+        function startCountdown(targetDate) {
+            function updateCountdown() {
+                let now = new Date().getTime();
+                let distance = targetDate - now;
+
+                if (distance < 0) {
+                    clearInterval(interval);
+                    countdownContainer.innerHTML = "OFFER ENDED";
+                    return;
+                }
+
+                document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
+                document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000);
+            }
+
+            updateCountdown();
+            let interval = setInterval(updateCountdown, 1000);
+        }
+
+
+        let targetDate = parseDateString(inputDateString);
+        if (targetDate) {
+            startCountdown(targetDate.getTime());
+        }
+    });
+</script>
+<style>
+    .zs-custom-countdown .countdown {
+        display: flex;
+        gap: 10px;
+        font-size: 16px;
+    }
+
+    .zs-custom-countdown .countdown .time-box {
+        background: #fff;
+        color: #000;
+        padding: 10px;
+        border-radius: 12px
+    }
+
+    .zs-custom-countdown .countdown .time-box span {
+        font-weight: 600
+    }
+</style>

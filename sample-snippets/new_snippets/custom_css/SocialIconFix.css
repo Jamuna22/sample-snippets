@@ -1,0 +1,12 @@
+@media(max-width: 991px){
+    .theme-socialicon-list a svg{
+        fill: black !important;
+    }
+    .theme-socialicon-list a{
+        padding-inline-start: 15px !important;
+    }
+    .theme-scoialicon-inner-parent{
+        position: static !important;
+        padding-inline-start: 0 !important;
+    }
+}

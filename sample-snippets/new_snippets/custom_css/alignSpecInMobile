@@ -1,0 +1,8 @@
+@media (max-width:475px){
+    .theme-prod-specification-table li{
+        align-items:center!important;
+        .theme-prod-specification-field, .theme-prod-specification-value{
+            width:50%!important;
+        }
+    }
+}

@@ -1,0 +1,57 @@
+<script data-zs-snippet="checkout-extra-charges">
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (window.zs_view !== "checkout") return;
+
+    const extraCharges = [
+        { label: "Handling charges", value: "0" },
+        { label: "Surge charge", value: "0" },
+        { label: "Rain charges", value: "0" }
+    ];
+
+    function createChargeRow(label, value) {
+        const p = document.createElement("p");
+        p.className = "theme-cart-details-summary-list-item theme-cart-details-summary-main";
+
+        const left = document.createElement("span");
+        left.textContent = label;
+
+        const right = document.createElement("span");
+        right.textContent = value;
+
+        p.appendChild(left);
+        p.appendChild(right);
+        return p;
+    }
+
+    function insertExtraCharges() {
+
+        const summaryList = document.querySelector(".theme-cart-details-summary-list");
+        if (!summaryList) return;
+
+        if (summaryList.querySelector(".custom-extra-charges")) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "custom-extra-charges";
+
+        extraCharges.forEach(item => {
+            wrapper.appendChild(createChargeRow(item.label, item.value));
+        });
+
+        summaryList.appendChild(wrapper);
+    }
+
+    const events = [
+        "zs-event-checkout-onload",
+        "zs-event-address-success",
+        "zs-event-add-address-success",
+        "zs-event-shipping-method-success",
+        "zs-event-coupon-success"
+    ];
+
+    events.forEach(evt => {
+        document.addEventListener(evt, insertExtraCharges, false);
+    });
+
+});
+</script>

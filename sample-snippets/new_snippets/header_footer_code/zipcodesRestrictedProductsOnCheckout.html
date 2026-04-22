@@ -1,0 +1,81 @@
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        //Your zipcodes with restricted product Ids
+        var pincodes = {
+        "600002":["179879000000116132", "179879000000119460"],
+        "600017":["179879000000129049", "179879000000116733", "179879000000123000"],
+        "600042":["179879000000116731", "179879000000116132"]
+        }
+    var restrictedValues;
+    var restrictedProducts;
+    let messageInfo = document.createElement('p');
+    
+    function doPostalCodesMatch(postal_code_value, continueButton){
+        if(window.zs_view === "checkout"){
+            let checkoutProducts = zs_checkout.line_items;
+            let checkoutProductsIds = checkoutProducts.map(product => product.product_id);
+            for(let key in pincodes){
+                if (pincodes.hasOwnProperty(key)) {
+                    if(postal_code_value === key){
+                        restrictedValues = pincodes[key].filter(value => checkoutProductsIds.includes(value));
+                        let restrictedProductNames = restrictedValues.filter(id => checkoutProducts)
+                    }
+                }
+            }
+           if(restrictedValues){
+            continueButton.setAttribute('disabled', 'true');
+            let filteredProducts = checkoutProducts
+            .filter(product => restrictedValues.includes((product.product_id)))
+            .map(product => product.name);
+            messageInfo.setAttribute("data-zs-custom-message","");
+            messageInfo.style.color="#ff0000cc";
+            messageInfo.innerHTML = "The pincode stated above are not currently eligible for delivery of the selected products.<br/>"
+            filteredProducts.forEach((name, index) => {
+            messageInfo.innerHTML += `${index + 1}. ${name}<br/>`;
+            });
+            continueButton.parentElement.insertAdjacentElement("beforebegin", messageInfo);
+           }
+        }
+    }
+
+    if(zs_view === "checkout"){
+        $X.get({
+            url: '/portaluser/getCurrentPortalUser',
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                if(res.current_user.user !== "null"){
+                    document.addEventListener("zs-event-address-success", function() {
+                                let zipcode = zs_checkout.shipping_address.zip;
+                                let continueButton = document.querySelector("#zs-submit-shipping-method");
+                                doPostalCodesMatch(zipcode, continueButton);
+                    });
+                } else {
+                    guestusers();
+                }
+            }
+        })
+    }
+
+    function guestusers(){
+        let postalcodeInput = document.querySelector('input[name="postal_code"]');
+        postalcodeInput.addEventListener('input', function(){
+            handlePostalCodeInput(postalcodeInput);
+        }); 
+        postalcodeInput.addEventListener('blur', function(){
+            handlePostalCodeInput(postalcodeInput);
+        }); 
+    }
+
+    function handlePostalCodeInput(postalcodeInput) {
+    var postal_code_value = postalcodeInput.value;
+    let continueButton = document.querySelector("[data-zs-checkout-continue-address]");
+    messageInfo.innerHTML = " ";
+    doPostalCodesMatch(postal_code_value, continueButton);
+    }
+
+ 
+})
+
+    </script>

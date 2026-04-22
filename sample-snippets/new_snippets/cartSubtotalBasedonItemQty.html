@@ -1,0 +1,26 @@
+<script>
+  function updateCartItemCount() {
+    const quantityInputElements = document.querySelectorAll('[data-cart-items] [data-cart-item]');
+    let totalQuantity = 0;
+    quantityInputElements.forEach(element => {
+      if (element.style.display !== 'none') {
+        var el = element.querySelector('[data-zs-quantity]');
+        if (el) {
+          const quantity = parseInt(el.value.trim());
+          totalQuantity += quantity;
+        }
+      }
+    });
+  
+    const cartItemCountElement = document.querySelector('[data-zs-cart-itemcount]');
+    if (cartItemCountElement) {
+      cartItemCountElement.innerText = totalQuantity.toString();
+    }
+  }
+  
+  if (window.zs_view === 'cart') {
+    setTimeout(updateCartItemCount, 3000);
+    document.addEventListener('zp-event-cart-count', () => setTimeout(updateCartItemCount, 3000), false);
+    document.addEventListener('zp-event-update-to-cart-success', updateCartItemCount, false);
+  }
+</script>

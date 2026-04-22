@@ -1,0 +1,68 @@
+customFieldApiName = "cf_tag";
+reportingTagId = "6174653000000000333";
+customFields = ifnull(salesorder.get("custom_fields"),list());
+selectedValue = null;
+for each  field in customFields
+{
+	if(field.get("api_name") == customFieldApiName)
+	{
+		selectedValue = field.get("value_formatted");
+		break;
+	}
+}
+info selectedValue;
+salesorderId = salesorder.get("salesorder_id");
+lineItems = salesorder.get("line_items");
+organizationID = organization.get("organization_id");
+getTagOptions = "https://inventory.zoho.com/api/v1/settings/tags/" + reportingTagId + "?organization_id=" + organizationID;
+tagDetails = invokeurl
+[
+	url :getTagOptions
+	type :GET
+	connection:"inventory"
+];
+selectedTagOptionId = null;
+if(tagDetails != null && tagDetails.get("code") == 0)
+{
+	reportingTag = tagDetails.get("reporting_tag");
+	tagOptions = ifnull(reportingTag.get("tag_options"),list());
+	for each  tagOption in tagOptions
+	{
+		tagOptionName = tagOption.get("tag_option_name");
+		if(tagOptionName == selectedValue)
+		{
+			selectedTagOptionId = tagOption.get("tag_option_id");
+			break;
+		}
+	}
+}
+info "Matched Tag Option ID : " + selectedTagOptionId;
+// Sales Order update URL
+salesOrderUpdateUrl = "https://inventory.zoho.com/api/v1/salesorders/" + salesorderId + "?organization_id=" + organizationID;
+// Build tags payload
+tagsList = list();
+tagMap = Map();
+tagMap.put("tag_id",reportingTagId);
+tagMap.put("tag_option_id",selectedTagOptionId);
+tagsList.add(tagMap);
+updatedLineItems = list();
+existingLineItems = ifnull(salesorder.get("line_items"),list());
+for each  item in existingLineItems
+{
+	lineItemMap = Map();
+	lineItemMap.put("line_item_id",item.get("line_item_id"));
+	lineItemMap.put("tags",tagsList);
+	updatedLineItems.add(lineItemMap);
+}
+updateMap = Map();
+updateMap.put("line_items",updatedLineItems);
+// PUT request
+salesOrderUpdateResponse = invokeurl
+[
+	url :salesOrderUpdateUrl
+	type :PUT
+	parameters:updateMap.toString()
+	connection:"inventory"
+];
+info salesOrderUpdateResponse;
+

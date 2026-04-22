@@ -1,0 +1,3 @@
+#pickup-search-container{
+    display:none!important;
+}

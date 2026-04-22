@@ -1,0 +1,66 @@
+<script>
+    var userInput = {
+        recomProdCount: 2
+    }
+    var productId, recomProdContainer;
+    function recommendedProductsCategoryBased() {
+        if (window.zs_view === 'product') {
+            let category_id = zs_product.category_id;
+            productId = zs_product.product_id;
+            recomProdContainer = document.querySelector("[data-zs-recommended-products]");
+            if (recomProdContainer.querySelector(".zprow")) {
+                recomProdContainer.querySelector(".zprow").remove();
+            }
+            getRecommendedProducts(category_id);
+
+        }
+        function getRecommendedProducts(category_id) {
+            $X.get({
+                url: window.location.origin + `/api/product-list?page_number=1&sort_by=popularity&is_filters=true&send_facet=false&type=categories&send_ticket=true&id=` + category_id,
+                handler: function () {
+                    var res = JSON.parse(this.responseText);
+                    let productListContent = res.payload.product_list_content;
+                    let recommendedDiv = document.createElement("div");
+                    recommendedDiv.classList.add("zprow", "zs-recommenedProducts");
+                    recommendedDiv.innerHTML = productListContent;
+                    processRecommendedCount(recommendedDiv);
+                    processImgAttributes(recommendedDiv);
+                    recomProdContainer.appendChild(recommendedDiv);
+                }
+            })
+        }
+    }
+
+    function processRecommendedCount(recommendedDiv) {
+        let products = Array.from(recommendedDiv.querySelectorAll("[data-zs-product-id]"));
+        for (let i = 0; i < products.length; i++) {
+            let product = products[i];
+            let productId = product.getAttribute("data-zs-product-id");
+            if (zs_product.product_id === productId) {
+                product.style.display = "none";
+                break; 
+            }
+        }
+        let visibleProducts = products.filter(product => product.style.display !== "none");
+        visibleProducts.forEach((product, index) => {
+            if (index < userInput.recomProdCount) {
+                product.style.display = "block";
+            } else {
+                product.style.display = "none";
+            }
+        });
+
+    }
+
+    function processImgAttributes(recommendedDiv) {
+        let imgTags = recommendedDiv.getElementsByTagName('img');
+        for (let i = 0; i < imgTags.length; i++) {
+            let imgDataSrc = imgTags[i].getAttribute('data-src');
+            if (imgDataSrc) {
+                imgTags[i].setAttribute('src', imgDataSrc);
+                imgTags[i].style.display = "block";
+            }
+        }
+    }
+    document.addEventListener("zp-event-recommended-products-loaded", recommendedProductsCategoryBased);
+</script>

@@ -1,0 +1,8 @@
+[data-zs-variant-save-for-later] {
+  max-width: 220px !important;
+  display: inline-block !important;
+}
+
+[data-zs-variant-save-for-later] .theme-product-name {
+  max-width: 100% !important;
+}

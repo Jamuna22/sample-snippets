@@ -1,0 +1,49 @@
+<script>
+    var text_to_be_included ="";//add your text content
+        var category_ids = ["176898000000134004", "176898000000116126"];//add your category ids here
+        var category_prod_ids = [];
+        function getCategory(category_id) {
+            $X.get({
+                url: `/storefront/api/v1/categories/${category_id}`,
+                handler:
+                    function () {
+                        var res = JSON.parse(this.responseText);
+                        var categoryProducts = res.payload.category.products;
+                        category_prod_ids.push(...categoryProducts.map(product => product.product_id));
+                    }
+            });
+        }
+
+        function initialLoad() {
+            category_ids.forEach(category_id => {
+                getCategory(category_id);
+            })
+           setTimeout(addText,2000);
+        }
+
+        function addText(){
+            let all_product_ids = document.querySelectorAll("[data-zs-product-id]");
+        all_product_ids.forEach(product => {
+            let current_product_id = product.getAttribute("data-zs-product-id");
+            if (category_prod_ids.includes(current_product_id)) {
+                let product_name = product.querySelector(".theme-product-name");
+                let text_added = document.createElement("p");
+                text_added.innerText = text_to_be_included;
+                text_added.classList.add("theme-added-text");
+                product_name.appendChild(text_added);
+            }
+        });
+        }
+    function lazyloadproductlistsuccess() {
+        setTimeout(checkUserStatus, 2000);
+    }
+    document.addEventListener("DOMContentLoaded", initialLoad);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", initialLoad, false);
+</script>
+<style>
+    .theme-added-text{
+        margin: 10px 0;
+        color: #e72323;
+    }
+</style>

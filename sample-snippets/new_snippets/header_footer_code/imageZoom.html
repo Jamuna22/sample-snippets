@@ -1,0 +1,16 @@
+<script src="https://unpkg.com/js-image-zoom@0.7.0/js-image-zoom.js" type="application/javascript"></script> 
+
+<script>
+    function zoomIn(){
+        var options = {
+            fillContainer: true,
+            offset: {vertical: 0, horizontal: 10},
+        };
+        new ImageZoom(document.querySelector(".theme-product-details-image-container picture"), options);
+        var zoomedArea = document.querySelector(".js-image-zoom__zoomed-area");
+        if (zoomedArea) {
+            zoomedArea.parentNode.removeChild(zoomedArea);
+        }
+    }
+    document.addEventListener("DOMContentLoaded",zoomIn);
+</script>

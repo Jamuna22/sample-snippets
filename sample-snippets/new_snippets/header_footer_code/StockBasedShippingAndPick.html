@@ -1,0 +1,159 @@
+<style>
+#cart-stock-warning {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+#cart-stock-warning .modal {
+  background: #fff;
+  padding: 20px 30px;
+  border-radius: 8px;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  font-size: 16px;
+  color: #333;
+}
+
+#cart-stock-warning .modal-text {
+  margin-bottom: 20px;
+}
+
+#cart-stock-warning button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 25px;
+  font-size: 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+</style>
+
+<script data-zs-snippet="Cart & Checkout Stock Handler">
+var customMessage = "Your cart contains a mix of in-stock and out-of-stock items. Please update your cart before proceeding.";
+
+function showCartStockWarning(message) {
+    if (document.getElementById("cart-stock-warning")) return;
+
+    let overlay = document.createElement("div");
+    overlay.id = "cart-stock-warning";
+
+    let modal = document.createElement("div");
+    modal.className = "modal";
+
+    let text = document.createElement("div");
+    text.className = "modal-text";
+    text.textContent = message;
+
+    let okBtn = document.createElement("button");
+    okBtn.textContent = "OK";
+    okBtn.onclick = () => overlay.remove();
+
+    modal.appendChild(text);
+    modal.appendChild(okBtn);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+}
+
+function toggleCheckout(disable) {
+    let checkoutBtn = document.querySelector("[data-zs-checkout]");
+    if (checkoutBtn) {
+        checkoutBtn.disabled = disable;
+        checkoutBtn.style.opacity = disable ? "0.5" : "";
+        checkoutBtn.style.cursor = disable ? "not-allowed" : "";
+    }
+}
+
+function checkCartStockAndToggleCheckout() {
+    $X.get({
+        url: `/storefront/api/v1/cart`,
+        handler: function () {
+            try {
+                const res = JSON.parse(this.responseText);
+                const lineItems = res?.payload?.line_items || [];
+
+                if (lineItems.length === 0) {
+                    toggleCheckout(false);
+                    return;
+                }
+
+                let inStockCount = 0;
+                let outOfStockCount = 0;
+
+                lineItems.forEach(item => {
+                    if (item.quantity <= item.available_sale_stock) {
+                        inStockCount++;
+                    } else {
+                        outOfStockCount++;
+                    }
+                });
+
+                if (inStockCount === lineItems.length || outOfStockCount === lineItems.length) {
+                    toggleCheckout(false);
+                } else {
+                    showCartStockWarning(customMessage);
+                    toggleCheckout(true);
+                }
+            } catch (e) {
+               return;
+            }
+        }
+    });
+}
+
+if (window.zs_view === "cart") {
+    document.addEventListener("DOMContentLoaded", checkCartStockAndToggleCheckout);
+    document.addEventListener("zp-event-update-to-cart-success", () => {
+        setTimeout(checkCartStockAndToggleCheckout, 1000);
+    });
+    document.addEventListener("zp-event-delete-from-cart-success", () => {
+        setTimeout(checkCartStockAndToggleCheckout, 1000);
+    });
+}
+
+function checkStockAndToggleTabs() {
+    if (window.zs_view === "checkout" && window.zs_checkout && Array.isArray(window.zs_checkout.line_items)) {
+        let lineItems = window.zs_checkout.line_items;
+        let hasInsufficientStock = lineItems.some(item => item.quantity > item.available_sale_stock);
+
+        let pickupTab = document.getElementById("pickup-tab");
+        let shippingTab = document.getElementById("shipping-tab");
+
+        if (hasInsufficientStock) {
+            if (pickupTab) pickupTab.style.display = "none";
+            if (shippingTab) shippingTab.style.display = "";
+        } else {
+            if (pickupTab) pickupTab.click();
+            if (shippingTab) shippingTab.style.display = "none";
+        }
+    }
+}
+
+function setupMutationObserver() {
+    let shippingMethodsEl = document.querySelector("[data-zs-checkout-nav-shipping-methods]");
+    if (shippingMethodsEl) {
+        let observer = new MutationObserver(mutations => {
+            mutations.forEach(mutation => {
+                if (mutation.attributeName === "class" && shippingMethodsEl.classList.contains("active")) {
+                    checkStockAndToggleTabs();
+                }
+            });
+        });
+
+        observer.observe(shippingMethodsEl, { attributes: true });
+    }
+}
+
+document.addEventListener("zs-event-checkout-onload", () => {
+    setupMutationObserver();
+});
+</script>
+

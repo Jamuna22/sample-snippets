@@ -1,0 +1,80 @@
+<script data-zs-snippet="Snippet to show preview image of products for guest users">
+
+  let current_user = "null",
+    user_data_fetched = false,
+    api_call_initiated = false,
+    is_signed_user = false;
+
+  const FALLBACK_SRC = "/zs-common/images/no-preview-image.jpg";
+  const HIDE_PROD_BOX_CLASS = "custom-hide-prod-box";
+
+  document.addEventListener("DOMContentLoaded", checkUserStatus);
+  document.addEventListener("zp-event-search-success", checkUserStatus);
+  document.addEventListener("zp-event-recommended-products-loaded", checkUserStatus);
+  document.addEventListener("zs-event-get-products-list-success", checkUserStatus);
+  document.addEventListener("zp-event-attribute-selected", checkUserStatus);
+  document.addEventListener("zp-event-add-to-cart-success", checkUserStatus);
+  document.addEventListener("zp-event-attribute-group-invalid", checkUserStatus);
+  document.addEventListener("quickview:opened", checkUserStatus);
+
+  function isHomePage() {
+    return window.location.pathname === "/";
+  }
+
+  function checkUserStatus() {
+    if (isHomePage()) {
+      document.querySelectorAll(".theme-prod-box").forEach(function (el) {
+        el.classList.add(HIDE_PROD_BOX_CLASS);
+      });
+    } else if (window.is_portal_site && !user_data_fetched) {
+      if (!api_call_initiated) {
+        api_call_initiated = true;
+
+        $X.get({
+          url: '/portaluser/getCurrentPortalUser',
+          handler: getCurrentUserData
+        });
+      }
+    } else if (current_user === "null") {
+      // Not portal site or no user → treat as guest
+      updateProductImages();
+    }
+  }
+
+  function getCurrentUserData() {
+    const response = JSON.parse(this.responseText);
+    const { user } = response.current_user || {};
+
+    current_user = user || "null";
+    user_data_fetched = true;
+    is_signed_user = current_user !== "null";
+
+    updateProductImages();
+  }
+
+  function updateProductImages() {
+    const images = document.querySelectorAll(
+      "[data-zs-image-container] img, [data-zs-product-img-container] img, [data-zs-checkout-cart-item] img, [data-cart-item] img, [data-lightbox-thumbnail] img"
+    );
+
+    const thumbnailImageContainers = document.querySelectorAll(
+      "[data-lightbox-thumbnail]"
+    );
+
+    thumbnailImageContainers.forEach(thumbnailImageContainer => {
+      if (!is_signed_user) {
+        thumbnailImageContainer.style.setProperty("pointer-events", "none", "important");
+      }
+    });
+
+    images.forEach(img => {
+      if (is_signed_user) {
+        img.style.setProperty("display", "block", "important");
+      } else {
+        img.src = FALLBACK_SRC;
+        img.style.setProperty("display", "block", "important");
+      }
+    });
+  }
+
+</script>

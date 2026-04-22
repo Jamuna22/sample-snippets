@@ -1,0 +1,45 @@
+{
+  "zs_view": "cart",
+  "zs_cart_items": [
+    {
+      "product_id": "6174653000000106163",
+      "id": "6174653000000106165-250ml",
+      "name": "Charcoal facewash",
+      "varaint": "250ml",
+      "varaint_id": "6174653000000106165",
+      "category": "Cleansers",
+      "price": 587,
+      "quantity": 7
+    },
+    {
+      "product_id": "6174653000001035403",
+      "id": "6174653000001035403",
+      "name": "Luxeglow Rosemary oil",
+      "varaint_id": "6174653000001035405",
+      "category": "Oils and Essentials",
+      "price": 399,
+      "quantity": 2
+    },
+    {
+      "product_id": "6174653000001035403",
+      "id": "6174653000001035403",
+      "name": "Luxeglow Rosemary oil",
+      "varaint_id": "6174653000001035405",
+      "category": "Oils and Essentials",
+      "price": 399,
+      "quantity": 2
+    },
+    {
+      "product_id": "6174653000000145963",
+      "id": "6174653000000145963",
+      "name": "H2O Nourish Hair Balm – A moisture boost for dull, dehydrated hair",
+      "varaint_id": "6174653000000145965",
+      "category": "hair moisturizer",
+      "brand": "luxe",
+      "price": 399,
+      "quantity": 1
+    }
+  ],
+  "notes": "zs_cart_items is static on cart page load and is NOT updated when quantity changes or items are deleted; use DOM or APIs for real-time cart state."
+}
+

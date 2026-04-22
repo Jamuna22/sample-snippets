@@ -1,0 +1,34 @@
+<script type="application/javascript">
+  function showVatExcl() {
+    if(window.zs_view == "product") {
+      var prod_id = window.zs_product.product_id;
+      var prod_parent_container = document.querySelector("[data-zs-product-id='"+prod_id+"']");
+      var price_container_array = prod_parent_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+      for(var i=0; i< price_container_array.length; i++) {
+        var paragraph_elem = document.createElement("span");
+        paragraph_elem.style = "font-size: initial;";
+        var text_elem = document.createTextNode("excl. BTW");
+        paragraph_elem.appendChild(text_elem);
+        price_container_array[i].appendChild(paragraph_elem);
+      }
+    }
+    showVatExclInList();
+  }
+  function showVatExclInList() {
+    var products_list = document.querySelectorAll("[data-zs-product-id]");
+    for(var i=0; i<products_list.length; i++) {
+      var product_container = products_list[i];
+      var product_review_container = product_container.querySelector("[data-zs-review-id]");
+      var new_elm = document.createElement("div");
+      new_elm.classList.add("theme-prod-box-content");
+      new_elm.classList.add("theme-prod-price");
+      new_elm.style = "color: #0093be;font-size: 16px;";
+      var span_elm = document.createElement("span");
+      var text_elem = document.createTextNode("excl. BTW");
+      span_elm.appendChild(text_elem);
+      new_elm.appendChild(span_elm);
+      product_review_container.parentNode.insertBefore(new_elm, product_review_container);
+    }
+  }
+  window.addEventListener("load", showVatExcl);
+</script>

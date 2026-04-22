@@ -1,0 +1,80 @@
+<script data-zs-snippet>
+function trimMiddleWords(selector) {
+  document.querySelectorAll(selector).forEach(function (el) {
+    let words = el.textContent.trim().split(' ');
+    if (words.length > 2) {
+      el.textContent = words.slice(1, -1).join(' ');
+    }
+    el.style.display = 'block';
+  });
+}
+
+const cartSelector = '.theme-cart-item-info a';
+const checkoutSelector = '.theme-cart-view-product-name';
+const orderPageSelector = '.zpmo-product-description > div > a';
+const productNameSelector = '.theme-product-name';
+  
+function observeUserAccountContentArea() {
+  setTimeout(() => {
+    const userAccountContainer = document.getElementById('userAccountContentArea');
+    if (!userAccountContainer) {
+      return;
+    }
+    const observer = new MutationObserver((mutationsList, observer) => {
+      trimMiddleWords(orderPageSelector);
+    });
+
+    observer.observe(userAccountContainer, {
+      childList: true,
+      subtree: true
+    });
+  }, 2000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  observeUserAccountContentArea();
+  
+  if (document.querySelector(productNameSelector)) {
+  trimMiddleWords(productNameSelector);
+  }
+  
+    if (window.zs_view === "cart") {
+    trimMiddleWords(cartSelector);
+  }
+
+   setTimeout(() => {
+  const myOrdersTab = document.getElementById('ordersMenu');
+  if (myOrdersTab && myOrdersTab.classList.contains('zpmo-navtab-active')) {
+    trimMiddleWords(orderPageSelector);
+  }
+ }, 2000);
+  
+});
+  
+document.addEventListener("zs-event-shipping-method-success", () => {
+  setTimeout(() => {
+    trimMiddleWords(checkoutSelector);
+  }, 1000);
+}); 
+      
+document.addEventListener("zs-event-get-products-list-success", () => trimMiddleWords(productNameSelector));
+document.addEventListener("quickview:opened", () => trimMiddleWords(productNameSelector));
+document.addEventListener("zp-event-recommended-products-loaded", () => trimMiddleWords(productNameSelector));
+document.addEventListener("zp-event-search-success", () => trimMiddleWords(productNameSelector));  
+document.addEventListener("zs-event-checkout-onload", () => trimMiddleWords(checkoutSelector));  
+
+ 
+</script>
+
+<style>
+.theme-cart-item-info a,
+.theme-cart-view-product-name,
+.theme-product-name,
+.zpmo-product-description > div > a 
+{
+  display: none;
+}
+</style>
+
+
+

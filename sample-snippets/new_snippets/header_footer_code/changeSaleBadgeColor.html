@@ -1,0 +1,12 @@
+<script>
+   function highlightSalePrice() {
+    if (zs_view === "product" && zs_product.on_sale) {
+        const sellingPrice = document.querySelector("[data-zs-selling-price]");
+        if (sellingPrice) {
+            sellingPrice.style.color = "#ff0000";
+        }
+    }
+}
+
+window.addEventListener("DOMContentLoaded", highlightSalePrice);
+</script>

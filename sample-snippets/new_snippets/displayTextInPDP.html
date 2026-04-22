@@ -1,0 +1,14 @@
+<script data-zs-snippet="Inlcude 'price inclusive' text in PDP">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view === "product") {
+    const pricingContainer = document.querySelector("[data-zs-product-primary-details] [data-zs-pricing-container]");
+    const alreadyExists = pricingContainer.nextElementSibling?.classList.contains("zs-tax-inclusive-note");
+    if(!alreadyExists){
+      const note = document.createElement("p");
+      note.textContent = "Tax inclusive";
+      note.className = "zs-tax-inclusive-note";
+      pricingContainer.insertAdjacentElement("afterend", note);
+    }
+  }
+});
+</script>

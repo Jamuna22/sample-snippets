@@ -1,0 +1,28 @@
+/* InitiateCheckout event for FB Pixel */
+
+document.addEventListener("zs-event-checkout-onload", checkoutOnLoadForPixel, false);
+
+function checkoutOnLoadForPixel (e) {
+    var param_name = "checkout_id";
+    var cookie_name = "zcid";
+    var checkout_id = "";
+    if(decodeURIComponent(window.location.href).indexOf(param_name) > -1){
+    	var vars = {};
+    	var parts = decodeURIComponent(window.location.href).replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        	vars[key] = value;
+    	});
+    	checkout_id = vars[param_name];
+    }
+	if(checkout_id == ""){
+		var match = document.cookie.match('(^|[^;]+)\\s*' + cookie_name + '\\s*=\\s*([^;]+)');
+		checkout_id = match ? match.pop() : "";
+	}
+	if(checkout_id != ""){
+	    var fbpxl_checkout_name = "fbpxl_checkout";
+	    var fbpxl_checkout_value = localStorage.getItem(fbpxl_checkout_name);
+		if(!fbpxl_checkout_value || fbpxl_checkout_value!=checkout_id){
+			fbq('track', 'InitiateCheckout');
+			localStorage.setItem(fbpxl_checkout_name, checkout_id);
+		}
+	}
+}

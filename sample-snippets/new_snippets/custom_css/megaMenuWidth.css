@@ -1,0 +1,12 @@
+@media (min-width: 991px){
+    .zpmm{
+        max-inline-size: 90%!important;
+    }
+    .zpmm .zpcontainer{
+        padding-inline: 0px!important;
+    }
+    .zpmm .zpcontainer .zpmm-inner{
+        width: 100%!important;
+    }
+}
+

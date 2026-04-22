@@ -1,0 +1,21 @@
+.theme-product-details-style-09 [data-zs-product-details-recommended-section] .zpcontainer .zprow{
+    overflow:initial;
+}
+[data-zs-upsell-products] > .zprow,
+[data-zs-recommended-products] > .zprow{
+    overflow-x: scroll !important;
+}
+
+@media (min-width:992px){
+    .theme-product-detail-column.theme-product-detail-container{
+        overflow-x: initial;
+    }
+}
+[data-zs-product-primary-details] .theme-product-detail-image-container .theme-product-detail-image-inner::-webkit-scrollbar {
+  display: none;
+}
+
+/* Overall page scroll bar issue */
+.theme-search-suggestion-overlay{
+    width: 100% !important;
+}

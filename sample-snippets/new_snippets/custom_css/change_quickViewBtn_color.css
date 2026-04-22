@@ -1,0 +1,8 @@
+
+.theme-product-list-style-08 .theme-product-sale-ribbon,.theme-product-list-style-08 .theme-product-quick-view-button   {
+    background: #545454;
+    color: #F4F44E;
+}
+.theme-product-list-style-08 .theme-product-quick-view-button svg {
+    fill: #F4F44E;
+}

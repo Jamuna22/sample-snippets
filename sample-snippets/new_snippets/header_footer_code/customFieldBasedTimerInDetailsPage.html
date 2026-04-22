@@ -1,0 +1,89 @@
+<script>
+    var customFieldLabel = "Date"; // customField Label
+
+    function getMatchingCustomFields() {
+        let variantId = zs_variant.variant_id;
+        let variants = document.querySelectorAll("[data-custom-field-main-container] [data-variant-id]");
+        for (let variant of variants) {
+            if (variant.getAttribute("data-variant-id").trim() === variantId) {
+                variant.style.display = "none";
+                let customFieldLabels = variant.querySelectorAll('[data-zs-customfield-label]');
+                for (let element of customFieldLabels) {
+                    if (element.textContent.toLowerCase().trim() === customFieldLabel.toLowerCase().trim()) {
+                        return element;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    function startCountdown(dateString, timer) {
+        let futureDate = new Date(dateString);
+
+        if (window.existingCountdown) {
+            clearInterval(window.existingCountdown);
+        }
+
+        window.existingCountdown = setInterval(function () {
+            let now = new Date();
+            let distance = futureDate - now;
+
+            if (distance < 0) {
+                clearInterval(window.existingCountdown);
+                if (timer) {
+                    timer.remove();
+                }
+
+                return; 
+            }
+
+            if (timer) {
+                let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                timer.innerText = `Ends in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }
+        }, 1000);
+    }
+
+    function setTimer() {
+        if (window.zs_view === "product") {
+            let customFieldContainer = getMatchingCustomFields();
+            let existingTimer = document.getElementById("timer");
+
+            if (customFieldContainer) {
+                let deliveryDateElement = customFieldContainer.parentElement.querySelector('[data-zs-customfield-display-value]');
+                let deliveryDate = deliveryDateElement ? deliveryDateElement.textContent.trim() : null;
+
+                if (deliveryDate) {
+                    let [day, month, year] = deliveryDate.split('/').map(part => part.trim());
+                    let futureDate = new Date(`${year}-${month}-${day}`);
+                    let pricingContainer = document.querySelector('[data-zs-pricing-container]');
+
+                    if (pricingContainer) {
+                        if (!existingTimer) {
+                            existingTimer = document.createElement("div");
+                            existingTimer.id = "timer";
+                            existingTimer.style.color = "#EB4D5E";
+                            existingTimer.style.marginBottom = "30px";
+                            pricingContainer.insertAdjacentElement("afterend", existingTimer);
+                        }
+                        startCountdown(futureDate, existingTimer);
+                    }
+                } else if (existingTimer) {
+                    existingTimer.remove(); 
+                }
+            } else if (existingTimer) {
+                existingTimer.remove(); 
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", setTimer);
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(setTimer, 300);
+    });
+</script>
+

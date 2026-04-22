@@ -1,0 +1,21 @@
+<script>
+    function modifyPaymentMessage() {
+        if (zs_view === "payment-status") {
+            let paymentInfoList = document.querySelector('.theme-payment-info');
+            if (paymentInfoList && paymentInfoList.children.length >= 2) {
+                let secondChild = paymentInfoList.children[1];
+                let spanElement = secondChild.querySelector('span');
+
+                if (spanElement) {
+                    let spanText = spanElement.textContent;
+                    let words = spanText.split(' ');
+                    if (words.length === 2) {
+                        let reorderedWords = words.reverse().join(' ');
+                        spanElement.textContent = reorderedWords;
+                    }
+                }
+            }
+        }
+    }
+    document.addEventListener("DOMContentLoaded", modifyPaymentMessage);
+</script>

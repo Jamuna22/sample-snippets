@@ -1,0 +1,6 @@
+@media(max-width:991px) {
+  .theme-mobile-header-icon-wrapper [data-zs-drawer-open-button="portal"] svg path,
+  [data-zs-mobile-header-search] [data-zs-mobile-header-search-icon] svg.theme-mobile-header-search-icon path {
+    fill: #872222;
+  }
+}

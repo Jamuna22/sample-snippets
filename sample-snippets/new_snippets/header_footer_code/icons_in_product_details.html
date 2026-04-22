@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    [zcs-icon-row]{
+    display : flex;
+}
+@media (max-width : 767px){
+    [zcs-icon-row]{
+    display : flex;
+    flex-wrap : wrap;
+    }
+    [zcs-icon-column]{
+    width: 50% !important;
+}
+}
+
+[zcs-icon-heading]{
+    font-size : 16px;
+}
+  </style>
+</head>
+<body>
+  <script>
+    let icons = [
+      { image: "/svg-images/Generic-Van-Passenger-Side.svg", name: "Pay on Delivery", link: "/" },
+      { image: "/svg-images/Generic-Van-Passenger-Side.svg", name: "Free Delivery", link: "/" },
+      { image: "/svg-images/Generic-Van-Passenger-Side.svg", name: "10 days replacement", link: "/" },
+      { image: "/svg-images/Generic-Van-Passenger-Side.svg", name: "2 years warranty", link: "/" },
+    ];
+    
+    
+    function loadProducts() {
+        if(window.zs_view == "product") {
+            const container = document.querySelector("[data-zs-product-short-description]");
+            let html = '<div zcs-icon-row data-element-type="row" class="zs-icon-row ">';
+            icons.forEach(icon => {
+              html += `
+                  <div  zcs-icon-column data-element-type="column" class="zs-icon">
+                    <div class="zpicon-container zpicon-align-center">
+                        <span class="zpicon zpicon-common zpicon-size-md zpicon-style-none">
+                        <img src = ${icon.image}></img>
+                        </span>
+                         <a href=${icon.link}>
+                        <h4 zcs-icon-heading class="zpicon-heading">${icon.name}</h4>
+                        </a>
+                    </div>
+                  </div>
+              `;
+            });
+            container.insertAdjacentHTML('afterend', html);
+      } 
+    }
+    window.addEventListener("load", loadProducts);
+    </script>
+</body>
+</html>

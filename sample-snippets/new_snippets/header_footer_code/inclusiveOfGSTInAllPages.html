@@ -1,0 +1,75 @@
+<style data-zs-snippet="Inclusive of GST label styles">
+  .zs-inclusive-gst-label {
+    margin-left: 6px;
+    font-size: 0.85em;
+    color: inherit;
+    opacity: 0.85;
+  }
+</style>
+<script data-zs-snippet="Display 'Inclusive of GST' next to item price on list, details, cart, checkout, quote">
+  var INCLUSIVE_GST_LABEL_TEXT = 'Inclusive of GST';
+  var INCLUSIVE_GST_LABEL_CLASS = 'zs-inclusive-gst-label';
+
+  function createInclusiveGstLabelElement() {
+    var labelSpan = document.createElement('span');
+    labelSpan.className = INCLUSIVE_GST_LABEL_CLASS;
+    labelSpan.setAttribute('aria-hidden', 'true');
+    labelSpan.textContent = '(' + INCLUSIVE_GST_LABEL_TEXT + ')';
+    return labelSpan;
+  }
+
+  function appendInclusiveGstLabelIfMissing(priceContainer) {
+    if (!priceContainer || priceContainer.querySelector('.' + INCLUSIVE_GST_LABEL_CLASS)) return;
+    priceContainer.appendChild(createInclusiveGstLabelElement());
+  }
+
+  function addInclusiveGstLabelToListPagePrices() {
+    document.querySelectorAll('.theme-prod-box [data-zs-pricing-container],[data-zs-pricings]').forEach(function (priceContainerCandidate) {
+      var priceContainer = priceContainerCandidate.closest('[data-zs-pricing-container]') || priceContainerCandidate;
+      appendInclusiveGstLabelIfMissing(priceContainer);
+    });
+  }
+
+  function addInclusiveGstLabelToDetailsPagePrice() {
+    var detailsPriceContainer = document.querySelector('[data-zs-product-primary-details] [data-zs-pricing-container]');
+    appendInclusiveGstLabelIfMissing(detailsPriceContainer);
+  }
+
+  function addInclusiveGstLabelToCartPagePrices() {
+    document.querySelectorAll('[data-cart-item] .item-price').forEach(appendInclusiveGstLabelIfMissing);
+    document.querySelectorAll('[data-cart-item] .theme-cart-table-data.theme-cart-price-label').forEach(function (amountCell) {
+      appendInclusiveGstLabelIfMissing(amountCell);
+    });
+    var cartSubtotalElement = document.querySelector('[data-zs-cart-subtotal]');
+    if (cartSubtotalElement && cartSubtotalElement.parentNode && !cartSubtotalElement.parentNode.querySelector('.' + INCLUSIVE_GST_LABEL_CLASS)) {
+      cartSubtotalElement.parentNode.insertBefore(createInclusiveGstLabelElement(), cartSubtotalElement.nextSibling);
+    }
+  }
+
+  function addInclusiveGstLabelToCheckoutPagePrices() {
+    document.querySelectorAll('.theme-cart-view-product-price, .theme-cart-view-product-subtotal').forEach(function (priceElement) {
+      appendInclusiveGstLabelIfMissing(priceElement);
+    });
+  }
+
+  function applyInclusiveGstLabelsToAllPriceAreas() {
+    if (window.zs_view === 'product') {
+      addInclusiveGstLabelToDetailsPagePrice();
+    }
+    if (window.zs_view === 'cart') {
+      addInclusiveGstLabelToCartPagePrices();
+    }
+    if (window.zs_view === 'checkout' && document.querySelector('[data-zs-checkout-cart-items]')) {
+      addInclusiveGstLabelToCheckoutPagePrices();
+    }
+    addInclusiveGstLabelToListPagePrices();
+  }
+
+  document.addEventListener('DOMContentLoaded', applyInclusiveGstLabelsToAllPriceAreas);
+  document.addEventListener('pricelist:afterLoad', function () { setTimeout(applyInclusiveGstLabelsToAllPriceAreas, 100); }, false);
+  document.addEventListener('zs-event-get-products-list-success', function () { setTimeout(applyInclusiveGstLabelsToAllPriceAreas, 300); }, false);
+  document.addEventListener('zp-event-search-success', function () { setTimeout(applyInclusiveGstLabelsToAllPriceAreas, 300); }, false);
+  document.addEventListener('zp-event-recommended-products-loaded', applyInclusiveGstLabelsToAllPriceAreas, false);
+  document.addEventListener('quickview:opened', function () { setTimeout(applyInclusiveGstLabelsToAllPriceAreas, 200); }, false);
+</script>
+

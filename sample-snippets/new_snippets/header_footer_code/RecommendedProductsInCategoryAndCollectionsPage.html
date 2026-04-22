@@ -1,0 +1,61 @@
+<script>
+    var userData = {
+        category: "5219477000000162199",//Provide a collection ID for all categories that is not in the menu, but will be shown as recommended on the category page.
+
+        collection: "5219477000000360003"//Provide a collection ID for all collections that is not in the menu, but will be shown as recommended on the collection page.
+    }
+    function recommendedProducts(collectionId) {
+        $X.get({
+            url: window.origin + `/api/product-list?page_number=1&sort_by=popularity&send_facet=false&type=collections&send_ticket=true&id=` + collectionId,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                let product_list_content = res.content;
+                let productItem = document.createElement('div');
+                productItem.classList.add('theme-prod-box-content');
+                productItem.innerHTML = product_list_content;
+                let imgTags = productItem.getElementsByTagName('img');
+                for (let i = 0; i < imgTags.length; i++) {
+                    let imgDataSrc = imgTags[i].getAttribute('data-src');
+                    if (imgDataSrc) {
+                        imgTags[i].setAttribute('src', imgDataSrc);
+                        imgTags[i].style.display = "block";
+                    }
+                }
+                let recommendedContainer = document.createElement("div");
+                recommendedContainer.classList.add("zs-recommended-container");
+                let recommendedHeading = document.createElement('p');
+                recommendedHeading.classList.add('zs-recommended-products-heading');
+                recommendedHeading.textContent = 'Something You might like';
+                let themeContentContainer = document.querySelector('[data-theme-content-container]');
+                if (themeContentContainer) {
+                    recommendedContainer.appendChild(recommendedHeading);
+                    recommendedContainer.appendChild(productItem);
+                    themeContentContainer.appendChild(recommendedContainer);
+                }
+            }
+        })
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.zs_view === 'category' && userData.category) {
+            recommendedProducts(userData.category);
+        }
+        if (window.zs_view === 'collection' && userData.collection) {
+            recommendedProducts(userData.collection);
+        }
+    })
+</script>
+<style>
+    .zs-recommended-container {
+        width: 90%;
+        margin: auto;
+    }
+
+    .zs-recommended-container .theme-prod-box-content {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .zs-recommended-products-heading {
+        font-size: 24px;
+    }
+</style>

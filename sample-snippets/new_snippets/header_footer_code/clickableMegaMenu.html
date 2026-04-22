@@ -1,0 +1,36 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        let megamenuContent = document.querySelectorAll("[data-megamenu-content]");
+        let megamenuArrows = document.querySelectorAll("[data-megamenu] .theme-submenu-down-arrow");
+
+        let displayedArrows = Array.from(megamenuArrows).filter(isDisplayed);
+
+        function isDisplayed(element) {
+        // Check if the element is displayed
+        return window.getComputedStyle(element).display !== 'none';
+        }
+        // click event listeners to each arrow
+        displayedArrows.forEach(function (arrow, index) {
+            arrow.addEventListener('click', function () {
+            event.preventDefault(); 
+            toggleVisibility(index);
+            });
+        });
+
+    function toggleVisibility(index) {
+       //Turn on and off visibility according to the conditions
+        megamenuContent.forEach(function (content, i) {
+      if (i === index) {
+        content.style.display = (content.style.display === 'none') ? 'block' : 'none';
+      } else {
+        content.style.display = 'none';
+      }
+    });
+    }
+
+    function isArrowVisible(arrow) {
+      // Check if the arrow is displayed
+      return window.getComputedStyle(arrow).display !== 'none';
+    }
+    })
+</script>

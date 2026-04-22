@@ -1,0 +1,7 @@
+[data-theme-thumbnail-container].theme-product-detail-thumbnail-container {
+    max-height: 500px !important;
+}
+
+[data-thumbnail].theme-product-detail-thumbnail {
+    min-height: 18% !important;
+}

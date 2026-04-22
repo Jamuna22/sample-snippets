@@ -1,0 +1,111 @@
+<script data-zs-snippet="snippet to add unused credit to menu">
+document.addEventListener("DOMContentLoaded", function () {
+
+  const creditText = {
+    label: "Credit:",
+    zeroCreditLabel: "Credit Exhausted"
+  };
+
+  let current_user = "null";
+  let user_data_fetched = false;
+  let api_call_initiated = false;
+  let is_signed_user = false;
+
+  const menu = document.querySelector('ul[data-zs-menu-container]');
+  if (!menu) return;
+
+  function addCreditToMenu(isZeroCredit, unusedCreditFormatted) {
+    if (menu.querySelector(".zs-credit-menu-item")) return;
+
+    const li = document.createElement("li");
+    li.className = "zs-credit-menu-item";
+
+    const div = document.createElement("div");
+    div.className = "theme-menu-content zs-credit-display";
+
+    const span = document.createElement("span");
+    span.className = "theme-menu-name";
+
+    if (isZeroCredit) {
+      div.classList.add("zero-credit");
+      span.textContent = creditText.zeroCreditLabel;
+    } else {
+      span.textContent = `${creditText.label} ${unusedCreditFormatted}`;
+    }
+
+    div.appendChild(span);
+    li.appendChild(div);
+    menu.appendChild(li);
+  }
+
+  function fetchCredit() {
+    $X.get({
+      url: "/portaluser/userProfile",
+      headers: zsUtils.getCSRFHeader(),
+      handler: function () {
+        const data = JSON.parse(this.responseText);
+        const contact = data?.payload?.contacts_zos_response?.contact;
+        if (!contact) return;
+
+        const creditLimit = contact.credit_limit;
+        const unusedCredit = contact.unused_credit_limit_amount;
+        const unusedCreditFormatted =
+          contact.unused_credit_limit_amount_formatted;
+
+        if (creditLimit > 0) {
+          addCreditToMenu(unusedCredit === 0, unusedCreditFormatted);
+        }
+      }
+    });
+  }
+
+  function checkUserStatus() {
+    if (window.is_portal_site && !user_data_fetched) {
+      if (!api_call_initiated) {
+        api_call_initiated = true;
+        $X.get({
+          url: "/portaluser/getCurrentPortalUser",
+          handler: getCurrentUserData
+        });
+      }
+    } else if (current_user !== "null") {
+      fetchCredit();
+    }
+  }
+
+  function getCurrentUserData() {
+    let { user } = JSON.parse(this.responseText).current_user || {};
+    current_user = user || "null";
+    user_data_fetched = true;
+    is_signed_user = current_user !== "null";
+
+    if (is_signed_user) {
+      fetchCredit();
+    }
+  }
+
+  checkUserStatus();
+
+});
+</script>
+
+<style>
+.zs-credit-display {
+  background: rgba(0, 123, 255, 0.08);
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+.zs-credit-display .theme-menu-name {
+  color: #007bff;
+  font-weight: 600;
+}
+
+.zs-credit-display.zero-credit {
+  background: rgba(211, 47, 47, 0.1);
+}
+
+.zs-credit-display.zero-credit .theme-menu-name {
+  color: #d32f2f;
+}
+</style>

@@ -1,0 +1,314 @@
+/* 
+Steps to configure:
+
+1. Create a connection in Deluge under Sales Order Module (workflow actions → custom functions) 
+   with the following scopes:
+   - ZohoCommerce.files.CREATE
+   - ZohoCommerce.files.READ
+   - ZohoCommerce.files.DELETE
+
+2. Update the parentFolderId as required.
+
+3. Replace all occurrences of the old connection names 
+   (zcfiles, filedelete, samplefile) with the new connection name.
+
+4. Create a connection with full access, and update the connection name "zc" with the new one.
+
+5. Create a workflow under the SalesOrders module:
+   - Event type: CREATED
+   - Criteria: none
+   - Immediate action: call the custom function created above
+*/
+
+
+organizationId = organization.get("organization_id");
+apiRootEndpoint = organization.get("api_root_endpoint");
+parentFolderId = "26150000000002010";
+
+salesOrdersApiUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders?page=1&per_page=5&filter_by=Status.All&sort_column=created_time&sort_order=D&organization_id=" + organizationId;
+
+requestHeaders = Map();
+requestHeaders.put("X-Site-Id","865201724");
+requestHeaders.put("X-Site-Resource-Id", parentFolderId);
+
+listFilesApiUrl = "https://ecommerce.zoho.com/zs-site/api/v1/files?sortType=0";
+listFilesResponse = invokeurl
+[
+	url : listFilesApiUrl
+	type : GET
+	headers: requestHeaders
+	connection: "zcfiles"
+];
+
+filesArray = listFilesResponse.get("resources").get("files");
+lastUploadedFileId = "";
+
+for each fileDetails in filesArray
+{
+	fileResourceUrl = fileDetails.get("resource_url");
+	if(fileResourceUrl != null && fileResourceUrl.endsWith("SalesOrders.json"))
+	{
+		lastUploadedFileId = fileDetails.get("resource_fk_id");
+		break;
+	}
+}
+info lastUploadedFileId;
+
+salesOrdersResponse = invokeurl
+[
+	url : salesOrdersApiUrl
+	type : GET
+	connection: "zc"
+];
+
+salesOrdersList = salesOrdersResponse.get("salesorders");
+compiledSalesOrders = List();
+
+for each salesOrderSummary in salesOrdersList
+{
+	salesOrderId = salesOrderSummary.get("salesorder_id");
+	orderDetailsApiUrl = "https://ecommerce.zoho.com/store/api/v1/salesorders/" + salesOrderId + "?organization_id=" + organizationId;
+
+	orderDetailsResponse = invokeurl
+	[
+		url : orderDetailsApiUrl
+		type : GET
+		connection: "zc"
+	];
+
+	if(orderDetailsResponse.isEmpty() == false)
+	{
+		salesOrderDetails = orderDetailsResponse.get("salesorder");
+		customerName = salesOrderDetails.get("customer_name");
+		lineItems = salesOrderDetails.get("line_items");
+
+		orderedProducts = List();
+		for each item in lineItems
+		{
+			productDetails = Map();
+			productDetails.put("product_id", item.get("product_id"));
+			productDetails.put("name", item.get("name"));
+			orderedProducts.add(productDetails);
+		}
+
+		orderDetailsMap = Map();
+		orderDetailsMap.put("salesorder_id", salesOrderId);
+		orderDetailsMap.put("customer_name", customerName);
+		orderDetailsMap.put("ordered_products", orderedProducts);
+
+		compiledSalesOrders.add(orderDetailsMap);
+	}
+}
+
+if(lastUploadedFileId != null && lastUploadedFileId != "")
+{
+	deleteFilePayload = "{ \"resource_ids\": [\"" + lastUploadedFileId + "\"]}";
+	info deleteFilePayload;
+
+	requestHeaders.put("accept","application/json");
+
+	deleteFileResponse = invokeurl
+	[
+		url :"https://ecommerce.zoho.com/zs-site/api/v1/files/delete"
+		type : POST
+		parameters: deleteFilePayload
+		headers: requestHeaders
+		connection:"filedelete"
+	];
+}
+
+salesOrdersJsonWrapper = Map();
+salesOrdersJsonWrapper.put("sales_orders", compiledSalesOrders);
+
+jsonString = salesOrdersJsonWrapper.toString();
+fileBaseName = "SalesOrders";
+
+salesOrdersFile = salesOrdersJsonWrapper.toFile(fileBaseName);
+salesOrdersFile.setFileName(fileBaseName + ".json");
+
+uploadPayload = Map();
+uploadPayload.put("parent_id", parentFolderId);
+uploadPayload.put("optimize", true);
+uploadPayload.put("File", salesOrdersFile);
+
+requestHeaders.remove("content-type");
+
+uploadResponse = invokeurl
+[
+	url :"https://ecommerce.zoho.com/zs-site/api/v1/files"
+	type : POST
+	parameters: uploadPayload
+	headers: requestHeaders
+	connection: "samplefile"
+	content-type: "multipart/form-data"
+];
+
+uploadedFilesData = uploadResponse.get("files");
+if(uploadedFilesData.contains("filesList") && uploadedFilesData.get("filesList") != null && uploadedFilesData.get("filesList").size() > 0)
+{
+	firstUploadedFile = uploadedFilesData.get("filesList").get(0);
+	newResourceId = firstUploadedFile.get("resource_id");
+
+	publishResponse = invokeurl
+	[
+		url :"https://ecommerce.zoho.com/zs-site/api/v1/resources/" + newResourceId + "/publish"
+		type : POST
+		headers: requestHeaders
+		connection: "publishresource"
+	];
+	info publishResponse;
+}
+// Add the below script in header code and style in custom css 
+<style>
+#purchase-notification-wrapper {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.purchase-notification {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 12px 16px;
+  max-width: 320px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  color: #333;
+  animation: slideIn 0.4s ease-out;
+  position: relative;
+}
+
+.notification-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.notification-details {
+  flex: 1;
+}
+
+.notification-customer {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+  
+.notification-product a:hover {
+  text-decoration: underline;
+}
+
+.notification-timestamp {
+  font-size: 12px;
+  color: #777;
+  margin-top: 4px;
+}
+  
+  .notification-product a {
+  color: #0066cc;
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-block;
+  max-width: 200px;  
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.notification-close-btn {
+  background: none;
+  border: none;
+  color: #888;
+  position: relative;
+  top: -25px;
+  font-size: 18px;
+  cursor: pointer;
+  margin-left: 8px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.notification-close-btn:hover {
+  color: #333;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+</style>
+
+<script data-zs-snippet="Recent Sales order Notification">
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.innerWidth > 991) { 
+    const notificationWrapper = document.createElement("div");
+    notificationWrapper.id = "purchase-notification-wrapper";
+    document.body.appendChild(notificationWrapper);
+    fetchRecentSales();
+  }
+});
+async function fetchRecentSales() {
+  try {
+    const response = await fetch(`${window.location.origin}/SalesOrders.json`);
+    if (!response.ok) return;
+
+    const salesData = await response.json();
+    if (salesData?.sales_orders?.length) {
+      startPurchaseNotifications(salesData.sales_orders);
+    }
+  } catch (error) {
+    return;
+  }
+}
+function renderPurchaseNotification(salesOrder) {
+  const wrapper = document.getElementById("purchase-notification-wrapper");
+  const purchasedProduct = salesOrder.ordered_products[0];
+  
+  const notification = document.createElement("div");
+  notification.className = "purchase-notification";
+
+  notification.innerHTML = `
+    <img class="notification-avatar" src="https://cdn-icons-png.flaticon.com/512/147/147144.png" alt="Customer avatar" />
+    <div class="notification-details">
+      <div class="notification-customer">${salesOrder.customer_name} just purchased</div>
+      <div class="notification-product">
+        <a href="/products/${purchasedProduct.product_id}" target="_blank">${purchasedProduct.name}</a>
+      </div>
+      <div class="notification-timestamp">Some time ago</div>
+    </div>
+    <button class="notification-close-btn" aria-label="Close notification">&times;</button>
+  `;
+
+  notification.querySelector(".notification-close-btn").onclick = () => notification.remove();
+  wrapper.appendChild(notification);
+
+  setTimeout(() => notification.remove(), 10000); 
+}
+function startPurchaseNotifications(salesOrders) {
+  let orderIndex = 0;
+  renderPurchaseNotification(salesOrders[orderIndex]);
+  orderIndex++;
+
+  setInterval(() => {
+    if (orderIndex >= salesOrders.length) orderIndex = 0;
+    renderPurchaseNotification(salesOrders[orderIndex]);
+    orderIndex++;
+  }, 10000);
+}
+</script>

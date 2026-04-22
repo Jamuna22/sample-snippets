@@ -1,0 +1,14 @@
+.theme-product-short-description-header {
+    font-weight: 700;
+    font-size: large;
+    padding: 1rem 0;
+}
+
+.theme-social-share {
+	position: relative;
+}
+
+.theme-product-social-share {
+	position: absolute;
+    z-index: 1000;
+}

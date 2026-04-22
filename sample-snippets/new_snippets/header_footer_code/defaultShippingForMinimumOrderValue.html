@@ -1,0 +1,37 @@
+<script>
+    var orderData = {
+        minimumOrderAmount: 1500,
+        shippingMethodToBeSelected: 'Free shipping'
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.zs_view === 'checkout') {
+            let shippingMethodsElement = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+
+            if (shippingMethodsElement) {
+                let observer = new MutationObserver((mutationsList) => {
+                    mutationsList.forEach(mutation => {
+                        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                            if (shippingMethodsElement.classList.contains('active')) {
+                                if (window.zs_checkout.total > orderData.minimumOrderAmount) {
+                                    let allShippingOptions = document.querySelectorAll('.theme-checkout-list');
+                                    allShippingOptions.forEach(option => {
+                                        let label = option.querySelector('label');
+                                        if (label && label.textContent.trim() === orderData.shippingMethodToBeSelected) {
+                                            let input = option.querySelector('input');
+                                            if (input) input.click();
+                                        } else {
+                                            option.style.display = 'none';
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    });
+                });
+
+                observer.observe(shippingMethodsElement, { attributes: true });
+            }
+        }
+    });
+</script>

@@ -1,0 +1,7 @@
+.theme-addnew-address-btn,
+#userAccountContentArea #newAddressBtn,
+#userAccountContentArea #userProfileEditBtn,
+#userAccountContentArea .zpmo-address-box-action.edit,
+#userAccountContentArea .zpmo-address-box-action.delete{
+  display: none !important;
+}

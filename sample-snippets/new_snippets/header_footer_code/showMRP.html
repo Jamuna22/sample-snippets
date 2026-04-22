@@ -1,0 +1,28 @@
+<script>
+    function showMrp(){
+        var priceElements = document.querySelectorAll('.theme-product-total-old-price');
+        priceElements.forEach(function(priceElement) {
+            var priceValue = priceElement.textContent.trim();
+            if (!priceValue.includes('MRP')) {
+                priceElement.textContent = 'MRP ' + priceValue;
+            }
+        });
+    }
+
+    function quickviewpage(quicklookpage){
+        showMrp();
+    }
+
+    function lazyloadproductlistsuccess(){
+        setTimeout(showMrp, 2000);
+    }
+
+    document.addEventListener("zp-event-attribute-selected", showMrp, false);
+    document.addEventListener("zp-event-add-to-cart-success", showMrp, false);
+    document.addEventListener("zp-event-attribute-group-invalid", showMrp, false);
+    document.addEventListener("zp-event-search-success", showMrp, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("quickview:opened", quickviewpage, true);
+    document.addEventListener("quickview:closed", quickviewpage, false);
+    window.addEventListener("load", showMrp);
+</script>

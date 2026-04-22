@@ -1,0 +1,150 @@
+<script data-zs-snippet="Quantity Restriction and Stock Handling">
+let cachedQuickViewProduct = null;
+
+function disableElement(el) {
+  if (el) {
+    el.style.pointerEvents = 'none';
+    el.style.opacity = '0.5';
+  }
+}
+
+function enableElement(el) {
+  if (el) {
+    el.style.pointerEvents = 'auto';
+    el.style.opacity = '1';
+  }
+}
+
+function ensureInfoMessageContainer(selector) {
+  const container = document.querySelector(selector);
+  const wrapper = container?.querySelector('.theme-product-varient-quantity')?.parentElement;
+  if (wrapper && !wrapper.querySelector('.quantity-info-message')) {
+    const msg = document.createElement('div');
+    msg.className = 'quantity-info-message';
+    Object.assign(msg.style, {
+      fontSize: '0.9em',
+      color: '#d9534f',
+      marginTop: '5px'
+    });
+    wrapper.appendChild(msg);
+  }
+}
+
+function handleQuantityRestriction(stockAvailable, container) {
+  if (!container || typeof stockAvailable !== 'number' || isNaN(stockAvailable)) return;
+
+  const quantityInput = container.querySelector('[data-zs-quantity]');
+  const increaseBtn = container.querySelector('.theme-quantity-increase');
+  const decreaseBtn = container.querySelector('.theme-quantity-decrease');
+  const message = container.querySelector('.quantity-info-message');
+  const addToCart = container.querySelector('[data-zs-addtocart]');
+
+  if (!quantityInput) return;
+
+  if (stockAvailable <= 0) {
+    quantityInput.value = 0;
+    quantityInput.disabled = true;
+    disableElement(increaseBtn);
+    disableElement(decreaseBtn);
+    disableElement(addToCart);
+    if (addToCart) addToCart.disabled = true;
+    if (message) message.textContent = `Out of Stock`;
+    return;
+  }
+
+  let qty = +quantityInput.value || 1;
+
+  if (qty >= stockAvailable) {
+    qty = stockAvailable;
+    if (message) message.textContent = `Maximum available stock is ${stockAvailable}.`;
+    disableElement(increaseBtn);
+  } else {
+    enableElement(increaseBtn);
+    if (message) message.textContent = '';
+  }
+
+  quantityInput.value = qty;
+  quantityInput.disabled = false;
+  enableElement(quantityInput);
+
+  (qty <= 1 ? disableElement : enableElement)(decreaseBtn);
+  enableElement(addToCart);
+  if (addToCart) addToCart.disabled = false;
+}
+
+function attachListeners(containerSelector, getStockCallback) {
+  const container = document.querySelector(containerSelector);
+  if (!container) return;
+
+  const quantityInput = container.querySelector('[data-zs-quantity]');
+  const incBtn = container.querySelector('.theme-quantity-increase');
+  const decBtn = container.querySelector('.theme-quantity-decrease');
+
+  const updateHandler = () => {
+    const stock = getStockCallback();
+    handleQuantityRestriction(stock, container);
+  };
+
+  if (quantityInput) quantityInput.addEventListener('input', updateHandler);
+  if (incBtn) incBtn.addEventListener('click', () => setTimeout(updateHandler, 50));
+  if (decBtn) decBtn.addEventListener('click', () => setTimeout(updateHandler, 50));
+}
+
+function getCurrentVariantStock(container) {
+  const variantId = container.querySelector("[data-zs-product-variant-id]")?.getAttribute("data-zs-product-variant-id");
+  return cachedQuickViewProduct?.variants.find(v => v.variant_id === variantId)?.stock_available || 0;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.zs_view !== "product") return;
+
+  const productId = document.querySelector('[data-zs-product-id]')?.getAttribute('data-zs-product-id');
+  const stock = window.zs_variant?.stock_available || window.zs_product?.variants?.[0]?.stock_available;
+  if (!productId || stock === undefined) return;
+
+  const selector = `[data-zs-product-id='${productId}']`;
+  ensureInfoMessageContainer(selector);
+  handleQuantityRestriction(stock, document.querySelector(selector));
+  attachListeners(selector, () => window.zs_variant?.stock_available || 0);
+});
+
+document.addEventListener("quickview:opened", () => {
+  setTimeout(async () => {
+    const container = document.querySelector("#product_quick_look [data-zs-product-id]");
+    if (!container) return;
+
+    const productId = container.getAttribute("data-zs-product-id");
+    const variantId = container.querySelector("[data-zs-product-variant-id]")?.getAttribute("data-zs-product-variant-id");
+    const selector = `#product_quick_look [data-zs-product-id='${productId}']`;
+
+    ensureInfoMessageContainer(selector);
+
+    try {
+      const res = await fetch(`/storefront/api/v1/products/${productId}`);
+      if (!res.ok) throw new Error("Failed to fetch product data");
+      cachedQuickViewProduct = (await res.json()).payload.product;
+
+      const stock = getCurrentVariantStock(container);
+      handleQuantityRestriction(stock, container);
+      attachListeners(selector, () => getCurrentVariantStock(container));
+    } catch (err) {
+      console.error("Error fetching product:", err);
+    }
+  }, 300);
+});
+
+document.addEventListener("zp-event-attribute-selected", () => {
+  setTimeout(() => {
+    const container = document.querySelector("#product_quick_look [data-zs-product-id]") || document.querySelector("[data-zs-product-id]");
+    if (!container) return;
+
+    const selector = container.id === "product_quick_look" ? "#product_quick_look [data-zs-product-id]" : `[data-zs-product-id='${container.getAttribute("data-zs-product-id")}']`;
+    const stock = container.closest("#product_quick_look")
+      ? getCurrentVariantStock(container)
+      : window.zs_variant?.stock_available || 0;
+
+    ensureInfoMessageContainer(selector);
+    handleQuantityRestriction(stock, container);
+  }, 300);
+});
+</script>

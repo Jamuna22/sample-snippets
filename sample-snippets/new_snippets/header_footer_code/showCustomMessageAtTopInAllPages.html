@@ -1,0 +1,47 @@
+<script>
+
+  // Info label + message + link
+  let infoLabel = "Important:";
+  let messageText = " Learn more about our shipping policy.";
+  let redirectLink = {
+    href: "/shipping-policy",
+    text: "View Details"
+  };
+
+document.addEventListener("DOMContentLoaded", function () {
+  let messageBar = document.createElement("div");
+  messageBar.setAttribute("id", "zs_custom_messagebar");
+
+  messageBar.innerHTML = `<strong class="message-bar-label">${infoLabel}</strong>${messageText} 
+    <a href="${redirectLink.href}" class="message-bar-link">${redirectLink.text}</a>`;
+
+  let headerElement = document.querySelector("[data-zs-mobile-headerstyle], [data-theme-topbar], [data-headercontainer]");
+  
+  if (headerElement) {
+    headerElement.insertAdjacentElement("beforebegin", messageBar);
+  }
+});
+</script>
+<style>
+    #zs_custom_messagebar {
+  width: 100%;
+  background-color: #f0f0f0;
+  padding: 10px;
+  text-align: center;
+  font-size: 16px;
+  font-family: inherit;
+  border-bottom: 1px solid #ccc;
+}
+
+.message-bar-label {
+  color: #444;
+  margin-right: 5px;
+}
+
+.message-bar-link {
+  color: #007bff;
+  text-decoration: underline;
+  font-weight: 500;
+}
+</style>
+

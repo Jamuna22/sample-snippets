@@ -1,0 +1,3 @@
+[data-theme-content-container]:has(.zs-hide-footer) ~ .theme-footer-area {
+    display: none
+}

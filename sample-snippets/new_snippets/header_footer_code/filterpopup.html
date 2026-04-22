@@ -1,0 +1,78 @@
+<style>
+    .zcs_filter_popup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-around;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        min-height: 70%;
+        width: 70%;
+        background-color: #f8f8f8;
+        box-shadow: 0 0 0rem 20rem rgba(126, 125, 125, 0.8);
+        z-index:999;
+    }
+
+    .zcs_filter_popup_header {
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: bolder;
+    }
+
+    .zcs_filter_popup_close{
+        height: 2.5rem;
+        width: 70%;
+        display: block;
+        text-align: center;
+        background-color: #b8b8b8;
+    }
+
+    .zcs_filter_popup_content{
+        width: 70%;
+        [data-zs-filter-option-values-wrapper]{
+            display: grid;
+            grid-template-columns: auto auto auto;
+        }
+    }
+</style>
+
+
+<script>
+    // Replace with your list of filters.
+    let filters = ['Colors'];
+
+    function filterPopUp() {
+        if (zs_view === "category" && document.querySelector('.theme-produt-filter-row').children.length>0) {
+            let content_container = document.querySelector('.theme-content-container');
+            let zcs_filter_popup = document.createElement('div');
+            zcs_filter_popup.classList.add('zcs_filter_popup');
+            zcs_filter_popup_close = document.createElement('button');
+            zcs_filter_popup_close.classList.add('zcs_filter_popup_close');
+            zcs_filter_popup_close.innerHTML = "Submit";
+            zcs_filter_popup_close.addEventListener('click',()=>{
+                zcs_filter_popup.style.display = "none";
+            })
+
+            let zcs_filter_popup_header = document.createElement('div');
+            zcs_filter_popup_header.innerHTML = "<p>Who are you shopping for?<p>";
+            zcs_filter_popup_header.classList.add('zcs_filter_popup_header');
+            zcs_filter_popup.appendChild(zcs_filter_popup_header);
+
+            filters.forEach((filter)=>{
+                zcs_filter_popup_content = document.querySelector('[data-zs-filter-option-container="'+filter+'"]');
+                zcs_filter_popup_content.classList.add('zcs_filter_popup_content');
+                zcs_filter_popup.appendChild(zcs_filter_popup_content);
+            })
+
+            zcs_filter_popup.appendChild(zcs_filter_popup_close);
+
+            content_container.appendChild(zcs_filter_popup);
+        }
+    }
+
+    window.addEventListener('load', filterPopUp);
+</script>

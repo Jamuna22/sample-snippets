@@ -1,0 +1,29 @@
+<style>
+    .theme-section[data-zs-product-details-recommended-section] .zpcontainer .zprow {
+      scrollbar-width: none !important;
+    }
+    .theme-section[data-zs-product-details-recommended-section] .zpcontainer .zprow.show-scrollbar {
+      scrollbar-width: auto !important;
+    }
+</style>
+<script>
+    function scrollBar(){
+        if (window.zs_view !== "product") return;
+
+        let scrollableElements = document.querySelectorAll("[data-zs-product-details-recommended-section] [data-zs-recommended-products] .zprow, [data-zs-product-details-recommended-section] [data-zs-upsell-products] .zprow");
+            scrollableElements.forEach(el => {
+            let timer;
+            el.addEventListener('scroll', () => {
+                el.classList.add("show-scrollbar");
+
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                el.classList.remove("show-scrollbar");
+                }, 5000);
+            });
+        });
+    }
+
+    document.addEventListener("zp-event-recommended-products-loaded", scrollBar);
+    document.addEventListener("zp-event-upsell-products-loaded", scrollBar);
+</script>

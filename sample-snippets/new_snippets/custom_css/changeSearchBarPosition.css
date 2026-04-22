@@ -1,0 +1,6 @@
+@media (min-width: 992px){
+    [data-zs-branding], [data-zs-search-container]{
+        margin-inline-end:100px  !important;
+    }
+}
+    

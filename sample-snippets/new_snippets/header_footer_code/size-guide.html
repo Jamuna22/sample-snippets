@@ -1,0 +1,51 @@
+<style>
+  .zs-cm-button {
+    display: flex;
+    justify-content: end;
+  }
+
+  .zs-inch-button {
+    display: flex;
+    justify-content: start;
+  }
+</style>
+<script zs-data-snippet="snippet to switch between inch and cm in size guide">
+    document.addEventListener('DOMContentLoaded', () => {
+        const ACTIVE_BTN = {
+            backgroundColor: '#3b3b3b',
+            color: '#ffffff',
+        };
+        const INACTIVE_BTN = {
+            backgroundColor: '#ffffff',
+            color: '#000000',
+        };
+        const applyStyles = (el, styles) => {
+            Object.assign(el.style, styles);
+        };
+        const toggleVisibility = (show, hide) => {
+            show.forEach(el => el.style.display = 'block');
+            hide.forEach(el => el.style.display = 'none');
+        };
+        document
+            .querySelectorAll('[data-element-type="tabcontainer"]')
+            .forEach(tab => {
+                const inchBtn = tab.querySelector('.zs-inch-button a');
+                const cmBtn = tab.querySelector('.zs-cm-button a');
+                const cmContents = tab.querySelectorAll('.zs-cm-contents');
+                const inchContents = tab.querySelectorAll('.zs-inch-contents');
+                applyStyles(inchBtn, INACTIVE_BTN);
+                applyStyles(cmBtn, ACTIVE_BTN);
+                toggleVisibility(cmContents, inchContents);
+                inchBtn.addEventListener('click', () => {
+                    applyStyles(inchBtn, ACTIVE_BTN);
+                    applyStyles(cmBtn, INACTIVE_BTN);
+                    toggleVisibility(inchContents, cmContents);
+                });
+                cmBtn.addEventListener('click', () => {
+                    applyStyles(cmBtn, ACTIVE_BTN);
+                    applyStyles(inchBtn, INACTIVE_BTN);
+                    toggleVisibility(cmContents, inchContents);
+                });
+            });
+    });
+</script>

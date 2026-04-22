@@ -1,0 +1,9 @@
+.theme-product-detail-container .theme-variant-select-container > span.theme-product-variant:only-of-type{
+  width:auto !important;
+}
+@media (min-width: 992px){
+	.theme-category-name-description-no-img{
+		padding-block: 20px 0;
+		padding-inline-start: 30px;
+	}
+}

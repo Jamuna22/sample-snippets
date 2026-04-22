@@ -1,0 +1,22 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        if(zs_view === "cart"){
+            $X.get({
+            url: `/storefront/api/v1/cart`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                changeItems(res);
+            }
+            });
+            function changeItems(res){
+                let count = res.payload.count;
+                if(count <= 1){
+                    let emText = document.querySelector("[data-cart-summary-container] em");
+                    if (emText && emText.textContent.includes("Items")) {
+                        emText.textContent = emText.textContent.replace("Items", "Item");
+                    }
+                }
+            }
+        }
+    })
+</script>

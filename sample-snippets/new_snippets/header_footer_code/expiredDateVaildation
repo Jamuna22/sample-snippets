@@ -1,0 +1,31 @@
+
+<style>
+    .zcs_disabled{
+        pointer-events: none;
+        opacity: 0.1;
+    }
+</style>
+<script>
+var zcs_DateCustomFieldId = "1351347000000091124"; // Date Custom Field Id Initialization
+document.addEventListener('DOMContentLoaded',function(){
+    let zcs_dateInput = document.querySelector('[data-custom-field-id="'+zcs_DateCustomFieldId+'"]'); //Date Input Custom Field
+    let zcs_addToCart = document.querySelector('[data-zs-add-to-cart]');
+    function dateValidation() {
+        let zcs_userDateInput = zcs_dateInput.value;
+        let zcs_givenDate = new Date(zcs_userDateInput);
+        let zcs_currentDate = new Date();
+        let zcs_tomorrow = new Date(zcs_currentDate);
+        zcs_tomorrow.setDate(zcs_currentDate.getDate() + 1);
+
+        if (zcs_givenDate <= zcs_tomorrow) {
+            zcs_addToCart.setAttribute('disabled', 'true');
+            zcs_addToCart.classList.add('zcs_disabled');
+        } else {
+            zcs_addToCart.removeAttribute('disabled');
+            zcs_addToCart.classList.remove('zcs_disabled');
+        }
+    }
+    zcs_dateInput.addEventListener("change", dateValidation);
+    dateValidation();
+    });
+</script>

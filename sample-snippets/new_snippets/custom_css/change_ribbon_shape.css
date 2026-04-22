@@ -1,0 +1,9 @@
+.zcs-ribbon-text{
+    rotate: none !important;
+    font-size: 12px !important;
+}
+
+.zcs-ribbon-sale{
+    clip-path: none !important;
+    height: 2rem !important;
+}

@@ -1,0 +1,88 @@
+<script data-zs-snippet="Script to auto-add a product when a file is uploaded for a variant.">
+document.addEventListener("DOMContentLoaded", function () {
+  if(window.zs_view != "product") return;  
+  const customFieldSearchText = "Embroidery";  // Custom field label text
+  const addonProductCustomFieldId = "6318244000000432023" // CustomField Id which have the product ids
+  let currentQty = 1;
+  const fileFlags = new Map();
+  let lastSelectedVariantId = null;
+  
+  const qtyInput = document.querySelector('[data-zs-product-primary-details] [data-zs-quantity]');
+  const increaseBtn = document.querySelector('[data-zs-product-primary-details] .theme-quantity-increase');
+  const decreaseBtn = document.querySelector('[data-zs-product-primary-details] .theme-quantity-decrease');
+
+  if (qtyInput) {
+    const updateQty = () => {
+      currentQty = qtyInput.value || "1";
+    };
+    updateQty();
+    qtyInput.addEventListener("input", updateQty);
+    increaseBtn?.addEventListener("click", updateQty);
+    decreaseBtn?.addEventListener("click", updateQty);
+  }
+
+  function initializeFileListeners() {
+    const allAttachmentFields = document.querySelectorAll(
+      '[data-custom-field-main-container] [data-variant-id] [data-field-type="attachment"]'
+    );
+    allAttachmentFields.forEach((fileInput) => {
+      const variantRow = fileInput.closest(".theme-product-varients-row");
+      const label = variantRow.querySelector("label[data-zs-customfield-label]")?.innerHTML?.trim();
+      const variantId = variantRow?.getAttribute("data-variant-id");
+      if (!label || label.toLowerCase() !== customFieldSearchText.toLowerCase() || !variantId) return;
+      const removeBtn = variantRow.querySelector('[data-zs-remove-attachment]');
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          fileFlags.set(variantId, { hasFile: false });
+        });
+      }
+    });
+  }
+
+  document.addEventListener("zs-event-custom-field-attachment-success", function (event) {
+    const variantId = event.detail.variant_element.dataset.variantId;
+    if (!variantId) return;
+    fileFlags.set(variantId, { hasFile: true });
+  });
+
+  document.addEventListener("zp-event-selected-variant", function () {
+    setTimeout(() => {
+      const selectedVariantId = window.zs_variant.variant_id;
+      if (selectedVariantId) {
+        lastSelectedVariantId = selectedVariantId;
+      }
+      initializeFileListeners();
+    }, 300);
+  });
+
+  document.addEventListener("zp-event-add-to-cart-success", (event) => {
+    const activeVariantId = lastSelectedVariantId;
+    if (!activeVariantId) return;
+    const fileStatus = fileFlags.get(activeVariantId);
+    if (fileStatus?.hasFile) {
+      const customFieldElement = document.querySelector(`[data-zs-custom-field-display-id="${addonProductCustomFieldId}"] [data-zs-customfield-display-value]`);
+      if (!customFieldElement) return;
+      const addonProductId = customFieldElement.innerText.trim();
+      if (addonProductId) addToCart(addonProductId, currentQty);
+    }
+    fileFlags.clear();
+    currentQty = 1;
+  });
+
+  function addToCart(productId, quantity) {
+    $X.post({
+      url: "/storefront/api/v1/cart",
+      bodyJSON: { product_variant_id: productId, quantity: quantity, custom_fields: [] },
+      headers: zsUtils.getCSRFHeader(),
+    });
+  }
+});
+</script>
+<style>
+  [data-zs-custom-field-display-id="6318244000000432023"]{
+    display: none;
+  }
+  .theme-prod-box[data-zs-product-id="6318244000000413156"]{ /* add product id here to hide */
+      display: none;
+  }
+</style>

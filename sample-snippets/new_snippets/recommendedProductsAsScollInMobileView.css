@@ -1,0 +1,12 @@
+@media (max-width: 991px) {
+  [data-zs-recommended-products] .zprow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 10px;
+  }
+
+  [data-zs-recommended-products] .theme-prod-box {
+    flex: 0 0 70%;  
+    max-width: 200px;
+  }
+}

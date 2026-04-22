@@ -1,0 +1,69 @@
+<style>
+    .zcs_table_header {
+        padding: 0.5rem;
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    .zcs_table_row_value {
+        padding: 0.5rem;
+        text-align: center;
+        background: #ededed;
+        border: 1px solid #fff;
+    }
+</style>
+
+<script>
+    let columns = ["Flavour", "Available", "Price"];
+
+    function createTable(columns){
+        let table = document.createElement('table');
+        table.classList.add('zcs_variant_table');
+        let headerTabs = document.createElement('tr');
+        columns.forEach(column=>{
+            let tab = createColumns(column);
+            headerTabs.appendChild(tab);
+        })
+        table.appendChild(headerTabs);
+        let variants = window.zs_product.variants;
+        variants.forEach(variant => {
+            let available = variant.stock_available;
+            let price = variant.selling_price;
+            let options = variant.options.filter(option => option.name === columns[0]);
+            options.forEach(option => {
+                let newRow = createRows([option.value,price,available]);
+                table.appendChild(newRow);
+            }) 
+        });
+        let targetContainer = document.querySelector('[data-zs-pricing-container]');
+        targetContainer.insertAdjacentElement('afterend',table);
+    }
+
+    function createColumns(column){
+        let col = document.createElement('th');
+        col.innerHTML = column;
+        col.classList.add('zcs_table_header');
+        return col;
+    }
+
+    function createRows(values){
+        let row = document.createElement('tr');
+        row.classList.add('zcs_table_row');
+        values.forEach((value)=>{
+            let col = document.createElement('td');
+            col.innerHTML=value;
+            col.classList.add('zcs_table_row_value');
+            row.appendChild(col);
+        });
+        return row;
+    }
+
+    function loadPage(){
+        if(window.zs_view === 'product'){
+            createTable(columns);
+        }
+    }
+
+    window.addEventListener('load',loadPage);
+</script>

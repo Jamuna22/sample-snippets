@@ -1,0 +1,16 @@
+<script>
+
+function replaceLogo() {
+    let imageUrl = "https://commercedemo.zohoecommerce.eu/devofashionorange.png";
+    let logo = document.querySelector("[data-zs-logo]");
+    if(logo) {
+      logo.src= imageUrl;
+    }
+}
+document.addEventListener('DOMContentLoaded', () => {
+    if(window.zs_view == "signin" || window.zs_view == "signup") {
+        replaceLogo();
+    }
+});
+
+</script>

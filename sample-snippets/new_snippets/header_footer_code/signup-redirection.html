@@ -1,0 +1,12 @@
+<script data-zs-snippet="redirect the Sign up button to an external URL">
+    document.addEventListener('DOMContentLoaded', function() {
+        const externalUrl = 'https://example.com';
+        let signUpBtn = document.querySelector('[data-portal-signup]');
+        if (signUpBtn) {
+            signUpBtn.addEventListener('click', function(event) {
+                event.preventDefault();
+                window.open(externalUrl, '_blank');
+            });
+        }
+    });
+</script>

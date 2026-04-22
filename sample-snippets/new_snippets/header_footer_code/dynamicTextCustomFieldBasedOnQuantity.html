@@ -1,0 +1,221 @@
+<script data-zs-snippet="Qunatity based text custom field">
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.zs_view !== "product") return;
+
+  var TEXT_CUSTOM_FIELD_ID = "6174653000000501004";
+
+  function getVariantId() {
+    if (window.zs_variant && zs_variant.variant_id)
+      return zs_variant.variant_id;
+
+    if (window.zs_product && zs_product.variants && zs_product.variants.length)
+      return zs_product.variants[0].variant_id;
+
+    return null;
+  }
+
+  function waitForVariant(callback, retries) {
+    retries = retries || 20;
+    var interval = setInterval(function () {
+      var variantId = getVariantId();
+      if (variantId) {
+        clearInterval(interval);
+        callback(variantId);
+      } else if (--retries <= 0) {
+        clearInterval(interval);
+      }
+    }, 100);
+  }
+
+  var quantityInputEl = document.querySelector('[data-zs-quantity]');
+  var addToCartButtonEl = document.querySelector('[data-zs-add-to-cart]');
+
+  var hiddenCustomFieldInputEl = null;
+  var customFieldContainerEl = null;
+  var customFieldAccordionEl = null;
+  var customFieldLabelEl = null;
+
+  if (!quantityInputEl || !addToCartButtonEl) return;
+
+  var baseInputLabelText = "Text field";
+
+  var dynamicInputsWrapperEl = document.createElement("div");
+  dynamicInputsWrapperEl.className = "custom-input-wrapper";
+
+  var hasAttemptedAddToCart = false;
+
+  function setupTextFieldForVariant(variantId) {
+    hiddenCustomFieldInputEl = document.querySelector(
+      '[data-variant-id="' + variantId + '"] input[data-custom-field-id="' + TEXT_CUSTOM_FIELD_ID + '"]'
+    );
+
+    if (!hiddenCustomFieldInputEl) return;
+
+    customFieldContainerEl =
+      hiddenCustomFieldInputEl.closest('[data-zs-customfield-container]');
+    customFieldAccordionEl =
+      hiddenCustomFieldInputEl.closest('[data-custom-field-accordion]');
+    customFieldLabelEl =
+      hiddenCustomFieldInputEl.previousElementSibling;
+
+    if (!customFieldContainerEl) return;
+
+    baseInputLabelText =
+      hiddenCustomFieldInputEl.getAttribute("data-label") || "Text field";
+
+    hiddenCustomFieldInputEl.style.display = "none";
+
+    if (
+      customFieldLabelEl &&
+      customFieldLabelEl.hasAttribute('data-zs-customfield-label')
+    ) {
+      customFieldLabelEl.style.display = "none";
+    }
+
+    hiddenCustomFieldInputEl.parentNode.insertBefore(
+      dynamicInputsWrapperEl,
+      hiddenCustomFieldInputEl.nextSibling
+    );
+  }
+
+  waitForVariant(function (variantId) {
+    setupTextFieldForVariant(variantId);
+    syncDynamicInputsWithQuantity();
+  });
+
+
+  function syncDynamicInputsWithQuantity() {
+    var quantity = parseInt(quantityInputEl.value, 10);
+
+    if (!quantity || quantity < 1) {
+      dynamicInputsWrapperEl.innerHTML = "";
+      return;
+    }
+
+    var existingInputCount =
+      dynamicInputsWrapperEl.querySelectorAll("input").length;
+
+    for (var i = existingInputCount + 1; i <= quantity; i++) {
+      var inputGroupEl = document.createElement("div");
+      inputGroupEl.className = "custom-input-group";
+
+      var labelEl = document.createElement("label");
+      labelEl.textContent = baseInputLabelText + " " + i;
+
+      var inputEl = document.createElement("input");
+      inputEl.type = "text";
+
+      inputGroupEl.appendChild(labelEl);
+      inputGroupEl.appendChild(inputEl);
+      dynamicInputsWrapperEl.appendChild(inputGroupEl);
+    }
+
+    while (
+      dynamicInputsWrapperEl.querySelectorAll("input").length > quantity
+    ) {
+      dynamicInputsWrapperEl.removeChild(
+        dynamicInputsWrapperEl.lastChild
+      );
+    }
+
+    if (hasAttemptedAddToCart) {
+      validateInputsAndSetHiddenValue(true);
+    }
+  }
+
+  function validateInputsAndSetHiddenValue(showErrors) {
+    var inputEls = dynamicInputsWrapperEl.querySelectorAll("input");
+    var collectedValues = [];
+    var isValid = true;
+
+    for (var i = 0; i < inputEls.length; i++) {
+      var currentInputEl = inputEls[i];
+      var errorMessageEl =
+        currentInputEl.parentNode.querySelector(".field-error");
+
+      if (!currentInputEl.value.trim()) {
+        isValid = false;
+
+        if (showErrors) {
+          currentInputEl.classList.add("input-error");
+
+          if (!errorMessageEl) {
+            var errorEl = document.createElement("div");
+            errorEl.className = "field-error";
+            errorEl.textContent = "This field is required";
+            currentInputEl.parentNode.appendChild(errorEl);
+          }
+        }
+      } else {
+        currentInputEl.classList.remove("input-error");
+        if (errorMessageEl) errorMessageEl.remove();
+        collectedValues.push(currentInputEl.value.trim());
+      }
+    }
+
+    if (isValid && hiddenCustomFieldInputEl) {
+      hiddenCustomFieldInputEl.value = collectedValues.join(",");
+    }
+
+    return isValid;
+  }
+
+  var quantityIncreaseButtonEl =
+    document.querySelector('.theme-quantity-increase');
+  var quantityDecreaseButtonEl =
+    document.querySelector('.theme-quantity-decrease');
+
+  if (quantityIncreaseButtonEl) {
+    quantityIncreaseButtonEl.addEventListener("click", function () {
+      setTimeout(syncDynamicInputsWithQuantity, 0);
+    });
+  }
+
+  if (quantityDecreaseButtonEl) {
+    quantityDecreaseButtonEl.addEventListener("click", function () {
+      setTimeout(syncDynamicInputsWithQuantity, 0);
+    });
+  }
+
+  quantityInputEl.addEventListener("input", syncDynamicInputsWithQuantity);
+  quantityInputEl.addEventListener("change", syncDynamicInputsWithQuantity);
+
+  dynamicInputsWrapperEl.addEventListener("input", function () {
+    if (hasAttemptedAddToCart) {
+      validateInputsAndSetHiddenValue(true);
+    }
+  });
+
+
+  addToCartButtonEl.addEventListener("click", function (e) {
+    hasAttemptedAddToCart = true;
+
+    var areAllFieldsValid = validateInputsAndSetHiddenValue(true);
+
+    if (!areAllFieldsValid) {
+      if (customFieldAccordionEl) {
+        customFieldAccordionEl.setAttribute("open", "");
+      }
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      return false;
+    }
+  }, true);
+
+  document.addEventListener("zp-event-attribute-selected", function (e) {
+    var variantId = e && e.detail && e.detail.variantId;
+    if (!variantId) return;
+
+    setupTextFieldForVariant(variantId);
+
+    dynamicInputsWrapperEl.innerHTML = "";
+    hasAttemptedAddToCart = false;
+
+    syncDynamicInputsWithQuantity();
+  });
+
+});
+</script>

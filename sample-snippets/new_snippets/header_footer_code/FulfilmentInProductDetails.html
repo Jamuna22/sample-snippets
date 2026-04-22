@@ -1,0 +1,80 @@
+<script>
+    const fulfillment_title = "Fulfilment Details"; /* To set the title for the fulfillment details */
+
+    function showProductIdentifiersAndDimensions() {
+        const product_container = document.querySelector('[data-zs-product-id="' + window.zs_product.product_id + '"]');
+        const price_container_array = product_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+        for (let i = 0; i < price_container_array.length; i++) {
+            const variants = window.zs_product.variants;
+            const variant_id = price_container_array[i].getAttribute("data-zs-variant-id");
+            if (!window.zs_product.has_variants) {
+                price_container_array[i].style.display = "block";
+            }
+            for (let j = 0; j < variants.length; j++) {
+                if (variants[j].variant_id == variant_id) {
+                    /* Adding Dimensions - Length,Width,Height and weight */
+                    addDimension(variants[j].package_details, price_container_array[i]);
+                }
+            }
+        }
+
+    }
+
+    function addDimension(package_details, main_container) {
+        if (package_details) {
+            const fulfillment_container = document.createElement("div");
+            fulfillment_container.className = "fulfillment-container";
+
+            let hasDimension = package_details.length || package_details.width || package_details.height || package_details.weight;
+            if (!hasDimension) {
+                return;
+            }
+
+            const title_conatiner = document.createElement('p');
+            title_conatiner.innerHTML = "<b>" + fulfillment_title + "</b>";
+            title_conatiner.className = "fulfillment-title";
+            fulfillment_container.appendChild(title_conatiner);
+
+            if (package_details.length != "") {
+                addParagraphElement("LENGTH", package_details.length + package_details.dimension_unit, fulfillment_container);
+            }
+            if (package_details.width != "") {
+                addParagraphElement("WIDTH", package_details.width + package_details.dimension_unit, fulfillment_container);
+            }
+            if (package_details.height != "") {
+                addParagraphElement("HEIGHT", package_details.height + package_details.dimension_unit, fulfillment_container);
+            }
+            if (package_details.weight != "") {
+                addParagraphElement("WEIGHT", package_details.weight + package_details.weight_unit, fulfillment_container);
+            }
+            main_container.appendChild(fulfillment_container);
+        }
+    }
+
+    function addParagraphElement(title, content, fulfillment_container) {
+        const paragraph_elem = document.createElement("p");
+        paragraph_elem.className = "fulfillment-details";
+        paragraph_elem.innerHTML = "<b>" + title + "&nbsp;:&nbsp;</b>" + content;
+        fulfillment_container.appendChild(paragraph_elem);
+    }
+
+    function productPageOnLoad() {
+        if (window.zs_view == "product") {
+            showProductIdentifiersAndDimensions();
+        }
+    }
+
+    window.addEventListener("DOMContentLoaded", productPageOnLoad);
+</script>
+<style>
+    .fulfillment-container .fulfillment-title{
+        font-size:18px;
+        margin-block-start:10px;
+        margin-block-end:8px;
+    }
+    .fulfillment-container .fulfillment-details{
+        font-size:14px;
+        padding: 5px;
+        margin-block-end:5px;
+    }
+</style>

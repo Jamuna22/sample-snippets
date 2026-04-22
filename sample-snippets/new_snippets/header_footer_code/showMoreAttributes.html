@@ -1,0 +1,73 @@
+<script>
+    function toggleAttributes() {
+        if (window.zs_view === "product") {
+            const container = document.querySelector('[data-zs-attribute-select]');
+
+            if (container) {
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = 'toggle';
+                checkbox.className = 'toggle-checkbox';
+                checkbox.setAttribute('aria-hidden', 'true'); // Hide checkbox from screen readers
+
+                const label = document.createElement('label');
+                label.setAttribute('for', 'toggle');
+                label.className = 'toggle-label zpbutton zpbutton-type-primary';
+                label.textContent = 'Show More';
+                label.setAttribute('role', 'button'); // Make it accessible as a button
+                label.setAttribute('tabindex', '0'); // Make it focusable
+                label.setAttribute('aria-expanded', 'false'); // ARIA state for accessibility
+                label.setAttribute('aria-controls', 'content-container'); // Links the label with the content
+
+                container.id = 'content-container';
+
+                container.parentNode.insertBefore(checkbox, container.nextSibling);
+                container.parentNode.insertBefore(label, checkbox.nextSibling);
+
+                const toggleHeight = () => {
+                    const expanded = checkbox.checked;
+                    container.classList.toggle('expanded', expanded);
+                    label.textContent = expanded ? 'Show Less' : 'Show More';
+                    label.setAttribute('aria-expanded', expanded.toString());
+                };
+
+                checkbox.addEventListener('change', toggleHeight);
+
+                label.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        checkbox.checked = !checkbox.checked;
+                        toggleHeight();
+                    }
+                });
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', toggleAttributes);
+
+
+</script>
+<style>
+    [data-zs-attribute-select] {
+        height: 200px;
+        overflow: hidden;
+        transition: height 0.3s ease;
+    }
+
+    [data-zs-attribute-select].expanded {
+        height: auto;
+    }
+
+    .toggle-checkbox {
+        display: none;
+    }
+
+    .toggle-label {
+        cursor: pointer;
+        display: block;
+        margin-top: 20px;
+        padding: 0.25rem 0.5rem;
+        width: fit-content;
+    }
+</style>

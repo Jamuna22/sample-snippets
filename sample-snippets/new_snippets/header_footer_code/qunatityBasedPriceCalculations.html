@@ -1,0 +1,90 @@
+<script data-zs-snippet = "Quantity-Based Price Calculation">
+    function parsePrice(priceText) {
+        let numericText = priceText.replace(/^[^\d]+\.?/, '');
+        let numeric = numericText.replace(/[^\d.]/g, '');
+        return parseFloat(numeric) || 0;
+    }
+
+    function extractCurrencySymbol(priceText) {
+        return priceText.replace(/[0-9.,\s]/g, '');
+    }
+    function updatePriceElem(priceElem, quantity) {
+        let originalPriceText = priceElem.getAttribute('data-selling-price') || priceElem.textContent.trim();
+        if (!priceElem.getAttribute('data-selling-price')) {
+            priceElem.setAttribute('data-selling-price', originalPriceText);
+        }
+        let unitPrice = parsePrice(originalPriceText);
+        let currencySymbol = extractCurrencySymbol(originalPriceText);
+        let totalPrice = (unitPrice * quantity).toFixed(2);
+        priceElem.textContent = `${currencySymbol} ${totalPrice}`;
+    }
+
+    function updatePrice(productElem) {
+        let quantityInput = productElem.querySelector('[data-zs-quantity]');
+        if (!quantityInput) return;
+
+        let quantity = parseInt(quantityInput.value) || 1;
+        let priceElems = productElem.querySelectorAll('[data-zs-selling-price]');
+
+        if (priceElems.length === 1) {
+            updatePriceElem(priceElems[0], quantity);
+        } else {
+            let variantIdElem = productElem.querySelector('[data-zs-product-variant-id]');
+            if (!variantIdElem) return;
+
+            let variantId = variantIdElem.getAttribute('data-zs-product-variant-id');
+            if (!variantId) return;
+
+            let variantPriceElem = productElem.querySelector(`[data-zs-variant-id="${variantId}"] [data-zs-selling-price]`);
+            if (!variantPriceElem) return;
+
+            updatePriceElem(variantPriceElem, quantity);
+        }
+    }
+
+    function initPriceUpdate(scope) {
+        let products = scope.querySelectorAll('[data-zs-product-id]');
+
+        products.forEach(product => {
+            let quantityInput = product.querySelector('[data-zs-quantity]');
+            if (!quantityInput) return;
+
+            quantityInput.addEventListener('input', () => {
+                updatePrice(product);
+            });
+
+            product.querySelectorAll('[onclick="increaseCount(this)"], [onclick="decreaseCount(this)"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTimeout(() => {
+                        updatePrice(product);
+                    }, 50);
+                });
+            });
+
+            updatePrice(product);
+        });
+    }
+
+    function lazyload() {
+        setTimeout(() => {
+            initPriceUpdate(document);
+        }, 500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initPriceUpdate(document);
+    });
+
+    window.addEventListener('quickview:opened', () => {
+        let quickViewContainer = document.querySelector('#product_quick_look');
+        if (quickViewContainer) {
+            initPriceUpdate(quickViewContainer);
+        }
+    });
+
+    document.addEventListener("pricelist:afterLoad", lazyload, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyload, false);
+    document.addEventListener("zp-event-search-success", lazyload, false);
+    document.addEventListener("zp-event-recommended-products-loaded", lazyload, false);
+    document.addEventListener("zp-event-attribute-selected", lazyload, false);
+</script>

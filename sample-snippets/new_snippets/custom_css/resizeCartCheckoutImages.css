@@ -1,0 +1,11 @@
+.theme-cart-item-img, .theme-cart-view-product-img{
+    width: 200px!important; // Adjust Width
+    height: 200px!important; // Adjust Height
+    flex: 0 0 200px!important; // Replace 200px with the adjusted height value
+}
+
+.theme-cart-item-img img, .theme-cart-view-product-img img{
+    width: 100%!important;
+    height: 100%!important;
+    object-fit: contain!important;
+}

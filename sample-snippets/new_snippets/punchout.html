@@ -1,0 +1,71 @@
+<script>
+  (function () {
+    var PUNCHOUT_PARAM = 'punchout_sess_id';
+    var STORAGE_KEY = 'punchout_sess_id';
+
+    function getPunchoutSession() {
+      var params = new URLSearchParams(window.location.search);
+      var sessId = params.get(PUNCHOUT_PARAM);
+      if (sessId) {
+        sessionStorage.setItem(STORAGE_KEY, sessId);
+      }
+      return sessionStorage.getItem(STORAGE_KEY);
+    }
+
+    function createButton(text, attr) {
+      var btn = document.createElement('button');
+      btn.textContent = text;
+      btn.type = 'button';
+      btn.className = 'zpbutton';
+      btn.style.display = 'block';
+      btn.style.marginTop = '10px';
+      btn.setAttribute(attr, '');
+      return btn;
+    }
+
+    /**
+     * Transfer button click handler.
+     * sessId = punchout session id from sessionStorage.
+     * Add your transfer/checkout action here.
+     */
+    function onTransferCartClick(sessId) {
+      // Your action here. Example: call your API, redirect, etc.
+    }
+
+    /**
+     * Cancel button click handler.
+     * sessId = punchout session id from sessionStorage.
+     * Add your cancel/exit action here.
+     */
+    function onCancelPunchoutClick(sessId) {
+      // Your action here. Example: call cancel API, redirect back, etc.
+    }
+
+    function initPunchoutUI() {
+      var sessId = getPunchoutSession();
+      if (!sessId) return;
+
+      var checkoutBtn = document.querySelector('[data-zs-checkout]');
+      if (!checkoutBtn) return;
+
+      if (document.querySelector('[data-punchout-transfer]')) return;
+
+      var transferBtn = createButton('Transfer Cart to ERP', 'data-punchout-transfer');
+      var cancelBtn = createButton('Cancel PunchOut', 'data-punchout-cancel');
+
+      transferBtn.addEventListener('click', function () {
+        onTransferCartClick(sessId);
+      });
+
+      cancelBtn.addEventListener('click', function () {
+        onCancelPunchoutClick(sessId);
+      });
+
+      checkoutBtn.insertAdjacentElement('afterend', transferBtn);
+      transferBtn.insertAdjacentElement('afterend', cancelBtn);
+    }
+
+    document.addEventListener('DOMContentLoaded', initPunchoutUI);
+  })();
+</script>
+

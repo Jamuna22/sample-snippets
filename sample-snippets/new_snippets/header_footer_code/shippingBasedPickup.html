@@ -1,0 +1,45 @@
+<script>
+    function filterPickupLocations() {
+        setTimeout(() => {
+            let shippingState = zs_checkout.shipping_address.state_name;
+            let pickupLocations = zs_checkout.pickup_locations;
+
+            if (shippingState) {
+                let matchingLocations = pickupLocations.filter(
+                    pickup => pickup.location_address.state === shippingState
+                );
+
+                let matchingPickupIds = matchingLocations.map(pickup => pickup.pickup_location_id);
+
+                let valueInputs = document.querySelectorAll('#pickup-locations-list .theme-checkout-list input[value]');
+
+                let hasVisibleLocation = false;
+                valueInputs.forEach(input => {
+                    let inputValue = input.value.trim();
+
+                    if (matchingPickupIds.includes(inputValue)) {
+                        input.closest('.theme-checkout-list').style.display = 'flex';
+                        hasVisibleLocation = true;
+                    } else {
+                        input.closest('.theme-checkout-list').style.display = 'none';
+                    }
+                });
+
+                let pickupTab = document.querySelector('#pickup-tab');
+                if (pickupTab) {
+                    pickupTab.style.display = hasVisibleLocation ? 'block' : 'none';
+                }
+            }
+        }, 300);
+    }
+
+
+    document.addEventListener('zs-event-address-success', filterPickupLocations);
+    document.addEventListener('zs-event-checkout-onload', filterPickupLocations);
+    document.addEventListener('zs-event-change-shipping-method', filterPickupLocations);
+</script>
+<style>
+    #pickup-tab {
+        display: none;
+    }
+</style>

@@ -1,0 +1,16 @@
+[data-zs-product-primary-details] .zpwrapper-facebook svg path {
+    fill: #1877F2;
+}
+
+[data-zs-product-primary-details] .zpwrapper-twitter svg path {
+    fill: #000000; 
+}
+
+[data-zs-product-primary-details] .zpwrapper-pinterest svg path {
+    fill: #E60023; 
+}
+
+[data-zs-product-primary-details] .zpwrapper-linkedin svg path {
+    fill: #0077B5;
+}
+

@@ -1,0 +1,3 @@
+.theme-product-pricing-area, [data-zs-pricing-container]{
+    display:none!important;
+}

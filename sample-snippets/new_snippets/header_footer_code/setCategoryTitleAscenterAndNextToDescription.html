@@ -1,0 +1,10 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        let categoryName = document.querySelector(".theme-category-name");
+        let productList = document.querySelector(".theme-collection-section");
+        if(categoryName && productList && window.zs_view ==="category"){
+            categoryName.style.textAlign = "center";
+            productList.insertAdjacentElement("beforebegin", categoryName);
+        }
+    })
+</script>

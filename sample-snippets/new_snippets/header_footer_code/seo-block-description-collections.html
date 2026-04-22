@@ -1,0 +1,32 @@
+<style>
+  .zs-seo-block-description {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+</style>
+<script>
+  function injectSeoDescriptionNextToH1() {
+    if (window.zs_view !== "collection") {
+      return;
+    }
+    var existingH1 = document.querySelector("[data-theme-content-container] h1");
+    if (!existingH1) {
+      return;
+    }
+    if (document.querySelector(".zs-seo-block-description")) {
+      return;
+    }
+    var seoData = window.zs_collection && window.zs_collection.seo;
+    var seoDescription = (seoData && seoData.description) || "";
+    if (!seoDescription) {
+      return;
+    }
+    var descEl = document.createElement("p");
+    descEl.setAttribute("class", "zs-seo-block-description");
+    descEl.textContent = seoDescription;
+    existingH1.insertAdjacentElement("afterend", descEl);
+  }
+  document.addEventListener("DOMContentLoaded", injectSeoDescriptionNextToH1);
+</script>
+

@@ -1,0 +1,67 @@
+<style>
+    [data-megamenu-content] .zpmm-text{
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .zcs_new_badge{
+        font-size: 15px;
+        width: 50px!important;
+        align-self: flex-start;
+        background: #c23e45;
+        border-radius: 10px;
+        color: #f6fe72;
+        text-align: center;
+        font-weight: bold;
+    }
+    .zcs_new_category{
+        width: 100%!important;
+        justify-content: space-between;
+    }
+
+    @keyframes blink {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .zcs_new_badge{
+    animation: blink 1s infinite; /* Adjust the duration as needed */
+  }
+</style>
+
+
+<script>
+    // Add New categories to the list
+    let categoryNames = ['Embroidery Thread 10 gm'];
+
+    function createNewBadge(){
+        let newBadge = document.createElement('span');
+        let textElement = document.createElement('i');
+        textElement.innerHTML = 'New';
+        newBadge.appendChild(textElement);
+        newBadge.classList.add('zcs_new_badge');
+        return newBadge;
+    }
+
+    function insertNewBadge(){
+        let categories = document.querySelectorAll('.zpmm-element-textcontent');
+        categories.forEach((category)=>{
+            let categoryName = category.textContent.trim();
+            if (categoryNames.includes(categoryName)){
+                let parentElement = category.parentElement;
+                parentElement.classList.add('zcs_new_category')
+                let newSpan = createNewBadge();
+                if(!parentElement.querySelector('.zcs_new_badge')){
+                    parentElement.appendChild(newSpan);
+                }
+            }
+        })
+    }
+</script>

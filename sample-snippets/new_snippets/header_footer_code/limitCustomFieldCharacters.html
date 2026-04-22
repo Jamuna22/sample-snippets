@@ -1,0 +1,52 @@
+<script data-zs-snippet="Limit custom field text to 12 characters">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "product") return;
+
+  function applyMax12CharsRestriction(customTextInput) {
+    if (!customTextInput || customTextInput.dataset.max12Applied === "true") return;
+    customTextInput.dataset.max12Applied = "true";
+    customTextInput.setAttribute("maxlength", "12");
+
+    const sanitizeInputValue = (value) => {
+      return value.replace(/[^A-Za-z ]+/g, "").slice(0, 12);
+    };
+
+    customTextInput.addEventListener("input", () => {
+      const sanitizedValue = sanitizeInputValue(customTextInput.value);
+      if (customTextInput.value !== sanitizedValue) {
+        const cursorPosition = customTextInput.selectionStart ?? sanitizedValue.length;
+        customTextInput.value = sanitizedValue;
+        customTextInput.setSelectionRange(
+          Math.min(cursorPosition, sanitizedValue.length),
+          Math.min(cursorPosition, sanitizedValue.length)
+        );
+      }
+    });
+
+    customTextInput.addEventListener("keydown", (event) => {
+      const allowedControlKeys = [
+        "Backspace", "Delete", "ArrowLeft", "ArrowRight",
+        "ArrowUp", "ArrowDown", "Home", "End", "Tab",
+        "Escape", "Enter"
+      ];
+
+      if (allowedControlKeys.includes(event.key) || event.ctrlKey || event.metaKey) return;
+
+      const isLetterKey = /^[A-Za-z]$/.test(event.key);
+      const isSpaceKey = event.key === " ";
+      if (!isLetterKey && !isSpaceKey) event.preventDefault();
+
+      const currentLength = customTextInput.value.length;
+      const selectedLength = Math.abs((customTextInput.selectionEnd ?? 0) - (customTextInput.selectionStart ?? 0));
+      if (currentLength - selectedLength >= 12) event.preventDefault();
+    });
+
+    customTextInput.value = sanitizeInputValue(customTextInput.value || "");
+  }
+
+  const allCustomTextFields = document.querySelectorAll('input[type="text"][data-custom-field-id]');
+  allCustomTextFields.forEach((customTextInput) => {
+    applyMax12CharsRestriction(customTextInput);
+  });
+});
+<script>

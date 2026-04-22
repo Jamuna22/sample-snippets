@@ -1,0 +1,42 @@
+<script type="application/javascript">
+
+  function showCartTotalQuantity(tot_quantity){
+    if(tot_quantity!=0){
+      var cart_count_elm = document.querySelector("[data-zs-view-cart-count]");
+      if(!cart_count_elm) {
+        return;
+      }
+      cart_count_elm.innerText = tot_quantity;
+    }
+  }
+
+  function showCartQuantityOnLoad() {
+    $X.get({
+      url: "/storefront/api/v1/cart",
+      handler: function() {
+        var res = JSON.parse(this.responseText);
+        if(!res || res.status_code!=0) {
+          return;
+        }
+        var tot_quantity=0;
+        for(var i=0; i<res.payload.line_items.length; i++){
+          tot_quantity += res.payload.line_items[i].quantity;
+        }
+        showCartTotalQuantity(tot_quantity);
+      } 
+    })
+  }
+  window.addEventListener("load", showCartQuantityOnLoad);
+
+  function showCartQuantityOnSuccess(e) {
+    var tot_quantity=0;
+    for(var i=0; i<e.detail.cart.line_items.length; i++){
+          tot_quantity += e.detail.cart.line_items[i].quantity;
+    }
+    showCartTotalQuantity(tot_quantity);
+  }
+  document.addEventListener("zp-event-add-to-cart-success", showCartQuantityOnSuccess, false);
+  document.addEventListener("zp-event-update-to-cart-success", showCartQuantityOnSuccess, false);
+  document.addEventListener("zp-event-delete-from-cart-success", showCartQuantityOnLoad, false);
+
+</script>

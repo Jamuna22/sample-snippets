@@ -1,0 +1,13 @@
+<script>
+    document.addEventListener('DOMContentLoaded',() => {
+        let tags = document.querySelector('[data-zs-product-primary-details] .theme-tag-contianer');
+        if(tags){
+            let tagUnderCart = tags.cloneNode(true);
+            tagUnderCart.style.marginTop = "18px"
+            tags.style.display = 'none';
+            let addTocart = document.querySelector('[data-nostock-cart-add]').parentElement;
+            addTocart.insertAdjacentElement('afterend', tagUnderCart);
+        }
+				
+    })
+</script>

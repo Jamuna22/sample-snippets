@@ -1,0 +1,46 @@
+<script data-zs-snippet="snippet to add shipping notes in checkout">
+function addShippingDescriptions() {
+  const shippingDescriptions = {
+    "Standard Shipping": "Delivered within 3-5 business days. Please ensure someone is available to receive the package.",
+    "Free Shipping": "Delivered within 2-3 days at no extra cost."
+  };
+
+  document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list').forEach(shippingMethod => {
+    const label = shippingMethod.querySelector('.theme-checkout-list-content label');
+    if (label) {
+      const descText = shippingDescriptions[label.textContent.trim()];
+      if (descText && !shippingMethod.querySelector('.zs-shipping-desc')) {
+        const descEl = document.createElement('p');
+        descEl.className = 'zs-shipping-desc';
+        descEl.textContent = descText;
+        label.insertAdjacentElement('afterend', descEl);
+      }
+    }
+  });
+}
+
+function observeShippingNavLink() {
+  const shippingNavLink = document.querySelector('.theme-checkout-steps [data-zs-checkout-nav-shipping-methods]');
+  if (!shippingNavLink) return;
+
+  const observer = new MutationObserver(mutations => {
+    mutations.forEach(mutation => {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+        if (mutation.target.classList.contains('active')) {
+          addShippingDescriptions();
+        }
+      }
+    });
+  });
+
+  observer.observe(shippingNavLink, { attributes: true });
+}
+document.addEventListener('zs-event-checkout-onload', observeShippingNavLink);
+</script>
+<style>
+.zs-shipping-desc {
+  font-size: 10px;
+  color: #666;
+}
+</style>
+

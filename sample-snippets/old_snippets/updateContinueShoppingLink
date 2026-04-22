@@ -1,0 +1,15 @@
+<script type="application/javascript">
+
+  function updateContinueShoppingLink() {
+    if(window.zs_view == "cart") {
+      var continue_shopping = document.querySelector("[data-zs-continue-shopping]");
+      var parent = continue_shopping.parentElement;
+      var continue_shopping_elm = continue_shopping.cloneNode(true);
+      continue_shopping.remove();
+      continue_shopping_elm.addEventListener('click', function() {window.location.href = "/collections/all-products/277621000000031003";});
+      parent.append(continue_shopping_elm);
+    }
+  }
+  window.addEventListener("load", updateContinueShoppingLink);
+
+</script>

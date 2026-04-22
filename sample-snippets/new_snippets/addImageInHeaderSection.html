@@ -1,0 +1,23 @@
+<script>
+    let imageInfoJson = {
+        "imgUrl":"https://images.unsplash.com/photo-1721332155637-8b339526cf4c?q=80&w=3135&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDF8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "imgHeightPx":"auto",
+        "imgWidthPx":"120",
+        "imgAltText":"Header Image"
+    }
+
+    function addImageInHeaderSection(){
+        let branding = document.querySelector('[data-zs-branding]');
+        let brandingContainer = branding ? branding.closest('.zpcontainer') : null;
+        if(brandingContainer){
+            let imageElement = document.createElement('img');
+            imageElement.setAttribute('src',imageInfoJson.imgUrl);
+            imageElement.setAttribute('alt',imageInfoJson.imgAltText);
+            imageElement.setAttribute('height',imageInfoJson.imgHeightPx);
+            imageElement.setAttribute('width',imageInfoJson.imgWidthPx);
+            brandingContainer.appendChild(imageElement);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', addImageInHeaderSection);
+</script>

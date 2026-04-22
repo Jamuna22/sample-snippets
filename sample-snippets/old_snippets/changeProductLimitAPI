@@ -1,0 +1,14 @@
+var headerParams = {
+    "X-com-zoho-store-organizationid" : app.data.books_org_id,
+    "X-ZB-SOURCE"                     : "zbclient",
+    "X-Site-Id"                       : app.data.siteId
+};
+
+$X.put({
+    url      : app.data.api_url + "/sites/" + app.getSubSiteId() +"/information",
+    headers  : headerParams,
+    bodyJSON : {"products_limit":"16"},
+    handler  : function() {
+        console.log(this.responseText)
+    }
+})

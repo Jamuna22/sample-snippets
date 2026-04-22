@@ -1,0 +1,133 @@
+<script type="application/javascript">
+    var variantMap = [], matchedVariantlet;
+
+    function getVariantIds() {
+    let variantIds;
+    if (window.zs_view === "product" && window.zs_variant) {
+        variantIds = [zs_variant.variant_id];
+    } else {
+        let variantElements = document.querySelectorAll("[data-zs-product-variant-id]");
+        variantIds = Array.from(variantElements).map(element => element.getAttribute("data-zs-product-variant-id"));
+    }
+
+    for (let variantId of variantIds) {
+        let matchedVariant = variantMap.find(variant => String(variant.variant_id) === String(variantId));
+        if (matchedVariant) {
+            handleVariantMatch(matchedVariant);
+            setTimeout(() => handleVariantMatch(matchedVariant), 200);
+        }
+    }
+}
+
+function handleVariantMatch(matchedVariant) {
+    let quantity, quantityInput, sellingPrice, decreaseBtn;
+    
+    if (window.zs_view === "product" && window.zs_variant) {
+        quantity = document.querySelector("[data-zs-quantity]");
+        quantityInput = document.querySelector("[data-quantity]");
+        sellingPrice = document.querySelector(`[data-zs-pricing-container] [data-zs-variant-id="${matchedVariant.variant_id}"] [data-zs-selling-price]`);
+    } else {
+        let productContainer = document.querySelector(`[data-zs-product-variant-id="${matchedVariant.variant_id}"]`)?.closest("[data-zs-product-id]");
+        if (productContainer) {
+            quantity = productContainer.querySelector("[data-zs-quantity]");
+            quantityInput = productContainer.querySelector("[data-quantity]");
+            sellingPrice = productContainer.querySelector(`[data-zs-pricing-container] [data-zs-variant-id="${matchedVariant.variant_id}"] [data-zs-selling-price]`);
+            decreaseBtn = productContainer.querySelector(".theme-quantity-decrease");
+        }
+    }
+
+    if (quantity && sellingPrice && quantityInput) {
+        let minOrderQty = matchedVariant.minimum_order_quantity || 1;
+        quantity.value = minOrderQty;
+        quantityInput.setAttribute("disabled", "true");
+
+        let total = parseFloat(sellingPrice.getAttribute("data-zs-selling-price")) || 0;
+        sellingPrice.textContent = `Rs. ${total * minOrderQty}`;
+        if (decreaseBtn) {
+            decreaseBtn.disabled = (minOrderQty <= 1);
+        }
+    }
+}
+
+document.addEventListener("click", function (event) {
+    if (event.target.classList.contains("theme-quantity-decrease") || event.target.classList.contains("theme-quantity-increase")) {
+        let productContainer = event.target.closest("[data-zs-product-id]");
+        let quantityInput = productContainer?.querySelector("[data-zs-quantity]");
+        let decreaseBtn = productContainer?.querySelector(".theme-quantity-decrease");
+        let sellingPrice = productContainer?.querySelector("[data-zs-selling-price]");
+        let variantId = productContainer?.querySelector("[data-zs-product-variant-id]")?.getAttribute("data-zs-product-variant-id");
+
+        if (variantId) {
+            let matchedVariant = variantMap.find(variant => String(variant.variant_id) === String(variantId));
+            if (matchedVariant && quantityInput && sellingPrice) {
+                let newQuantity = parseInt(quantityInput.value) || 1;
+                let minOrderQty = matchedVariant.minimum_order_quantity || 1;
+
+                if (event.target.classList.contains("theme-quantity-decrease") && newQuantity <= minOrderQty) {
+                    newQuantity = minOrderQty;
+                }
+
+                quantityInput.value = newQuantity;
+                let total = parseFloat(sellingPrice.getAttribute("data-zs-selling-price")) || 0;
+                sellingPrice.textContent = `Rs. ${total * newQuantity}`;
+
+                if (decreaseBtn) {
+                    decreaseBtn.disabled = (newQuantity <= minOrderQty);
+                }
+            }
+        }
+    }
+});
+
+
+    function productPageOnLoad() {
+        if (window.zs_view === "product") {
+            let productId = zs_product.product_id;
+            getVariantsInDetails(productId);
+        } else {
+            getVariantsInList();
+        }
+    }
+
+    function fetchVariants(url, processVariants) {
+        variantMap = [];
+        $X.get({
+            url: url,
+            handler: function () {
+                let res = JSON.parse(this.responseText);
+                let variants = processVariants(res);
+                variantMap = variants.map(variant => ({
+                    variant_id: variant.variant_id,
+                    minimum_order_quantity: variant.minimum_order_quantity
+                }));
+                getVariantIds();
+            }
+        });
+    }
+
+    function getVariantsInDetails(productId) {
+        fetchVariants(`/zos-api/products/${productId}`, res => res.product.variants);
+    }
+
+    function getVariantsInList() {
+        currentPage = 1;
+        fetchVariants(`/zos-api/products?page=${currentPage}`, res => {
+            let allVariants = [];
+            res.products.forEach(product => {
+                allVariants = allVariants.concat(product.variants);
+            });
+            return allVariants;
+        });
+        currentPage++;
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(productPageOnLoad, 300);
+    }
+
+    window.addEventListener("load", productPageOnLoad);
+    document.addEventListener("zp-event-attribute-selected", function () {
+        setTimeout(getVariantIds, 400);
+    });
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+</script>

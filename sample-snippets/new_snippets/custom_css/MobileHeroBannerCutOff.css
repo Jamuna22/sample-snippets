@@ -1,0 +1,5 @@
+@media(max-width:992px){
+[data-mobile-image], [data-tablet-image]{
+    background-size: 100% 100%;
+  }
+}

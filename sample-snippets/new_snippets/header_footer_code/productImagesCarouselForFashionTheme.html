@@ -1,0 +1,78 @@
+<script data-zs-snippet="Product image carousel">
+    document.addEventListener("DOMContentLoaded", function () {
+    if (window.innerWidth < 992) return; 
+
+    const container = document.querySelector("[data-zs-product-details-primary-section] .theme-product-detail-image-inner");
+    if (!container) return;
+
+    const images = container.querySelectorAll("picture");
+    if (images.length <= 1) return;
+
+    let currentIndex = 0;
+
+    images[currentIndex].classList.add("active");
+
+    const prevBtn = document.createElement("button");
+    prevBtn.innerHTML = "&#10094;";
+    prevBtn.className = "prod-arrow prev";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.innerHTML = "&#10095;";
+    nextBtn.className = "prod-arrow next";
+
+    container.appendChild(prevBtn);
+    container.appendChild(nextBtn);
+
+    function showImage(index) {
+        images.forEach(img => img.classList.remove("active"));
+        images[index].classList.add("active");
+    }
+
+    prevBtn.addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        showImage(currentIndex);
+    });
+
+    nextBtn.addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % images.length;
+        showImage(currentIndex);
+    });
+});
+
+</script>
+<style>
+    @media (min-width: 992px) {
+    [data-zs-product-primary-details] 
+    .theme-product-detail-image-container 
+    .theme-product-detail-image-inner {
+        display: block !important;
+        width: 100% !important;
+        padding-block-end: 0 !important;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .theme-product-detail-image-inner picture {
+        display: none;
+    }
+    .theme-product-detail-image-inner picture.active {
+        display: block;
+    }
+
+    .prod-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        font-size: 24px;
+        padding: 8px 12px;
+        cursor: pointer;
+        z-index: 10;
+    }
+    .prod-arrow.prev { left: 10px; }
+    .prod-arrow.next { right: 10px; }
+}
+
+</style>

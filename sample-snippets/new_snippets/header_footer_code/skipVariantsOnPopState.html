@@ -1,0 +1,18 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+        let initialUrl = window.location.pathname; // Store the product page URL
+
+        window.addEventListener("popstate", function (event) {
+            if (window.location.pathname === initialUrl && window.location.search.includes("variant=")) {
+                history.go(-1); // Skip variant changes
+            } else if (window.location.pathname === initialUrl) {
+                // No more variants in history
+                if (history.length > 1) {
+                    history.back(); // Go back to previous page
+                }
+            }
+        });
+    }
+});
+</script>

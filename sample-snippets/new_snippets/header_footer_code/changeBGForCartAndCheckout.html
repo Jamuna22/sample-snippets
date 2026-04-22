@@ -1,0 +1,12 @@
+<script>
+    //Replace with desired background Color
+    let backgroundColor = '#fffffff';
+
+    function changeBGForCartAndCheckout(){
+        if(zs_view === 'cart' || zs_view === 'checkout'){
+            document.querySelector('body').style.background = backgroundColor;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded',changeBGForCartAndCheckout);
+</script>

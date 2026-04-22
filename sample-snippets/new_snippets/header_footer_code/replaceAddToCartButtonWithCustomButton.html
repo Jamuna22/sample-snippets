@@ -1,0 +1,36 @@
+<script>
+    var redirectUrl = "";// your redirection url
+    var addToCartCustomTxt = "Contact US";// your btn txt
+    var isWhatsapp = true; // if its whatsapp link, and whatsapp icon is needed then set it to true otherwise false
+    function replaceddToCart() {
+        let addToCart_buttons = document.querySelectorAll("[data-zs-add-to-cart]");
+        if (addToCart_buttons && addToCart_buttons.length > 0) {
+            addToCart_buttons.forEach(addToCart => {
+                if (isWhatsapp) {
+                    addToCart.innerHTML = `<svg aria-hidden="true" width="18" height="18" style="margin-right: 10px" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 0c11.03 0 20 8.97 20 20A20.02 20.02 0 0 1 9 36.7l-7.68 2.45 2.49-7.43C1.4 28.43 0 24.37 0 20 0 8.97 8.97 0 20 0zm9.64 27.32c.41-1.24.41-2.3.29-2.52-.16-.3-4-2.22-4.3-2.33-.45-.18-.88-.12-1.22.4-.47.7-.94 1.43-1.32 1.87-.3.34-.78.38-1.19.2-.55-.24-2.07-.82-3.96-2.62a15.98 15.98 0 0 1-2.74-3.66c-.29-.53-.03-.84.2-1.13.71-.95 1.7-1.6 1.21-2.69-.12-.26-1.11-2.87-1.52-3.92-.35-.9-.58-.92-1.64-.92-2.2 0-3.45 2.73-3.45 5.07 0 4.6 6.05 11.5 10.41 13.44 3.88 1.73 5.03 1.57 5.92 1.37 1.29-.3 2.9-1.32 3.31-2.56z" fill="#25D366" fill-rule="evenodd"></path>
+                    </svg>` + addToCartCustomTxt;
+                } else {
+                    addToCart.textContent = addToCartCustomTxt;
+                }
+                addToCart.addEventListener("click", function () {
+                    window.open(redirectUrl, '_blank');
+                });
+            })
+        }
+    }
+    function lazyloadproductlistsuccess(){
+        setTimeout(replaceddToCart, 400);
+    }
+    document.addEventListener("DOMContentLoaded", replaceddToCart);
+    document.addEventListener("zp-event-recommended-products-loaded", replaceddToCart);
+    document.addEventListener("zp-event-attribute-selected", replaceddToCart, false);
+    document.addEventListener("zp-event-add-to-cart-success", replaceddToCart, false);
+    document.addEventListener("zp-event-attribute-group-invalid", replaceddToCart, false);
+    document.addEventListener("pricelist:afterLoad", replaceddToCart, false);
+
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", replaceddToCart, false);
+    document.addEventListener("quickview:opened", replaceddToCart, false);
+
+</script>

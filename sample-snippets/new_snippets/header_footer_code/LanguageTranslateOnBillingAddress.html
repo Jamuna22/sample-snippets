@@ -1,0 +1,28 @@
+<script data-zs-snippet="snippet to chnage the text of an option">
+  function changeBillingRegionText() {
+
+    const selectEl = document.querySelector('#zs-billing-address-states');
+    if (!selectEl) return;
+
+    function updateFirstOption() {
+      debugger;
+      const firstOption = selectEl.options[0];
+      if (!firstOption) return;
+
+      firstOption.textContent = 'Select an option'; // ask the user to chnage their text
+      firstOption.value = '';
+    }
+
+    const observer = new MutationObserver((mutations, obs) => {
+      if (selectEl.options.length > 0) {
+        updateFirstOption();
+        obs.disconnect();
+      }
+    });
+
+    observer.observe(selectEl, {
+      childList: true
+    });
+  }
+  document.addEventListener("zs-event-show-billing-states", changeBillingRegionText); 
+</script>

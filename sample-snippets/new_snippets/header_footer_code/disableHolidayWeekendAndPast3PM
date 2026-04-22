@@ -1,0 +1,110 @@
+<script>
+    const holidays = {
+        "Tamil Nadu": ["2025-04-05", "2025-04-15", "2025-04-25"],
+        "Kerala": ["2025-04-06", "2025-05-16", "2025-04-26"]
+    };
+
+    function setDateChangeEvent() {
+        if (window.zs_view === 'checkout') {
+            let datePicker = document.querySelector('[data-zs-checkout-field-element-type="date"]');
+            let datePickerInput = document.querySelector('[data-salesorder-customfield-type="date"]');
+
+            if (datePicker) {
+                datePicker.setAttribute("onclick", "holidaysHandler(this)");
+            }
+
+            if (datePickerInput) {
+                datePickerInput.setAttribute("onclick", "holidaysHandler(this)");
+            }
+        }
+    }
+
+    function holidaysHandler(elem) {
+        let targetCtr = elem.closest('[data-zs-input-container]');
+        const selectElements = targetCtr.querySelectorAll(".zpcalendar-controller span select");
+
+        const monthSelect = selectElements[0];
+        const yearSelect = selectElements[1];
+
+        const decreaseYear = targetCtr.querySelector('#decrease_year');
+        const decreaseMonth = targetCtr.querySelector('#decrease_month');
+        const increaseMonth = targetCtr.querySelector('#increase_month');
+        const increaseYear = targetCtr.querySelector('#increase_year');
+
+        function disableHolidayWeekendAndPast3PM() {
+            if (!monthSelect || !yearSelect) return;
+
+            const selectedMonth = monthSelect.selectedIndex + 1;
+            const selectedYear = parseInt(yearSelect.value);
+
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+            const currentDay = now.getDate();
+            const currentHour = now.getHours();
+
+            const currentState = window.zs_checkout.billing_address?.state_name || "";
+            const stateHolidays = holidays[currentState] || [];
+
+            // Reset ALL dates before applying new rules
+            targetCtr.querySelectorAll("#date-container .date").forEach(dateElement => {
+                dateElement.classList.remove("disabled-date");
+                dateElement.style.pointerEvents = "auto";
+                dateElement.style.opacity = "1";
+            });
+
+            targetCtr.querySelectorAll("#date-container .date").forEach(dateElement => {
+                const day = dateElement.textContent.trim();
+                if (!day) return;
+
+                const formattedDate = `${selectedYear}-${selectedMonth.toString().padStart(2, "0")}-${day.padStart(2, "0")}`;
+                const dateObj = new Date(formattedDate);
+                if (isNaN(dateObj)) return;
+
+                const dayOfWeek = dateObj.getDay();
+
+                const isPast3PM =
+                    selectedYear === currentYear &&
+                    selectedMonth === currentMonth &&
+                    parseInt(day) === currentDay &&
+                    currentHour >= 15;
+
+                const isPastDate =
+                    selectedYear < currentYear ||
+                    (selectedYear === currentYear && selectedMonth < currentMonth) ||
+                    (selectedYear === currentYear && selectedMonth === currentMonth && parseInt(day) < currentDay);
+
+                // Disable past dates, holidays, weekends (Sat/Sun), and past 3 PM
+                if (isPastDate || stateHolidays.includes(formattedDate) || dayOfWeek === 0 || dayOfWeek === 6 || isPast3PM) {
+                    dateElement.classList.add("disabled-date");
+                    dateElement.style.pointerEvents = "none";
+                    dateElement.style.opacity = "0.5";
+                }
+            });
+        }
+
+        disableHolidayWeekendAndPast3PM();
+
+        monthSelect.addEventListener("change", disableHolidayWeekendAndPast3PM);
+        yearSelect.addEventListener("change", disableHolidayWeekendAndPast3PM);
+        decreaseYear.addEventListener("click", disableHolidayWeekendAndPast3PM);
+        decreaseYear.addEventListener("keydown", disableHolidayWeekendAndPast3PM);
+        decreaseMonth.addEventListener("click", disableHolidayWeekendAndPast3PM);
+        decreaseMonth.addEventListener("keydown", disableHolidayWeekendAndPast3PM);
+        increaseMonth.addEventListener("click", disableHolidayWeekendAndPast3PM);
+        increaseMonth.addEventListener("keydown", disableHolidayWeekendAndPast3PM);
+        increaseYear.addEventListener("click", disableHolidayWeekendAndPast3PM);
+        increaseYear.addEventListener("keydown", disableHolidayWeekendAndPast3PM);
+    }
+    document.addEventListener('zs-event-address-success', () => {
+        setTimeout(() => {
+            setDateChangeEvent();
+        }, 1000)
+    });
+    document.addEventListener('zs-event-change-shipping-method', () => {
+        setTimeout(() => {
+            setDateChangeEvent();
+        }, 1000)
+    });
+
+</script>

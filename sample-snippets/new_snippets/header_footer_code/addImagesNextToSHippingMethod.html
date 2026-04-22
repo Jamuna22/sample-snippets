@@ -1,0 +1,86 @@
+<script data-zs-snippet="checkout-shipping-method-icons">
+const SHIPPING_METHOD_ICON_MAP = {
+  "Standard Shipping": "/images/shipping.png",
+  "Free shipping": "/images/dhl.png"
+};
+
+function appendShippingMethodIcons() {
+  if (window.zs_view !== "checkout") return;
+
+  const shippingNavigationTab = document.querySelector(
+    "[data-zs-checkout-nav-shipping-methods]"
+  );
+
+  if (!shippingNavigationTab || !shippingNavigationTab.classList.contains("active")) return;
+
+  const shippingMethodLabels = document.querySelectorAll(
+    "#zs-shipping-methods-form .theme-checkout-list-content label"
+  );
+
+  shippingMethodLabels.forEach(shippingLabel => {
+    const shippingLabelText = shippingLabel.textContent.trim();
+
+    for (const shippingMethodName in SHIPPING_METHOD_ICON_MAP) {
+      if (
+        shippingLabelText.includes(shippingMethodName) &&
+        !shippingLabel.querySelector(".zs-shipping-icon")
+      ) {
+        const shippingMethodIcon = buildShippingMethodIcon(
+          SHIPPING_METHOD_ICON_MAP[shippingMethodName],
+          shippingMethodName
+        );
+        shippingLabel.appendChild(shippingMethodIcon);
+        break;
+      }
+    }
+  });
+}
+
+function buildShippingMethodIcon(iconSourcePath, tooltipText) {
+  const shippingIconElement = document.createElement("img");
+  shippingIconElement.src = iconSourcePath;
+  shippingIconElement.className = "zs-shipping-icon";
+  shippingIconElement.title = tooltipText;
+  shippingIconElement.alt = tooltipText;
+  return shippingIconElement;
+}
+
+function scheduleShippingIconInjection() {
+  setTimeout(appendShippingMethodIcons, 300);
+}
+
+const shippingTabElement = document.querySelector(
+  "[data-zs-checkout-nav-shipping-methods]"
+);
+
+if (shippingTabElement) {
+  const shippingTabClassObserver = new MutationObserver(mutationRecords => {
+    mutationRecords.forEach(record => {
+      if (record.attributeName === "class") {
+        scheduleShippingIconInjection();
+      }
+    });
+  });
+
+  shippingTabClassObserver.observe(shippingTabElement, { attributes: true });
+}
+
+[
+  "zs-event-address-success",
+  "zs-event-change-shipping-method",
+  "zs-event-checkout-onload"
+].forEach(checkoutEventName => {
+  document.addEventListener(checkoutEventName, scheduleShippingIconInjection);
+});
+
+scheduleShippingIconInjection();
+</script>
+<style>
+    .zs-shipping-icon {
+  width: 24px;
+  height: auto;
+  margin-left: 8px;
+  vertical-align: middle;
+  display: inline-block;
+}
+</style>

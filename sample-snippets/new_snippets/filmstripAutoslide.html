@@ -1,0 +1,16 @@
+<script data-zs-snippet="Auto Slide Filmstrip">
+document.addEventListener("DOMContentLoaded", () => {
+  var autoslideSeconds = ""; // ← set your value here (example: 3)
+
+  const intervalTime = parseInt(autoslideSeconds, 10) * 1000;
+  if (!intervalTime || isNaN(intervalTime)) return;
+
+  const nextButtons = document.querySelectorAll(".zpfilmstrip .next-button");
+  if (nextButtons.length === 0) return;
+
+  setInterval(() => {
+    nextButtons.forEach(btn => btn.click());
+  }, intervalTime);
+});
+</script>
+

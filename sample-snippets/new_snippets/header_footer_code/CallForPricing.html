@@ -1,0 +1,131 @@
+<script>
+    var callForPricingConfig = {
+        allProducts: false,
+        collectionId: "5219477000000162199", // Replace with your collectionId
+        categoryId: "", // Replace with your categoryId
+        phoneNumber: "13" // Add phone number
+    };
+
+    function addCallForPricing(productElement){
+        if (!productElement.querySelector('.call-for-pricing-button')) {
+            let callButton = document.createElement("button");
+            callButton.innerText = "Call for Pricing";
+            callButton.className = "call-for-pricing-button";
+            callButton.onclick = () => window.location.href = `tel:${callForPricingConfig.phoneNumber}`;
+
+            let addToCartElement = productElement.querySelector('[data-zs-add-to-cart]');
+            if (addToCartElement) {
+                let addToCartClass = addToCartElement.className;
+                callButton.className += ` ${addToCartClass}`;
+                addToCartElement.style.display = "none";
+                addToCartElement.parentNode.insertBefore(callButton, addToCartElement.nextSibling);
+            }
+
+            productElement.querySelectorAll('[data-zs-selling-price], [data-zs-label-price]').forEach(element => {
+                element.style.display = "none";
+            });
+        }
+    }
+
+    function fetchData() {
+        if (callForPricingConfig.allProducts) {
+            let allProductsShown = document.querySelectorAll("[data-zs-product-id]");
+            allProductsShown.forEach(productElement => {
+                addCallForPricing(productElement);
+            });
+        } else {
+            let productsToProcess = [];
+            let collectionFetched = false;
+            let categoryFetched = false;
+
+            if (callForPricingConfig.collectionId) {
+                $X.get({
+                    url: `/storefront/api/v1/collections/${callForPricingConfig.collectionId}`,
+                    handler: function () {
+                        var res = JSON.parse(this.responseText);
+                        if (res && res.payload && res.payload.collection) {
+                            var collectionProducts = res.payload.collection.products;
+                            productsToProcess = productsToProcess.concat(collectionProducts);
+                            collectionFetched = true;
+                            checkAndProcessData();
+                        }
+                    }
+                });
+            } else {
+                collectionFetched = true;
+            }
+
+            if (callForPricingConfig.categoryId) {
+                $X.get({
+                    url: `/storefront/api/v1/categories/${callForPricingConfig.categoryId}`,
+                    handler: function () {
+                        var res = JSON.parse(this.responseText);
+                        if (res && res.payload && res.payload.category) {
+                            var categoryProducts = res.payload.category.products;
+                            productsToProcess = productsToProcess.concat(categoryProducts);
+                            categoryFetched = true;
+                            checkAndProcessData();
+                        }
+                    }
+                });
+            } else {
+                categoryFetched = true;
+            }
+
+            function checkAndProcessData() {
+                if (collectionFetched && categoryFetched) {
+                    callForPricing(productsToProcess);
+                }
+            }
+        }
+    }
+
+    function callForPricing(products) {
+        products.forEach(product => {
+            let productId = product.product_id;
+            let productElementsNodeList = document.querySelectorAll(`[data-zs-product-id="${productId}"]`);
+            productElementsNodeList.forEach(productElement => {
+                addCallForPricing(productElement); 
+            });
+        });
+
+        document.querySelectorAll('[data-zs-product-id]').forEach(product => {
+            let callForPricingButton = product.querySelector('.call-for-pricing-button');
+            if (!callForPricingButton) {
+                product.querySelectorAll('[data-zs-selling-price], [data-zs-label-price]').forEach(element => {
+                    element.classList.add('displayBlock');
+                });
+            }
+        });
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(fetchData, 1000);
+    }
+    document.addEventListener("DOMContentLoaded", fetchData);
+
+    document.addEventListener("zp-event-attribute-selected", fetchData, false);
+    document.addEventListener("zp-event-add-to-cart-success", fetchData, false);
+    document.addEventListener("zp-event-attribute-group-invalid", fetchData, false);
+    document.addEventListener("pricelist:afterLoad", fetchData, false);
+
+    document.addEventListener("zs-event-get-products-list-success", fetchData, false);
+    document.addEventListener("zp-event-search-success", fetchData, false);
+    document.addEventListener("quickview:opened", fetchData, false);
+
+</script>
+
+<style>
+    [data-zs-selling-price],
+    [data-zs-label-price] {
+        display: none !important;
+    }
+
+    .displayBlock {
+        display: block !important;
+    }
+
+    .call-for-pricing-button {
+        background: #07a6ef !important;
+    }
+</style>

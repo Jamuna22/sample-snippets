@@ -1,0 +1,35 @@
+<script data-zs-snippet="Redirect to other pages based on product_id">
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.zs_view !== "payment-status" || !window.zs_order) return;
+  //Leave empty if no redirection is needed.
+  const urls = {
+    variantMap: {
+      "6318244000000342033": "",
+      "6318244000000093745": ""
+    },
+    mixedURL: "",  // Redirect here when the order contains mixed line_items.
+    otherURL: ""   // Redirect here when no variant_id matches in variantMap.
+  };
+
+  const orderItems = window.zs_order.line_items ?? [];
+  const matchedVariants = orderItems
+    .map(item => item.variant_id)
+    .filter(id => urls.variantMap[id]);
+
+  if (matchedVariants.length > 1) {
+    if (urls.mixedURL) window.location.href = urls.mixedURL;
+    return;
+  }
+
+  if (matchedVariants.length === 1) {
+    if (urls.variantMap[matchedVariants[0]]) {
+      window.location.href = urls.variantMap[matchedVariants[0]];
+    }
+    return;
+  }
+
+  if (urls.otherURL) window.location.href = urls.otherURL;
+});
+</script>
+

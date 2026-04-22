@@ -1,0 +1,157 @@
+<script>
+
+// show discount
+function showDiscountPercentInProductDetail() {
+  var product_container_array =  document.querySelectorAll("[data-zs-product-id]");
+
+  for(var i=0; i< product_container_array.length; i++) {
+
+      var Pricings = product_container_array[i].querySelectorAll("[data-zs-pricing-container] [data-zs-pricings]");
+
+      if(Pricings.length > 1) {
+
+        for(let j=1; j< Pricings.length; j++) {
+          addOrUpdateDiscount(Pricings[j])
+        }
+
+      } else {
+        addOrUpdateDiscount(product_container_array[i])
+      }
+
+  }
+}
+
+function addOrUpdateDiscount(ParenContainer) {
+
+  var label_price_container = ParenContainer.querySelector("[data-zs-label-price]");
+  var selling_price_container = ParenContainer.querySelector("[data-zs-selling-price]");
+
+  if(label_price_container){
+
+    var label_price = Number(label_price_container.getAttribute("data-zs-label-price"));
+    var selling_price = Number(selling_price_container.getAttribute("data-zs-selling-price"));
+
+    var discounted_price = label_price - selling_price;
+    var discount_percent = (discounted_price/label_price)*100;
+    discount_percent = discount_percent.toFixed(0);
+
+    // get the discount element
+    var discountPriceElement = ParenContainer.querySelector("[data-zs-discount-price]");
+    var discountValue = document.createTextNode("- "+discount_percent+"%"); 
+
+    // Updating  p element showing discount
+    if(discountPriceElement) {
+      discountPriceElement.textContent =  "- "+discount_percent+"%"
+    } else {
+
+      /* Creating new p element for showing discount */
+      let paragraph_elem = document.createElement("P");
+      let text_elem = discountValue;
+      paragraph_elem.setAttribute('data-zs-discount-price', discount_percent)
+      paragraph_elem.style="font-size: 16px;font-weight: normal;margin-left: 9px;color : rgb(204, 12, 57)";
+      paragraph_elem.appendChild(text_elem);
+      label_price_container.insertAdjacentElement('afterend',paragraph_elem);
+
+    }
+
+    
+  }
+}
+
+//show retail price
+function showRetailPrice() {
+  var product_container_array =  document.querySelectorAll("[data-zs-product-id]");
+
+  for(var i=0; i< product_container_array.length; i++) {
+
+      var Pricings = product_container_array[i].querySelectorAll("[data-zs-pricing-container] [data-zs-pricings]");
+
+      if(Pricings.length > 1) {
+
+        for(let j=1; j< Pricings.length; j++) {
+          displayRetailPrice(Pricings[j])
+        }
+
+      } else {
+        displayRetailPrice(product_container_array[i])
+      }
+
+  }
+}
+
+function displayRetailPrice(ParenContainer) {
+
+  var label_price_container = ParenContainer.querySelector("[data-zs-label-price]");
+
+  var sellingPriceCount = ParenContainer.querySelectorAll("[data-zs-selling-price]").length
+  if(!label_price_container && sellingPriceCount === 1){
+
+    var selling_price_container = ParenContainer.querySelector("[data-zs-selling-price]");
+
+
+    let selling_price = Number(selling_price_container.getAttribute("data-zs-selling-price"));
+    console.log(selling_price)
+
+
+
+    let label_price_container = selling_price_container.cloneNode(true);
+
+    label_price_container.removeAttribute('data-zs-selling-price')
+    label_price_container.setAttribute('data-zs-label-price', selling_price)
+
+    label_price_container.classList = ""
+    label_price_container.classList.add("theme-product-total-old-price")
+    label_price_container.classList.add("theme-product-old-price")
+
+
+
+    selling_price_container.insertAdjacentElement('afterend',label_price_container);
+
+
+  }
+
+}
+
+
+// remove zero discount\
+function removeDiscountZeroAndLabelPrice() {
+  var product_container_array =  document.querySelectorAll("[data-zs-product-id]");
+
+  for(var i=0; i< product_container_array.length; i++) {
+    var label_price_container = product_container_array[i].querySelector("[data-zs-label-price]");
+    var discount_price_container = product_container_array[i].querySelector("[data-zs-discount-price]");
+
+
+    if(label_price_container){
+      var selling_price_container = product_container_array[i].querySelector("[data-zs-selling-price]");
+
+      var label_price = Number(label_price_container.getAttribute("data-zs-label-price"));
+      var selling_price = Number(selling_price_container.getAttribute("data-zs-selling-price"));
+
+      var discounted_price = label_price - selling_price;
+
+      if(discounted_price === 0) {
+        label_price_container.parentNode.removeChild(label_price_container)
+        discount_price_container && discount_price_container.parentNode.removeChild(discount_price_container)
+
+      } 
+    }
+}
+}
+
+window.addEventListener("load", showRetailPrice);
+window.addEventListener("zp-event-recommended-products-loaded", showRetailPrice);
+
+window.addEventListener("load", showDiscountPercentInProductDetail);
+window.addEventListener("zp-event-recommended-products-loaded", showDiscountPercentInProductDetail);
+
+window.addEventListener("load", () => {
+ setTimeout(removeDiscountZeroAndLabelPrice, 3000)
+});
+
+
+window.addEventListener("pricelist:afterLoad", showDiscountPercentInProductDetail);
+window.addEventListener("quickview:opened", showDiscountPercentInProductDetail);
+window.addEventListener("zp-event-search-success", showDiscountPercentInProductDetail);
+window.addEventListener("zs-event-get-products-list-success", showDiscountPercentInProductDetail);
+</script>

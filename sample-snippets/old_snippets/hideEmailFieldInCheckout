@@ -1,0 +1,22 @@
+<script type="application/javascript">
+
+  function setDefaultValueAndHide() {
+    var email_field = $D.getById("zs-shipping-email-address");
+    if(!email_field) {
+      return;
+    }
+    email_field.value = "dummy@gmail.com";
+    var email_container = email_field.parentElement;
+    email_container.style.display = "none";
+  }
+
+
+  function hideEmailField(e) {
+    setTimeout(setDefaultValueAndHide, 1000);
+  }
+
+  document.addEventListener("zs-event-add-address-success", hideEmailField, false);
+  document.addEventListener("zs-event-change-address", hideEmailField, false);
+  document.addEventListener("zs-event-checkout-onload", hideEmailField, false);
+
+</script>

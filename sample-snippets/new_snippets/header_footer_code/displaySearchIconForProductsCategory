@@ -1,0 +1,10 @@
+ <script>
+ document.addEventLitsener('DOMContentLoaded', function(){
+      let searchIcon = document.querySelector("[data-zs-search-icon]");
+    let zs_view = window.zs_view;
+    if(!(zs_view === 'category' || zs_view ==='product' || zs_view ==='collection')){
+        searchIcon.style.display = 'none';
+    } 
+ })
+
+</script>    

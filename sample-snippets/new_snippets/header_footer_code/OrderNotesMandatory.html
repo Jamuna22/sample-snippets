@@ -1,0 +1,63 @@
+<script>
+    function loadFunction(){
+    	if(zs_view === "checkout"){
+            toggleMandatoryField();
+            // document.querySelector('[data-zs-checkout-continue-address]').addEventListener('click',toggleMandatoryField);
+            // document.querySelector('[data-open-review-order]').addEventListener('click',toggleMandatoryField);
+    	}
+    }
+
+    function toggleMandatoryField() {
+        console.log("hello");
+        let completeBtn = document.querySelector("[data-complete-order]");
+        let errorSpan = document.createElement("span");
+        let mandatorySpan = document.createElement("span");
+        let innerSpan = document.createElement("span");
+        let orderNotesTextArea = document.getElementById("zs-order-additional-info");
+        
+        mandatorySpan.className = "mandotry-field";
+        mandatorySpan.textContent = " * ";
+        
+        errorSpan.className = "error_msg";
+        errorSpan.style.cssText = "clear: both; display: block; padding: 7px 0px; width: 100%;";
+
+        
+        innerSpan.style.color = "#E54D42";
+        innerSpan.style.whiteSpace = "normal";
+        innerSpan.textContent = "Cannot be empty";
+
+        errorSpan.appendChild(innerSpan);
+        
+        if(orderNotesTextArea){
+            updateErrorMessageVisibility(orderNotesTextArea,completeBtn,errorSpan)
+            orderNotesTextArea.addEventListener("input", function () {
+                updateErrorMessageVisibility(orderNotesTextArea, completeBtn, errorSpan);
+            });
+            if(!orderNotesTextArea.parentElement.querySelector(".error_msg, .mandotry-field")){
+                let orderNotesLabel = orderNotesTextArea.parentElement.querySelector("p");
+                orderNotesLabel.appendChild(mandatorySpan);
+                orderNotesTextArea.parentElement.appendChild(errorSpan)
+                orderNotesTextArea.setAttribute("data-validate", "required");
+            }
+        }
+    }   
+
+    function updateErrorMessageVisibility(orderNotesTextArea,completeBtn,errorSpan){
+        if(orderNotesTextArea.value.trim() === ""){
+            errorSpan.style.display = "block";
+            completeBtn.disabled = true;
+        }
+        else {
+            errorSpan.style.display = "none";
+            completeBtn.disabled = false;
+        }
+    }
+    
+    window.addEventListener("load",loadFunction);
+    document.addEventListener('zs-event-checkout-onload',loadFunction);
+    document.addEventListener('zs-event-order-summary-details-show',loadFunction);
+    document.addEventListener('zs-event-toggle-make-payment',loadFunction);
+    document.addEventListener('zs-event-change-shipping-method',loadFunction);
+    document.addEventListener('zs-event-shipping-method-success',loadFunction);
+    document.addEventListener('zs-event-address-success',loadFunction);
+</script>

@@ -1,0 +1,7 @@
+@media (min-width: 992px) {
+  [data-headercontainer] .theme-header-topbar {
+    padding-block-start: 0px;
+    padding-block-end: 0px;
+  }
+}
+

@@ -1,0 +1,9 @@
+.theme-product-list-style-18 .theme-product-box-content{
+  max-width: 320px;
+  margin-inline: auto !important;
+}
+@media (max-width: 768px) {
+  .theme-product-list-style-18.theme-prod-box{
+    padding-block-end: 1rem;
+  }
+}

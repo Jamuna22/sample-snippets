@@ -1,0 +1,76 @@
+<style>
+  .zs-product-save-amount {
+    color: #388e3c;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .zs-product-save-amount svg {
+    width: 14px;
+    height: 14px;
+    fill: #388e3c;
+  }
+</style>
+
+<script data-zs-snippet="snippet to add saved amount in list page">
+const text = "You save";
+const saveIcon = `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M21 12l-9 9-9-9 9-9 9 9zm-9-5.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/>
+  </svg>
+`;
+
+function showSavingsForProduct(productBox) {
+  const addToCartBtn = productBox.querySelector("[data-zs-add-to-cart]");
+  const selectedVariantId = addToCartBtn?.getAttribute("data-zs-product-variant-id");
+  const activePricingEl = selectedVariantId ? productBox.querySelector(`[data-zs-pricings][data-zs-variant-id="${selectedVariantId}"]`) : null;
+  const sellingPriceEl = activePricingEl?.querySelector("[data-zs-selling-price]");
+  const labelPriceEl = activePricingEl?.querySelector("[data-zs-label-price]");
+
+  if (!addToCartBtn || !selectedVariantId || !activePricingEl || activePricingEl.querySelector(".zs-product-save-amount") || !sellingPriceEl || !labelPriceEl) {
+    return;
+  }
+
+  const sellingPrice = parseFloat(sellingPriceEl.getAttribute("data-zs-selling-price"));
+  const labelPrice = parseFloat(labelPriceEl.getAttribute("data-zs-label-price"));
+
+  if (labelPrice > sellingPrice) {
+    const savedAmount = labelPrice - sellingPrice;
+    let currencySymbolMatch = labelPriceEl.innerText.trim().match(/[^\d.,\s]+/);
+    const currencySymbol = currencySymbolMatch ? currencySymbolMatch[0] : "";
+
+    const saveTag = document.createElement("div");
+    saveTag.className = "zs-product-save-amount";
+    saveTag.innerHTML = `${saveIcon} ${text} ${currencySymbol} ${savedAmount.toFixed(2)}`;
+    activePricingEl.appendChild(saveTag);
+  }
+}
+
+function showSavingsForAllProducts() {
+  document.querySelectorAll(".theme-prod-box[data-zs-product-id]").forEach(showSavingsForProduct);
+}
+
+document.addEventListener("DOMContentLoaded", showSavingsForAllProducts);
+
+document.addEventListener("zp-event-attribute-selected", (event) => {
+  const { productId } = event.detail || {};
+  if (!productId) return;
+
+  setTimeout(() => {
+    const productBoxes = document.querySelectorAll(
+      `.theme-prod-box[data-zs-product-id="${productId}"]`
+    );
+    if (productBoxes.length) {
+      productBoxes.forEach(showSavingsForProduct);
+    }
+  }, 300);
+});
+
+document.addEventListener("zp-event-recommended-products-loaded", showSavingsForAllProducts);
+document.addEventListener("pricelist:afterLoad", showSavingsForAllProducts);
+document.addEventListener("zp-event-search-success", showSavingsForAllProducts);
+document.addEventListener("zs-event-get-products-list-success", showSavingsForAllProducts);
+</script>
+

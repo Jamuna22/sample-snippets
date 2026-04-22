@@ -1,0 +1,88 @@
+<script>
+    function processSelectElements() {
+        let selectElements = document.querySelectorAll('select[data-zs-attribute-select]');
+        selectElements.forEach(selectElement => {
+            let options = selectElement.options;
+            let radioContainer = createRadioContainer(selectElement, options);
+            insertRadioContainer(selectElement, radioContainer);
+            addRadioChangeListener(selectElement, radioContainer, options);
+        });
+    }
+
+    function createRadioContainer(selectElement, options) {
+        let radioContainer = document.createElement('div');
+        for (let i = 0; i < options.length; i++) {
+            let option = options[i];
+            if (option.value === "-1") continue;
+            let radioWrapper = createRadioWrapper(selectElement, option);
+            radioContainer.appendChild(radioWrapper);
+        }
+        return radioContainer;
+    }
+
+    function createRadioWrapper(selectElement, option) {
+        let radioWrapper = document.createElement('div');
+        radioWrapper.classList.add("zs-radio-options");
+        let radioInput = document.createElement('input');
+        let radioLabel = document.createElement('label');
+
+        radioInput.type = "radio";
+        radioInput.name = selectElement.dataset.zsAttributeName;
+        radioInput.value = option.value;
+        radioInput.id = `radio_${option.value}`;
+        radioLabel.htmlFor = `radio_${option.value}`;
+        radioLabel.textContent = option.textContent;
+
+        radioWrapper.appendChild(radioInput);
+        radioWrapper.appendChild(radioLabel);
+        return radioWrapper;
+    }
+
+    function insertRadioContainer(selectElement, radioContainer) {
+        let parentElement = selectElement.closest(".theme-product-options");
+        if (parentElement) {
+            let targetElement = parentElement.querySelector("[data-zs-product-variant-label]");
+            if (targetElement) {
+                targetElement.insertAdjacentElement('afterend', radioContainer);
+            }
+        }
+    }
+
+    function addRadioChangeListener(selectElement, radioContainer, options) {
+        radioContainer.addEventListener('change', function (event) {
+            if (event.target.type === 'radio') {
+                let selectedValue = event.target.value;
+                selectElement.value = selectedValue;
+                let changeEvent = new Event('change', { bubbles: true });
+                selectElement.dispatchEvent(changeEvent);
+                Array.from(options).forEach(option => {
+                    if (option.value === selectedValue) {
+                        option.dataset.zsAttributeSelected = "";
+                        option.classList.remove("blur-option");
+                    } else {
+                        option.removeAttribute("data-zs-attribute-selected");
+                        option.classList.add("blur-option");
+                    }
+                });
+            }
+        });
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+            processSelectElements();
+        }
+    });
+</script>
+<style>
+    @media(max-width: 768px) {
+        [data-zs-product-variant-container]:has(.theme-product-size-select) .theme-product-size-select {
+            display: none !important;
+        }
+    }
+
+    @media(min-width: 768px) {
+        [data-zs-product-variant-container]:has(.zs-radio-options) .zs-radio-options {
+            display: none !important;
+        }
+    }
+</style>

@@ -1,0 +1,44 @@
+<script>
+  function imageThumbnailFn() {
+    if (window.innerWidth > 992 && window.zs_view === 'product') {
+
+      const imgs = document.querySelectorAll('.image-container');
+
+      imgs.forEach(img => {
+        img.addEventListener('click', function () {
+          imgs.forEach(img => img.classList.remove('full-width'));
+          this.classList.add('full-width');
+        });
+      });
+
+      if (imgs.length) {
+        imgs[0].classList.add('full-width');
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', imageThumbnailFn)
+</script>
+
+<style>
+  @media (min-width: 992px) {
+    .theme-product-detail-image-inner {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center;
+      padding-inline: 20%;
+
+      .image-container {
+        min-width: 120px !important;
+        height: 120px !important;
+        border-radius: 8px !important;
+      }
+    }
+
+    .image-container.full-width {
+      min-width: 100% !important;
+      height: auto !important;
+      order: -1 !important;
+    }
+  }
+</style>

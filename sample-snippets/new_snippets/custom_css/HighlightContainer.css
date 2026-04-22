@@ -1,0 +1,8 @@
+.theme-custom-field-accordion:has([data-custom-field-id="2085287000003569002"], [data-zs-attachment-upload-custom-field-id="2085287000002465002"]){
+    background:#ebebeb;
+    padding-left:10px; /* Left padding is applied to ensure proper spacing between the content and the container edge */
+}
+.theme-custom-field-accordion:has([data-custom-field-id="2085287000003569002"], [data-zs-attachment-upload-custom-field-id="2085287000002465002"]) .theme-custom-field-heading{
+    font-size: xx-large;
+    font-weight: 800;
+}

@@ -1,0 +1,75 @@
+<script data-zs-snippet="Improve image quality">
+function improveImgQuality() {
+
+    function updateImage(img, size) {
+        if (!img || !img.src) return;
+
+        let currentSrc = img.src;
+        let newSrc = currentSrc;
+
+        newSrc = newSrc.replace(/\/\d+x\d+/g, '/' + size);
+
+        newSrc = newSrc.replace(/(\d+x\d+)(?=\?)/g, size);
+
+        if (newSrc !== currentSrc) {
+            img.src = newSrc;
+        }
+    }
+
+    function processImages(size) {
+
+        // Product list
+        document.querySelectorAll("[data-zs-product-id] img")
+            .forEach(img => updateImage(img, size));
+
+        // Product main image
+        document.querySelectorAll("[data-zs-product-img-container] img")
+            .forEach(img => updateImage(img, size));
+
+        // Thumbnails
+        document.querySelectorAll("[data-thumbnail] img")
+            .forEach(img => updateImage(img, size));
+
+        // Detail image (NEW)
+        document.querySelectorAll("[data-detail-image] img")
+            .forEach(img => updateImage(img, size));
+    }
+
+    processImages("1400x1400");
+}
+
+
+function lazyloadproductlistsuccess() {
+    setTimeout(improveImgQuality, 1000);
+}
+
+function observeImageChanges() {
+
+    const observer = new MutationObserver(() => {
+        improveImgQuality();
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["src"]
+    });
+}
+
+
+document.addEventListener("zp-event-attribute-selected", improveImgQuality);
+document.addEventListener("zp-event-add-to-cart-success", improveImgQuality);
+document.addEventListener("zp-event-attribute-group-invalid", improveImgQuality);
+document.addEventListener("pricelist:afterLoad", improveImgQuality);
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess);
+document.addEventListener("zp-event-search-success", improveImgQuality);
+document.addEventListener("quickview:opened", improveImgQuality);
+document.addEventListener("zp-event-recommended-products-loaded", improveImgQuality);
+
+window.addEventListener("DOMContentLoaded", () => {
+    improveImgQuality();
+    observeImageChanges();
+});
+</script>
+

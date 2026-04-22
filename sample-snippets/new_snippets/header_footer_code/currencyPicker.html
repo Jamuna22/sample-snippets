@@ -1,0 +1,1385 @@
+<script>
+
+    let timeZoneDict = [{ 'Entity': 'afghanistan', 'AlphabeticCode': 'AFN', 'Time Zone': 'Asia/Kabul' },
+    {
+        'Entity': 'åland islands',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Mariehamn'
+    },
+    { 'Entity': 'albania', 'AlphabeticCode': 'ALL', 'Time Zone': 'Europe/Tirane' },
+    { 'Entity': 'algeria', 'AlphabeticCode': 'DZD', 'Time Zone': 'Africa/Algiers' },
+    {
+        'Entity': 'american samoa',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'Pacific/Pago_Pago'
+    },
+    { 'Entity': 'andorra', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Andorra' },
+    { 'Entity': 'angola', 'AlphabeticCode': 'AOA', 'Time Zone': 'Africa/Luanda' },
+    {
+        'Entity': 'anguilla',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/Anguilla'
+    },
+    {
+        'Entity': 'antigua and barbuda',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/Antigua'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Buenos_Aires'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Catamarca'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Cordoba'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Jujuy'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/La_Rioja'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Mendoza'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Rio_Gallegos'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Salta'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/San_Juan'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/San_Luis'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Tucuman'
+    },
+    {
+        'Entity': 'argentina',
+        'AlphabeticCode': 'ARS',
+        'Time Zone': 'America/Argentina/Ushuaia'
+    },
+    { 'Entity': 'armenia', 'AlphabeticCode': 'AMD', 'Time Zone': 'Asia/Yerevan' },
+    { 'Entity': 'aruba', 'AlphabeticCode': 'AWG', 'Time Zone': 'America/Aruba' },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Antarctica/Macquarie'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Adelaide'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Brisbane'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Broken_Hill'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Darwin'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Eucla'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Hobart'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Lindeman'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Lord_Howe'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Melbourne'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Perth'
+    },
+    {
+        'Entity': 'australia',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Australia/Sydney'
+    },
+    { 'Entity': 'austria', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Vienna' },
+    { 'Entity': 'azerbaijan', 'AlphabeticCode': 'AZN', 'Time Zone': 'Asia/Baku' },
+    { 'Entity': 'bahrain', 'AlphabeticCode': 'BHD', 'Time Zone': 'Asia/Bahrain' },
+    { 'Entity': 'bangladesh', 'AlphabeticCode': 'BDT', 'Time Zone': 'Asia/Dhaka' },
+    {
+        'Entity': 'barbados',
+        'AlphabeticCode': 'BBD',
+        'Time Zone': 'America/Barbados'
+    },
+    { 'Entity': 'belarus', 'AlphabeticCode': 'BYN', 'Time Zone': 'Europe/Minsk' },
+    {
+        'Entity': 'belgium',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Brussels'
+    },
+    { 'Entity': 'belize', 'AlphabeticCode': 'BZD', 'Time Zone': 'America/Belize' },
+    {
+        'Entity': 'benin',
+        'AlphabeticCode': 'XOF',
+        'Time Zone': 'Africa/Porto-Novo'
+    },
+    {
+        'Entity': 'bermuda',
+        'AlphabeticCode': 'BMD',
+        'Time Zone': 'Atlantic/Bermuda'
+    },
+    { 'Entity': 'bhutan', 'AlphabeticCode': 'INR', 'Time Zone': 'Asia/Thimphu' },
+    {
+        'Entity': 'bonaire, sint eustatius and saba',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Kralendijk'
+    },
+    {
+        'Entity': 'bosnia and herzegovina',
+        'AlphabeticCode': 'BAM',
+        'Time Zone': 'Europe/Sarajevo'
+    },
+    {
+        'Entity': 'botswana',
+        'AlphabeticCode': 'BWP',
+        'Time Zone': 'Africa/Gaborone'
+    },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Araguaina'
+    },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Bahia' },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Belem' },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Boa_Vista'
+    },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Campo_Grande'
+    },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Cuiaba' },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Eirunepe'
+    },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Fortaleza'
+    },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Maceio' },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Manaus' },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Noronha' },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Porto_Velho'
+    },
+    { 'Entity': 'brazil', 'AlphabeticCode': 'BRL', 'Time Zone': 'America/Recife' },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Rio_Branco'
+    },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Santarem'
+    },
+    {
+        'Entity': 'brazil',
+        'AlphabeticCode': 'BRL',
+        'Time Zone': 'America/Sao_Paulo'
+    },
+    {
+        'Entity': 'brunei darussalam',
+        'AlphabeticCode': 'BND',
+        'Time Zone': 'Asia/Brunei'
+    },
+    { 'Entity': 'bulgaria', 'AlphabeticCode': 'BGN', 'Time Zone': 'Europe/Sofia' },
+    {
+        'Entity': 'burkina faso',
+        'AlphabeticCode': 'XOF',
+        'Time Zone': 'Africa/Ouagadougou'
+    },
+    {
+        'Entity': 'burundi',
+        'AlphabeticCode': 'BIF',
+        'Time Zone': 'Africa/Bujumbura'
+    },
+    {
+        'Entity': 'cambodia',
+        'AlphabeticCode': 'KHR',
+        'Time Zone': 'Asia/Phnom_Penh'
+    },
+    { 'Entity': 'cameroon', 'AlphabeticCode': 'XAF', 'Time Zone': 'Africa/Douala' },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Atikokan'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Blanc-Sablon'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Cambridge_Bay'
+    },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Creston' },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Dawson' },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Dawson_Creek'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Edmonton'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Fort_Nelson'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Glace_Bay'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Goose_Bay'
+    },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Halifax' },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Inuvik' },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Iqaluit' },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Moncton' },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Rankin_Inlet'
+    },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Regina' },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Resolute'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/St_Johns'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Swift_Current'
+    },
+    { 'Entity': 'canada', 'AlphabeticCode': 'CAD', 'Time Zone': 'America/Toronto' },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Vancouver'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Whitehorse'
+    },
+    {
+        'Entity': 'canada',
+        'AlphabeticCode': 'CAD',
+        'Time Zone': 'America/Winnipeg'
+    },
+    { 'Entity': 'chad', 'AlphabeticCode': 'XAF', 'Time Zone': 'Africa/Ndjamena' },
+    {
+        'Entity': 'chile',
+        'AlphabeticCode': 'CLP',
+        'Time Zone': 'America/Punta_Arenas'
+    },
+    { 'Entity': 'chile', 'AlphabeticCode': 'CLP', 'Time Zone': 'America/Santiago' },
+    { 'Entity': 'chile', 'AlphabeticCode': 'CLP', 'Time Zone': 'Pacific/Easter' },
+    { 'Entity': 'china', 'AlphabeticCode': 'CNY', 'Time Zone': 'Asia/Shanghai' },
+    { 'Entity': 'china', 'AlphabeticCode': 'CNY', 'Time Zone': 'Asia/Urumqi' },
+    {
+        'Entity': 'christmas island',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Indian/Christmas'
+    },
+    {
+        'Entity': 'colombia',
+        'AlphabeticCode': 'COP',
+        'Time Zone': 'America/Bogota'
+    },
+    {
+        'Entity': 'costa rica',
+        'AlphabeticCode': 'CRC',
+        'Time Zone': 'America/Costa_Rica'
+    },
+    {
+        'Entity': "côte d'ivoire",
+        'AlphabeticCode': 'XOF',
+        'Time Zone': 'Africa/Abidjan'
+    },
+    { 'Entity': 'croatia', 'AlphabeticCode': 'HRK', 'Time Zone': 'Europe/Zagreb' },
+    { 'Entity': 'cuba', 'AlphabeticCode': 'CUP', 'Time Zone': 'America/Havana' },
+    {
+        'Entity': 'curaçao',
+        'AlphabeticCode': 'ANG',
+        'Time Zone': 'America/Curacao'
+    },
+    { 'Entity': 'cyprus', 'AlphabeticCode': 'EUR', 'Time Zone': 'Asia/Famagusta' },
+    { 'Entity': 'cyprus', 'AlphabeticCode': 'EUR', 'Time Zone': 'Asia/Nicosia' },
+    {
+        'Entity': 'denmark',
+        'AlphabeticCode': 'DKK',
+        'Time Zone': 'Europe/Copenhagen'
+    },
+    {
+        'Entity': 'djibouti',
+        'AlphabeticCode': 'DJF',
+        'Time Zone': 'Africa/Djibouti'
+    },
+    {
+        'Entity': 'dominica',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/Dominica'
+    },
+    {
+        'Entity': 'ecuador',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Guayaquil'
+    },
+    {
+        'Entity': 'ecuador',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'Pacific/Galapagos'
+    },
+    { 'Entity': 'egypt', 'AlphabeticCode': 'EGP', 'Time Zone': 'Africa/Cairo' },
+    {
+        'Entity': 'el salvador',
+        'AlphabeticCode': 'SVC',
+        'Time Zone': 'America/El_Salvador'
+    },
+    {
+        'Entity': 'equatorial guinea',
+        'AlphabeticCode': 'XAF',
+        'Time Zone': 'Africa/Malabo'
+    },
+    { 'Entity': 'eritrea', 'AlphabeticCode': 'ERN', 'Time Zone': 'Africa/Asmara' },
+    { 'Entity': 'estonia', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Tallinn' },
+    {
+        'Entity': 'ethiopia',
+        'AlphabeticCode': 'ETB',
+        'Time Zone': 'Africa/Addis_Ababa'
+    },
+    { 'Entity': 'fiji', 'AlphabeticCode': 'FJD', 'Time Zone': 'Pacific/Fiji' },
+    {
+        'Entity': 'finland',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Helsinki'
+    },
+    { 'Entity': 'france', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Paris' },
+    {
+        'Entity': 'french guiana',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'America/Cayenne'
+    },
+    {
+        'Entity': 'french polynesia',
+        'AlphabeticCode': 'XPF',
+        'Time Zone': 'Pacific/Gambier'
+    },
+    {
+        'Entity': 'french polynesia',
+        'AlphabeticCode': 'XPF',
+        'Time Zone': 'Pacific/Marquesas'
+    },
+    {
+        'Entity': 'french polynesia',
+        'AlphabeticCode': 'XPF',
+        'Time Zone': 'Pacific/Tahiti'
+    },
+    {
+        'Entity': 'gabon',
+        'AlphabeticCode': 'XAF',
+        'Time Zone': 'Africa/Libreville'
+    },
+    { 'Entity': 'georgia', 'AlphabeticCode': 'GEL', 'Time Zone': 'Asia/Tbilisi' },
+    { 'Entity': 'germany', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Berlin' },
+    {
+        'Entity': 'germany',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Busingen'
+    },
+    { 'Entity': 'ghana', 'AlphabeticCode': 'GHS', 'Time Zone': 'Africa/Accra' },
+    {
+        'Entity': 'gibraltar',
+        'AlphabeticCode': 'GIP',
+        'Time Zone': 'Europe/Gibraltar'
+    },
+    { 'Entity': 'greece', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Athens' },
+    {
+        'Entity': 'greenland',
+        'AlphabeticCode': 'DKK',
+        'Time Zone': 'America/Danmarkshavn'
+    },
+    { 'Entity': 'greenland', 'AlphabeticCode': 'DKK', 'Time Zone': 'America/Nuuk' },
+    {
+        'Entity': 'greenland',
+        'AlphabeticCode': 'DKK',
+        'Time Zone': 'America/Scoresbysund'
+    },
+    {
+        'Entity': 'greenland',
+        'AlphabeticCode': 'DKK',
+        'Time Zone': 'America/Thule'
+    },
+    {
+        'Entity': 'grenada',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/Grenada'
+    },
+    {
+        'Entity': 'guadeloupe',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'America/Guadeloupe'
+    },
+    { 'Entity': 'guam', 'AlphabeticCode': 'USD', 'Time Zone': 'Pacific/Guam' },
+    {
+        'Entity': 'guatemala',
+        'AlphabeticCode': 'GTQ',
+        'Time Zone': 'America/Guatemala'
+    },
+    {
+        'Entity': 'guernsey',
+        'AlphabeticCode': 'GBP',
+        'Time Zone': 'Europe/Guernsey'
+    },
+    { 'Entity': 'guinea', 'AlphabeticCode': 'GNF', 'Time Zone': 'Africa/Conakry' },
+    {
+        'Entity': 'guinea-bissau',
+        'AlphabeticCode': 'XOF',
+        'Time Zone': 'Africa/Bissau'
+    },
+    { 'Entity': 'guyana', 'AlphabeticCode': 'GYD', 'Time Zone': 'America/Guyana' },
+    {
+        'Entity': 'haiti',
+        'AlphabeticCode': 'HTG',
+        'Time Zone': 'America/Port-au-Prince'
+    },
+    {
+        'Entity': 'honduras',
+        'AlphabeticCode': 'HNL',
+        'Time Zone': 'America/Tegucigalpa'
+    },
+    {
+        'Entity': 'hong kong',
+        'AlphabeticCode': 'HKD',
+        'Time Zone': 'Asia/Hong_Kong'
+    },
+    {
+        'Entity': 'hungary',
+        'AlphabeticCode': 'HUF',
+        'Time Zone': 'Europe/Budapest'
+    },
+    {
+        'Entity': 'iceland',
+        'AlphabeticCode': 'ISK',
+        'Time Zone': 'Atlantic/Reykjavik'
+    },
+    { 'Entity': 'india', 'AlphabeticCode': 'INR', 'Time Zone': 'Asia/Calcutta' },
+    { 'Entity': 'indonesia', 'AlphabeticCode': 'IDR', 'Time Zone': 'Asia/Jakarta' },
+    {
+        'Entity': 'indonesia',
+        'AlphabeticCode': 'IDR',
+        'Time Zone': 'Asia/Jayapura'
+    },
+    {
+        'Entity': 'indonesia',
+        'AlphabeticCode': 'IDR',
+        'Time Zone': 'Asia/Makassar'
+    },
+    {
+        'Entity': 'indonesia',
+        'AlphabeticCode': 'IDR',
+        'Time Zone': 'Asia/Pontianak'
+    },
+    { 'Entity': 'iraq', 'AlphabeticCode': 'IQD', 'Time Zone': 'Asia/Baghdad' },
+    { 'Entity': 'ireland', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Dublin' },
+    {
+        'Entity': 'isle of man',
+        'AlphabeticCode': 'GBP',
+        'Time Zone': 'Europe/Isle_of_Man'
+    },
+    { 'Entity': 'israel', 'AlphabeticCode': 'ILS', 'Time Zone': 'Asia/Jerusalem' },
+    { 'Entity': 'italy', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Rome' },
+    {
+        'Entity': 'jamaica',
+        'AlphabeticCode': 'JMD',
+        'Time Zone': 'America/Jamaica'
+    },
+    { 'Entity': 'japan', 'AlphabeticCode': 'JPY', 'Time Zone': 'Asia/Tokyo' },
+    { 'Entity': 'jersey', 'AlphabeticCode': 'GBP', 'Time Zone': 'Europe/Jersey' },
+    { 'Entity': 'jordan', 'AlphabeticCode': 'JOD', 'Time Zone': 'Asia/Amman' },
+    { 'Entity': 'kazakhstan', 'AlphabeticCode': 'KZT', 'Time Zone': 'Asia/Almaty' },
+    { 'Entity': 'kazakhstan', 'AlphabeticCode': 'KZT', 'Time Zone': 'Asia/Aqtau' },
+    { 'Entity': 'kazakhstan', 'AlphabeticCode': 'KZT', 'Time Zone': 'Asia/Aqtobe' },
+    { 'Entity': 'kazakhstan', 'AlphabeticCode': 'KZT', 'Time Zone': 'Asia/Atyrau' },
+    { 'Entity': 'kazakhstan', 'AlphabeticCode': 'KZT', 'Time Zone': 'Asia/Oral' },
+    {
+        'Entity': 'kazakhstan',
+        'AlphabeticCode': 'KZT',
+        'Time Zone': 'Asia/Qostanay'
+    },
+    {
+        'Entity': 'kazakhstan',
+        'AlphabeticCode': 'KZT',
+        'Time Zone': 'Asia/Qyzylorda'
+    },
+    { 'Entity': 'kenya', 'AlphabeticCode': 'KES', 'Time Zone': 'Africa/Nairobi' },
+    {
+        'Entity': 'kiribati',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Pacific/Kanton'
+    },
+    {
+        'Entity': 'kiribati',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Pacific/Kiritimati'
+    },
+    {
+        'Entity': 'kiribati',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Pacific/Tarawa'
+    },
+    { 'Entity': 'kuwait', 'AlphabeticCode': 'KWD', 'Time Zone': 'Asia/Kuwait' },
+    {
+        'Entity': 'kyrgyzstan',
+        'AlphabeticCode': 'KGS',
+        'Time Zone': 'Asia/Bishkek'
+    },
+    { 'Entity': 'latvia', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Riga' },
+    { 'Entity': 'lebanon', 'AlphabeticCode': 'LBP', 'Time Zone': 'Asia/Beirut' },
+    { 'Entity': 'lesotho', 'AlphabeticCode': 'LSL', 'Time Zone': 'Africa/Maseru' },
+    {
+        'Entity': 'liberia',
+        'AlphabeticCode': 'LRD',
+        'Time Zone': 'Africa/Monrovia'
+    },
+    { 'Entity': 'libya', 'AlphabeticCode': 'LYD', 'Time Zone': 'Africa/Tripoli' },
+    {
+        'Entity': 'liechtenstein',
+        'AlphabeticCode': 'CHF',
+        'Time Zone': 'Europe/Vaduz'
+    },
+    {
+        'Entity': 'lithuania',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Vilnius'
+    },
+    {
+        'Entity': 'luxembourg',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Luxembourg'
+    },
+    { 'Entity': 'macao', 'AlphabeticCode': 'MOP', 'Time Zone': 'Asia/Macau' },
+    {
+        'Entity': 'madagascar',
+        'AlphabeticCode': 'MGA',
+        'Time Zone': 'Indian/Antananarivo'
+    },
+    { 'Entity': 'malawi', 'AlphabeticCode': 'MWK', 'Time Zone': 'Africa/Blantyre' },
+    {
+        'Entity': 'malaysia',
+        'AlphabeticCode': 'MYR',
+        'Time Zone': 'Asia/Kuala_Lumpur'
+    },
+    { 'Entity': 'malaysia', 'AlphabeticCode': 'MYR', 'Time Zone': 'Asia/Kuching' },
+    {
+        'Entity': 'maldives',
+        'AlphabeticCode': 'MVR',
+        'Time Zone': 'Indian/Maldives'
+    },
+    { 'Entity': 'mali', 'AlphabeticCode': 'XOF', 'Time Zone': 'Africa/Bamako' },
+    { 'Entity': 'malta', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Malta' },
+    {
+        'Entity': 'martinique',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'America/Martinique'
+    },
+    {
+        'Entity': 'mauritania',
+        'AlphabeticCode': 'MRU',
+        'Time Zone': 'Africa/Nouakchott'
+    },
+    {
+        'Entity': 'mauritius',
+        'AlphabeticCode': 'MUR',
+        'Time Zone': 'Indian/Mauritius'
+    },
+    { 'Entity': 'mayotte', 'AlphabeticCode': 'EUR', 'Time Zone': 'Indian/Mayotte' },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Bahia_Banderas'
+    },
+    { 'Entity': 'mexico', 'AlphabeticCode': 'MXN', 'Time Zone': 'America/Cancun' },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Chihuahua'
+    },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Ciudad_Juarez'
+    },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Hermosillo'
+    },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Matamoros'
+    },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Mazatlan'
+    },
+    { 'Entity': 'mexico', 'AlphabeticCode': 'MXN', 'Time Zone': 'America/Merida' },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Mexico_City'
+    },
+    {
+        'Entity': 'mexico',
+        'AlphabeticCode': 'MXN',
+        'Time Zone': 'America/Monterrey'
+    },
+    { 'Entity': 'mexico', 'AlphabeticCode': 'MXN', 'Time Zone': 'America/Ojinaga' },
+    { 'Entity': 'mexico', 'AlphabeticCode': 'MXN', 'Time Zone': 'America/Tijuana' },
+    { 'Entity': 'monaco', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Monaco' },
+    {
+        'Entity': 'mongolia',
+        'AlphabeticCode': 'MNT',
+        'Time Zone': 'Asia/Choibalsan'
+    },
+    { 'Entity': 'mongolia', 'AlphabeticCode': 'MNT', 'Time Zone': 'Asia/Hovd' },
+    {
+        'Entity': 'mongolia',
+        'AlphabeticCode': 'MNT',
+        'Time Zone': 'Asia/Ulaanbaatar'
+    },
+    {
+        'Entity': 'montenegro',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Podgorica'
+    },
+    {
+        'Entity': 'montserrat',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/Montserrat'
+    },
+    {
+        'Entity': 'morocco',
+        'AlphabeticCode': 'MAD',
+        'Time Zone': 'Africa/Casablanca'
+    },
+    {
+        'Entity': 'morocco',
+        'AlphabeticCode': 'MAD',
+        'Time Zone': 'Africa/El_Aaiun'
+    },
+    {
+        'Entity': 'mozambique',
+        'AlphabeticCode': 'MZN',
+        'Time Zone': 'Africa/Maputo'
+    },
+    { 'Entity': 'myanmar', 'AlphabeticCode': 'MMK', 'Time Zone': 'Asia/Yangon' },
+    {
+        'Entity': 'namibia',
+        'AlphabeticCode': 'NAD',
+        'Time Zone': 'Africa/Windhoek'
+    },
+    { 'Entity': 'nauru', 'AlphabeticCode': 'AUD', 'Time Zone': 'Pacific/Nauru' },
+    { 'Entity': 'nepal', 'AlphabeticCode': 'NPR', 'Time Zone': 'Asia/Kathmandu' },
+    {
+        'Entity': 'new caledonia',
+        'AlphabeticCode': 'XPF',
+        'Time Zone': 'Pacific/Noumea'
+    },
+    {
+        'Entity': 'new zealand',
+        'AlphabeticCode': 'NZD',
+        'Time Zone': 'Pacific/Auckland'
+    },
+    {
+        'Entity': 'new zealand',
+        'AlphabeticCode': 'NZD',
+        'Time Zone': 'Pacific/Chatham'
+    },
+    {
+        'Entity': 'nicaragua',
+        'AlphabeticCode': 'NIO',
+        'Time Zone': 'America/Managua'
+    },
+    { 'Entity': 'nigeria', 'AlphabeticCode': 'NGN', 'Time Zone': 'Africa/Lagos' },
+    { 'Entity': 'niue', 'AlphabeticCode': 'NZD', 'Time Zone': 'Pacific/Niue' },
+    {
+        'Entity': 'norfolk island',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Pacific/Norfolk'
+    },
+    { 'Entity': 'norway', 'AlphabeticCode': 'NOK', 'Time Zone': 'Europe/Oslo' },
+    { 'Entity': 'oman', 'AlphabeticCode': 'OMR', 'Time Zone': 'Asia/Muscat' },
+    { 'Entity': 'pakistan', 'AlphabeticCode': 'PKR', 'Time Zone': 'Asia/Karachi' },
+    { 'Entity': 'palau', 'AlphabeticCode': 'USD', 'Time Zone': 'Pacific/Palau' },
+    { 'Entity': 'panama', 'AlphabeticCode': 'PAB', 'Time Zone': 'America/Panama' },
+    {
+        'Entity': 'papua new guinea',
+        'AlphabeticCode': 'PGK',
+        'Time Zone': 'Pacific/Bougainville'
+    },
+    {
+        'Entity': 'papua new guinea',
+        'AlphabeticCode': 'PGK',
+        'Time Zone': 'Pacific/Port_Moresby'
+    },
+    {
+        'Entity': 'paraguay',
+        'AlphabeticCode': 'PYG',
+        'Time Zone': 'America/Asuncion'
+    },
+    { 'Entity': 'peru', 'AlphabeticCode': 'PEN', 'Time Zone': 'America/Lima' },
+    {
+        'Entity': 'pitcairn',
+        'AlphabeticCode': 'NZD',
+        'Time Zone': 'Pacific/Pitcairn'
+    },
+    { 'Entity': 'poland', 'AlphabeticCode': 'PLN', 'Time Zone': 'Europe/Warsaw' },
+    {
+        'Entity': 'portugal',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Atlantic/Azores'
+    },
+    {
+        'Entity': 'portugal',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Atlantic/Madeira'
+    },
+    { 'Entity': 'portugal', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Lisbon' },
+    {
+        'Entity': 'puerto rico',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Puerto_Rico'
+    },
+    { 'Entity': 'qatar', 'AlphabeticCode': 'QAR', 'Time Zone': 'Asia/Qatar' },
+    { 'Entity': 'réunion', 'AlphabeticCode': 'EUR', 'Time Zone': 'Indian/Reunion' },
+    {
+        'Entity': 'romania',
+        'AlphabeticCode': 'RON',
+        'Time Zone': 'Europe/Bucharest'
+    },
+    { 'Entity': 'rwanda', 'AlphabeticCode': 'RWF', 'Time Zone': 'Africa/Kigali' },
+    {
+        'Entity': 'saint barthélemy',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'America/St_Barthelemy'
+    },
+    {
+        'Entity': 'saint helena, ascension and tristan da cunha',
+        'AlphabeticCode': 'SHP',
+        'Time Zone': 'Atlantic/St_Helena'
+    },
+    {
+        'Entity': 'saint kitts and nevis',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/St_Kitts'
+    },
+    {
+        'Entity': 'saint lucia',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/St_Lucia'
+    },
+    {
+        'Entity': 'saint martin (french part)',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'America/Marigot'
+    },
+    {
+        'Entity': 'saint pierre and miquelon',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'America/Miquelon'
+    },
+    {
+        'Entity': 'saint vincent and the grenadines',
+        'AlphabeticCode': 'XCD',
+        'Time Zone': 'America/St_Vincent'
+    },
+    { 'Entity': 'samoa', 'AlphabeticCode': 'WST', 'Time Zone': 'Pacific/Apia' },
+    {
+        'Entity': 'san marino',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/San_Marino'
+    },
+    {
+        'Entity': 'sao tome and principe',
+        'AlphabeticCode': 'STN',
+        'Time Zone': 'Africa/Sao_Tome'
+    },
+    {
+        'Entity': 'saudi arabia',
+        'AlphabeticCode': 'SAR',
+        'Time Zone': 'Asia/Riyadh'
+    },
+    { 'Entity': 'senegal', 'AlphabeticCode': 'XOF', 'Time Zone': 'Africa/Dakar' },
+    { 'Entity': 'serbia', 'AlphabeticCode': 'RSD', 'Time Zone': 'Europe/Belgrade' },
+    { 'Entity': 'seychelles', 'AlphabeticCode': 'SCR', 'Time Zone': 'Indian/Mahe' },
+    {
+        'Entity': 'sierra leone',
+        'AlphabeticCode': 'SLL',
+        'Time Zone': 'Africa/Freetown'
+    },
+    {
+        'Entity': 'singapore',
+        'AlphabeticCode': 'SGD',
+        'Time Zone': 'Asia/Singapore'
+    },
+    {
+        'Entity': 'sint maarten (dutch part)',
+        'AlphabeticCode': 'ANG',
+        'Time Zone': 'America/Lower_Princes'
+    },
+    {
+        'Entity': 'slovakia',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Bratislava'
+    },
+    {
+        'Entity': 'slovenia',
+        'AlphabeticCode': 'EUR',
+        'Time Zone': 'Europe/Ljubljana'
+    },
+    {
+        'Entity': 'solomon islands',
+        'AlphabeticCode': 'SBD',
+        'Time Zone': 'Pacific/Guadalcanal'
+    },
+    {
+        'Entity': 'somalia',
+        'AlphabeticCode': 'SOS',
+        'Time Zone': 'Africa/Mogadishu'
+    },
+    {
+        'Entity': 'south africa',
+        'AlphabeticCode': 'ZAR',
+        'Time Zone': 'Africa/Johannesburg'
+    },
+    {
+        'Entity': 'south sudan',
+        'AlphabeticCode': 'SSP',
+        'Time Zone': 'Africa/Juba'
+    },
+    { 'Entity': 'spain', 'AlphabeticCode': 'EUR', 'Time Zone': 'Africa/Ceuta' },
+    { 'Entity': 'spain', 'AlphabeticCode': 'EUR', 'Time Zone': 'Atlantic/Canary' },
+    { 'Entity': 'spain', 'AlphabeticCode': 'EUR', 'Time Zone': 'Europe/Madrid' },
+    { 'Entity': 'sri lanka', 'AlphabeticCode': 'LKR', 'Time Zone': 'Asia/Colombo' },
+    {
+        'Entity': 'suriname',
+        'AlphabeticCode': 'SRD',
+        'Time Zone': 'America/Paramaribo'
+    },
+    {
+        'Entity': 'svalbard and jan mayen',
+        'AlphabeticCode': 'NOK',
+        'Time Zone': 'Arctic/Longyearbyen'
+    },
+    {
+        'Entity': 'sweden',
+        'AlphabeticCode': 'SEK',
+        'Time Zone': 'Europe/Stockholm'
+    },
+    {
+        'Entity': 'switzerland',
+        'AlphabeticCode': 'CHF',
+        'Time Zone': 'Europe/Zurich'
+    },
+    {
+        'Entity': 'syrian arab republic',
+        'AlphabeticCode': 'SYP',
+        'Time Zone': 'Asia/Damascus'
+    },
+    {
+        'Entity': 'tajikistan',
+        'AlphabeticCode': 'TJS',
+        'Time Zone': 'Asia/Dushanbe'
+    },
+    {
+        'Entity': 'tanzania, united republic of',
+        'AlphabeticCode': 'TZS',
+        'Time Zone': 'Africa/Dar_es_Salaam'
+    },
+    { 'Entity': 'thailand', 'AlphabeticCode': 'THB', 'Time Zone': 'Asia/Bangkok' },
+    { 'Entity': 'timor-leste', 'AlphabeticCode': 'USD', 'Time Zone': 'Asia/Dili' },
+    { 'Entity': 'togo', 'AlphabeticCode': 'XOF', 'Time Zone': 'Africa/Lome' },
+    {
+        'Entity': 'tokelau',
+        'AlphabeticCode': 'NZD',
+        'Time Zone': 'Pacific/Fakaofo'
+    },
+    {
+        'Entity': 'tonga',
+        'AlphabeticCode': 'TOP',
+        'Time Zone': 'Pacific/Tongatapu'
+    },
+    {
+        'Entity': 'trinidad and tobago',
+        'AlphabeticCode': 'TTD',
+        'Time Zone': 'America/Port_of_Spain'
+    },
+    { 'Entity': 'tunisia', 'AlphabeticCode': 'TND', 'Time Zone': 'Africa/Tunis' },
+    { 'Entity': 'turkey', 'AlphabeticCode': 'TRY', 'Time Zone': 'Europe/Istanbul' },
+    {
+        'Entity': 'turkmenistan',
+        'AlphabeticCode': 'TMT',
+        'Time Zone': 'Asia/Ashgabat'
+    },
+    {
+        'Entity': 'tuvalu',
+        'AlphabeticCode': 'AUD',
+        'Time Zone': 'Pacific/Funafuti'
+    },
+    { 'Entity': 'uganda', 'AlphabeticCode': 'UGX', 'Time Zone': 'Africa/Kampala' },
+    { 'Entity': 'ukraine', 'AlphabeticCode': 'UAH', 'Time Zone': 'Europe/Kyiv' },
+    {
+        'Entity': 'ukraine',
+        'AlphabeticCode': 'UAH',
+        'Time Zone': 'Europe/Simferopol'
+    },
+    {
+        'Entity': 'uruguay',
+        'AlphabeticCode': 'UYU',
+        'Time Zone': 'America/Montevideo'
+    },
+    {
+        'Entity': 'uzbekistan',
+        'AlphabeticCode': 'UZS',
+        'Time Zone': 'Asia/Samarkand'
+    },
+    {
+        'Entity': 'uzbekistan',
+        'AlphabeticCode': 'UZS',
+        'Time Zone': 'Asia/Tashkent'
+    },
+    { 'Entity': 'vanuatu', 'AlphabeticCode': 'VUV', 'Time Zone': 'Pacific/Efate' },
+    {
+        'Entity': 'viet nam',
+        'AlphabeticCode': 'VND',
+        'Time Zone': 'Asia/Ho_Chi_Minh'
+    },
+    {
+        'Entity': 'wallis and futuna',
+        'AlphabeticCode': 'XPF',
+        'Time Zone': 'Pacific/Wallis'
+    },
+    { 'Entity': 'yemen', 'AlphabeticCode': 'YER', 'Time Zone': 'Asia/Aden' },
+    { 'Entity': 'zambia', 'AlphabeticCode': 'ZMW', 'Time Zone': 'Africa/Lusaka' },
+    { 'Entity': 'zimbabwe', 'AlphabeticCode': 'ZWL', 'Time Zone': 'Africa/Harare' },
+    {
+        'Entity': 'french southern territories',
+        'AlphabeticCode': 'FRF',
+        'Time Zone': 'Indian/Kerguelen'
+    },
+    {
+        'Entity': 'holy see (vatican city state)',
+        'AlphabeticCode': 'ITL',
+        'Time Zone': 'Europe/Vatican'
+    },
+    {
+        'Entity': 'moldova, republic of',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Chisinau'
+    },
+    {
+        'Entity': 'netherlands',
+        'AlphabeticCode': 'NLG',
+        'Time Zone': 'Europe/Amsterdam'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Anadyr'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Barnaul'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Chita'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Irkutsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Kamchatka'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Khandyga'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Krasnoyarsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Magadan'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Novokuznetsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Novosibirsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Omsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Sakhalin'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Srednekolymsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Tomsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Ust-Nera'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Vladivostok'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Yakutsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Asia/Yekaterinburg'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Astrakhan'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Kaliningrad'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Kirov'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Moscow'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Samara'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Saratov'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Ulyanovsk'
+    },
+    {
+        'Entity': 'russian federation',
+        'AlphabeticCode': 'RUR',
+        'Time Zone': 'Europe/Volgograd'
+    },
+    { 'Entity': 'sudan', 'AlphabeticCode': 'SDD', 'Time Zone': 'Africa/Khartoum' },
+    {
+        'Entity': 'swaziland',
+        'AlphabeticCode': 'SZL',
+        'Time Zone': 'Africa/Mbabane'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Adak'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Anchorage'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Boise'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Chicago'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Denver'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Detroit'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Indianapolis'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Knox'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Marengo'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Petersburg'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Tell_City'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Vevay'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Vincennes'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Indiana/Winamac'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Juneau'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Kentucky/Louisville'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Kentucky/Monticello'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Los_Angeles'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Menominee'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Metlakatla'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/New_York'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Nome'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/North_Dakota/Beulah'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/North_Dakota/Center'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/North_Dakota/New_Salem'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Phoenix'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Sitka'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'America/Yakutat'
+    },
+    {
+        'Entity': 'united states',
+        'AlphabeticCode': 'USD',
+        'Time Zone': 'Pacific/Honolulu'
+    }]
+
+    function getCurrencyCode() {
+        let alphabeticCodeToFind = null;
+        let userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        let found = false;
+        for (const entry of timeZoneDict) {
+            if (entry['Time Zone'] === userTimeZone) {
+                alphabeticCodeToFind = entry['AlphabeticCode'];
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            console.log("Time zone not found in the dictionary.");
+        }else{
+            const liElements = document.querySelectorAll('li[data-theme-currency-list]');
+            for (const li of liElements) {
+                const currencyCode = li.getAttribute('data-zs-currency-code');
+                if (currencyCode === alphabeticCodeToFind) {
+                    li.click();
+                    break; 
+                }
+            }
+        }
+    }
+
+    function lazyLoad(){
+        setTimeout(()=>{
+            getCurrencyCode();
+        },1000);
+    }
+
+    document.addEventListener('readystatechange',lazyLoad);
+
+    document.addEventListener('DOMContentLoaded', getCurrencyCode);
+
+</script>

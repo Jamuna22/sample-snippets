@@ -1,0 +1,42 @@
+<script>
+
+  function addSubCategoryBadge(subCategoryData) {
+      let filterContainer = document.querySelector(".theme-sub-category-sort-by-filter");
+      let subCategoryContainer = document.createElement("div");
+      subCategoryContainer.classList.add("theme-sub-category-list");
+      subCategoryData.forEach((category) => {
+          let subCategory = document.createElement("a");
+          subCategory.classList.add("theme-sub-category");
+          if (category.category_id === window.zs_category.category_id) {
+            subCategory.classList.add("active");
+          }
+          subCategory.href = category.url;
+          subCategory.innerHTML = category.name;
+          subCategoryContainer.appendChild(subCategory);
+      });
+      filterContainer.prepend(subCategoryContainer);
+  }
+  
+  function getSubCategoryData() {
+      if (window.zs_view === 'category' && window.zs_category.parent_category_id !== '0'){
+          let parentCategoryId = window.zs_category.parent_category_id;
+              $X.get({
+                  url: `/api/categories/`+parentCategoryId,
+                  handler: function () {
+                      var res = JSON.parse(this.responseText);
+                      let subCategories =  res.payload.category.sub_categories;
+                      addSubCategoryBadge(subCategories);
+                  }
+              })
+      }
+
+  }
+
+  document.addEventListener("DOMContentLoaded", getSubCategoryData);
+</script>
+<style>
+    .theme-sub-category.active {
+        background-color: #7BAF42 !important;
+        color: #fff !important;
+    }
+</style>

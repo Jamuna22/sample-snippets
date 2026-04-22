@@ -1,0 +1,38 @@
+<script data-zs-snippet="Replace Ribbon SVG with Image">
+    var imagepath = "https://example.com/your-image.png";
+document.addEventListener("DOMContentLoaded", () => {
+    function replaceRibbonSVG() {
+        document.querySelectorAll('[data-zs-product-id]').forEach(product => {
+            const ribbon = product.querySelector('.theme-ribbon-stock svg');
+            if (ribbon) {
+                if (!product.querySelector('.theme-ribbon-stock img.ribbon-img')) {
+                    const img = document.createElement('img');
+                    img.src = imagepath;
+                    img.alt = "Product stock image";
+                    img.classList.add("ribbon-img");
+                    ribbon.replaceWith(img);
+                }
+            }
+        });
+    }
+
+    replaceRibbonSVG();
+
+    [
+        "zs-event-get-products-list-success",
+        "zp-event-search-success",
+        "zp-event-add-to-cart-success",
+        "zp-event-attribute-group-invalid",
+        "pricelist:afterLoad",
+        "zp-event-recommended-products-loaded",
+        "zp-event-attribute-selected"
+    ].forEach(evt => {
+        document.addEventListener(evt, replaceRibbonSVG);
+    });
+});
+</script>
+<style>
+[data-zs-product-id] .theme-ribbon-stock {
+    overflow: hidden;
+}
+</style>

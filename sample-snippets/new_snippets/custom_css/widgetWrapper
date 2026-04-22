@@ -1,0 +1,9 @@
+.widget-wrapper{
+	display:flex;
+	flex-direction:column;
+	width: -webkit-fill-available!important;
+	.widget-frame{
+		width:368px!important;
+		align-self:center;
+	}
+}

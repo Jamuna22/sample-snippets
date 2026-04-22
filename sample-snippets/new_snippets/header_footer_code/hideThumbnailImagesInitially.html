@@ -1,0 +1,19 @@
+<script>
+    function showThumbnailContainer() {
+        let thumnailContainer = document.querySelector('[data-theme-thumbnail-container]');
+        if(thumnailContainer) {
+            thumnailContainer.classList.add('zcs_show_thumbnail');
+        }
+    }
+    
+    document.addEventListener('zp-event-image-ordered', showThumbnailContainer)
+</script>
+
+<style>
+.theme-product-detail-thumbnail-container {
+  opacity: 0;
+}
+.zcs_show_thumbnail {
+  opacity: 1;
+}
+</style

@@ -1,0 +1,20 @@
+@media (min-width: 992px) {
+    [data-zs-view-wishlist].theme-search-and-mini-cart-group-item{
+        width: fit-content !important;
+    }
+    .theme-portal-login.theme-portal-icon-enabled{
+        margin-inline-end: 0;
+    }
+}
+@media (min-width: 1200px) {
+    [data-zs-product-details-tab-section].theme-section .zpcontainer{
+        margin-inline-start: 1.06rem;
+        margin-inline-end: 0;
+    }
+}
+.theme-header [data-zs-search-container].theme-search{
+    width: 90% !important;
+}
+.zprow{
+    margin-inline-end: 0;
+}

@@ -1,0 +1,13 @@
+document.addEventListener('zp-event-add-to-cart-success', () => {
+    var quickLookContainer = document.getElementById("product_quick_look");
+    if (quickLookContainer) {
+        closeProductQuickLook();
+    }
+    setTimeout(() => {
+        var cartAddSuccess = document.querySelectorAll('[data-cart-add-success="theme-cart-add-success"]')[0];
+        if (cartAddSuccess) {
+            addClass(cartAddSuccess, 'theme-cart-success-remove');
+            removeClass(cartAddSuccess, 'theme-cart-success');
+        }
+    }, 1000);
+})

@@ -1,0 +1,40 @@
+<script>
+function hideSelectedVariant() {
+    if (window.zs_view === "cart" || window.zs_view === "checkout") {
+        let variantNames = document.querySelectorAll(".theme-cart-item-info a, [data-zs-checkout-cart-items] a");
+        variantNames.forEach((name) => {
+            let productName = name.textContent.trim().split('-')[0].trim();
+            name.textContent = productName;
+        });
+    }
+}
+
+function reorderCustomFields() {
+    if (window.zs_view === "checkout") {
+        let billingAddressCustomField = document.querySelector('[billing_address_before_section][data-zs-checkout-address-custom-fields-sections]');
+        let shippingAddressCustomField = document.querySelector('[shipping_address_before_section][data-zs-checkout-address-custom-fields-sections]');
+        if(billingAddressCustomField || shippingAddressCustomField){
+            let billingAddressField = billingAddressCustomField.parentElement.querySelector('.theme-form-row:has(textarea[name="address"])');
+            let shippingAddressField = shippingAddressCustomField.parentElement.querySelector('.theme-form-row:has(textarea[name="address"])');
+            if(billingAddressField && shippingAddressField){
+                billingAddressField.insertAdjacentElement("afterend", billingAddressCustomField);
+                shippingAddressField.insertAdjacentElement("afterend", shippingAddressCustomField);
+            }
+        }
+    }
+}
+
+function lazyload() {
+    setTimeout(reorderCustomFields, 300);
+}
+document.addEventListener("DOMContentLoaded", hideSelectedVariant);
+document.addEventListener("zs-event-shipping-method-success", lazyload);
+document.addEventListener("zs-event-change-address", lazyload);
+document.addEventListener("zs-event-checkout-onload", function(){
+    reorderCustomFields();
+    hideSelectedVariant();
+});
+document.addEventListener("zs-event-guest-login-success",lazyload);
+document.addEventListener("zs-event-add-address-form",lazyload);
+</script>
+

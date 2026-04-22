@@ -1,0 +1,297 @@
+<script data-zs-snippet="Primary Warhouse stock">
+    var postalCode = "600001";//update primary varhouse location
+    let maxIds = 200;
+    let stockMap = {};
+    let fetchedProductIds = new Set();
+
+    function showPopup(message) {
+        let overlay = document.getElementById("stock-alert-overlay");
+        let popup = document.getElementById("stock-alert-popup");
+
+        if (!overlay || !popup) {
+            document.body.insertAdjacentHTML("beforeend", `
+          <div id="stock-alert-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:9998;"></div>
+          <div id="stock-alert-popup" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%, -50%);background:#fff;padding:20px 30px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.3);z-index:9999;text-align:center;">
+            <p id="stock-alert-message" style="margin-bottom:15px;font-size:16px;"></p>
+            <button id="stock-alert-close" style="padding:6px 14px;background:#000;color:#fff;border:none;border-radius:4px;cursor:pointer;">OK</button>
+          </div>`);
+
+            overlay = document.getElementById("stock-alert-overlay");
+            popup = document.getElementById("stock-alert-popup");
+
+            document.getElementById("stock-alert-close").addEventListener("click", () => {
+                popup.style.display = "none";
+                overlay.style.display = "none";
+            });
+        }
+
+        document.getElementById("stock-alert-message").textContent = message;
+        popup.style.display = "block";
+        overlay.style.display = "block";
+    }
+
+    function handleListPageStock() {
+        let productEls = document.querySelectorAll("[data-zs-product-id]");
+        let allProductIds = Array.from(new Set(
+            Array.from(productEls).map(el => el.getAttribute("data-zs-product-id")).filter(Boolean)
+        ));
+
+        let newProductIds = allProductIds.filter(id => !fetchedProductIds.has(id));
+        if (!newProductIds.length) {
+            updateStockUI();
+            return;
+        }
+
+        newProductIds.forEach(id => fetchedProductIds.add(id));
+        let batches = chunkArray(newProductIds, maxIds);
+
+        (async () => {
+            for (let batch of batches) {
+                await fetchBatch(batch);
+            }
+            updateStockUI();
+            setupQuantityListeners();
+        })();
+    }
+
+    function chunkArray(arr, size) {
+        let result = [];
+        for (let i = 0; i < arr.length; i += size) {
+            result.push(arr.slice(i, i + size));
+        }
+        return result;
+    }
+
+    function fetchBatch(batchIds) {
+        return new Promise((resolve) => {
+            $X.get({
+                url: `/storefront/api/v1/getDeliveryAvailabilityStatus?ids=${batchIds.join(",")}&type=3&postal_code=${postalCode}&provide_location_based_stock=true`,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+                        let products = res?.payload?.products || [];
+
+                        products.forEach(product => {
+                            product.variants?.forEach(variant => {
+                                stockMap[variant.variant_id] = variant.stock_available;
+                            });
+                        });
+
+                        resolve();
+                    } catch (err) {
+                        console.error("Stock API parse error:", err);
+                        resolve();
+                    }
+                }
+            });
+        });
+    }
+
+    function updateStockUI(context = document) {
+        context.querySelectorAll("[data-zs-product-id]").forEach(productEl => {
+            let btn = productEl.querySelector("[data-zs-add-to-cart]");
+            let pricing = productEl.querySelector("[data-zs-pricing-container], .theme-product-price, .theme-prod-price");
+
+            if (!btn || !pricing) return;
+
+            let variantId = btn.getAttribute("data-zs-product-variant-id");
+            let stock = stockMap[variantId];
+
+            if (stock === undefined) return;
+
+            if (stock <= 0) {
+                btn.style.display = "none";
+                if (!productEl.querySelector(".out-of-stock-message")) {
+                    let msg = document.createElement("div");
+                    msg.className = "out-of-stock-message";
+                    msg.style.cssText = "color:red;margin-top:5px;";
+                    msg.textContent = "Out of Stock";
+                    pricing.insertAdjacentElement("afterend", msg);
+                }
+            }
+        });
+    }
+
+    function validateQuantity(input) {
+        let productEl = input.closest("[data-zs-product-id]");
+        if (!productEl) return;
+
+        let variantId = productEl.querySelector("[data-zs-add-to-cart]")?.getAttribute("data-zs-product-variant-id");
+        let stock = stockMap[variantId];
+        if (stock === undefined) return;
+
+        let qty = parseInt(input.value, 10);
+        if (isNaN(qty) || qty < 1) qty = 1;
+
+        if (qty > stock) {
+            showPopup(`Maximum available stock for this product is ${stock}.`);
+            qty = stock;
+        }
+
+        input.value = qty;
+    }
+
+    function setupQuantityListeners(context = document) {
+        context.querySelectorAll("[data-zs-product-id]").forEach(productEl => {
+            let input = productEl.querySelector("[data-zs-quantity]");
+            if (!input) return;
+
+            productEl.querySelectorAll("[onclick='increaseCount(this)'], [onclick='decreaseCount(this)']")
+                .forEach(btn => btn.addEventListener("click", () => validateQuantity(input)));
+
+            input.addEventListener("change", () => validateQuantity(input));
+        });
+    }
+
+    function checkCartStockAndUpdateUI() {
+        if (typeof zs_view === "undefined" || zs_view !== "cart") return;
+
+        let cartItems = window.zs_cart_items || [];
+        if (!cartItems.length) return;
+
+        let missingProductIds = getMissingStockProductIds(cartItems);
+
+        if (missingProductIds.length === 0) {
+            updateCartStockUI(cartItems);
+        } else {
+            fetchMissingStockAndUpdate(missingProductIds, cartItems);
+        }
+    }
+
+    function getMissingStockProductIds(cartItems) {
+        return cartItems
+            .filter(item => !(item.varaint_id in stockMap))
+            .map(item => item.product_id);
+    }
+
+    function updateCartStockUI(cartItems) {
+        let hasOutOfStock = false;
+
+        cartItems.forEach(item => {
+            let { product_id, varaint_id } = item;
+            let stock = stockMap[varaint_id];
+            if (stock === undefined) return;
+
+            let productEl = document.querySelector(`[data-zs-product-id="${varaint_id}"]`);
+            if (!productEl) return;
+
+            let qtyContainer = productEl.querySelector(".theme-quantity-field-button");
+            if (!qtyContainer) return;
+
+            let quantity = parseInt(productEl.querySelector("[data-zs-quantity]")?.value || 1);
+
+            qtyContainer.querySelector(".out-of-stock-message")?.remove();
+
+            if (stock <= 0 || quantity > stock) {
+                hasOutOfStock = true;
+
+                let msg = document.createElement("div");
+                msg.className = "out-of-stock-message";
+                msg.style.cssText = "color:red; font-weight:bold; margin-top:5px;";
+                msg.textContent = stock <= 0 ? "Out of Stock" : `Only ${stock} left in stock`;
+
+                qtyContainer.appendChild(msg);
+            }
+        });
+
+        toggleCheckoutButton(hasOutOfStock);
+    }
+
+    function toggleCheckoutButton(disable) {
+        let checkoutBtn = document.querySelector("[data-zs-checkout]");
+        if (!checkoutBtn) return;
+
+        checkoutBtn.disabled = disable;
+        checkoutBtn.style.opacity = disable ? "0.5" : "";
+        checkoutBtn.style.cursor = disable ? "not-allowed" : "";
+    }
+
+    function fetchMissingStockAndUpdate(missingProductIds, cartItems) {
+        let url = `/storefront/api/v1/getDeliveryAvailabilityStatus?ids=${missingProductIds.join(",")}&type=3&postal_code=${postalCode}&provide_location_based_stock=true`;
+
+        $X.get({
+            url,
+            handler: function () {
+                try {
+                    let res = JSON.parse(this.responseText);
+                    let products = res?.payload?.products || [];
+
+                    products.forEach(product =>
+                        product.variants?.forEach(variant => {
+                            stockMap[variant.variant_id] = variant.stock_available;
+                        })
+                    );
+                } catch (e) {
+                    console.error("Error parsing stock API in cart", e);
+                }
+                updateCartStockUI(cartItems);
+            }
+        });
+    }
+
+    function handleAttributeSelected(e) {
+        let productId = e.detail?.productId;
+            let variantId = e.detail?.variantId;
+            if (!productId || !variantId) return;
+            let productEl = document.querySelector(`[data-zs-product-id="${productId}"]`);
+            if (!productEl) return;
+            let stock = stockMap[variantId];
+            if (stock === undefined) return;
+            let btn = productEl.querySelector("[data-zs-add-to-cart]");
+            let pricing = productEl.querySelector("[data-zs-pricing-container]");
+            if (!btn || !pricing) return;
+            if (stock <= 0) {
+                btn.style.display = "none";
+                if (!productEl.querySelector(".out-of-stock-message")) {
+                    let msg = document.createElement("div");
+                    msg.className = "out-of-stock-message";
+                    msg.style.cssText = "color:red;margin-top:5px;";
+                    msg.textContent = "Out of Stock";
+                    pricing.insertAdjacentElement("afterend", msg);
+                }
+            } else {
+                btn.style.display = "";
+                let existingMsg = productEl.querySelector(".out-of-stock-message");
+                if (existingMsg) existingMsg.remove();
+            }
+    }
+   
+    document.addEventListener("zp-event-update-to-cart-success", function () {
+        setTimeout(checkCartStockAndUpdateUI, 200);
+    }, false);
+
+    document.addEventListener("zp-event-delete-from-cart-success", function () {
+        setTimeout(checkCartStockAndUpdateUI, 200);
+    }, false);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        handleListPageStock();
+        setTimeout(checkCartStockAndUpdateUI, 800);
+    });
+
+    ["zp-event-add-to-cart-success", "pricelist:afterLoad", "zp-event-recommended-products-loaded"]
+        .forEach(event => document.addEventListener(event, handleListPageStock));
+
+    function lazyLoadProductsHandler() {
+        setTimeout(handleListPageStock, 1000);
+    }
+
+    document.addEventListener("zs-event-get-products-list-success", lazyLoadProductsHandler);
+    document.addEventListener("zp-event-search-success", lazyLoadProductsHandler);
+    document.addEventListener("zp-event-attribute-selected", function (e) {
+        setTimeout(() => {
+            handleAttributeSelected(e);
+        }, 300);
+    }, false);
+
+
+    document.addEventListener("quickview:opened", () => {
+        setTimeout(() => {
+            let quickViewRoot = document.querySelector("#product_quick_look");
+            if (quickViewRoot) {
+                updateStockUI(quickViewRoot);
+                setupQuantityListeners(quickViewRoot);
+            }
+        }, 100);
+    });
+</script>

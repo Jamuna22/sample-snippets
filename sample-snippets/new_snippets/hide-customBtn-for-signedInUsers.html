@@ -1,0 +1,23 @@
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        $X.get({
+            url: '/portaluser/getCurrentPortalUser',
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                hideButton(res.current_user.user);
+            }
+        })
+        function hideButton(user){
+            let customButton = document.querySelector('.zs_custom_signup_button');
+            if(user === 'null'){
+                customButton.style.display = "block";
+            } else {
+                customButton.style.display = "none";
+            }
+        }
+    })
+</script>
+
+
+

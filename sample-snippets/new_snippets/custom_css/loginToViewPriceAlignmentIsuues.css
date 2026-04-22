@@ -1,0 +1,31 @@
+
+[data-zs-product-id] .theme-product-discription-and-pricing [login-to-view-price],[data-zs-product-id] .theme-product-hover-properties [login-to-view-price],[data-zs-pricing-container] [login-to-view-price]{
+    top: 85%;
+    font-size: 15px;
+    text-align: center;
+    background: #5c6ded;
+    color: #fff;
+    width: 80%;
+    height: 35px;
+    margin: 0 auto 20px;
+    padding: 5px 20px;
+    border-radius: 10px
+}
+
+[data-zs-pricing-container] [login-to-view-price]{
+    width: 100%;
+}
+
+[data-zs-product-id]:hover .theme-product-discription-and-pricing [login-to-view-price]{
+    display: none
+}
+
+@media(max-width: 767px){
+    [login-to-view-price]{
+        font-size: 12px !important
+    }
+
+    [data-zs-pricing-container] [login-to-view-price]{
+    padding: 10px 20px
+}
+}

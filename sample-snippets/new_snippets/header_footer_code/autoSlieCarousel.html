@@ -1,0 +1,14 @@
+<script data-zs-snippet="Auto Slide carousel">
+document.addEventListener("DOMContentLoaded", function () {
+    var carousels = document.querySelectorAll('.zs-carousel-section');
+
+    carousels.forEach(function(carousel) {
+        var rightArrow = carousel.querySelector('.zpcarousel-arrow-right');
+        if (rightArrow) {
+            setInterval(function () {
+                rightArrow.click();
+            }, 3000);
+        }
+    });
+});
+</script>

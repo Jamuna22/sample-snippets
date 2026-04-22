@@ -1,0 +1,35 @@
+<script data-zs-snippet="Validate custom fields on zs-event-custom-field-validation-error to show custom message">
+  const NUMBER = /^[0-9]+$/;
+  const ALPHA_NUMERIC_WITHOUT_SPACE = /^[A-Za-z0-9]+$/;
+  const ALPHA_NUMERIC_WITH_SPACE = /^[A-Za-z0-9 ]+$/;
+  const ALPHA_NUMERIC_WITH_HYPHEN_UNDERSCORE = /^[A-Za-z0-9_-]+$/;
+  const ALPHABET_WITHOUT_SPACE = /^[A-Za-z]+$/;
+  const ALPHABET_WITH_SPACE = /^[A-Za-z ]+$/;
+  // example of custom field ids and their validation rules
+  const CUSTOM_FIELD_IDS = {
+    "5678765456786": { // custom field id
+      regex: ALPHA_NUMERIC_WITHOUT_SPACE, // regex to validate the custom field value
+      message: "Please enter a valid vehicle number." // or any other message you want to show
+    }
+  };
+
+  function customFieldValidationError(event) {
+    const customFields = event.detail.custom_fields;
+    if (!event.detail.error_custom_fields) {
+      customFields.forEach(field => {
+        const config = CUSTOM_FIELD_IDS[field.getAttribute('data-custom-field-id')];
+        if (config && !config.regex.test(field.value)) {
+          if (!event.detail.error_custom_fields) {
+            event.detail.error_custom_fields = [];
+          }
+          event.detail.error_custom_fields.push({
+            field: field,
+            message: config.message
+          });
+        }
+      });
+    }
+  }
+
+  document.addEventListener("zs-event-custom-field-validation-error", customFieldValidationError, true);
+</script>

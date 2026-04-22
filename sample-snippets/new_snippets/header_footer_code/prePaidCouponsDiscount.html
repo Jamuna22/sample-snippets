@@ -1,0 +1,73 @@
+<script>
+
+    var prepaidCoupon = {
+        couponCode: "PREPAID25",//coupon code
+        customMessage: "25% discount on prepaid orders",//your custom message. It will show at the top of header
+    };
+   
+    var isCouponApplied = false
+    function applyCoupon() {
+        let couponCodeElement = document.getElementById(prepaidCoupon.couponCode);
+        if (couponCodeElement && !isCouponApplied) {
+            couponCodeElement.click();
+            isCouponApplied = true; 
+        }
+    }
+
+    function removeCoupon() {
+        let deleteCouponElement = document.querySelector("#zs-delete-coupon-code");
+        if (deleteCouponElement && isCouponApplied) {
+            deleteCouponElement.click();
+            isCouponApplied = false; 
+        }
+    }
+
+    function handleToggleEvent() {
+        if(window.zs_view !== "checkout") {
+           let headerContainer = document.querySelector("[data-headercontainer]");
+           if(headerContainer){
+                let customNotifyMessage = document.createElement("div");
+                customNotifyMessage.textContent = prepaidCoupon.customMessage;
+                customNotifyMessage.classList.add("zs-custom-notify-message");
+                headerContainer.insertBefore(customNotifyMessage, headerContainer.firstChild);
+           }
+        }
+        let onlinePaymentOptionChecked = document.querySelector(
+            ".zs-choose-online-payment-option:checked"
+        );
+
+        if (onlinePaymentOptionChecked) {
+            applyCoupon();
+            document
+                .querySelector(".theme-cart-details-availcoupon-list-wrap")
+                ?.classList.remove("disabled");
+        } else {
+            removeCoupon();
+            document
+                .querySelector(".theme-cart-details-availcoupon-list-wrap")
+                ?.classList.add("disabled");
+        }
+    }
+
+    function lazyloadCheckoutOnload() {
+        setTimeout(handleToggleEvent, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", handleToggleEvent);
+    document.addEventListener("zs-event-guest-login-success", lazyloadCheckoutOnload);
+    document.addEventListener("zs-event-checkout-onload", lazyloadCheckoutOnload);
+    document.addEventListener("zs-event-toggle-online-offline-payment", handleToggleEvent);
+</script>
+
+<style>
+    .theme-cart-details-availcoupon-list-wrap.disabled {
+        pointer-events: none;
+        opacity: 0.5; 
+    }
+
+    .zs-custom-notify-message{
+        color: #fff;
+        background-color: #000;
+        padding: 5px 0;
+    }
+</style>

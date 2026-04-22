@@ -1,0 +1,84 @@
+<script>
+function hideOutOfStockVariants() {
+  let variants = zs_product.variants;
+  variants.forEach((variant) => {
+    let variantId = variant.variant_id;
+    let isOutOfStock = variant.is_out_of_stock;
+
+    if (isOutOfStock) {
+      let setHide = document.querySelector(`[data-zs-variants] option[value="${variantId}"]`);
+      if (setHide) {
+        setHide.setAttribute("hide-variant", "true");
+      }
+    }
+  });
+
+  const dropdowns = document.querySelectorAll("[data-zs-attribute-select]");
+  const selectedAttributes = Array.from(dropdowns).reduce(
+    (acc, selectWrapper) => {
+      if (selectWrapper && selectWrapper.value !== "-1") {
+        acc.push(selectWrapper.value);
+      }
+      const checkedRadio = selectWrapper.querySelector(
+        'input[type="radio"]:checked'
+      );
+      if (checkedRadio && checkedRadio.value !== "-1") {
+        acc.push(checkedRadio.value);
+      }
+
+      return acc;
+    },
+    []
+  );
+
+  let hideConditions = [];
+
+  function generateConditions(variantArrays) {
+    let conditions = [];
+    variantArrays.forEach((variantArray) => {
+      for (let i = 0; i < variantArray.length; i++) {
+        let selected = variantArray.filter((_, index) => index !== i);
+        let hide = variantArray[i];
+        conditions.push({ selected, hide });
+      }
+    });
+    return conditions;
+  }
+
+  const options = document.querySelectorAll("select[data-zs-variants] option[hide-variant]");
+  let variantArrays = [];
+  options.forEach((option) => {
+    let selected = JSON.parse(option.getAttribute("data-zs-attributes"));
+    variantArrays.push(selected);
+  });
+
+  hideConditions = generateConditions(variantArrays);
+
+  dropdowns.forEach((dropdown) => {
+    const options = dropdown.querySelectorAll("option[data-zs-attribute-option]");
+
+    options.forEach((option) => {
+      const optionValue = option.value;
+      let shouldHide = hideConditions.some(
+        (condition) =>
+          condition.selected.every((attr) =>
+            selectedAttributes.includes(attr)
+          ) && optionValue === condition.hide
+      );
+
+      if (shouldHide) {
+        option.hidden = true;
+        option.classList.add("blur-option");
+      } else {
+        option.hidden = false;
+        option.classList.remove("blur-option");
+      }
+    });
+  });
+}
+document.addEventListener("DOMContentLoaded", () => {
+    if(window.zs_view == "product") {
+      hideOutOfStockVariants();
+    }
+});
+</script>

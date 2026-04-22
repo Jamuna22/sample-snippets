@@ -1,0 +1,76 @@
+<script data-zs-snippet="restrict-category-combination">
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (window.zs_view !== "cart") return;
+
+    const restrictedCategoryGroup = ["Hair serum", "LipBalms"];
+
+    function waitForCartItems(condition, callback, timeout = 3000, interval = 100) {
+        const startTime = Date.now();
+        const checker = setInterval(() => {
+            if (condition()) {
+                clearInterval(checker);
+                callback();
+            } else if (Date.now() - startTime >= timeout) {
+                clearInterval(checker);
+            }
+        }, interval);
+    }
+
+    function enforceCategoryRestriction() {
+
+        const cartItems = window.zs_cart_items || [];
+        const checkoutButtons = document.querySelectorAll("[data-zs-checkout]");
+        const existingErrorMessage = document.querySelector(".restricted-error");
+
+        checkoutButtons.forEach(button => button.removeAttribute("disabled"));
+        if (existingErrorMessage) existingErrorMessage.remove();
+        if (cartItems.length === 0) return;
+
+        const cartCategories = new Set(
+            cartItems.map(item => item.category?.trim()).filter(Boolean)
+        );
+
+        const restrictionTriggered = restrictedCategoryGroup.every(
+            categoryName => cartCategories.has(categoryName)
+        );
+
+        if (!restrictionTriggered) return;
+
+        checkoutButtons.forEach(button => button.setAttribute("disabled", "true"));
+
+        const cartTableElement = document.querySelector("[data-cart-table]");
+        if (cartTableElement) {
+            const errorMessage = document.createElement("div");
+            errorMessage.className = "restricted-error";
+            errorMessage.textContent =
+                `Products from ${restrictedCategoryGroup.join(" + ")} cannot be purchased together.`;
+            cartTableElement.insertAdjacentElement("beforebegin", errorMessage);
+        }
+    }
+
+    waitForCartItems(
+        () => window.zs_cart_items && window.zs_cart_items.length > 0,
+        enforceCategoryRestriction
+    );
+
+    document.addEventListener("zp-event-delete-from-cart-success", enforceCategoryRestriction);
+    document.addEventListener("zp-event-update-to-cart-success", enforceCategoryRestriction);
+
+});
+</script>
+<style>
+.restricted-error {
+    background: #f9e5e5;
+    color: red;
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+[data-zs-checkout][disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+}
+</style>

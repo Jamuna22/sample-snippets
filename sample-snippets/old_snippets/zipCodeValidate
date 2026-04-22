@@ -1,0 +1,37 @@
+<script type="application/javascript">
+
+  function zipCodeValidate(event) {
+    var key = event.which || event.keyCode;
+    var result;
+    if (key == 32) {
+      result = false;
+    } else {
+      result = true;
+    }
+    return result;
+  }
+
+  /* START: Remove mandatory from ZIP Code field */
+  function bindZipCodeValidation() {
+      var postal_code_fields = document.getElementsByName("postal_code");
+      for(var i=0; i < postal_code_fields.length; i++) {
+        var postal_code_field = postal_code_fields[i];
+        postal_code_field.setAttribute("onkeypress", "return zipCodeValidate(event);");
+      }
+  }
+  /* END: Remove mandatory from ZIP Code field */
+
+  function checkoutOnLoad(e) {
+    /* Remove mandatory from zip code fields of default checkout address form */
+    bindZipCodeValidation();
+  }
+  document.addEventListener("zs-event-checkout-onload", checkoutOnLoad, false);
+
+  function addAddressSuccess(e) {
+    /* Remove mandatory from zip code fields of new address form in checkout [portal user case] */
+    setTimeout(bindZipCodeValidation, 1000);
+  }
+  document.addEventListener("zs-event-add-address-success", addAddressSuccess, false);
+
+
+</script>

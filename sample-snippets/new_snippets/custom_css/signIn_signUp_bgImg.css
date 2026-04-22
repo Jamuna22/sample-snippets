@@ -1,0 +1,21 @@
+
+ .theme-portal-form-container {
+    width: 90%;
+    margin: 0 auto;
+    padding: 50px 0;
+    background-image: url();
+    background-position: 50% ;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+.user-signup-form-container .user-signup-form-field-wrapper, .signin_container .user-signup-form-field-wrapper, .recovery_container .user-signup-form-field-wrapper {
+    margin: auto;
+    width: 25%; 
+}
+.theme-portal-form-container .theme-portal-heading{
+    text-align: center;
+}
+
+.user-signup-choice-field{
+  margin-left: 510px !important;
+}

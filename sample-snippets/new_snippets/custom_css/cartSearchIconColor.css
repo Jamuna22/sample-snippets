@@ -1,0 +1,9 @@
+@media all and (max-width: 992px) {
+  .theme-navigation-and-icons .theme-search-and-mini-cart-group .theme-search .theme-search-icon svg {
+    fill: #3004EA !important;
+  }
+
+  .theme-navigation-and-icons .theme-search-and-mini-cart-group .theme-mini-cart .theme-minicart-icon svg path {
+    fill: #3004EA!important;
+  }
+}

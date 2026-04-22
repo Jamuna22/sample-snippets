@@ -1,0 +1,24 @@
+<script>
+    function removeOnlinePayment() {
+    	const payOptions = document.querySelectorAll('.theme-checkout-payment-option');
+    	
+    	payOptions.forEach(option => {
+    		const modeLabel = option.querySelector('.theme-checkout-payment-list-content label');
+    		if (modeLabel && modeLabel.htmlFor.startsWith('zs-choose-online-payment-option')) {
+    			option.remove();
+    		}
+    	});
+    }
+    
+    function checkStocks() {
+    	for(const item of zs_checkout.line_items) {		
+    		if (item.available_sale_stock <= 0) {
+    			removeOnlinePayment();
+    			break;
+    		}
+    	}
+    }
+    
+    document.addEventListener('zs-event-checkout-onload', checkStocks);
+    document.addEventListener("zs-event-toggle-make-payment", checkStocks);
+</script>

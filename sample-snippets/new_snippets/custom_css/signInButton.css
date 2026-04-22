@@ -1,0 +1,7 @@
+#signin_div #nextbtn,#signin_div #login_id{
+	width: 100%;
+	border-radius: 5px;
+}
+#signin_div #getusername,#signin_div #nextbtn{
+	margin-block-end:10px;
+}

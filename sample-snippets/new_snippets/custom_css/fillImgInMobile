@@ -1,0 +1,7 @@
+/*Snippet to make images responsive which has custom width and height in desktop*/
+@media (max-width:991px){
+    .zcs_image_mobile_responsive .zpimagetext-container figure picture img{
+        width:100%!important;
+        height:auto!important;
+    }
+}

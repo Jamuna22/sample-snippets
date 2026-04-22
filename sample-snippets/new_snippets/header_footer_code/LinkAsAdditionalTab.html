@@ -1,0 +1,50 @@
+<script data-zs-snippet>
+var customfieldLabel = "URL"; // Replace with your desired label
+
+function createCustomTabFromLabel() {
+    let customFieldLabels = document.querySelectorAll('[data-zs-customfield-label]');
+    customFieldLabels.forEach(function(label) {
+        if (label.textContent.trim() === customfieldLabel.trim()) {
+            let tabDiv = document.createElement('div');
+            tabDiv.classList.add('theme-product-specification-tab');
+            tabDiv.setAttribute('data-detail-tab', 'theme-product-detail');
+            tabDiv.setAttribute('onclick', 'detailtab(this)');
+            tabDiv.textContent = customfieldLabel; 
+            
+            let tabContainer = document.querySelector('[data-zs-detail-tabs-container]');
+            if (tabContainer) {
+                tabContainer.appendChild(tabDiv);
+            }
+            let tabContentDiv = document.createElement('div');
+            tabContentDiv.classList.add('theme-product-specification-tab-content');
+            tabContentDiv.setAttribute('data-detail-tab-content', 'theme-product-detail-content');
+
+            let seeMoreLink = document.createElement('a');
+            seeMoreLink.href = label.closest('[data-zs-customfield-container]').querySelector('[data-zs-customfield-display-value]').textContent;
+            seeMoreLink.textContent = 'See More';
+
+            tabContentDiv.appendChild(seeMoreLink);
+            let contentContainer = document.querySelector('[data-zs-detail-tabs-content-container]');
+            if (contentContainer) {
+                contentContainer.appendChild(tabContentDiv);
+            }
+
+            tabDiv.addEventListener('click', function() {
+                let allTabContentDivs = document.querySelectorAll('[data-detail-tab-content]');
+                allTabContentDivs.forEach(function(tabContent) {
+                    tabContent.classList.remove('theme-prod-detail-tab-content-active');
+                });
+
+                tabContentDiv.classList.add('theme-prod-detail-tab-content-active');
+            });
+        }
+    });
+}
+document.addEventListener("DOMContentLoaded",createCustomTabFromLabel)
+</script>
+<style>
+    [data-zs-custom-field-display-id="your-id"] {
+    display: none;
+}
+/*Replace "your-id" with the actual ID value you want to target.*/
+</style>

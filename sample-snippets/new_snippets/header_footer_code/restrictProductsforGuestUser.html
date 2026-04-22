@@ -1,0 +1,77 @@
+<style>
+    [data-zs-product-id] {
+        display: none !important;
+    }
+   [hide_element] {
+        display: none !important;
+    }
+    [show_element] {
+        display: block !important;
+    }
+</style>
+<script>
+    var current_user = "null", user_data_fetched = false, api_call_initiated = false, is_signed_user = false;
+    var collectionId = "5731990000000103001"; 
+
+
+    function checkUserStatus() {
+        if (window.is_portal_site && !user_data_fetched) {
+            if (!api_call_initiated) {
+                api_call_initiated = true;
+                $X.get({
+                    url: '/portaluser/getCurrentPortalUser',//NO I18N
+                    handler: getCurrentUserData
+                });
+            }
+        } else if (current_user == "null") {
+            getCollections();
+        }
+    }
+
+    function getCurrentUserData() {
+        let { user } = JSON.parse(this.responseText).current_user || {};
+        current_user = user || "null";
+        user_data_fetched = true;
+        if (current_user == "null") {
+            getCollections();
+        } else {
+            is_signed_user = true;
+            showAllProducts()
+        }
+    }
+    function getCollections() {
+        $X.get({
+            url: `/storefront/api/v1/collections/${collectionId}`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                var collectionProducts = res.payload.collection.products;
+                hideProducts(collectionProducts);
+            }
+        });
+    }
+    function hideProducts(collectionProducts) {
+        let allProducts = document.querySelectorAll("[data-zs-product-id]");
+        let collectionProductIds = new Set(collectionProducts.map(product => product.product_id));
+        allProducts.forEach(product => {
+            let productId = product.getAttribute("data-zs-product-id");
+            if (collectionProductIds.has(productId)) {
+                product.setAttribute("hide_element", "");
+                product.removeAttribute("show_element");
+            }
+            else {
+                product.setAttribute("show_element","");
+                product.removeAttribute("hide_element")
+            }
+        }); 
+    }
+    
+    function showAllProducts() {
+        let allProducts = document.querySelectorAll("[data-zs-product-id]");
+        allProducts.forEach(product => {
+                product.setAttribute("show_element","");
+                product.removeAttribute("hide_element")
+        }); 
+    }
+document.addEventListener("DOMContentLoaded",checkUserStatus);
+document.addEventListener("zs-event-get-products-list-success", checkUserStatus);
+</script>

@@ -1,0 +1,9 @@
+ [data-theme-content-container] [data-zs-product-id]{
+width: 100% !important;
+}
+[data-theme-content-container] .theme-product-box-content{
+    flex-direction: row;
+}
+[data-theme-content-container] .theme-product-image-area, [data-theme-content-container] .theme-product-details-area{
+    width: 50% !important;
+}

@@ -1,0 +1,7 @@
+[data-zs-add-to-cart]{
+  background-color: #3004EA !important;
+}
+[data-zs-add-to-cart]:hover{
+  background-color: #ffffff !important;
+  color : #3004EA !important;
+}

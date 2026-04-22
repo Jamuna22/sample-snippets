@@ -1,0 +1,20 @@
+<script data-zs-snippet>
+document.addEventListener("DOMContentLoaded", function () {
+  var allowedCategoryIds = ["5579372000000106005", "1234567890000000002"]; // Replace with actual IDs
+  if (window.zs_view === "category") {
+    let currentCategoryId = window.zs_category?.category_id;
+    let formElement = document.querySelector(".zs-form");
+    let footerElement = document.querySelector(".theme-footer-area");
+
+    if (formElement && footerElement && allowedCategoryIds.includes(currentCategoryId)) {
+      formElement.style.display = "block"; 
+      footerElement.before(formElement); 
+    }
+  }
+});
+</script>
+<style>
+    .zs-form {
+  display: none;
+}
+</style>

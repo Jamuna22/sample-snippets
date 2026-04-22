@@ -1,0 +1,101 @@
+<script data-zs-snippet="Pincode-Based Delivery Restriction on Checkout with Collection-Specific Product Validation">
+document.addEventListener("zs-event-checkout-onload", function () {
+    const deliveryRestrictionConfig = {
+        pincodes: {
+            "600002": ["5579372000000094013"],
+            "600017": ["5579372000001542078"],
+            "600042": ["5579372000000312041"]
+        },
+        isRestricted: false, // true = restrict collection, false = restrict other than collection
+        isForGuestUsersOnly: true, // true = only guest users affected
+        customNotifyMessage: "The selected products are not deliverable to your location"
+    };
+
+    let cachedCollectionProducts = [];
+    if (window.zs_view !== "checkout") return;
+    document.addEventListener("zs-event-address-success", function () {
+        setTimeout(() => {
+            let zipcode = window?.zs_checkout?.shipping_address?.zip;
+            if (!zipcode) return;
+
+            if (deliveryRestrictionConfig.pincodes.hasOwnProperty(zipcode)) {
+                if (deliveryRestrictionConfig.isForGuestUsersOnly && window.isLoggedInUser) return;
+
+                let collectionIds = deliveryRestrictionConfig.pincodes[zipcode];
+                getCollections({ collectionIds });
+            } else {
+                let errorElement = document.getElementById('delivery-restriction-error');
+                if (errorElement) errorElement.remove();
+            }
+        }, 200);
+    });
+
+    function getCollections(userConfig) {
+        cachedCollectionProducts = [];
+
+        userConfig.collectionIds.forEach(function (collectionId) {
+            let currentPage = 1;
+
+            function fetchPage(page) {
+                $X.get({
+                    url: `/storefront/api/v1/collections/${collectionId}?per_page=200&page=${page}`,
+                    handler: function () {
+                        let res = JSON.parse(this.responseText);
+
+                        if (res && res.payload) {
+                            const { collection, pagination } = res.payload;
+
+                            if (collection?.products?.length) {
+                                cachedCollectionProducts = cachedCollectionProducts.concat(collection.products);
+                            }
+
+                            if (pagination?.has_more_page) {
+                                fetchPage(pagination.current_page + 1);
+                            } else {
+                                applyCollectionRules(cachedCollectionProducts);
+                            }
+                        } else {
+                            return;
+                        }
+                    }
+                });
+            }
+
+            fetchPage(currentPage);
+        });
+    }
+
+    function applyCollectionRules(collectionProducts) {
+        let cartItems = window.zs_cart_items || [];
+
+        let collectionProductIds = collectionProducts.map(p => p.product_id);
+
+        let restrictedCartProducts = deliveryRestrictionConfig.isRestricted
+            ? cartItems.filter(item => collectionProductIds.includes(item.product_id))
+            : cartItems.filter(item => !collectionProductIds.includes(item.product_id));
+
+        let reviewOrderBtn = document.querySelector('[data-open-review-order]');
+        let shippingMethodsEl = document.querySelector('#shipping-methods');
+        let existingError = document.querySelector('#delivery-restriction-error');
+
+        if (existingError) existingError.remove();
+
+        if (restrictedCartProducts.length > 0) {
+            if (reviewOrderBtn) reviewOrderBtn.setAttribute('disabled', 'true');
+
+            let restrictedProductNames = restrictedCartProducts.map(p => p.name);
+            let message = deliveryRestrictionConfig.customNotifyMessage + ':<br>' +
+                restrictedProductNames.map((name, i) => `${i + 1}. ${name}`).join('<br>');
+
+            let errorEl = document.createElement('div');
+            errorEl.id = 'delivery-restriction-error';
+            errorEl.style.color = '#ff0000';
+            errorEl.style.marginTop = '8px';
+            errorEl.innerHTML = message;
+            if (shippingMethodsEl) shippingMethodsEl.insertAdjacentElement('afterend', errorEl);
+        } else {
+            if (reviewOrderBtn) reviewOrderBtn.removeAttribute('disabled');
+        }
+    }
+});
+</script>

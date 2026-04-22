@@ -1,0 +1,93 @@
+<script>
+var zcs_formUrl = "https://manilife.zohocommerce.in/quote"; //Put Customer's Form(Product Description) Url here.
+var zcs_formDescriptionField = "Multi Line"; //Put Field Name for Product Quantity Description
+var zcs_formNameField = "Name";
+var zcs_formEmailField = "Email";
+var zcs_formContactField = "Phone";
+document.addEventListener("DOMContentLoaded", function () {
+  let zcs_addToCart = document.querySelector("[data-zs-add-to-cart]");
+  if (zcs_addToCart) {
+    let zcs_prodContainer = zcs_addToCart.querySelector("[data-theme-cart-button-text]");
+    zcs_prodContainer.textContent = "Add to Quote";
+    zcs_prodContainer.addEventListener("click", function () {
+      document.querySelector("[data-theme-cart-button-loading]").innerHTML =
+        "Adding to Quote";
+      document.querySelector("[data-zs-view-cart]").innerHTML = "View Quote";
+      document.querySelector(
+        "[data-cart-add-success] .theme-cart-add-success-message-inner"
+      ).lastChild.textContent = "Added to Quote";
+    });
+  }
+
+  let zcs_checkout = document.querySelector("[data-zs-checkout]");
+  if (zcs_checkout) {
+    zcs_checkout.textContent = "Request Order";
+    zcs_checkout.addEventListener("click", function () {
+      window.location.href = zcs_formUrl;
+    });
+  }
+  let currentUrl = window.location.href;
+  if (currentUrl == zcs_formUrl) {
+    productDescription();
+  }
+});
+function productDescription() {
+  if (zcs_formUrl) {
+    $X.get({
+      url: "/portaluser/userProfile",
+
+      handler: function () {
+        var res = JSON.parse(this.responseText);
+        if (res.status_code === "0") {
+          let userDetails = res.payload.contact_person_details;
+          if (userDetails) {
+            customerInfoDetails(userDetails);
+          }
+        }
+      },
+    });
+    $X.get({
+      url: "/storefront/api/v1/checkout",
+      handler: function () {
+        if (this.status === 200) {
+          var res = JSON.parse(this.responseText);
+          orderDetails(res);
+        }
+      },
+    });
+
+    function customerInfoDetails(info) {
+      let zcs_emailId = info.email;
+      let zcs_name = info.first_name;
+      let zcs_mobile = info.mobile;
+      let zcs_nameField = document.querySelector(
+        '[data-field-label="' + zcs_formNameField.trim() + '"]'
+      );
+      let zcs_emailField = document.querySelector(
+        '[data-field-label="' + zcs_formEmailField.trim() + '"]'
+      );
+      let zcs_contactField = document.querySelector(
+        '[data-field-label="' + zcs_formContactField.trim() + '"]'
+      );
+
+      zcs_emailField.value = zcs_emailId;
+      zcs_nameField.value = zcs_name;
+      zcs_contactField.value = zcs_mobile;
+    }
+    function orderDetails(data) {
+      let zcs_orderDetails = data.payload.checkout.order.cart.items;
+      let zcs_description = document.querySelector(
+        '[data-field-label="' + zcs_formDescriptionField.trim() + '"]'
+      );
+      zcs_description.contentEditable = false;
+      let zcs_tableText = "";
+      zcs_orderDetails.forEach((item) => {
+        zcs_tableText += `${item.name} - ${item.quantity}\n`;
+      });
+
+      zcs_description.textContent = zcs_tableText;
+    }
+  }
+}
+
+</script>

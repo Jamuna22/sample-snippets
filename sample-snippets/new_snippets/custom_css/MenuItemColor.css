@@ -1,0 +1,18 @@
+@media (max-width: 992px) {
+    /* Color for menu items */
+    [data-zs-menu-container] [data-theme-menu-name] {
+        color: red !important;
+    }
+    /* color for submenu items */
+    [data-zs-submenu-container] [data-theme-menu-name] {
+        color: #f813bb !important;
+    }
+    /* color for menu mega text */
+    .zpmm .zpmm-text a {
+        color: #4179d5 !important;
+    }
+    /* color for menu mega heading */
+    .zpmm .zpmm-title a {
+        color: #00c9a2 !important;
+    }
+}

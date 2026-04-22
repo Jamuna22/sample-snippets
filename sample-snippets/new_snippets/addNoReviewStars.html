@@ -1,0 +1,46 @@
+<style>
+.zs-no-rating-stars{
+    display: flex;
+    gap : 3px;
+    svg{
+        width : 13px;
+        height : 13px;
+    }
+ }
+</style>
+<script>
+function addNoReviewStars(){
+  const noReviewstarIconHTML = `
+    ${Array(5).fill(`
+    <div class="zpform-comment-rating-svg">
+        <svg viewBox="0 0 24 24" class="svg-grad">
+            <defs>
+                <linearGradient id="zsnostarrating">
+                    <stop offset="0%"></stop>
+                    <stop offset="0%"></stop>
+                </linearGradient>
+            </defs>
+            <polygon fill="url(#zsnostarrating)" points="24,9.439 14.906,9.439 12.09,0.767 9.227,9.439 0,9.439 7.473,14.694 4.668,23.233 12.035,17.874 19.438,23.182 16.633,14.654"></polygon>
+        </svg>
+    </div>
+    `).join('')}
+`;
+let ratings = document.querySelectorAll('[data-zs-review-type="star-rating"] .zpcomments-reviews-ratings');
+ratings.forEach(rating => {
+  	let ratingContainer = rating.querySelector('.zpform-comment-rating-container')
+    if (!ratingContainer) {
+        const noRatingStarsDiv = document.createElement('div');
+        noRatingStarsDiv.className = 'zs-no-rating-stars';
+        noRatingStarsDiv.innerHTML = noReviewstarIconHTML;
+        rating.appendChild(noRatingStarsDiv);
+    }
+});
+}
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(addNoReviewStars, 1000);
+});
+
+document.addEventListener('zs-event-get-products-list-success', () => {
+  setTimeout(addNoReviewStars, 1000);
+});
+</script>

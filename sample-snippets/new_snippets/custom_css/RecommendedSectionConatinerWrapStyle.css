@@ -1,0 +1,10 @@
+[data-zs-recommended-products] > .zprow {
+    flex-wrap:wrap !important;
+    gap: 0rem !important;
+    margin-inline: auto !important;
+}
+@media (max-width: 768px) {
+    [data-zs-recommended-products] > .zprow > .theme-prod-box {
+        padding-inline: 0.2rem;
+    }
+}

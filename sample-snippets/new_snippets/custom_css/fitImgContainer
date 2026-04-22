@@ -1,0 +1,9 @@
+.theme-product-image-container{
+    position:relative;
+    padding-top:100%;
+    picture{
+        position:absolute;
+        top:0;
+        left:0;
+    }
+}

@@ -1,0 +1,102 @@
+//Include the link and image for the specific product in the short description.
+
+<style>
+  #popup-container,#overlay {
+      display: none;
+      position: fixed;
+      z-index: 1;
+    }
+
+    #popup-container {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      background-color: #fff;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 4px 8px #00000033;
+    }
+
+    #overlay {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #00000080;
+    }
+
+    .close-popup {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 1;
+      color: #000;
+    }
+
+    .close-popup:hover {
+      color: #ff0000;
+    }
+
+    #image-popup {
+      width: 100%;
+      height: auto;
+    }
+
+    [data-zs-product-short-description] img {
+      display: none;
+    }
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product") {
+      let shortDescription = document.querySelector("[data-zs-product-short-description]");
+      if (shortDescription) {
+        let targetLink = shortDescription.querySelector("a");
+        let linkedImg = shortDescription.querySelector("img");
+        if (targetLink && linkedImg) {
+          let overlay = document.createElement("div");
+          overlay.id = "overlay";
+          let popupContainer = document.createElement("div");
+          popupContainer.id = "popup-container";
+          popupContainer.setAttribute("role", "dialog");
+
+          let popupContent = document.createElement("div");
+          popupContent.id = "popup-content";
+
+          let closeIcon = document.createElement("button");
+          closeIcon.className = "close-popup";
+          closeIcon.innerHTML = "&times;";
+          closeIcon.setAttribute("aria-label", "Close popup");
+
+          let popupImg = document.createElement("img");
+          popupImg.id = "image-popup";
+          popupImg.src = linkedImg.src;
+          popupImg.alt = "Popup image";
+
+          popupContent.appendChild(closeIcon);
+          popupContent.appendChild(popupImg);
+          popupContainer.appendChild(popupContent);
+          document.body.appendChild(overlay);
+          document.body.appendChild(popupContainer);
+
+          targetLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            overlay.style.display = "block";
+            popupContainer.style.display = "block";
+          });
+
+          function closePopup() {
+            overlay.style.display = "none";
+            popupContainer.style.display = "none";
+          }
+
+          closeIcon.addEventListener("click", closePopup);
+          overlay.addEventListener("click", closePopup);
+        }
+      }
+    }
+  });
+</script>

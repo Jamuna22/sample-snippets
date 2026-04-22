@@ -1,0 +1,9 @@
+[data-search-cart-scrollposition-non-responsive] {
+    margin-inline-end: 1% !important;
+}
+
+@media(max-width: 992px){
+    [data-zs-view-quote] {
+        padding-inline-start: 0 !important;
+    }
+}

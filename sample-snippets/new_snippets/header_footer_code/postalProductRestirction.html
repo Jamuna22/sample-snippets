@@ -1,0 +1,137 @@
+<script>
+  var pincodes = {
+      "628008": ["4790635000000231407"],
+      "628001": ["4790635000000231409"],
+  };
+
+  var isRestricted = false; // Set to true to restrict the collection above and unrestrict the other cart items,
+  // set to false to unrestrict the collection above and restrict the other cart items.
+
+  var customNotifyMessage = "The pincode stated above restricts delivery of the following products";
+
+  document.addEventListener("DOMContentLoaded", function () {
+      let messageInfo = document.createElement('p');
+      let continueButton;
+
+      function guestusers() {
+          let postalcodeInput = document.querySelector('input[name="postal_code"]');
+          postalcodeInput.addEventListener('input', () => handlePostalCodeInput(postalcodeInput));
+          postalcodeInput.addEventListener('blur', () => handlePostalCodeInput(postalcodeInput));
+      }
+
+      function handlePostalCodeInput(postalcodeInput) {
+          let postal_code_value = postalcodeInput.value;
+          continueButton = document.querySelector("[data-zs-checkout-continue-address]");
+          messageInfo.innerHTML = "";
+          handlePostalCodeMatch(postal_code_value);
+      }
+
+      function fetchCollectionProducts(collectionId) {
+          return new Promise((resolve, reject) => {
+              $X.get({
+                  url: `/storefront/api/v1/collections/${collectionId}`,
+                  handler: function () {
+                      try {
+                          let res = JSON.parse(this.responseText);
+                          if (res?.payload?.collection?.products) {
+                              resolve(res.payload.collection.products);
+                          } else {
+                              reject('No products found');
+                          }
+                      } catch (error) {
+                          reject(error);
+                      }
+                  }
+              });
+          });
+      }
+
+      function displayMessage(productNames, message = customNotifyMessage, color = "#ff0000cc") {
+          messageInfo.innerHTML = `${message}<br/>${productNames.map((name, index) => `${index + 1}. ${name}`).join('<br/>')}`;
+          messageInfo.style.color = color;
+          if (!messageInfo.parentElement) {
+              continueButton.parentElement.insertAdjacentElement("beforebegin", messageInfo);
+          }
+      }
+
+      async function handlePostalCodeMatch(postal_code_value) {
+          if (window.zs_view !== "checkout") return;
+
+          let checkoutProducts = zs_checkout.line_items || [];
+          let allMappedCollections = Object.values(pincodes).flat(); // All collection IDs from pincodes mapping
+          let currentPincodeCollections = pincodes[postal_code_value] || []; // Collections for the current pincode
+
+          // Fetch products for the current pincode's collections
+          let currentPincodeProductIds = [];
+          for (let collectionId of currentPincodeCollections) {
+              try {
+                  let collectionProducts = await fetchCollectionProducts(collectionId);
+                  currentPincodeProductIds.push(...collectionProducts.map(product => product.product_id));
+              } catch (error) {
+                  console.error(`Error fetching products for collection ${collectionId}`, error);
+              }
+          }
+
+          // Fetch products for collections in other pincodes
+          let otherPincodeProductIds = [];
+          let otherPincodeCollections = allMappedCollections.filter(
+              collectionId => !currentPincodeCollections.includes(collectionId)
+          );
+          for (let collectionId of otherPincodeCollections) {
+              try {
+                  let collectionProducts = await fetchCollectionProducts(collectionId);
+                  otherPincodeProductIds.push(...collectionProducts.map(product => product.product_id));
+              } catch (error) {
+                  console.error(`Error fetching products for collection ${collectionId}`, error);
+              }
+          }
+
+          // Classify products as restricted or deliverable
+          let restrictedProducts = [];
+          let deliverableProducts = [];
+
+          checkoutProducts.forEach(product => {
+              if (currentPincodeProductIds.includes(product.product_id)) {
+                  // Product belongs to the current pincode's collections
+                  deliverableProducts.push(product);
+              } else if (otherPincodeProductIds.includes(product.product_id)) {
+                  // Product belongs to a collection mapped to a different pincode
+                  restrictedProducts.push(product);
+              } else {
+                  // Product does not belong to any collection (always deliverable)
+                  deliverableProducts.push(product);
+              }
+          });
+
+          // Display messages and update button state
+          if (restrictedProducts.length > 0) {
+              continueButton.setAttribute('disabled', 'true');
+              let restrictedProductNames = restrictedProducts.map(p => p.name);
+              displayMessage(restrictedProductNames, customNotifyMessage);
+          } else {
+              continueButton.removeAttribute('disabled');
+              displayMessage([], "Delivery is available for all selected products.", "#00cc00");
+          }
+      }
+
+
+      if (window.zs_view === "checkout") {
+          $X.get({
+              url: '/portaluser/getCurrentPortalUser',
+              handler: function () {
+                  let res = JSON.parse(this.responseText);
+                  if (res.current_user.user !== "null") {
+                      document.addEventListener("zs-event-address-success", function () {
+                          let zipcode = zs_checkout.shipping_address.zip;
+                          continueButton = document.querySelector("#zs-submit-shipping-method");
+                          handlePostalCodeMatch(zipcode);
+                      });
+                  } else {
+                      guestusers();
+                  }
+              }
+          });
+      }
+  });
+</script>
+

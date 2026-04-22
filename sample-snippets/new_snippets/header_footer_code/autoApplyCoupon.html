@@ -1,0 +1,16 @@
+<script>
+    function handleCouponAutoSelect() {
+        if (window.zs_view === "checkout") {
+            let couponCodeList = document.querySelector('.theme-cart-details-availcoupon-toggle-btn');
+            if (couponCodeList) {
+                couponCodeList.click();
+            }
+        }
+    }
+    function lazyloadCheckoutOnload() {
+        setTimeout(handleCouponAutoSelect, 300);
+    }
+    document.addEventListener('DOMContentLoaded', handleCouponAutoSelect);
+    document.addEventListener('zs-event-guest-login-success', lazyloadCheckoutOnload);
+    document.addEventListener('zs-event-checkout-onload', lazyloadCheckoutOnload);
+</script>

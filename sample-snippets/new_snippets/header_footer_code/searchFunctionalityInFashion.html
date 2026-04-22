@@ -1,0 +1,19 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let searchContainers = document.querySelectorAll(".theme-search-field-container[data-search]");
+        searchContainers.forEach(searchContainer => {
+            let searchForm = searchContainer.querySelector("form[action='/search-products']");
+            let searchInput = searchContainer.querySelector("[data-zs-search-input]");
+            let searchIcon = searchContainer.querySelector(".theme-search-go-icon");
+
+            if (searchForm && searchInput && searchIcon) {
+                searchIcon.addEventListener("click", function (event) {
+                    event.preventDefault(); 
+                    if (searchInput.value.trim() !== "") {
+                        searchForm.submit();
+                    }
+                });
+            }
+        });
+});
+</script>

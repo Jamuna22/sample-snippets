@@ -1,0 +1,29 @@
+<script>
+    var linkToRedirection = "";//Your Redirection Link
+    var customText = "Visit our Australian Store";//Button Text 
+    document.addEventListener("DOMContentLoaded", redirection);
+    function redirection() {
+        let baseHeader = document.querySelector("[data-banner-base-header='theme-banner-base-header'] .zpcontainer");
+        let redirectionLink = document.createElement("a");
+        redirectionLink.setAttribute("href", linkToRedirection);
+        redirectionLink.setAttribute("data-zs-custom-button", "");
+        redirectionLink.textContent = customText;
+        if(baseHeader){
+        baseHeader.appendChild(redirectionLink);
+        }
+    }
+</script>
+<style>
+    [data-zs-custom-button] {
+        background-color: #03588C;
+        color: #fff;
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+    @media (max-width: 991px) {
+        [data-banner-base-header='theme-banner-base-header'] .zpcontainer{
+            flex-direction: column;
+            align-items: flex-end;
+        }
+    }
+</style>

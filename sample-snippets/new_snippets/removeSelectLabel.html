@@ -1,0 +1,21 @@
+<script>
+    function removeSelectLabel() {
+        setTimeout(function(){
+            let selectAttributes = document.querySelectorAll("[data-zs-attribute-select]");
+        selectAttributes.forEach(selectAttribute => {
+            let secondOption = selectAttribute.children[1];
+            if (secondOption) {
+                selectAttribute.value = secondOption.value;
+                let firstOption = selectAttribute.firstElementChild;
+                if (firstOption) {
+                    firstOption.style.display = 'none';
+                }
+            }
+        });
+        },200);
+    }
+    document.addEventListener("DOMContentLoaded", removeSelectLabel);
+    document.addEventListener("zs-event-get-products-list-success", removeSelectLabel, false);
+    document.addEventListener("zp-event-search-success", removeSelectLabel, false);
+    document.addEventListener("quickview:opened", removeSelectLabel, false);
+</script>

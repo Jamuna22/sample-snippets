@@ -1,0 +1,197 @@
+<script>
+     //Create a Zoho form with fields for Product Name, Name, Email and Product URL, where the field labels can be customized. Then, navigate to Settings > Prefilled URLs in Zoho Forms and map the non-editable parameters product_name, user_name, user_email and product_url to these fields, so the form can be prefilled with the corresponding product information.
+    var config = {
+        collectionId: "", // Replace with your collectionId or leave empty for all collections
+        customBtnText: "Contact Us", // Button text
+        customBtnLink: "https://forms.zoho.com/zohocorporation/form/Quote", // Base form URL
+        applyCustomBtnToAllCollections: true, // True for all collections, false for specific
+        isAddToCartHidden: true // Hide Add to Cart button if true
+    };
+
+    function getProducts() {
+        if (config.applyCustomBtnToAllCollections) {
+            applyCustomButtonToAllProducts();
+        } else {
+            fetchCollectionProducts();
+        }
+
+        if (config.isAddToCartHidden) {
+            document.querySelectorAll("[data-zs-add-to-cart]").forEach(elem => {
+                elem.style.setProperty("display", "none", "important");
+            });
+        }
+    }
+
+    function fetchCollectionProducts() {
+        $X.get({
+            url: `/storefront/api/v1/collections/${config.collectionId}`,
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                var Collectionproducts = res.payload.collection.products;
+                checkProduct(Collectionproducts);
+            }
+        });
+    }
+
+    function checkProduct(Collectionproducts) {
+        Collectionproducts.forEach(Collectionproduct => {
+            let productId = Collectionproduct.product_id;
+            let allProducts = document.querySelectorAll(".theme-prod-box");
+            if (allProducts.length > 0) {
+                allProducts.forEach(product => {
+                    let currentProductId = product.getAttribute("data-zs-product-id");
+                    if (productId === currentProductId) {
+                        processProduct(product);
+                    }
+                });
+            }
+            if (window.zs_view === "product") {
+                handleProductView(productId);
+            }
+        });
+    }
+
+    function processProduct(product) {
+        let addToCartElem = product.querySelector("[data-zs-add-to-cart]");
+        if (!addToCartElem) {
+            let container = product.querySelector(".theme-product-button-area,.theme-product-list-quantity-addcart");
+            if (container) {
+                addToCartElem = document.createElement("div");
+                addToCartElem.classList.add("zs-custom-btn-placeholder");
+                container.appendChild(addToCartElem);
+            }
+        }
+        if (addToCartElem && !product.querySelector(".zs-custom-btn")) {
+            addCustomBtn(addToCartElem, product);
+        }
+    }
+
+    function handleProductView(productId) {
+        let productSectionContainer = document.querySelector("[data-zs-product-details-section-container]");
+        if (productSectionContainer) {
+            let currentProduct = productSectionContainer.querySelector("[data-zs-product-id]");
+            let currentProductId = currentProduct.getAttribute("data-zs-product-id");
+            if (productId === currentProductId) {
+                let addToCartElem = productSectionContainer.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart],[data-zs-product-primary-details] [data-zs-product-outofstock]");
+                if (addToCartElem && !productSectionContainer.querySelector(".zs-custom-btn")) {
+                    addCustomBtn(addToCartElem, productSectionContainer);
+                }
+            }
+        }
+    }
+
+    function handleQuickView() {
+        let quickViewContainer = document.querySelector("#product_quick_look");
+        if (quickViewContainer) {
+            let addToCartElem = quickViewContainer.querySelector("[data-zs-add-to-cart]");
+            if (addToCartElem && !quickViewContainer.querySelector(".zs-custom-btn")) {
+                addCustomBtn(addToCartElem, quickViewContainer);
+            }
+        }
+    }
+
+    function applyCustomButtonToAllProducts() {
+        let allProducts = document.querySelectorAll(".theme-prod-box");
+        if (allProducts.length > 0) {
+            allProducts.forEach(product => {
+                processProduct(product);
+            });
+        }
+        if (window.zs_view === "product") {
+            let productSectionContainer = document.querySelector("[data-zs-product-details-section-container]");
+            if (productSectionContainer) {
+                let addToCartElem = productSectionContainer.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart],[data-zs-product-primary-details] [data-zs-product-outofstock]");
+                if (addToCartElem && !productSectionContainer.querySelector(".zs-custom-btn")) {
+                    addCustomBtn(addToCartElem, productSectionContainer);
+                }
+            }
+        }
+    }
+
+function addCustomBtn(addToCartElem, productContainer) {
+    let customBtn = document.createElement("div");
+    customBtn.classList.add("zs-custom-btn");
+    customBtn.textContent = config.customBtnText;
+
+    customBtn.addEventListener("click", function () {
+        let { productName, productUrl, productQty } = getProductDetails(productContainer);
+        let encodedName = encodeURIComponent(productName);
+        let encodedUrl = encodeURIComponent(productUrl);
+        let encodedQty = encodeURIComponent(productQty);
+
+        let userName = "";
+        let userEmail = "";
+
+        $X.get({
+            url: "/portaluser/getCurrentPortalUser",
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                if (res.current_user.user !== "null" && res.current_user.user) {
+                    userName = res.current_user.user || "";
+                    userEmail = res.current_user.emailid || "";
+                }
+
+                let redirectUrl = `${config.customBtnLink}?product_name=${encodedName}&product_url=${encodedUrl}&product_qty=${encodedQty}&user_name=${encodeURIComponent(userName)}&user_email=${encodeURIComponent(userEmail)}`;
+                window.location.href = redirectUrl;
+            }
+        });
+    });
+
+    addToCartElem.insertAdjacentElement("afterend", customBtn);
+}
+
+
+    function getProductDetails(productContainer) {
+        let productName = "";
+        let productUrl = "";
+        let productQty = "";
+
+        if (window.zs_view === "product") {
+            productName = zs_product.name;
+            productUrl = window.location.origin + zs_product.url;
+            productQtyElem = document.querySelector("[data-zs-product-details-section-container] [data-zs-quantity]");
+            if(productQtyElem){
+                productQty = productQtyElem.value;
+            }
+        } else {
+            let productNameElement = productContainer.querySelector(".theme-prod-name, .theme-product-name");
+            let productLinkElement = productContainer.querySelector("a[href]");
+            productName = productNameElement ? productNameElement.textContent.trim() : "";
+            productQtyElem = productContainer.querySelector("[data-zs-quantity]");
+            if(productQtyElem){
+                productQty = productQtyElem.value;
+            }
+            productUrl = 
+                productLinkElement ? window.location.origin + productLinkElement.getAttribute("href") : "";
+        }
+
+        return { productName, productUrl, productQty };
+    }
+
+    function lazyLoadProductListSuccess() {
+        setTimeout(getProducts, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", getProducts);
+    document.addEventListener("pricelist:afterLoad", getProducts, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyLoadProductListSuccess, false);
+    document.addEventListener("zp-event-search-success", getProducts, false);
+    document.addEventListener("quickview:opened", handleQuickView, false);
+    document.addEventListener("zp-event-recommended-products-loaded", getProducts, false);
+</script>
+
+<style>
+    .zs-custom-btn {
+        position: relative;
+        z-index: 9;
+        background: #0073e6;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+    }
+    .zs-custom-btn:hover {
+        background: #005bb5;
+    }
+</style>

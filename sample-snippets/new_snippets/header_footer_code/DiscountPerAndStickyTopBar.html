@@ -1,0 +1,47 @@
+<style>
+    /* Product Details Backgroung color styling */
+    .theme-prod-detail-entries {
+        background: rgb(97, 66, 210) !important;
+    }
+
+    .theme-prod-calculated-detail-entries {
+        background: rgb(65 64 64) !important;
+    }
+
+    /* Discount Percentage Styling */
+    .zcs_discount {
+        color: #3cac00;
+        font-size: 15px;
+        font-weight: 400;
+        padding-left: 10px;
+    }
+
+    /* Sticky Navbar and Topbar */
+    .zpheader-style-05 {
+        position: sticky;
+        top: 0;
+    }
+</style>
+
+
+
+<script>
+    // Create Discount percentage element
+    function discountPer() {
+        let priceBlock = document.querySelector('.theme-prod-total-price-container');
+        if (window.zs_view === 'product') {
+            let zcsProductData = window.zs_product;
+            let sellingPrice = zcsProductData.selling_price;
+            let oldPrice = zcsProductData.label_price;
+            if (oldPrice !== sellingPrice) {
+                const discountPercentage = (((oldPrice - sellingPrice) / oldPrice) * 100).toFixed(2);
+                let productDiscount = document.createElement('span');
+                productDiscount.className = 'zcs_discount';
+                productDiscount.textContent = discountPercentage + '% OFF';
+                priceBlock.appendChild(productDiscount);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', discountPer)
+</script>

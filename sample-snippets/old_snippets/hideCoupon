@@ -1,0 +1,34 @@
+<script type="application/javascript">
+
+  function hideAvailableCouponsContainer() {
+    var availcoupon_container = document.querySelector(".theme-cart-details-availcoupon-toggle-btn");
+    if(availcoupon_container.parentElement.classList.contains("toggle-btn-active")) {
+      availCouponToggle(availcoupon_container);
+    }     
+  }
+
+  function hideCoupon() {
+    hideAvailableCouponsContainer();    
+    var COUPON_NAME_TO_BE_HIDDEN = ["SUMMER", "WINTER", "AUTUMN"];
+    var availcoupon_elms = document.querySelectorAll(".theme-cart-details-availcoupon-list");
+    for(var i = 0; i < availcoupon_elms.length; i++) {
+      var availcoupon_elm = availcoupon_elms[i];
+      var coupon_elm = availcoupon_elm.getElementsByTagName("p")[0];
+      if(COUPON_NAME_TO_BE_HIDDEN.includes(coupon_elm.innerText)) {
+        availcoupon_elm.style.display = "none";
+      }
+    }
+  }
+
+  function renderOrderSummary() {
+    hideAvailableCouponsContainer();  
+    setTimeout(hideCoupon, 500);
+  }
+  
+  window.addEventListener("load", hideCoupon);
+  document.addEventListener("zs-event-coupon-success", renderOrderSummary, false);
+  document.addEventListener("zs-event-address-success", renderOrderSummary, false);
+  document.addEventListener("zs-event-shipping-method-success", renderOrderSummary, false);
+  document.addEventListener("zs-event-checkout-onload", renderOrderSummary, false);
+  document.addEventListener("zs-event-coupon-success", renderOrderSummary, false);
+</script>

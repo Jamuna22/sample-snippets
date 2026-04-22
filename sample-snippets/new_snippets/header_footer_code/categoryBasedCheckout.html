@@ -1,0 +1,224 @@
+<style>
+   .category-warning-message {
+        color: #c00;
+        background: #ffeaea;
+        padding: 10px;
+        margin: 15px 0;
+        border: 1px solid #f5c2c2;
+        border-radius: 5px;
+        font-weight: 500;
+    }
+
+    [data-zs-checkout][disabled] {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    .disabled-cart,[data-zs-add-to-cart] {
+      pointer-events: none;
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+[data-zs-add-to-cart].enabled-cart {
+    pointer-events: auto;
+    opacity: 1;
+    cursor: pointer; 
+}
+
+
+    .disabled-product::after {
+        content: "Unavailable with current cart";
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        background: #ffefef;
+        color: #900;
+        padding: 2px 6px;
+        font-size: 12px;
+        border: 1px solid #f88;
+        border-radius: 3px;
+    }
+</style>
+<script data-zs-snippet>
+    window.addEventListener("DOMContentLoaded", function () {
+        initializeCartAndCategories();
+    });
+
+    function initializeCartAndCategories() {
+        let categoryGroupMap = {};
+        let categoryNameMap = {};
+
+        $X.get({
+            url: `/storefront/api/v1/categories`,
+            handler: function () {
+                let response = JSON.parse(this.responseText);
+                let categories = response?.payload?.categories || [];
+
+                categories.forEach(category => {
+                    let parentId = category.category_id;
+                    let subCategoryIds = category.sub_categories?.map(sub => sub.category_id) || [];
+                    categoryGroupMap[parentId] = [parentId, ...subCategoryIds];
+                    categoryNameMap[parentId] = category.category;
+
+                    category.sub_categories?.forEach(sub => {
+                        categoryNameMap[sub.category_id] = sub.category;
+                    });
+                });
+
+                checkCartAndRedirect();
+            }
+        });
+
+        function checkCartAndRedirect() {
+            $X.get({
+                url: `/storefront/api/v1/cart`,
+                handler: function () {
+                    let response = JSON.parse(this.responseText);
+                    let lineItems = response?.payload?.line_items || [];
+
+                    let cartCategoryIds = lineItems.map(item => item.category_id).filter(Boolean);
+                    let cartCategoryNames = lineItems.map(item => item.category).filter(Boolean);
+
+                    let matchedGroupIds = new Set();
+
+                    cartCategoryIds.forEach(catId => {
+                        for (let [groupId, groupCats] of Object.entries(categoryGroupMap)) {
+                            if (groupCats.includes(catId)) {
+                                matchedGroupIds.add(groupId);
+                                break;
+                            }
+                        }
+                    });
+
+                    let hasMultipleGroups = matchedGroupIds.size > 1;
+                    let isSingleItem = lineItems.length === 1;
+                    let isCartPage = window.zs_view === "cart";
+
+                    if (hasMultipleGroups) {
+                        sessionStorage.setItem("disallowed_checkout", "true");
+                        if (!isCartPage) {
+                            window.location.href = "/cart";
+                        } else {
+                            showCategoryGroupMismatch(cartCategoryNames);
+                            disableCheckoutButton();
+                            observeCartItemCount();
+                        }
+                    } else {
+                        sessionStorage.removeItem("disallowed_checkout");
+                        if (isCartPage) {
+                            enableCheckoutButton();
+                            removeCategoryWarning();
+                            observeCartItemCount();
+                        } else if (isSingleItem) {
+                            let allowedGroup = getCategoryGroupById(cartCategoryIds[0]);
+                            if (allowedGroup) {
+                                disableProductsNotInGroup(allowedGroup);
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function observeCartItemCount() {
+            let countElement = document.querySelector("[data-zs-cart-itemcount]");
+            if (!countElement) return;
+
+            let observer = new MutationObserver(() => {
+                let count = parseInt(countElement.textContent.trim(), 10);
+                if (count === 1) checkCartAndRedirect();
+            });
+
+            observer.observe(countElement, { childList: true, subtree: true });
+        }
+
+        function disableCheckoutButton() {
+            let checkoutBtn = document.querySelector("[data-zs-checkout]");
+            if (checkoutBtn) checkoutBtn.setAttribute("disabled", "true");
+        }
+
+        function enableCheckoutButton() {
+            let checkoutBtn = document.querySelector("[data-zs-checkout]");
+            if (checkoutBtn) checkoutBtn.removeAttribute("disabled");
+        }
+
+        function showCategoryGroupMismatch(categoryNames) {
+            if (document.querySelector(".category-warning-message")) return;
+
+            let cartTable = document.querySelector("[data-cart-table]");
+            if (!cartTable) return;
+
+            let warning = document.createElement("div");
+            warning.className = "category-warning-message";
+            let categoryList = [...new Set(categoryNames)].join(", ");
+            warning.textContent = `🚫 You cannot checkout with products from different category groups. Categories in your cart: ${categoryList}.`;
+
+            cartTable.parentNode.insertBefore(warning, cartTable);
+        }
+
+        function removeCategoryWarning() {
+            let warning = document.querySelector(".category-warning-message");
+            if (warning) warning.remove();
+        }
+
+        function getCategoryGroupById(categoryId) {
+            for (let group of Object.values(categoryGroupMap)) {
+                if (group.includes(categoryId)) return group;
+            }
+            return null;
+        }
+
+        function disableProductsInList(allowedGroup) {
+            let allProducts = document.querySelectorAll("[data-zs-category-id][data-zs-product-id]");
+            allProducts.forEach(product => {
+                let productCatId = product.getAttribute("data-zs-category-id");
+  							let addToCartBtn = product.querySelector("[data-zs-add-to-cart]");
+                if (!allowedGroup.includes(productCatId)) {
+                    product.classList.add("disabled-product");
+                    let addToCartBtn = product.querySelector("[data-zs-add-to-cart][data-zs-product-variant-id]");
+                    addToCartBtn.classList.add("disabled-cart");
+                } else{
+                 addToCartBtn.classList.add("enabled-cart");
+                }
+            });
+        }
+
+        function disableProductsNotInGroup(allowedGroup) {
+            document.addEventListener("zp-event-recommended-products-loaded", function () {
+                disableProductsInList(allowedGroup);
+            });
+            if (typeof zs_view !== "undefined" && zs_view === "product") {
+                if (typeof zs_product !== "undefined" && zs_product.category_id) {
+                    let product = document.querySelector(`[data-zs-product-id="${zs_product.product_id}"]`);
+                    if (product) {
+                            let addToCartBtn = product.querySelector("[data-zs-add-to-cart][data-zs-product-variant-id]");
+                        if (!allowedGroup.includes(zs_product.category_id.toString())) {
+                            product.classList.add("disabled-product");
+                            addToCartBtn.classList.add("disabled-cart");
+                        } else{
+							 addToCartBtn.classList.add("enabled-cart");
+                        }
+                    }
+                }
+            } else {
+                disableProductsInList(allowedGroup);
+            }
+        }
+
+        if (window.zs_view === "cart" && sessionStorage.getItem("disallowed_checkout")) {
+            $X.get({
+                url: `/storefront/api/v1/cart`,
+                handler: function () {
+                    let res = JSON.parse(this.responseText);
+                    let lineItems = res?.payload?.line_items || [];
+                    let cartCategoryNames = lineItems.map(item => item.category).filter(Boolean);
+                    showCategoryGroupMismatch(cartCategoryNames);
+                }
+            });
+
+            disableCheckoutButton();
+            observeCartItemCount();
+        }
+    }
+</script>

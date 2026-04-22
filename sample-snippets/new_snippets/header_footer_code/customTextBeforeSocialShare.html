@@ -1,0 +1,21 @@
+<script data-zs-snippet="snippet to add custom text before the social share icons">
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.zs_view !== "product") return;
+
+  const customText = 'Share this product';
+  const socialBlock = document.querySelector('[data-zs-product-primary-details] [data-zs-product-socialshare]');
+  if (!socialBlock || socialBlock.querySelector('.custom-social-text')) return;
+
+  const textEl = document.createElement('div');
+  textEl.className = 'custom-social-text';
+  textEl.textContent = customText;
+
+  socialBlock.insertBefore(textEl, socialBlock.firstChild);
+});
+</script>
+<style>
+.custom-social-text {
+    margin: 8px 0px;
+    color: #00a2ff;
+}
+</style>

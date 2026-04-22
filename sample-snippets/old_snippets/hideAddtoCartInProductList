@@ -1,0 +1,35 @@
+<script type = "application/javascript" >
+
+/* Snippet to hide add to cart button in product list */
+
+var first_occurence = true;
+
+function hideAddToCartInList() {
+    var products_list = document.querySelectorAll("[data-zs-product-id]");
+    var i = (window.zs_view == "product") ? 1 : 0;
+    for (; i < products_list.length; i++) {
+        var product_container = products_list[i];
+        var add_to_cart_btn = product_container.querySelector("[data-zs-add-to-cart]");
+        if (add_to_cart_btn) {
+            add_to_cart_btn.style.display = "none";
+        }
+    }
+    if (window.zs_view == "product" && first_occurence) {
+        first_occurence = false;
+        setTimeout(hideAddToCartInList, 1000);
+    }
+}
+
+function loadProducts() {
+    hideAddToCartInList();
+}
+
+function lazyloadproductlistsuccess() {
+    setTimeout(hideAddToCartInList, 1000);
+}
+
+window.addEventListener("load", loadProducts);
+document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+document.addEventListener("zp-event-search-success", loadProducts, false);
+
+</script>

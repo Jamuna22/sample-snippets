@@ -1,0 +1,208 @@
+<script data-zs-snippet="Extra Fee for Orders Below Minimum Quantity">
+let customFields;
+let minOrderQuantity;
+let customFieldLabelForMOQ = "minOrderQuantity";//custom field for moq
+let extraChargeProductId = "6174653000000199433"; // extra charge product ID
+
+function createSetupChargeModal() {
+    if (document.getElementById("setupChargeModal")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "setupChargeModal";
+    modal.style.cssText = `
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        justify-content: center;
+        align-items: center;
+    `;
+
+    const content = document.createElement("div");
+    content.className = "modal-content";
+    content.style.cssText = `
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    `;
+
+    content.innerHTML = `
+        <p>Agree/OK - proceed with extra charge?<br>Cancel - revert quantity to MOQ.</p>
+        <button class="agree-btn" style="margin:10px;padding:8px 20px;border:none;border-radius:5px;background:#089949;color:#fff;cursor:pointer;">Agree</button>
+        <button class="cancel-btn" style="margin:10px;padding:8px 20px;border:none;border-radius:5px;background:#ccc;cursor:pointer;">Cancel</button>
+    `;
+
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+
+    content.querySelector(".agree-btn").addEventListener("click", async () => {
+        modal.style.display = "none";
+        const qtyInput = document.querySelector("[data-zs-quantity]");
+        const mainQty = parseInt(qtyInput?.value || minOrderQuantity);
+        await addCustomToCart(extraChargeProductId, mainQty);
+        triggerOriginalAddToCartOnce();
+    });
+
+    content.querySelector(".cancel-btn").addEventListener("click", () => {
+        modal.style.display = "none";
+        revertQuantityToMOQ();
+    });
+}
+
+function showSetupChargeModal() {
+    const modal = document.getElementById("setupChargeModal");
+    if (modal) modal.style.display = "flex";
+}
+
+function addSetupCharge(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const qtyInput = e.target.closest("[data-zs-product-primary-details], #product_quick_look")?.querySelector("[data-zs-quantity]") 
+                     || document.querySelector("[data-zs-quantity]");
+    const currentQty = parseInt(qtyInput?.value || 1);
+
+    if (currentQty < minOrderQuantity) {
+        showSetupChargeModal();
+    } else {
+        triggerOriginalAddToCartOnce(e.target);
+    }
+}
+
+function addCustomToCart(variantId, quantity) {
+    return new Promise((resolve) => {
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: { 
+                "product_variant_id": variantId, 
+                "quantity": quantity, 
+                "custom_fields": [] 
+            },
+            headers: zsUtils.getCSRFHeader(),
+            handler: resolve
+        });
+    });
+}
+
+function revertQuantityToMOQ() {
+    const qtyInput = document.querySelector("[data-zs-quantity]");
+    if (qtyInput) qtyInput.value = minOrderQuantity;
+}
+
+function triggerOriginalAddToCartOnce(button) {
+    const addToCartButton = button || document.querySelector("[data-zs-product-primary-details] [data-zs-add-to-cart]");
+    if (!addToCartButton) return;
+
+    addToCartButton.removeEventListener("click", addSetupCharge, true);
+    addToCartButton.click();
+    addToCartButton.addEventListener("click", addSetupCharge, true);
+}
+
+function initSetupCharge(container = document) {
+    createSetupChargeModal();
+    let selectedVariantId;
+
+    const quickAddBtn = container.querySelector("[data-zs-add-to-cart]");
+    if (quickAddBtn) {
+        const btnVariantId = quickAddBtn.getAttribute("data-zs-product-variant-id");
+        if (btnVariantId) selectedVariantId = btnVariantId;
+    }
+
+    if (window.zs_view === "product" && window.zs_variant?.variant_id) {
+        selectedVariantId = window.zs_variant.variant_id;
+    }
+
+    if (!selectedVariantId) return;
+
+    const customFields = container.querySelectorAll(
+        `[data-variant-id="${selectedVariantId}"] [data-zs-customfield-label]`
+    );
+
+    let foundMinOrder = false;
+    customFields.forEach((field) => {
+        if (field.textContent.trim() === customFieldLabelForMOQ) {
+            const valEl = field.parentElement.querySelector("[data-zs-customfield-display-value]");
+            if (valEl) {
+                minOrderQuantity = parseInt(valEl.textContent.trim()) || 1;
+                const qtyInput = container.querySelector("[data-zs-quantity]");
+                if (qtyInput && parseInt(qtyInput.value) < minOrderQuantity) {
+                    qtyInput.value = minOrderQuantity;
+                }
+                foundMinOrder = true;
+            }
+        }
+    });
+
+    if (!foundMinOrder) {
+        minOrderQuantity = 1;
+        const qtyInput = container.querySelector("[data-zs-quantity]");
+        if (qtyInput) qtyInput.value = 1;
+    }
+
+    const addToCartButton = container.querySelector("[data-zs-add-to-cart]");
+    if (addToCartButton) addToCartButton.addEventListener("click", addSetupCharge, true);
+}
+
+function autoRemoveExtraChargeIfAlone() {
+    if (window.zs_view !== "cart" || !Array.isArray(window.zs_cart_items)) return;
+    if (window.zs_cart_items.length === 1 && window.zs_cart_items[0].varaint_id == extraChargeProductId) {
+        const variantId = window.zs_cart_items[0].varaint_id;
+        const removeBtn = document.querySelector(
+            `[data-cart-table] [data-zs-product-id="${variantId}"] [data-zs-delete]`
+        );
+        if (removeBtn) removeBtn.click();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const pageLoader = document.querySelector("#page-loader");
+    if (pageLoader) {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.attributeName === "class" && pageLoader.classList.contains("fade-out")) {
+                    setTimeout(() => {
+                        initSetupCharge();
+                        autoRemoveExtraChargeIfAlone();
+                    }, 300);
+                    observer.disconnect();
+                }
+            });
+        });
+        observer.observe(pageLoader, { attributes: true });
+    } else {
+        setTimeout(() => {
+            initSetupCharge();
+            autoRemoveExtraChargeIfAlone();
+        }, 300);
+    }
+});
+
+document.addEventListener("quickview:opened", () => initSetupCharge(document.querySelector("#product_quick_look")));
+document.addEventListener("zp-event-attribute-selected", () => setTimeout(() => initSetupCharge(), 300));
+document.addEventListener("zp-event-add-to-cart-success", () => setTimeout(revertQuantityToMOQ, 400));
+document.addEventListener("zp-event-update-to-cart-success", autoRemoveExtraChargeIfAlone);
+</script>
+<style>
+    [data-cart-item] .theme-product-list-quantity-decrease ,[data-cart-item] .theme-product-list-quantity-increase  {
+    display: none
+}
+
+[data-cart-item] .theme-product-list-quantity {
+    width: max-content !important;
+    pointer-events: none;
+    opacity: .8
+}
+
+[data-variant-id]:has([data-zs-custom-field-display-id="6174653000000533001"]),[data-zs-product-id="6174653000000199437"],[data-zs-product-id="6174653000000199433"],[data-zs-checkout-cart-item]:has(a[href="/products/6174653000000199437?variant=6174653000000199433"]) {
+display: none !important
+}
+
+</style>

@@ -1,0 +1,152 @@
+<script>
+    const redirectFormUrl = "https://forms.zoho.com/zohocorporation/form/Quote";
+
+    function getVariantIdFromItem(item) {
+        return item?.querySelector("[data-zs-product-variant-id]")?.getAttribute("data-zs-product-variant-id") || null;
+    }
+
+    function getCachedVariantData(variantId) {
+        let cached = sessionStorage.getItem("variant_data_cache");
+        if (cached) {
+            let parsed = JSON.parse(cached);
+            return parsed[variantId] || null;
+        }
+        return null;
+    }
+
+    function setCachedVariantData(variantId, data) {
+        let cached = JSON.parse(sessionStorage.getItem("variant_data_cache") || "{}");
+        cached[variantId] = data;
+        sessionStorage.setItem("variant_data_cache", JSON.stringify(cached));
+    }
+
+    function processMOQCheck(variantData, quantity, item) {
+        try {
+            let moq = parseInt(variantData?.variant?.maximum_order_quantity);
+            if (!isNaN(moq) && quantity > moq) {
+                let productUrl = null, productName = null;
+
+                if (window.zs_view === "cart") {
+                    productUrl = item?.querySelector("a")?.getAttribute("href");
+                    productName = item?.querySelector(".theme-cart-item-info a")?.textContent;
+                } else if (window.zs_view === "product") {
+                    productUrl = window.zs_product?.url;
+                    productName = window.zs_product?.name;
+                } else {
+                    productUrl = item?.querySelector("[data-zs-product-url]")?.getAttribute("data-zs-product-url");
+                    productName = item?.querySelector(".theme-product-name")?.textContent;
+                }
+
+                if (productUrl && productName) {
+                    productUrl = window.location.origin + productUrl;
+                    sessionStorage.setItem("reset_quantity", "1");
+                    window.location.href = `${redirectFormUrl}?product_url=${encodeURIComponent(productUrl)}&product_name=${productName}`;
+                }
+            } 
+        } catch (error) {
+            return;
+        }
+    }
+
+
+    function handleQuantityChange(event, item = null) {
+        let quantityInput = event.target;
+        let quantity = parseInt(quantityInput.value);
+
+        let variantId = quantityInput.getAttribute("data-zs-product-variant-id")
+            || window.zs_variant?.variant_id
+            || window.zs_product?.variants?.[0]?.variant_id
+            || getVariantIdFromItem(item || quantityInput.closest("[data-zs-product-id]"));
+
+        if (!variantId || isNaN(quantity)) return;
+
+        let cachedData = getCachedVariantData(variantId);
+        if (cachedData) {
+            processMOQCheck(cachedData, quantity, item);
+        } else {
+            $X.get({
+                url: `/zos-api/variants/${variantId}`,
+                handler: function () {
+                    try {
+                        let res = JSON.parse(this.responseText);
+                        setCachedVariantData(variantId, res);
+                        processMOQCheck(res, quantity, item);
+                    } catch (error) {
+                        console.error("Failed to parse MOQ response:", error);
+                    }
+                }
+            });
+        }
+    }
+
+    function setupQuantityChangeHandlers() {
+        if (window.zs_view === "product") {
+            let quantityInput = document.querySelector("[data-zs-product-details-section-container] [data-zs-quantity]");
+            if (quantityInput) {
+                quantityInput.value = 1;
+                quantityInput.addEventListener("change", handleQuantityChange);
+                setupQuantityButtonHandlers(quantityInput.closest("[data-zs-product-id]"));
+            }
+        } else if (window.zs_view === "cart") {
+            let cartItems = document.querySelectorAll("[data-cart-item]");
+            cartItems.forEach(item => {
+                let quantityInput = item.querySelector("[data-zs-quantity]");
+                if (quantityInput) {
+                    quantityInput.value = 1;
+                    quantityInput.addEventListener("change", (event) => handleQuantityChange(event, item));
+                    setupQuantityButtonHandlers(item);
+                }
+            });
+        } else {
+            let listItems = document.querySelectorAll("[data-zs-product-id]");
+            listItems.forEach(item => {
+                let quantityInput = item.querySelector("[data-zs-quantity]");
+                if (quantityInput) {
+                    quantityInput.value = 1;
+                    quantityInput.addEventListener("change", (event) => handleQuantityChange(event, item));
+                    setupQuantityButtonHandlers(item);
+                }
+            });
+        }
+    }
+
+  function setupQuantityButtonHandlers(item) {
+    let increaseButton = item.querySelector('[onclick="increaseCount(this)"]');
+    let decreaseButton = item.querySelector('[onclick="decreaseCount(this)"]');
+    let quantityInput = item.querySelector("[data-zs-quantity]");
+
+    if (increaseButton) {
+        increaseButton.addEventListener("click", () => {
+            handleQuantityChange({ target: quantityInput }, item);
+        });
+    }
+
+    if (decreaseButton) {
+        decreaseButton.addEventListener("click", () => {
+             handleQuantityChange({ target: quantityInput }, item);
+        });
+    }
+}
+
+
+    function resetQuantityIfNeeded(quantityInput) {
+        if (sessionStorage.getItem("reset_quantity") === "1") {
+            quantityInput.value = 1;
+            sessionStorage.removeItem("reset_quantity");
+        }
+    }
+
+    function lazyloadproductlistsuccess() {
+        setTimeout(setupQuantityChangeHandlers, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", setupQuantityChangeHandlers);
+    document.addEventListener("zp-event-attribute-selected", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-add-to-cart-success", setupQuantityChangeHandlers, false);
+    document.addEventListener("zp-event-attribute-group-invalid", setupQuantityChangeHandlers, false);
+    document.addEventListener("pricelist:afterLoad", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-recommended-products-loaded", setupQuantityChangeHandlers, false);
+    document.addEventListener("zs-event-get-products-list-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("zp-event-search-success", lazyloadproductlistsuccess, false);
+    document.addEventListener("quickview:opened", setupQuantityChangeHandlers, false);
+</script>

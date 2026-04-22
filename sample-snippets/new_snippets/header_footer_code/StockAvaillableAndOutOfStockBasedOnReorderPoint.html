@@ -1,0 +1,91 @@
+<script data-zs-snippet="Out of stock update based on reorder point">
+
+  const REORDER_POINT_CUSTOM_ID = "323147000000476001"; // User Need to change this to the custom field id with their own reorder point field.
+
+  function addStockAvailable() {
+    window.zs_product.variants.forEach((variant) => {
+      const priceBlock = document.querySelector('[data-zs-product-primary-details] [data-zs-pricing-container] [data-zs-variant-id="' + variant.variant_id + '"]');
+      if (!priceBlock) return;
+
+      const stockAvailable = variant.stock_available;
+      if (stockAvailable === "") return;
+
+      const existingStock = priceBlock.querySelector(".stock-available");
+      if (existingStock) {
+        existingStock.textContent = "Stock available: " + stockAvailable;
+      } else {
+        const stockNode = document.createElement("div");
+        stockNode.className = "stock-available";
+        stockNode.textContent = "Stock available: " + stockAvailable;
+        priceBlock.appendChild(stockNode);
+      }
+    });
+  }
+
+  function outOfStockUpdateBasedOnReorderPoint() {
+    const field = window.zs_variant.custom_fields.find((field) => field.customfield_id === REORDER_POINT_CUSTOM_ID);
+    if (!field || field.value === "") return;
+    const stockAvailable = Number(window.zs_variant.stock_available);
+
+    const cartContainer = document.querySelector("[data-zs-product-primary-details] .theme-prod-cart-entries");
+    cartContainer.classList.toggle("hide-cart-container", stockAvailable <= field.value);
+
+    const outOfStockMessage = document.querySelector("[data-zs-product-primary-details] [data-zs-product-outofstock]");
+    if (stockAvailable <= field.value && outOfStockMessage) {
+      outOfStockMessage.innerHTML = '<span class="out-of-stock-message">Out of stock</span>';
+    }
+    else if (outOfStockMessage) {
+      outOfStockMessage.innerHTML = "";
+    }
+
+    const priceBlock = document.querySelector('[data-zs-product-primary-details] [data-zs-pricing-container] [data-zs-variant-id="' + window.zs_variant.variant_id + '"]');
+    if (!priceBlock) return;
+    const stockCount = priceBlock.querySelector('.stock-available');
+    if (stockCount) {
+      stockCount.classList.toggle("hide-stock-available", stockAvailable <= field.value);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+      
+    if (window.zs_view !== "product") return;
+    addStockAvailable();
+    
+    setTimeout(function () {
+      if (!window.zs_variant || !window.zs_variant.variant_id) return;
+      outOfStockUpdateBasedOnReorderPoint();
+    }, 300);
+  });
+  
+  document.addEventListener("zp-event-selected-variant", function () {
+      
+    setTimeout(function () {
+      if (window.zs_view !== "product" || !window.zs_variant || !window.zs_variant.variant_id) return;
+      outOfStockUpdateBasedOnReorderPoint();
+    }, 300);
+  });
+</script>
+
+<style>
+  [data-zs-pricing-container] .stock-available {
+    margin-block: 5px;
+    /* color: #000000; */
+    font-weight: 400;
+    font-size: 18px;
+  }
+  .hide-stock-available.stock-available {
+    display: none !important;
+  }
+  .hide-cart-container {
+    display: none !important;
+  }
+  .out-of-stock-message {
+    padding: 5px !important;
+    color: white;
+    background: #bc1515d9;
+    border-radius: 5px;
+  }
+  [data-zs-product-outofstock] {
+    margin-inline-start: 0 !important;
+  }
+</style>

@@ -1,0 +1,14 @@
+<script>
+    /* script for opening sign-in/sign-up in new tab */
+    function portalNewTab() {
+    	const signInLink = document.querySelector('[data-portal-signin]');
+    	const signUpLink = document.querySelector('[data-portal-signup]');
+    	
+    	signInLink.setAttribute('target', '_blank');
+    	signInLink.setAttribute('rel', 'noopener noreferrer');
+    	signUpLink.setAttribute('target', '_blank');
+    	signUpLink.setAttribute('rel', 'noopener noreferrer');
+    }
+    
+    document.addEventListener("DOMContentLoaded", portalNewTab);
+</script>

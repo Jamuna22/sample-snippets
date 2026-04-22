@@ -1,0 +1,51 @@
+<script>
+    const PAST_DATE_ERROR = "You cannot select a past date.";
+    const DATE_RANGE_ERROR = "Please choose a date within the next 3 months.";
+    
+    function checkDate() {
+        const dateInput = document.querySelector('[data-zs-app="datepicker_app"]');
+        const addToCart = document.querySelector('[data-zs-add-to-cart]');
+        const customFieldContainer = document.querySelector('[data-custom-field-accordion]');
+    
+        let errMsg = document.querySelector("#calendar_errmsg");
+        if (!errMsg) {
+            errMsg = document.createElement("p");
+            errMsg.id = "calendar_errmsg";
+            customFieldContainer.appendChild(errMsg);
+        }
+    
+        const selectedDateString = dateInput.value;
+        const selectedDate = new Date(selectedDateString);
+    
+        const minDate = new Date();
+        minDate.setHours(0, 0, 0, 0);
+        const maxDate = new Date(minDate);
+        maxDate.setMonth(maxDate.getMonth() + 3);
+    
+        if (selectedDate < minDate) {
+            addToCart.disabled = true;
+            errMsg.textContent = PAST_DATE_ERROR;
+            errMsg.style.display = "block";
+        } 
+        else if (selectedDate >= maxDate) {
+            addToCart.disabled = true;
+            errMsg.textContent = DATE_RANGE_ERROR;
+            errMsg.style.display = "block";
+        } 
+        else {
+            addToCart.disabled = false;
+            errMsg.textContent = "";
+            errMsg.style.display = "none";
+        }
+    }
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        const dateInput = document.querySelector('[data-zs-app="datepicker_app"]');
+        if (dateInput) dateInput.addEventListener("change", checkDate);
+    });
+</script>
+<style>
+    #calendar_errmsg {
+        color: red;
+    }
+</style>

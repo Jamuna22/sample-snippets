@@ -1,0 +1,61 @@
+<script data-zs-snippet="snippet to display custom button for outOfStock products in details and list page">
+  var customBtnText = "Add to Quote"; // Button text
+  var customBtnLink = ""; // Redirection URL
+
+  function createCustomButton() {
+    let btn = document.createElement("button");
+    btn.classList.add("zs-custom-btn");
+    btn.textContent = customBtnText;
+    btn.addEventListener("click", function () {
+      window.location.href = customBtnLink;
+    });
+    return btn;
+  }
+  
+  function manageCustomButton(container, shouldShow, insertAfter = null) {
+    if (!container) return;
+
+    let existingBtn = container.querySelector(".zs-custom-btn");
+
+    if (shouldShow) {
+      if (existingBtn) {
+        existingBtn.style.display = "";
+      } else {
+        let newBtn = createCustomButton();
+        if (insertAfter && insertAfter.parentNode) {
+          insertAfter.parentNode.insertBefore(newBtn, insertAfter.nextSibling);
+        } else {
+          container.appendChild(newBtn);
+        }
+      }
+    } else {
+      if (existingBtn) existingBtn.style.display = "none";
+    }
+  }
+
+  function checkAndAppendCustomButton() {
+    if (window.zs_view === "product") {
+      let outOfStockElem = document.querySelector("[data-zs-product-outofstock]");
+      let isOutOfStock = window.zs_variant?.is_out_of_stock;
+      manageCustomButton(outOfStockElem, isOutOfStock);
+    }
+
+    document.querySelectorAll(".theme-product-box-content").forEach(function (productBox) {
+      let isOutOfStock = !!productBox.querySelector(".theme-ribbon-stock");
+      let priceArea = productBox.querySelector("[data-zs-pricing-container]");
+      manageCustomButton(productBox, isOutOfStock, priceArea);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    checkAndAppendCustomButton();
+
+    document.addEventListener("zp-event-attribute-selected", function () {
+      setTimeout(checkAndAppendCustomButton, 300);
+    });
+
+    document.addEventListener("zs-event-get-products-list-success", checkAndAppendCustomButton);
+    document.addEventListener("zp-event-recommended-products-loaded", checkAndAppendCustomButton);
+    document.addEventListener("zp-event-search-success", checkAndAppendCustomButton);
+  });
+</script>

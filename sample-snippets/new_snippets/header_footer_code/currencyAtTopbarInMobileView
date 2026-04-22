@@ -1,0 +1,72 @@
+<script>
+    function currencyOntopbar() {
+        let currencyonMobile = document.querySelector('.theme-responsive-menu [data-theme-currency-placeholder-res]');
+        if(currencyonMobile){
+        let currency = document.querySelector('[data-theme-currency-placeholder-res]');
+        if (currency) {
+            let currencyClone = currency.cloneNode(true);
+            currencyClone.setAttribute('class','zs-currency');
+            
+            //remove attribute
+            let removeOnclick = currencyClone.querySelectorAll('[data-theme-currency-list]');
+            let removeContainer = currencyClone.querySelector('[data-theme-currency-list-container]');
+            let removeUl = currencyClone.querySelector('[data-zs-currency-list] ul');
+                removeContainer.removeAttribute('data-theme-currency-list-container');
+                removeUl.removeAttribute('data-theme-currency-list-ul')
+                for(const remove of removeOnclick){
+                           remove.removeAttribute('onclick');
+                           remove.removeAttribute('data-theme-currency-list')
+                }
+            
+
+            let cart = document.querySelector('.theme-search-minicart-responsive [data-theme-search-cart-group]');
+            cart.appendChild(currencyClone);
+            
+            
+            let clickevent =document.querySelector('[data-zp-theme-burger-icon]') ;
+            let clickCurrency =document.querySelector('.theme-menu  [data-theme-currency-placeholder-res] [data-theme-currency-list-container]') ;
+            let clickCurrencyBlock =document.querySelector('.theme-menu [data-theme-currency-placeholder-res]' );
+             clickCurrencyBlock.style.display = "none";
+            
+            
+            let listen =document.querySelector('.zs-currency [data-zs-currency-list] ul [data-zs-currency-code]') ;
+            listen.addEventListener("click",  () => {
+                let closeIconMenu =document.querySelector('.theme-close-icon') ;
+                if(closeIconMenu === null){
+                    clickCurrencyBlock.style.display = "block";
+                    clickevent.click();
+                    clickCurrency.click();
+                }
+                else{
+                    clickCurrencyBlock.style.display = "block";
+                    clickCurrency.click();
+                }
+					let currencyName = document.querySelectorAll('.theme-currency-open li');
+                	for(const currency of currencyName){
+                        currency.addEventListener('click',() => {
+                             clickCurrencyBlock.style.display = "none";
+            				let changeCurrency =document.querySelector('.zs-currency [data-zs-currency-list] ul [data-zs-currency-code]') ;
+                            changeCurrency.innerHTML = currency.innerHTML
+                        })
+                    }		
+            })
+            
+             let closeIcon = document.querySelector('[data-theme-currency-hide-mobile]');
+             closeIcon.addEventListener("click",  () => {
+                 			 clickCurrencyBlock.style.display = "none";
+                        })         
+        }
+    }
+    }
+    document.addEventListener('DOMContentLoaded',  () => {
+   		 setTimeout(currencyOntopbar, 500);
+});
+
+</script>
+<style>
+@media (max-width : 1023px){
+[data-zs-currency-label]{
+  display : none !important;
+}
+}
+</style>

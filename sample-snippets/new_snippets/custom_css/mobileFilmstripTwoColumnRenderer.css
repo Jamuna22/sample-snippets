@@ -1,0 +1,11 @@
+@media(max-width: 425px) {
+.zs-filmstrip-row{
+ width: 100% !important;
+ flex-wrap: nowrap;
+ overflow: scroll;
+}
+.zpfilmstrip .theme-prod-box[data-zs-product-id]{
+width: 50% !important;
+min-width: 50% !important;
+}
+ }

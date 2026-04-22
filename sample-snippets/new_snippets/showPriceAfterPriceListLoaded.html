@@ -1,0 +1,14 @@
+<script>
+    function showPricingContainer(){
+        let pricingContainers = document.querySelectorAll("[data-zs-pricing-container]");
+        pricingContainers.forEach(pricingContainer=>{
+            pricingContainer.style.visibility = "visible";
+        })
+    }
+    document.addEventListener("pricelist:afterLoad", showPricingContainer);
+</script>
+<style>
+    [data-zs-pricing-container]{
+        visibility: hidden;
+    }
+</style>

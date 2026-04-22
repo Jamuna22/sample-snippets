@@ -1,0 +1,15 @@
+/* mobile view */
+[data-zs-mobile-header-slide-open] svg path,
+[data-zs-mobile-header-search-icon] svg path,
+[data-zs-drawer-open-button="portal"] svg path,
+[data-theme-portal="zptheme-portal"] svg path,
+.theme-wishlist-icon svg path {
+    fill: #ffffff !important;
+}
+
+/* Align portal icon correctly */
+[data-theme-portal="zptheme-portal"] svg {
+    margin:0 15px 5px 0 !important;
+    transform: scale(1.5);
+}
+

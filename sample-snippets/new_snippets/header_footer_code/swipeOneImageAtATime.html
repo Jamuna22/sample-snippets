@@ -1,0 +1,41 @@
+<script data-zs-snippet="swipe one image at a time">
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.zs_view === "product" && window.innerWidth <= 991) {
+    const container = document.querySelector('[data-zs-product-primary-details] .theme-product-detail-image-inner');
+    const dotsContainer = document.querySelector('[data-zs-product-primary-details] .theme-image-indicator-container');
+
+    if (container && dotsContainer) {
+      const dots = Array.from(dotsContainer.children);
+      let startX = 0;
+      const threshold = 40;
+
+      function getActiveIndex() {
+        return dots.findIndex(dot => dot.classList.contains('active'));
+      }
+
+      container.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+      });
+
+      container.addEventListener('touchend', e => {
+        const endX = e.changedTouches[0].clientX;
+        const delta = startX - endX;
+
+        if (Math.abs(delta) < threshold) return;
+
+        const currentIndex = getActiveIndex();
+        const targetIndex = delta > 0 ? currentIndex + 1 : currentIndex - 1;
+
+        if (dots[targetIndex]) {
+          dots[targetIndex].click();
+        }
+      });
+    }
+  }
+});
+</script>
+<style>
+[data-zs-product-primary-details] .theme-product-detail-image-container .theme-product-detail-image-inner {
+    overflow: hidden !important;
+}
+</style>

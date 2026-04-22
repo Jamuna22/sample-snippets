@@ -1,0 +1,133 @@
+<script data-zs-snippet="cart-stock-check-popup">
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view !== "cart") return;
+
+    const productStockMap = new Map();
+
+    $X.get({
+        url: "/storefront/api/v1/cart",
+        handler: function () {
+            const response = JSON.parse(this.responseText);
+            const cartItems = response.payload.line_items || [];
+
+            cartItems.forEach(item => {
+                productStockMap.set(
+                    String(item.item_id),
+                    Number(item.available_sale_stock)
+                );
+            });
+        }
+    });
+
+    document.addEventListener("zp-event-update-to-cart-success", function (event) {
+        const productId = String(event.detail.productId);
+
+        const quantityInputEl = document.querySelector(
+            `[data-zs-product-id="${productId}"] [data-zs-quantity]`
+        );
+        if (!quantityInputEl) return;
+
+        const updatedQuantity = Number(quantityInputEl.value);
+        const availableStock = productStockMap.get(productId) || 0;
+
+        if (updatedQuantity > availableStock) {
+            showOrUpdateStockPopup(availableStock, updatedQuantity - availableStock);
+        }
+    });
+
+    function showOrUpdateStockPopup(availableQty, delayedQty) {
+        let popupWrapper = document.getElementById("zs-stock-popup");
+
+        if (!popupWrapper) {
+            popupWrapper = document.createElement("div");
+            popupWrapper.id = "zs-stock-popup";
+            popupWrapper.innerHTML = `
+                <div class="zs-stock-overlay"></div>
+                <div class="zs-stock-modal">
+                    <div class="zs-stock-content">
+                        <h3>Stock Availability Update</h3>
+                        <p>Your order of <b class="zs-available-count">${availableQty}</b> will be delivered.</p>
+                        <p>The remaining <b class="zs-delayed-count">${delayedQty}</b> items will take around 4–6 weeks.</p>
+                        <button class="zs-stock-close-btn">OK</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(popupWrapper);
+
+            popupWrapper
+                .querySelector(".zs-stock-close-btn")
+                .addEventListener("click", () => popupWrapper.classList.remove("show"));
+        }
+
+        popupWrapper.querySelector(".zs-available-count").textContent = availableQty;
+        popupWrapper.querySelector(".zs-delayed-count").textContent = delayedQty;
+        popupWrapper.classList.add("show");
+    }
+});
+</script>
+<style>
+    #zs-stock-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+#zs-stock-popup.show {
+    display: flex;
+}
+
+.zs-stock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.zs-stock-modal {
+    position: relative;
+    background: #fff;
+    padding: 22px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 380px;
+    z-index: 2;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.zs-stock-content h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.zs-stock-content p {
+    font-size: 15px;
+    margin: 8px 0;
+}
+
+.zs-stock-close-btn {
+    margin-top: 15px;
+    width: 100%;
+    padding: 10px;
+    background: #000;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    justify-content: center;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+</style>

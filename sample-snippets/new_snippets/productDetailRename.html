@@ -1,0 +1,37 @@
+<script>
+let collectionId = "6126905000000221003";
+let renameProductDetailsLabel = "Service Details";
+let productId = [];
+
+function renameProductDetails() {
+  let productElement = document.querySelector("[data-zs-product-details-primary-section][data-zs-product-id]");
+  let productIdValue = productElement.getAttribute('data-zs-product-id');
+
+  if (productId.includes(productIdValue)) {
+    let productDetailLabel = document.querySelector(".theme-product-details label span");
+    if (productDetailLabel) {
+      productDetailLabel.textContent = renameProductDetailsLabel;
+    }
+  }
+}
+
+function getCollections() {
+  $X.get({
+    url: "/storefront/api/v1/collections/" + collectionId,
+    handler: function(response) {
+      let products = JSON.parse(this.response).payload.collection.products;
+      products.forEach((product) => {
+        productId.push(product.product_id);
+      });
+      renameProductDetails();
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  if (window.zs_view === "product") {
+    getCollections();
+  }
+});
+
+</script>

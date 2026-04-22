@@ -1,0 +1,122 @@
+// Sync exchange rates from Frankfurter API (https://frankfurter.dev) to Zoho Books
+// Prerequisites:
+// 1. Set booksConnection to your Zoho Commerce connection name (e.g. zcommerce)
+// 2. Run this in a context where "organization" map is available (organization_id, api_root_endpoint)
+
+organizationID = organization.get("organization_id");
+apiUrl = organization.get("api_root_endpoint");
+
+// 1. Get all currencies from ZCommerce; extract base currency and filter to manual ones
+listCurrenciesUrl = apiUrl + "/settings/currencies?organization_id=" + organizationID;
+currenciesResponse = invokeurl
+[
+	url :listCurrenciesUrl
+	type :GET
+	connection:"zcommerce"
+];
+currenciesList = currenciesResponse.get("currencies");
+if (currenciesList == null)
+{
+	currenciesList = List();
+}
+baseCurrency = null;
+currenciesToUpdate = List();
+currencyIdsByCode = Map();
+for each currency in currenciesList
+{
+	code = currency.get("currency_code");
+	if (code == null || code.isEmpty())
+	{
+		continue;
+	}
+	// Extract base currency from response (e.g. is_base_currency = true)
+	if (currency.get("is_base_currency") == true)
+	{
+		baseCurrency = code;
+	}
+	// Include only manual currencies (auto_exchange_rate_enabled = false), excluding base
+	autoExchangeRateEnabled = currency.get("auto_exchange_rate_enabled");
+	if (autoExchangeRateEnabled == false && currency.get("is_base_currency") != true)
+	{
+		currenciesToUpdate.add(code);
+		currencyIdsByCode.put(code, currency.get("currency_id"));
+	}
+}
+if (baseCurrency == null || baseCurrency.isEmpty())
+{
+	info "Base currency not found in ZCommerce currencies response. Sync skipped.";
+	return;
+}
+if (currenciesToUpdate.isEmpty())
+{
+	info "No manual currencies found in ZCommerce. Sync skipped.";
+	return;
+}
+
+// 2. Build symbols param for Frankfurter from currenciesToUpdate
+symbolsParam = "";
+for each currency in currenciesToUpdate
+{
+	if (symbolsParam != "")
+	{
+		symbolsParam = symbolsParam + ",";
+	}
+	symbolsParam = symbolsParam + currency;
+}
+
+// 3. Fetch latest rates from Frankfurter (uses API's date for effective_date)
+frankfurterUrl = "https://api.frankfurter.dev/v1/latest?base=" + baseCurrency + "&symbols=" + symbolsParam;
+// No connection needed for public GET to Frankfurter API (invokeUrl allows omitting connection for public URLs)
+frankfurterResponse = invokeurl
+[
+	url :frankfurterUrl
+	type :GET
+];
+// Check for API errors (e.g. unsupported base/symbols)
+if(frankfurterResponse.containsKey("message"))
+{
+	info "Frankfurter API error: " + frankfurterResponse.get("message");
+	return;
+}
+ratesFromApi = frankfurterResponse.get("rates");
+effectiveDate = frankfurterResponse.get("date");
+
+// 4. For each target currency: create exchange rate for effective_date (POST)
+// Frankfurter returns: 1 baseCurrency = X target. Zoho Books expects: 1 target = Y base, so rate = 1/X
+for each currencyCode in currenciesToUpdate
+{
+	if(!ratesFromApi.containsKey(currencyCode))
+	{
+		continue;
+	}
+	frankfurterRate = ratesFromApi.get(currencyCode);
+	// Convert: 1 baseCurrency = frankfurterRate (target) => 1 target = 1/frankfurterRate base
+	rateForBooks = 1 / frankfurterRate;
+	currencyId = currencyIdsByCode.get(currencyCode);
+	if(currencyId == null)
+	{
+		info "Currency " + currencyCode + " not found in Zoho Books. Add it in Settings > Currencies first.";
+		continue;
+	}
+	ratePayload = Map();
+	ratePayload.put("effective_date", effectiveDate);
+	ratePayload.put("rate", rateForBooks);
+	createRateUrl = apiUrl + "/settings/currencies/" + currencyId + "/exchangerates?organization_id=" + organizationID;
+	createResponse = invokeurl
+	[
+		url :createRateUrl
+		type :POST
+		parameters:ratePayload.toString()
+		connection:"zcommerce"
+		content-type:"application/json"
+	];
+	if (createResponse.get("code") == 0)
+	{
+		info "Created exchange rate for " + currencyCode + " on " + effectiveDate + ": " + rateForBooks;
+	}
+	else
+	{
+		info "Failed to create " + currencyCode + ": " + createResponse.get("message");
+	}
+}
+info "Exchange rate sync completed for date: " + effectiveDate;

@@ -1,0 +1,22 @@
+<script>
+    const rename_pgs = {
+    	'Razorpay': "Online Payment (EMI, Card, UPI, etc.)",
+    	'Zoho Payments': "Sahi Cash (Only UPI)"
+    };
+    
+    function changePaymentName() {
+      if (window.zs_view == 'checkout') {
+        const labels = document.querySelectorAll(".theme-checkout-payment-list-content label");
+        
+        labels.forEach(label => {
+        	const trimmedLabel = label.innerHTML.trim();
+        	if (rename_pgs.hasOwnProperty(trimmedLabel)) {
+        		label.innerHTML = rename_pgs[trimmedLabel];	
+        	}
+        });
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', changePaymentName);
+    document.addEventListener('zs-event-toggle-make-payment', changePaymentName);
+</script>

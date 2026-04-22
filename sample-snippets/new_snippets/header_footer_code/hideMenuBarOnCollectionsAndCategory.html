@@ -1,0 +1,11 @@
+<script type = "application/javascript">
+    function hideMenuBar(){
+        if(window.zs_view ==="category" || window.zs_view ==="collection"){
+            let themeHeader = document.querySelector("[data-megamenu-content-container]");
+            if(themeHeader){
+                themeHeader.style.display = "none";
+            }
+        }
+    }
+    document.addEventListener("DOMContentLoaded",hideMenuBar);
+</script>

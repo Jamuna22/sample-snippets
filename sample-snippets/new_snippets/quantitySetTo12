@@ -1,0 +1,133 @@
+<script data-zs-snippet="MOQ given for add To cart">
+document.addEventListener("DOMContentLoaded", function() {
+  const step = 12;
+
+  function disableQtyInputs() {
+    document.querySelectorAll("[data-zs-quantity]").forEach(function(inputField) {
+      inputField.setAttribute('readonly', true);
+      inputField.style.pointerEvents = 'none';
+      inputField.style.opacity = '0.7';
+      inputField.style.cursor = 'not-allowed';
+    });
+  }
+
+  function applyMOQ() {
+    document.querySelectorAll("[data-zs-quantity]").forEach(function(inputField) {
+      if (window.zs_view != 'cart') {
+        if (parseInt(inputField.value) < step || isNaN(parseInt(inputField.value))) {
+          inputField.value = step;
+          inputField.setAttribute('value', step);
+        }
+      }
+      bindQtyHandlers(inputField);
+    });
+
+    disableQtyInputs();
+
+    document.querySelectorAll("[data-zs-add-to-cart]").forEach(function(addToCartBtn) {
+    const container = addToCartBtn.closest("[data-zs-product-id]");
+    const qtyInput = container ? container.querySelector("[data-zs-quantity]") : null;
+    if (!qtyInput && container) {
+      const hiddenQty = document.createElement("input");
+      hiddenQty.type = "hidden";
+      hiddenQty.setAttribute("data-zs-quantity", "");
+      hiddenQty.value = step;
+      addToCartBtn.parentNode.insertBefore(hiddenQty, addToCartBtn);
+    }
+  });
+  }
+
+  function bindQtyHandlers(inputField) {
+    const container = inputField.closest("[data-zs-product-id]");
+    if (!container) return;
+
+    const incButtons = container.querySelectorAll('[onclick*="increaseCount"]');
+    const decButtons = container.querySelectorAll('[onclick*="decreaseCount"]');
+
+    function customIncrease(el) {
+      const ctr = el.closest("[data-zs-product-id]");
+      const qtyInput = ctr ? ctr.querySelector("[data-zs-quantity]") : null;
+      if (!qtyInput) return;
+
+      let qty = parseInt(qtyInput.value);
+      if (isNaN(qty)) qty = 0;
+      qtyInput.value = qty + step - 1;
+    }
+
+    function customDecrease(el) {
+      const ctr = el.closest("[data-zs-product-id]");
+      const qtyInput = ctr ? ctr.querySelector("[data-zs-quantity]") : null;
+      if (!qtyInput) return;
+
+      let qty = parseInt(qtyInput.value);
+      if (isNaN(qty)) qty = step;
+      var newVal = qty - step + 1;
+      qtyInput.value = (newVal < step) ? step + 1 : newVal;
+    }
+
+    function bindClick(el, handler) {
+      if (!el || el.dataset.customBound) return;
+      el.dataset.customBound = 'true';
+      el.addEventListener('click', function() {
+        handler(el);
+      }, true);
+    }
+
+    incButtons.forEach(function(el) { bindClick(el, customIncrease); });
+    decButtons.forEach(function(el) { bindClick(el, customDecrease); });
+  }
+
+  // Monkey-patch resetSelect to re-apply MOQ after Zoho resets quantity to 1
+  var originalResetSelect = window.resetSelect;
+  if (typeof originalResetSelect === 'function') {
+    window.resetSelect = function(targetContainer) {
+      originalResetSelect.call(this, targetContainer);
+      if (window.zs_view != 'cart') {
+        var dataResetQuantity = targetContainer.querySelectorAll("[data-theme-quantity]");
+        for (var i = 0; i < dataResetQuantity.length; i++) {
+          dataResetQuantity[i].value = step;
+        }
+      }
+    };
+  }
+
+  // Initial apply
+  setTimeout(applyMOQ, 300);
+
+  // Re-apply after add-to-cart success
+  document.addEventListener("zp-event-add-to-cart-success", function() {
+    setTimeout(applyMOQ, 100);
+  }, false);
+
+  // Re-apply after cart update (for cart page)
+  document.addEventListener("zp-event-update-cart-success", function() {
+    setTimeout(disableQtyInputs, 200);
+  }, false);
+
+  // Re-apply after product list load
+  document.addEventListener("zs-event-get-products-list-success", function() {
+    setTimeout(applyMOQ, 200);
+  }, false);
+
+  // Re-apply after search
+  document.addEventListener("zp-event-search-success", function() {
+    setTimeout(applyMOQ, 200);
+  }, false);
+
+  // MutationObserver for dynamically added quantity fields
+  var observer = new MutationObserver(function(mutations) {
+    var shouldApply = false;
+    mutations.forEach(function(mutation) {
+      mutation.addedNodes.forEach(function(node) {
+        if (node.nodeType === 1 && node.querySelector && node.querySelector('[data-zs-quantity]')) {
+          shouldApply = true;
+        }
+      });
+    });
+    if (shouldApply) {
+      setTimeout(applyMOQ, 200);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+});
+</script>

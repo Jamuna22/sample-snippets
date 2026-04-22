@@ -1,0 +1,58 @@
+<script data-zs-snippet="State and category-Based Shipping Method for Checkout">
+    var stateBasedShipping = {
+        categoryIdsSupported: ["5579372000001587181", "5579372000001587187"], // Add valid category IDs here
+        stateNames: ["Delhi", "Goa"],
+        shippingToShow: ["Free Shipping"]
+    };
+
+    function filterShippingMethods() {
+        let userState = window.zs_checkout.shipping_address.state_name;
+        let hasMatchingCategory = window.zs_checkout.line_items.some(item =>
+            stateBasedShipping.categoryIdsSupported.includes(String(item.category_id))
+        );
+
+        let shippingLabels = document.querySelectorAll('#zs-shipping-methods-form .theme-checkout-list-content label');
+
+        shippingLabels.forEach(label => {
+            let shippingText = label.textContent.trim();
+            let methodContainer = label.closest('.theme-checkout-list');
+            if (!methodContainer) return;
+
+            let isMatchedState = stateBasedShipping.stateNames.includes(userState);
+
+            if (hasMatchingCategory && isMatchedState) {
+                methodContainer.style.display = "flex";
+            } else {
+                if (stateBasedShipping.shippingToShow.includes(shippingText)) {
+                    methodContainer.style.display = "none";
+                } else {
+                    methodContainer.style.display = "flex";
+                }
+            }
+        });
+
+    }
+
+    function initShippingFilter() {
+        let shippingMethodsNav = document.querySelector('[data-zs-checkout-nav-shipping-methods]');
+        if (shippingMethodsNav) {
+            let observer = new MutationObserver(function (mutationsList) {
+                for (let mutation of mutationsList) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                        if (shippingMethodsNav.classList.contains('active')) {
+                            setTimeout(filterShippingMethods, 300);
+                        }
+                    }
+                }
+            });
+
+            observer.observe(shippingMethodsNav, { attributes: true });
+        }
+
+        setTimeout(filterShippingMethods, 500);
+    }
+
+    if (window.zs_view === "checkout") {
+        document.addEventListener("zs-event-checkout-onload", initShippingFilter);
+    }
+</script>

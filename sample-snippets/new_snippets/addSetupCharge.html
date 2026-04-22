@@ -1,0 +1,41 @@
+<script data-zs-snippet>
+document.addEventListener("DOMContentLoaded", function() {
+let customFields = document.querySelectorAll("[data-zs-customfield-label]");
+let productId;
+let customFieldLabel = "productId";
+function addSetupCharge() {
+    
+    customFields.forEach((customField) => {
+        let textContent = customField.textContent.trim();
+        if (textContent === customFieldLabel) {
+            let parentElement = customField.parentElement;
+            let fetchProductId = parentElement.querySelector("[data-zs-customfield-display-value]");
+            if (fetchProductId) {
+               productId = fetchProductId.textContent.trim();
+            }
+           getProductDetails(productId);
+        }
+    });
+}
+
+function getProductDetails(productId) {
+    $X.get({
+        url: `/storefront/api/v1/products/`+productId,
+        handler: function () {
+          var res = JSON.parse(this.responseText);
+          let variantId =  res.payload.product.variants[0].variant_id;
+          addToCart(variantId);
+        }
+    })
+}
+ function addToCart(variantId) {
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: { "product_variant_id": variantId, "quantity": 1, "custom_fields": [] },
+            headers: zsUtils.getCSRFHeader(),
+        });
+    }
+
+document.addEventListener("zp-event-add-to-cart-success",addSetupCharge);
+});
+</script>

@@ -1,0 +1,146 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let zcs_variantsStock = zs_product.variants
+            .filter(variant => !variant.is_out_of_stock)
+            .map(option => option.options);
+        let zcs_stockMap = {};
+        let zcs_checkedLabel = document.querySelectorAll('.chekedLabel');
+        let zcs_input = [];
+        let zcs_attributes = zs_product.attributes;
+        zcs_attributes.forEach(attribute => {
+            zcs_input.push(attribute.id);
+        });
+        let zcs_label = {};
+
+        zcs_input.forEach((input, index) => {
+            let itemsInput = document.querySelectorAll(`input[name="${input}"]`);
+            zcs_label[index] = Array.from(itemsInput).map(label => label.parentElement);
+        });
+
+        zcs_variantsStock.forEach((element) => {
+            let [zcs_Label1, zcs_Label2, zcs_Label3] = element.map(option => option.value.trim());
+            if (!zcs_stockMap[zcs_Label1]) {
+                zcs_stockMap[zcs_Label1] = {};
+            }
+            if (!zcs_stockMap[zcs_Label1][zcs_Label2]) {
+                zcs_stockMap[zcs_Label1][zcs_Label2] = [zcs_Label3];
+            } else if (!zcs_stockMap[zcs_Label1][zcs_Label2].includes(zcs_Label3)) {
+                zcs_stockMap[zcs_Label1][zcs_Label2].push(zcs_Label3);
+            }
+        });
+
+        function selectNearestVisible(label) {
+            let sibling = label.parentElement.nextElementSibling;
+
+            while (sibling) {
+                let visibleLabel = sibling.querySelector('label');
+                if (visibleLabel && visibleLabel.style.display === 'block') {
+                    visibleLabel.click();
+                    return;
+                }
+                sibling = sibling.parentElement.nextElementSibling;
+            }
+
+            sibling = label.parentElement.previousElementSibling;
+
+            while (sibling) {
+                let visibleLabel = sibling.querySelector('label');
+                if (visibleLabel && visibleLabel.style.display === 'block') {
+                    visibleLabel.click();
+                    return;
+                }
+                sibling = sibling.parentElement.previousElementSibling;
+            }
+        }
+
+
+        zcs_label[0].forEach(zcs_Label1 => {
+            if (zcs_stockMap[zcs_Label1.innerText.trim()]) {
+                zcs_Label1.style.display = "block";
+            } else {
+                zcs_Label1.style.display = "none";
+                selectNearestVisible(zcs_Label1);
+            }
+
+            zcs_label[1].forEach(zcs_Label2 => {
+                if (zcs_stockMap[zcs_Label1.innerText.trim()] && zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()]) {
+                    zcs_Label2.style.display = "block";
+                } else {
+                    zcs_Label2.style.display = "none";
+                    selectNearestVisible(zcs_Label2);
+                }
+
+                zcs_label[2].forEach(zcs_Label3 => {
+                    if (zcs_stockMap[zcs_Label1.innerText.trim()] && zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()]) {
+                        if (zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()].includes(zcs_Label3.innerText.trim())) {
+                            zcs_Label3.style.display = "block";
+                        } else {
+                            zcs_Label3.style.display = "none";
+                            selectNearestVisible(zcs_Label3);
+                        }
+                    } else {
+                        zcs_Label3.style.display = "none";
+                        selectNearestVisible(zcs_Label3);
+                    }
+                });
+            });
+
+            zcs_label[0].forEach(zcs_Label1 => {
+                zcs_Label1.addEventListener('change', function () {
+                    if (zcs_stockMap[zcs_Label1.innerText.trim()]) {
+                        zcs_Label1.style.display = "block";
+                        zcs_label[1].forEach(zcs_Label2 => {
+                            if (zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()]) {
+                                zcs_Label2.style.display = "block";
+                                zcs_label[2].forEach(zcs_Label3 => {
+                                    if (zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()].includes(zcs_Label3.innerText.trim())) {
+                                        zcs_Label3.style.display = "block";
+                                    } else {
+                                        zcs_Label3.style.display = "none";
+                                        selectNearestVisible(zcs_Label3);
+                                    }
+                                });
+
+                                zcs_Label2.addEventListener('change', function() {
+                                    if (zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()]) {
+                                        zcs_Label2.style.display = "block";
+                                        zcs_label[2].forEach(zcs_Label3 => {
+                                            if (zcs_stockMap[zcs_Label1.innerText.trim()][zcs_Label2.innerText.trim()].includes(zcs_Label3.innerText.trim())) {
+                                                zcs_Label3.style.display = "block";
+                                            } else {
+                                                zcs_Label3.style.display = "none";
+                                                selectNearestVisible(zcs_Label3);
+                                            }
+                                        });
+                                    } else {
+                                        zcs_Label2.style.display = "none";
+                                        zcs_label[2].forEach(zcs_Label3 => {
+                                            zcs_Label3.style.display = "none";
+                                            selectNearestVisible(zcs_Label3);
+                                        });
+                                    }
+                                });
+                            } else {
+                                zcs_Label2.style.display = "none";
+                                zcs_label[2].forEach(zcs_Label3 => {
+                                    zcs_Label3.style.display = "none";
+                                    selectNearestVisible(zcs_Label3);
+                                });
+                            }
+                        });
+                    } else {
+                        zcs_Label1.style.display = "none";
+                        zcs_label[1].forEach(zcs_Label2 => {
+                            zcs_Label2.style.display = "none";
+                            zcs_label[2].forEach(zcs_Label3 => {
+                                zcs_Label3.style.display = "none";
+                                selectNearestVisible(zcs_Label3);
+                            });
+                        });
+                    }
+                });
+            });
+
+        });
+    });
+</script>

@@ -1,0 +1,22 @@
+<script type="application/javascript">
+    
+/* Snippet to display tax break up details by default in Checkout Order Summary */ 
+
+    function displayTaxBreakupDetailsByDefault() {
+        var zs_order_summary_details_container = document.getElementById("zs-order-summary-details");
+        if(zs_order_summary_details_container){
+            zs_order_summary_details_container.click();
+            zs_order_summary_details_container.style = "display:none !important"
+        }
+    }
+
+    function checkoutSuccessEvent(e) {
+        setTimeout(displayTaxBreakupDetailsByDefault, 300);
+    }
+
+    document.addEventListener("zs-event-shipping-method-success", checkoutSuccessEvent, false);
+    document.addEventListener("zs-event-address-success", checkoutSuccessEvent, false);
+    document.addEventListener("zs-event-coupon-success", checkoutSuccessEvent, false);
+    document.addEventListener("zs-event-checkout-onload", checkoutSuccessEvent, false);
+
+</script>

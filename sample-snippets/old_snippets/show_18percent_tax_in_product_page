@@ -1,0 +1,27 @@
+<script type="application/javascript">
+
+function showTax() {
+  if(window.zs_view == "product") {
+    var prod_id = window.zs_product.product_id;
+    var prod_parent_container =  document.querySelector("[data-zs-product-id='"+prod_id+"']");
+    var price_container_array =  prod_parent_container.querySelectorAll("[data-zs-pricings][data-zs-variant-id]");
+    for(var i=0; i< price_container_array.length; i++) {
+      if(price_container_array[i].getAttribute("data-zs-variant-id") != "-1") {
+        var price_elm = price_container_array[i].querySelector("[data-zs-selling-price]");
+        var raw_price = price_elm.getAttribute("data-zs-selling-price");
+        var price = parseFloat(raw_price);
+        var tax = (price*18)/100;
+        var tax_final = tax.toFixed(2);
+        var tax_formatted = '₹'+tax_final.replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,');
+        var paragraph_elem = document.createElement("P");
+        paragraph_elem.style="margin: auto;font-size: initial;";
+        var text_elem = document.createTextNode("+ "+tax_formatted+" (18% GST)"); 
+        paragraph_elem.appendChild(text_elem);
+        price_container_array[i].appendChild(paragraph_elem);
+      }
+     }
+  }
+}
+showTax();
+
+</script>

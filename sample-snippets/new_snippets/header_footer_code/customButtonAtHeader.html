@@ -1,0 +1,40 @@
+<script data-zs-snippet="Redirect Button Next to Search">
+  const redirectButtonConfig = {
+    destinationUrl: "https://example.com",        // Set your desired redirect URL here
+    label: "Go to Page"                           // Set the button label here
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const searchBarContainer = document.querySelector("[data-zs-search-container]");
+
+    if (searchBarContainer && !document.querySelector(".redirect-button")) {
+      const redirectButton = document.createElement("button");
+      redirectButton.textContent = redirectButtonConfig.label;
+      redirectButton.className = "redirect-button";
+      redirectButton.style.marginLeft = "10px";
+
+      redirectButton.addEventListener("click", () => {
+        window.location.href = redirectButtonConfig.destinationUrl;
+      });
+
+      searchBarContainer.parentNode.insertBefore(redirectButton, searchBarContainer.nextSibling);
+    }
+  });
+</script>
+<style>
+    .redirect-button {
+  padding: 8px 16px;
+  font-size: 14px;
+  background-color: #0073e6;
+  color: #fff;
+  border: none;
+  align-items: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.redirect-button:hover {
+  background-color: #005bb5;
+}
+</style>

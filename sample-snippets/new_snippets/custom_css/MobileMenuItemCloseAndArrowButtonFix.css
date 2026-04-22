@@ -1,0 +1,18 @@
+.theme-menu .theme-non-responsive-menu {
+    display: block !important;
+  }
+  .theme-menu .theme-responsive-menu {
+    display: none !important;
+  }
+
+  @media (max-width: 992px) {
+    .theme-non-responsive-menu.theme-submenu-up-arrow:after {
+      content: "";
+      border: none !important;
+      width: 14px !important;
+      height: 14px !important;
+      transform: rotate(0) !important;
+      translate: 0 -50%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M12.75 0.75L0.75 12.75M12.75 12.75L0.75 0.75' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+    }
+  }

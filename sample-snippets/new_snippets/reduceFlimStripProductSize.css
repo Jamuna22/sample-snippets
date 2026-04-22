@@ -1,0 +1,7 @@
+.theme-prod-box .theme-product-box-content {
+  width: 80%;      
+}
+
+.theme-product-box-content [data-zs-selling-price] {
+  font-size: 1rem !important;
+}

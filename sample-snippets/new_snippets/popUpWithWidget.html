@@ -1,0 +1,87 @@
+<style>
+  #pop-up-container {
+    display: block;
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .pop-up-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-align: center;
+  }
+  .zs-custom-widget {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+  }
+  .pop-up-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: transparent;
+  }
+
+</style>
+<script>
+var sitename = ""; //site url;
+var popUpHeadingContent = "";
+var popUpDescriptionContent ="";
+var popupContainer = document.getElementById("pop-up-container");
+document.addEventListener("DOMContentLoaded", function () {
+  let customWidget = document.querySelector('.zs-custom-widget');
+  if (customWidget && window.location.href === `${sitename}`) {
+    let popUpElement = document.createElement("div");
+    let popUpContent = document.createElement("div");
+    let popUpHeading = document.createElement("h2");
+    let popUpTextContent = document.createElement("p");
+    let popUpClose = document.createElement("button");
+
+    popUpHeading.innerHTML = `${popUpHeadingContent}`;
+    popUpTextContent.innerHTML = `${popUpDescriptionContent}`;
+    popUpClose.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 37 37" fill="none"><path d="M10.1 29L8 26.9L16.4 18.5L8 10.1L10.1 8L18.5 16.4L26.9 8L29 10.1L20.6 18.5L29 26.9L26.9 29L18.5 20.6L10.1 29Z" fill="#000"></path></svg>`;
+
+    popUpElement.id = "pop-up-container";
+    popUpContent.classList.add("pop-up-content");
+    popUpHeading.classList.add("pop-up-heading");
+    popUpTextContent.classList.add("pop-up-text");
+    popUpClose.classList.add("pop-up-close");
+
+    let headerContainer = document.querySelector("[data-headercontainer]");
+    headerContainer.insertAdjacentElement("afterend", popUpElement);
+    popUpElement.appendChild(popUpContent);
+    popUpContent.appendChild(popUpHeading);
+    popUpContent.appendChild(popUpTextContent);
+    popUpContent.appendChild(popUpClose);
+
+    popUpClose.addEventListener("click", closePopup);
+
+    function closePopup() {
+      var popupContainer = document.getElementById("pop-up-container");
+      if (popupContainer) {
+        popupContainer.style.display = "none";
+      }
+    }
+  }
+});
+function openPopUp() {
+  var popupContainer = document.getElementById("pop-up-container");
+  if (popupContainer) {
+    popupContainer.style.display = "flex";
+  }
+}
+
+</script>

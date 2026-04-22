@@ -1,0 +1,39 @@
+<script data-zs-snippet="Continue Shopping - redirect to last viewed product">
+
+function handleLastViewedProductStorage() {
+  if (window.zs_view === "product" && window.zs_product?.url) {
+    var currentProductUrl =
+      window.location.origin + window.zs_product.url;
+    sessionStorage.setItem("zs_last_viewed_product", currentProductUrl);
+  }
+}
+
+function setupContinueShoppingRedirectToLastViewedProduct() {
+  if (window.zs_view !== "cart") return;
+
+  var continueShoppingButton =
+    document.querySelector("[data-cart-table] [data-zs-continue-shopping]");
+  if (!continueShoppingButton) return;
+
+  continueShoppingButton.addEventListener("click", function (e) {
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    var lastViewedProductUrl =
+      sessionStorage.getItem("zs_last_viewed_product");
+
+    if (!lastViewedProductUrl) return;
+
+    window.location.href = lastViewedProductUrl;
+
+  }, true);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  handleLastViewedProductStorage();
+  setupContinueShoppingRedirectToLastViewedProduct();
+});
+
+</script>
+

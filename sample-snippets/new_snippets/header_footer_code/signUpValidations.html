@@ -1,0 +1,21 @@
+<script>
+var classes = ["r_address/2.city", "r_address/2.state", "r_address/2.country", "firstname","lastname"];
+function avoidSpecialChar() {
+    if (window.zs_view === "signup") {
+        classes.forEach(className => {
+            var inputFields = document.getElementsByName(className);
+            inputFields.forEach(inputField => {
+                inputField.addEventListener('keypress', function (event) {
+                    const charCode = event.charCode || event.keyCode;
+                    const charStr = String.fromCharCode(charCode);
+                    const regex = /^[a-zA-Z]*$/;
+                    if (!regex.test(charStr)) {
+                        event.preventDefault();
+                    }
+                });
+            });
+        });
+    }
+}
+    document.addEventListener('DOMContentLoaded', avoidSpecialChar);
+</script>

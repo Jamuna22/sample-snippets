@@ -1,0 +1,13 @@
+@media (max-width : 768px) {
+    .theme-product-image img {
+        object-fit: fill !important;
+        margin-block-start: 20px !important;
+    }
+    .theme-product-image picture {
+        align-items: normal !important;
+        height: 70% !important;
+    }
+    .theme-product-image {
+        height: 205px !important;
+    }
+}

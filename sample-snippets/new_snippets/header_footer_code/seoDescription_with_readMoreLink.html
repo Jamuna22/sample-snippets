@@ -1,0 +1,55 @@
+<style>
+    #seo-description {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        margin: 40px 0 0;
+    }
+
+    #seo-description.expanded {
+        white-space: normal;
+    }
+
+    #read-more {
+        background: none;
+        color: #8a2be2;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+</style>
+<script>
+    function addSeoDescription() {
+        if (window.zs_category) {
+            let headerContainer = document.querySelector("[data-headercontainer]");
+            let descriptionContainer = document.createElement("div");
+            descriptionContainer.classList.add("zpcontainer");
+
+            let seoDescription = document.createElement("p");
+            seoDescription.id = "seo-description";
+            seoDescription.textContent = zs_category.seo.description;
+
+            let readMoreToggle = document.createElement("button");
+            readMoreToggle.setAttribute("role", "button");
+            readMoreToggle.setAttribute("aria-controls", "seo-description");
+            readMoreToggle.id = "read-more";
+            readMoreToggle.innerText = "Read More";
+
+            readMoreToggle.addEventListener("click", () => {
+                let isExpanded = seoDescription.classList.toggle("expanded");
+                readMoreToggle.textContent = isExpanded ? "Show Less" : "Read More";
+            });
+
+            readMoreToggle.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    readMoreToggle.click();
+                }
+            });
+            if(headerContainer){
+                descriptionContainer.append(seoDescription, readMoreToggle);
+                headerContainer.insertAdjacentElement("afterend", descriptionContainer);
+            }
+        }
+    }
+    document.addEventListener("DOMContentLoaded", addSeoDescription);
+</script>

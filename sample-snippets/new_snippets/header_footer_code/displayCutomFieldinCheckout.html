@@ -1,0 +1,56 @@
+<style>
+[data-zs-input-container]{
+display : none;
+}
+</style>
+<script>
+var paymentName = "cash on delivery"; //payment Name
+var getFile;
+var allPaymentOptions;
+let uploadCustomField;
+
+function restrictPayment() {
+  uploadCustomField = document.querySelector('[data-zs-input-container]');
+  getFile = document.querySelector("[data-salesorder-customfield-type='attachment']");
+  allPaymentOptions = document.querySelectorAll('[name="payment"]');
+  if (allPaymentOptions && allPaymentOptions.length > 0)
+    allPaymentOptions.forEach(payment => {
+      if (payment.checked) {
+        let currentPayment = payment.closest("[data-zs-checkout-pg-option]");
+        let currentPaymentlabelName = currentPayment.querySelector("label").textContent;
+        if (currentPaymentlabelName == paymentName) {
+          uploadCustomField.style.display = "block";
+        }
+      }
+      payment.addEventListener('change', function() {
+        if (payment.checked) {
+          checkValidation();
+        }
+      });
+    });
+}
+
+function checkValidation() {
+  paymentOption = document.querySelector("[data-zs-checkout-pg-option] .theme-custom-radio-btn-wrap input[type=radio]:checked").closest("[data-zs-checkout-pg-option]");
+  if (paymentOption) {
+    selectedPayment = paymentOption.querySelector("label").textContent;
+    makePayment();
+  }
+}
+
+function makePayment() {
+  if (selectedPayment === paymentName && getFile) {
+    getFile.setAttribute("data-validate", "required");
+    uploadCustomField.style.display = "block";
+  } else {
+    getFile.removeAttribute("data-validate");
+    uploadCustomField.style.display = "none";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  if (window.zs_view === "checkout") {
+      restrictPayment();
+  }
+}); 
+</script>

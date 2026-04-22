@@ -1,0 +1,21 @@
+<script data-zs-snippet="Hide mobile menu on cart, checkout, payment-status">
+    const MENU_CLASS = "zs-hide-mobile-menu-header";
+
+    function hideMobileMenuHeader() {
+      const menu = document.querySelector(".theme-mobile-header-nav-wrapper [data-zs-mobile-header-three-bottom]");
+      if (!menu) return;
+      if (window.zs_view === "cart" || window.zs_view === "checkout" || window.zs_view === "payment-status"){
+        menu.classList.add(MENU_CLASS);
+      } else {
+        menu.classList.remove(MENU_CLASS);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", hideMobileMenuHeader);
+</script>
+<style>
+  /* Hide mobile header bottom bar on cart, checkout, payment-status */
+  .zs-hide-mobile-menu-header {
+    display: none !important;
+  }
+</style>

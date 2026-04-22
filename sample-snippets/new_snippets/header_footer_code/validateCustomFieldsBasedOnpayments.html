@@ -1,0 +1,88 @@
+<script data-zs-snippet="Validate Custom Fields Based on Payment Option">
+  document.addEventListener("DOMContentLoaded", function () {
+    const validationConfig = {
+      customfieldsMandatory: [
+        {
+          paymentOptions: "Razorpay",
+          customFieldsToMakeMandatory: "Choose File",
+          messageToShow: "Please upload a file for Razorpay transactions."
+        },
+        {
+          paymentOptions: "Cash on Delivery",
+          customFieldsToMakeMandatory: "Choose File",
+          messageToShow: "Please attach a file before placing a COD order."
+        }
+      ]
+    };
+
+    function applyValidationForSelectedPayment() {
+      if (window.zs_view !== "checkout") return;
+
+      const selectedInput = document.querySelector('[data-zs-checkout-pg-option] input:checked');
+      if (!selectedInput) return;
+
+      const paymentWrapper = selectedInput.closest('[data-zs-checkout-pg-option]');
+      if (!paymentWrapper) return;
+
+      const selectedPaymentMethod = paymentWrapper.getAttribute('data-zs-checkout-pg-option');
+      if (!selectedPaymentMethod) return;
+
+      document.querySelectorAll('[data-zs-checkout-pg-option] .custom-validation-info').forEach(el => el.remove());
+
+      const customFieldEls = document.querySelectorAll('[data-zs-checkout-layout-group-name="paymentoption"] [data-label]');
+
+      const applicableRules = validationConfig.customfieldsMandatory.filter(
+        rule => rule.paymentOptions === selectedPaymentMethod
+      );
+
+      const ruleWithMessage = applicableRules.find(rule => rule.messageToShow);
+      if (ruleWithMessage?.messageToShow) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'custom-validation-info';
+        messageDiv.style.color = "green";
+        messageDiv.textContent = ruleWithMessage.messageToShow;
+
+        const paymentInstrEl = paymentWrapper.querySelector('.theme-checkout-payment-instr');
+        if (paymentInstrEl) {
+          paymentWrapper.insertBefore(messageDiv, paymentInstrEl);
+        } else {
+          paymentWrapper.appendChild(messageDiv);
+        }
+      }
+
+      customFieldEls.forEach(fieldEl => {
+        const fieldLabel = fieldEl.getAttribute('data-label');
+        const isRequired = applicableRules.some(rule => rule.customFieldsToMakeMandatory === fieldLabel);
+
+        if (isRequired) {
+          fieldEl.setAttribute('data-validate', 'required');
+        } else {
+          fieldEl.removeAttribute('data-validate');
+        }
+      });
+    }
+
+    const reviewStepEl = document.querySelector('[data-zs-checkout-nav-order-review]');
+    if (reviewStepEl) {
+      const stepObserver = new MutationObserver(mutations => {
+        for (const mutation of mutations) {
+          if (
+            mutation.attributeName === 'class' &&
+            reviewStepEl.classList.contains('active')
+          ) {
+            applyValidationForSelectedPayment();
+          }
+        }
+      });
+
+      stepObserver.observe(reviewStepEl, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    }
+
+    document.addEventListener('zs-event-toggle-online-offline-payment', () => {
+      setTimeout(applyValidationForSelectedPayment, 0);
+    });
+  });
+</script>

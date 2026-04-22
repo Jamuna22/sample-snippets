@@ -1,0 +1,8 @@
+.theme-navigation-and-icons .theme-search-and-mini-cart-group .theme-mini-cart .theme-minicart-icon {
+    position: fixed !important;
+    right: 0;
+    top: 200px;
+    z-index: 200;
+    background: #000000;
+    padding: 5px !important;
+}

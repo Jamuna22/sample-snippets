@@ -1,0 +1,132 @@
+<script>
+  let fetchedProductIds = new Set();
+  let processedProductIds = new Set();
+
+  const CDN_BASE = "https://cdn2.zohoecommerce.com/product-images";
+  const IMG_SIZE = "600x600";
+  const STOREFRONT_DOMAIN = window.location.hostname;
+
+  function getProductIds() {
+    let products = Array.from(
+      document.querySelectorAll("[data-zs-product-id].theme-prod-box")
+    );
+    if (!products.length) { return; }
+
+    let productIds = [...new Set(products.map(p => p.getAttribute("data-zs-product-id")))];
+    getProductDetails(productIds, products);
+  }
+
+  function getProductDetails(productIds, displayedProducts) {
+    let idsToFetch = productIds.filter(id => !fetchedProductIds.has(id));
+    if (!idsToFetch.length) { return; }
+
+    while (idsToFetch.length) {
+      let group = idsToFetch.splice(0, 15);
+
+      $X.get({
+        url: `${window.origin}/zos-api/products?product_ids=${group.join(",")}`,
+        handler: function () {
+          try {
+            let res = JSON.parse(this.responseText);
+            if (res.products && Array.isArray(res.products)) {
+              res.products.forEach(product => {
+                showNextImgOnHover(product, displayedProducts);
+              });
+            }
+            group.forEach(id => fetchedProductIds.add(id));
+          } catch (e) {
+            console.error("Product API parse error", e);
+          }
+        }
+      });
+    }
+  }
+function buildCdnImage(doc) {
+  if (!doc || !doc.file_name || !doc.document_id) { return ""; }
+  return CDN_BASE + "/" + doc.file_name + "/" + doc.document_id + "/" + IMG_SIZE + "?storefront_domain=" + STOREFRONT_DOMAIN;
+}
+
+
+  function showNextImgOnHover(product, displayedProducts) {
+    displayedProducts.forEach(card => {
+      let pid = card.getAttribute("data-zs-product-id");
+
+      if (
+        pid !== product.product_id ||
+        processedProductIds.has(pid) ||
+        !product.documents ||
+        product.documents.length < 2
+      ) {
+        return;
+      }
+
+      let picture = card.querySelector("picture");
+      if (!picture) { return; }
+
+      let currentImg = picture.querySelector("img:not([data-next-img])");
+      let sourceEl = picture.querySelector("source");
+
+      if (!currentImg) { return; }
+
+      let originalSrc =
+        currentImg.getAttribute("src") ||
+        currentImg.getAttribute("data-src");
+
+      if (
+        !originalSrc ||
+        originalSrc === "/zs-common/images/no-preview-image.jpg"
+      ) {
+        return;
+      }
+
+      let hoverSrc = buildCdnImage(product.documents[1]);
+      if (!hoverSrc || hoverSrc === originalSrc) {
+        processedProductIds.add(pid);
+        return;
+      }
+
+      let nextImg = picture.querySelector("img[data-next-img]");
+      if (!nextImg) {
+        nextImg = document.createElement("img");
+        nextImg.setAttribute("data-next-img", "true");
+        nextImg.loading = "lazy";
+        nextImg.style.display = "none";
+        picture.appendChild(nextImg);
+      }
+
+      nextImg.src = hoverSrc;
+      nextImg.setAttribute("data-src", hoverSrc);
+      nextImg.alt = product.name;
+      nextImg.title = product.name;
+
+      card.addEventListener("mouseenter", function () {
+        if (sourceEl) {
+          sourceEl.dataset.originalSrcset = sourceEl.getAttribute("srcset");
+          sourceEl.removeAttribute("srcset");
+        }
+        currentImg.style.display = "none";
+        nextImg.style.display = "block";
+      });
+
+      card.addEventListener("mouseleave", function () {
+        if (sourceEl && sourceEl.dataset.originalSrcset) {
+          sourceEl.setAttribute("srcset", sourceEl.dataset.originalSrcset);
+        }
+        nextImg.style.display = "none";
+        currentImg.style.display = "block";
+      });
+
+      processedProductIds.add(pid);
+    });
+  }
+
+  function delayedLoad() {
+    setTimeout(getProductIds, 200);
+  }
+
+  document.addEventListener("zs-event-get-products-list-success", delayedLoad);
+  document.addEventListener("zp-event-search-success", getProductIds);
+  document.addEventListener("pricelist:afterLoad", getProductIds);
+  document.addEventListener("DOMContentLoaded", getProductIds);
+  document.addEventListener("zp-event-recommended-products-loaded", getProductIds);
+</script>

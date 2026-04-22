@@ -1,0 +1,5 @@
+ @media(max-width:648px){
+        iframe{
+            width: 300px;
+        }
+    }

@@ -1,0 +1,13 @@
+<script type="application/javascript">
+
+  function isSuccessPage() {
+    if(window.zs_view == "payment-status") {
+      console.log("Success page");
+      // Write your code here
+    }
+  }
+
+  window.addEventListener("load", isSuccessPage);
+
+</script>
+{"mode":"full","isActive":false}

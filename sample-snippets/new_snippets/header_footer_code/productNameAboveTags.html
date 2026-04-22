@@ -1,0 +1,11 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.zs_view === "product") {
+            let productTags = document.querySelector(".theme-tag-social-contianer");
+            let productName = document.querySelector(".theme-product-name");
+            if (productTags && productName) {
+                productName.insertAdjacentElement("afterend", productTags);
+            }
+        }
+    })
+</script>

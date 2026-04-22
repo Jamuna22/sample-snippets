@@ -1,0 +1,62 @@
+<script data-zs-snippet="autofill end-date based on custom field">
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.zs_view !== "product") {
+    return;
+  }
+
+  const durationMap = {
+    "Monthly": 1,
+    "Quaterly": 3,
+    "Annually": 12
+  };
+
+  const startDateLabel = "Start Date";
+  const endDateLabel = "End Date";
+  const customFieldLabel = "Service Duration ";
+
+  function getVisibleInput(label) {
+    return [...document.querySelectorAll(`[data-zs-product-primary-details] input[data-label='${label}']`)]
+      .find(el => el.offsetParent !== null); 
+  }
+
+  function updateEndDate() {
+    let startInput = getVisibleInput(startDateLabel);
+    let endInput = getVisibleInput(endDateLabel);
+    let selectedVariant = document.querySelector(`[data-zs-attribute-name='${customFieldLabel}'] input[type='radio']:checked`);
+
+    if (!startInput || !endInput || !selectedVariant) {
+      return;
+    }
+
+    if (!startInput.value.trim()) {
+      endInput.value = "";
+      return;
+    }
+
+    let durationText = selectedVariant.getAttribute("data-text").trim();
+    let monthsToAdd = durationMap[durationText] || 0;
+
+    let startDate = new Date(startInput.value);
+    if (isNaN(startDate)) {
+      endInput.value = "";
+      return;
+    }
+
+    let endDate = new Date(startDate);
+    endDate.setMonth(endDate.getMonth() + monthsToAdd);
+
+    let yyyy = endDate.getFullYear();
+    let mm = String(endDate.getMonth() + 1).padStart(2, "0");
+    let dd = String(endDate.getDate()).padStart(2, "0");
+    endInput.value = `${yyyy}-${mm}-${dd}`;
+    endInput.disabled = true;
+  }
+
+  document.addEventListener("zp-event-attribute-selected", function () {
+    const startInput = getVisibleInput(startDateLabel);
+    if (startInput) {
+      startInput.addEventListener("change", updateEndDate);
+    }
+  });
+});
+</script>

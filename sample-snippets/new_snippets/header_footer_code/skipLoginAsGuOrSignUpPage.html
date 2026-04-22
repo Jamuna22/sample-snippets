@@ -1,0 +1,18 @@
+<script>
+function handleCheckoutView() {
+    if (window.zs_view === "checkout") {
+        let hideLoginType = document.getElementById("zs-theme-checkout-signin-wrap");
+        if (hideLoginType) {
+            hideLoginType.classList.add("theme-checkout-signin-wrap-invisible");
+        }
+        
+        let showAddress = document.getElementById("zs-theme-checkout-wrap");
+        if (showAddress) {
+            showAddress.classList.add("theme-checkout-wrap-visible");
+        }
+    }
+}
+
+document.addEventListener("DOMContentLoaded", handleCheckoutView);
+
+</script>

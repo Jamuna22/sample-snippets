@@ -1,0 +1,8 @@
+[data-zs-product-details-tab-section] .product-accordion .zpcontainer{
+  padding-inline: 0px !important;
+}
+
+.product-accordion {
+  padding-block: 0;
+  display: none;
+}

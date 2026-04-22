@@ -1,0 +1,130 @@
+<script data-zs-snippet="Add Addon based on numeric custom field in cart page">
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view !== "cart") return;
+
+    const config = {
+        numberCustomFieldId: "6318244000000775041", // numeric custom field ID
+        addonVariantId: "6318244000000413158"       // addon variant ID
+    };
+
+    const { numberCustomFieldId, addonVariantId } = config;
+
+    let mainMap = {};
+    let totalAddonQty = 0;
+    let lastCart = [];
+
+    function syncAddon(qty) {
+        $X.put({
+            url: "/storefront/api/v1/cart",
+            bodyJSON: { product_variant_id: addonVariantId, quantity: qty },
+            headers: zsUtils.getCSRFHeader(),
+            handler: () => location.reload()
+        });
+    }
+
+    function getNumberField(item) {
+        const field = (item.item_custom_fields || []).find(
+            f => f.customfield_id === numberCustomFieldId
+        );
+        return Number(field?.value || 0);
+    }
+
+    function isMainProduct(item) {
+        return (item.item_custom_fields || []).some(
+            f => f.customfield_id === numberCustomFieldId
+        );
+    }
+
+    function recalcAddonQty() {
+        totalAddonQty = 0;
+        Object.values(mainMap).forEach(v => {
+            totalAddonQty += v.qty * v.fieldValue;
+        });
+    }
+
+    function checkAddon() {
+        const addonItem = (window.zs_cart_items || []).find(
+            i => i.varaint_id === addonVariantId
+        );
+
+        if (totalAddonQty <= 0) {
+            if (addonItem) {
+                const removeBtn = document.querySelector(`[data-zs-product-variant-id="${addonVariantId}"][data-zs-delete]`);
+                removeBtn && removeBtn.click();
+            }
+            return;
+        }
+
+        if (!addonItem || addonItem.quantity !== totalAddonQty) {
+            syncAddon(totalAddonQty);
+        }
+    }
+
+    $X.get({
+        url: "/storefront/api/v1/cart",
+        headers: zsUtils.getCSRFHeader(),
+        handler: function () {
+            const items = JSON.parse(this.responseText)?.payload?.line_items || [];
+            mainMap = {};
+            lastCart = [];
+
+            items.forEach(item => {
+                lastCart.push({ varaint_id: item.item_id, quantity: item.quantity });
+
+                if (isMainProduct(item)) {
+                    mainMap[item.item_id] = {
+                        qty: item.quantity,
+                        fieldValue: getNumberField(item)
+                    };
+                }
+            });
+
+            recalcAddonQty();
+            if (Object.keys(mainMap).length > 0) checkAddon();
+        }
+    });
+
+    document.addEventListener("zp-event-update-to-cart-success", function (e) {
+        const variantId = e.detail?.target?.dataset.zsProductVariantId;
+        if (!(variantId in mainMap)) return;
+
+        const newQty = Number(e.detail?.target?.dataset.zsOld_value);
+        mainMap[variantId].qty = newQty;
+
+        recalcAddonQty();
+        checkAddon();
+    });
+
+    document.addEventListener("zp-event-delete-from-cart-success", function () {
+        const currentItems = window.zs_cart_items || [];
+        const currentIds = currentItems.map(i => i.varaint_id);
+
+        const removed = lastCart.find(
+            i => !currentIds.includes(i.varaint_id)
+        );
+
+        if (removed && mainMap[removed.varaint_id]) {
+            delete mainMap[removed.varaint_id];
+        }
+
+        recalcAddonQty();
+        checkAddon();
+
+        lastCart = currentItems.map(i => ({
+            varaint_id: i.varaint_id,
+            quantity: i.quantity
+        }));
+    });
+
+});
+</script>
+<style>
+[data-zs-product-id="6318244000000413158"] .theme-product-list-quantity {
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+[data-zs-product-id="6318244000000413158"] .theme-cart-control.theme-cart-item-remove{
+    display: none !important
+}
+</style>

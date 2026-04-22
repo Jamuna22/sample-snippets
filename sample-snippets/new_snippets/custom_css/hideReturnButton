@@ -1,0 +1,9 @@
+.zpmo-order-list-table-header:has(.zpmo-label-success) + .zpmo-order-list-table-content {
+  a.zpbutton-outline[href*="/account/orders/"][href$="/status"] {
+    display: none;
+  }
+}
+
+.zpmo-price-action-cell a.zpbutton-outline.zpmo-button[href*="/account/orders/"][href$="/status"]:nth-child(1) {
+  display: none !important;
+}

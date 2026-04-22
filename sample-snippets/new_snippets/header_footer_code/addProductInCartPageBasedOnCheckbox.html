@@ -1,0 +1,95 @@
+<style>
+    .checkbox-container {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background-color: #f9f9f9;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+
+    .checkbox-container label {
+        margin-left: 5px;
+    }
+</style>
+<script>
+    var userData = {
+        paperBagLabel: "Paper Bag",
+        paperBagVariantId: "5219477000000175207",
+        paperBagDescription: "Would you like to add a paper bag to your order?"
+    };
+    let customCheckbox;
+
+    function handleCheckBox() {
+        if (window.zs_view === "cart") {
+            let cartTableElement = document.querySelector("[data-cart-table]");
+            if (cartTableElement) {
+                let checkboxContainer = document.createElement("div");
+                checkboxContainer.id = "checkboxContainer";
+                checkboxContainer.className = "checkbox-container";
+
+                let descriptionText = document.createElement("p");
+                descriptionText.textContent = userData.paperBagDescription;
+                descriptionText.style.marginBlockEnd = "15px";
+
+                customCheckbox = document.createElement("input");
+                customCheckbox.type = "checkbox";
+                customCheckbox.id = "add-paper-bag";
+                customCheckbox.name = "customCheckbox";
+                customCheckbox.value = "checked";
+
+                let checkboxLabel = document.createElement("label");
+                checkboxLabel.setAttribute("for", "add-paper-bag");
+                checkboxLabel.textContent = userData.paperBagLabel;
+
+                checkboxContainer.appendChild(descriptionText);
+                checkboxContainer.appendChild(customCheckbox);
+                checkboxContainer.appendChild(checkboxLabel);
+
+                cartTableElement.insertAdjacentElement("afterend", checkboxContainer);
+                let isChecked = localStorage.getItem("paperBagChecked") === "true";
+                customCheckbox.checked = isChecked;
+
+                customCheckbox.addEventListener("change", function(){
+                    if (customCheckbox.checked) {
+                        addToCart();
+                    } else {
+                        removeCart();
+                    }
+                })
+            }
+        }
+    }
+
+    function removeCart() {
+        let variantId = userData.paperBagVariantId;
+        let removeVariant = document.querySelector(`[data-zs-product-id="${variantId}"]`);
+        if (removeVariant) {
+            let removeButton = removeVariant.querySelector("[data-zs-delete]");
+            if (removeButton) {
+                removeButton.click();
+            }
+        } else {
+            console.error("Variant not found in cart:", variantId);
+        }
+    }
+    function addToCart() {
+        $X.post({
+            url: '/storefront/api/v1/cart',
+            bodyJSON: { "product_variant_id": userData.paperBagVariantId, "quantity": 1, "custom_fields": [] },
+            headers: zsUtils.getCSRFHeader(),
+            handler: function () {
+                var res = JSON.parse(this.responseText);
+                if (res.status_message == 'success') {
+                    customCheckbox.checked = "true";
+                    localStorage.setItem("paperBagChecked", "true"); 
+                    setTimeout(function () {
+                        location.reload();
+                    }, 100);
+                }
+            }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", handleCheckBox);
+</script>

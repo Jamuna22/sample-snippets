@@ -1,0 +1,29 @@
+<script type = "application/javascript" >
+
+/* Snippet to change the position of B2B details from bottom to top */
+
+function changePositionOfB2BDetails(){
+    var shipping_address_container = document.querySelector("#zs-address-form");
+    if(shipping_address_container){
+    	var customer_tax_container = document.querySelector("#customer-tax-container");
+    	if(customer_tax_container){
+    		var parent_elem = customer_tax_container.parentElement;
+    		if(parent_elem){
+    			shipping_address_container.insertBefore(parent_elem,shipping_address_container.firstElementChild);
+    		}
+    	}
+    }
+}
+
+document.addEventListener("zs-event-address-success", changePositionOfB2BDetails, false);
+document.addEventListener("zs-event-change-address", changePositionOfB2BDetails, false);
+document.addEventListener("zs-event-add-address-success", changePositionOfB2BDetails, false);
+
+function checkoutPageOnLoad() {
+    if (window.zs_view == "checkout") {
+        changePositionOfB2BDetails();
+    }
+}
+window.addEventListener("load", checkoutPageOnLoad);
+
+</script>

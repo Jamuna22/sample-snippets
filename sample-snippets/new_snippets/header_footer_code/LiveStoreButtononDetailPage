@@ -1,0 +1,142 @@
+<script data-zs-snippet="add live store button">
+  document.addEventListener('DOMContentLoaded', function() {
+  if (window.zs_view === 'product') {
+    function liveStoreButton() {
+      const liveStoreButtonDiv = document.createElement('div');
+      liveStoreButtonDiv.className = 'theme-cart-button zpbutton zpbutton-type-secondary zpbutton-style-roundcorner zpbutton-full-width zpbutton-size-md live-store-btn';
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" image-rendering="optimizeQuality" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" viewBox="0 0 512 512"><path fill="#00376E" d="M412 512H100C44.8 512 0 467.2 0 412V100C0 44.8 44.8 0 100 0h312c55.2 0 100 44.8 100 100v312c0 55.2-44.8 100-100 100"></path><path fill="#FFF" d="M102.4 146.9h205.9c17.5 0 31.8 14.3 31.8 31.8v33.9l101.4-60.9V344l-101.4-54.7v44.1c0 17.5-14.3 31.8-31.8 31.8H102.4c-17.5 0-31.8-14.3-31.8-31.8V178.7c0-17.5 14.3-31.8 31.8-31.8"></path><path fill="#00376E" d="M167.4 202.9v106l82.5-53z"></path></svg>`;
+
+      const svgSpan = document.createElement('span');
+      svgSpan.className = 'live-store-svg';
+      svgSpan.innerHTML = svgMarkup;
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = 'Live Store';
+
+      liveStoreButtonDiv.appendChild(svgSpan);
+      liveStoreButtonDiv.appendChild(textSpan);
+
+      liveStoreButtonDiv.addEventListener('click', openCustomSlider);
+
+      const parentContainer = document.querySelector('[data-zs-product-details-section-container] .theme-product-options-and-cart-button-container');
+      if (parentContainer) parentContainer.appendChild(liveStoreButtonDiv);
+    }
+
+    function createSliderPopup() {
+      const sliderHTML = `
+        <div class="theme-prod-content-overlay" id="customSliderOverlay"></div>
+        <div class="theme-product-slider" id="customSliderPopup">
+          <div class="theme-slider-header">
+            <button type="button" class="theme-slider-close-btn" onclick="closeCustomSlider()" aria-label="Close">
+              <svg xmlns="http://www.w3.org/2000/svg" width="33" height="33" viewBox="0 0 33 33" fill="none"><path d="M16.4198 29.5573C23.7836 29.5573 29.7531 23.5878 29.7531 16.224C29.7531 8.86016 23.7836 2.89062 16.4198 2.89062C9.05596 2.89062 3.08643 8.86016 3.08643 16.224C3.08643 23.5878 9.05596 29.5573 16.4198 29.5573Z" stroke="black" stroke-width="2"></path><path d="M19.7531 12.8906L13.0864 19.5573M13.0864 12.8906L19.7531 19.5573" stroke="black" stroke-width="2" stroke-linecap="round"></path></svg>
+            </button>
+          </div>
+          <div class="theme-slider-body">
+            <iframe
+              src="https://forms.zohopublic.in/infomendedgm1/form/LIVESTORE/formperma/mG2N4iIN03VUTE6e0VUcVokQNou4qhgBIAugZrEPvsM"
+              title="Zoho Form"
+              style="height:100%;width:100%;border:none;max-height:700px"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+        `;
+      document.body.insertAdjacentHTML('beforeend', sliderHTML);
+    }
+
+   window.openCustomSlider = function() {
+      if (slider && overlay) {
+        slider.classList.add('open');
+        overlay.classList.add('open');
+      }
+    }
+
+    window.closeCustomSlider = function() {
+      if (slider && overlay) {
+        slider.classList.remove('open');
+        overlay.classList.remove('open');
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeCustomSlider();
+    });
+
+    liveStoreButton();
+    createSliderPopup();
+    const slider = document.getElementById('customSliderPopup');
+    const overlay = document.getElementById('customSliderOverlay');
+
+     if (overlay) {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeCustomSlider();
+      });
+    }
+
+  }
+});
+</script>
+<style>
+.theme-prod-content-overlay {
+  display: block;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 999;
+}
+
+.theme-prod-content-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.theme-product-slider {
+  display: block;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 400px;
+  height: 90vh;
+  background: #EDEFF4;
+  z-index: 1000;
+  padding: 5px 20px;
+  box-shadow: -4px 0px 14px 0px rgba(0,0,0,0.1);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-product-slider.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.theme-slider-body {
+  height: -webkit-fill-available;
+}
+
+.theme-slider-header {
+  display: flex;
+  justify-content: end;
+  padding-block-start: 10px;
+  padding-inline-end: 20px;
+}
+
+.live-store-btn {
+  margin-top: 3px;
+  display: flex;
+}
+.live-store-svg {
+  display: flex;
+  margin: 3px;
+}
+</style>

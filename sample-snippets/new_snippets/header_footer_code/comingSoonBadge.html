@@ -1,0 +1,111 @@
+<style>
+    [data-theme-content-container] [data-zs-product-id] [data-zs-add-to-cart],
+    #product_quick_look [data-zs-product-id] [data-zs-add-to-cart] {
+        display: none !important;
+    }
+    [data-theme-content-container] [data-zs-product-id] [data-zs-add-to-cart].show-cart,
+    #product_quick_look [data-zs-product-id] [data-zs-add-to-cart].show-cart {
+        display: flex !important;
+    }
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: red;
+        color: white;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: bold;
+        border-radius: 5px;
+        z-index: 10;
+    }
+</style>
+
+<script>
+var comingSoon = {
+    entityType: "collections", // Can be "collections" or "categories"
+    entityID: "5579372000000094013", // ID for the collection or category
+    badgeMessage: "Coming Soon" // Custom badge message
+};
+
+var cachedProducts = [];
+
+function initProductHandling() {
+    fetchProducts()
+        .then(() => hideOrShowAddToCart());
+}
+
+function fetchProducts() {
+    return new Promise((resolve) => {
+        if (!comingSoon.entityID) {
+            resolve();
+            return;
+        }
+
+        let endpoint = `/storefront/api/v1/${comingSoon.entityType}/${comingSoon.entityID}?per_page=200`;
+        cachedProducts = [];
+        let currentPage = 1;
+
+        function fetchPage(page) {
+            $X.get({
+                url: `${endpoint}&page=${page}`,
+                handler: function () {
+                    let res = JSON.parse(this.responseText);
+                    if (res && res.payload) {
+                        let products = res.payload.collection?.products || res.payload.category?.products || [];
+                        cachedProducts = cachedProducts.concat(products);
+
+                        if (res.payload.pagination?.has_more_page) {
+                            fetchPage(res.payload.pagination.current_page + 1);
+                        } else {
+                            resolve();
+                        }
+                    } else {
+                        resolve();
+                    }
+                }
+            });
+        }
+
+        fetchPage(currentPage);
+    });
+}
+
+function hideOrShowAddToCart() {
+    document.querySelectorAll("[data-zs-product-id]").forEach(productElement => {
+        let productId = productElement.getAttribute("data-zs-product-id");
+        let addToCartButton = productElement.querySelector("[data-zs-add-to-cart]");
+        let productImageContainer = productElement.querySelector("picture");
+
+        let isInEntity = cachedProducts.some(product => product.product_id == productId);
+
+        if (addToCartButton) {
+            addToCartButton.style.display = isInEntity ? "none" : "flex";
+            addToCartButton.classList.toggle("show-cart", !isInEntity);
+        }
+
+        if (isInEntity && productImageContainer && !productImageContainer.querySelector(".product-badge")) {
+            let badge = document.createElement("div");
+            badge.className = "product-badge";
+            badge.textContent = comingSoon.badgeMessage;
+            productImageContainer.appendChild(badge);
+        }
+    });
+}
+
+function setupEventListeners() {
+    [
+        "quickview:opened",
+        "pricelist:afterLoad",
+        "zp-event-recommended-products-loaded",
+        "zp-event-search-success",
+        "zs-event-get-products-list-success"
+    ].forEach(event => document.addEventListener(event, () => setTimeout(initProductHandling, 500)));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initProductHandling();
+    setupEventListeners();
+});
+</script>
+

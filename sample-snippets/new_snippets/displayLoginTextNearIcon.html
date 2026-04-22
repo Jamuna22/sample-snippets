@@ -1,0 +1,45 @@
+<script data-zs-snippet="snippet to display login/register near login icon">
+  document.addEventListener("DOMContentLoaded", function () {
+  const loginIconContainer = document.querySelector('.theme-portal-login');
+
+  if (!loginIconContainer) return;
+
+  const loginRegisterText = document.createElement('span');
+  loginRegisterText.textContent = 'Login/Register';
+  loginRegisterText.style.marginLeft = '8px';
+  loginRegisterText.className = 'custom-login-register-label';
+
+  function checkUserLoginStatus() {
+    const usernameSpan = document.querySelector('.theme-portal-username[data-portal-user-name]');
+    const username = usernameSpan ? usernameSpan.textContent.trim() : '';
+
+    if (username) {
+      const existingLabel = loginIconContainer.querySelector('.custom-login-register-label');
+      if (existingLabel) {
+        existingLabel.remove();
+      }
+    } else { 
+      if (!loginIconContainer.querySelector('.custom-login-register-label')) {
+        loginIconContainer.appendChild(loginRegisterText);
+      }
+    }
+  }
+
+  checkUserLoginStatus();
+ 
+  const observerTarget = document.querySelector('[data-portal-user-name]');
+  if (observerTarget) {
+    const observer = new MutationObserver(() => {
+      checkUserLoginStatus();
+    });
+
+    observer.observe(observerTarget, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
+});
+
+
+  </script>

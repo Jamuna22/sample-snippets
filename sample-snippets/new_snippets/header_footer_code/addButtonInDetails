@@ -1,0 +1,27 @@
+<script>
+    let btnJson = {
+        btnText: 'Bulk Add To Cart',
+        btnUrl: '/cart',
+    };
+
+    function addButtonInDetails() {
+        if (window.zs_view == 'product') {
+            let ctaContainer = document.querySelector('[data-zs-add-to-cart]').parentElement;
+            if (ctaContainer) {
+                let link = document.createElement('a');
+                link.setAttribute('href', btnJson.btnUrl);
+                link.classList.add('zcs_custom_cta', 'zpbutton', 'zpbutton-type-primary', 'zpbutton-size-lg','zpbutton-full-width');
+                link.innerText = btnJson.btnText;
+                ctaContainer.appendChild(link);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', addButtonInDetails);
+</script>
+<style>
+    .zcs_custom_cta{
+        font-size: 1rem!important;
+        text-decoration: none!important;
+    }
+</style>

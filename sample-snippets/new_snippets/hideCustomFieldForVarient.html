@@ -1,0 +1,30 @@
+<script data-zs-snippet="snippet to hide specific custom fields for variants">
+document.addEventListener("DOMContentLoaded", function() {
+  // Variant ID: ["CustomFieldID1", "CustomFieldID2", ...]
+  const blockedVariantFields = {
+    "6318244000000384013": ["6318244000000384081","6318244000000342012"],
+    "6318244000000181121": ["6318244000000384081","6318244000000342012"]
+  };
+
+  function handleCustomFields() {
+    if (window.zs_view !== "product" || !window.zs_variant?.variant_id) return;
+
+    const currentVariantId = window.zs_variant.variant_id;
+    const blockedFields = blockedVariantFields[currentVariantId] || [];
+
+    blockedFields.forEach(fieldId => {
+      const inputEl = document.querySelector(
+        `[data-custom-field-main-container] .theme-product-options-varient-container[data-variant-id="${currentVariantId}"] [data-custom-field-id="${fieldId}"]`
+      );
+      if (inputEl) {
+        const sectionEl = inputEl.closest("[data-zs-customfield-container]");
+        if (sectionEl) sectionEl.style.display = "none";
+        inputEl.removeAttribute("data-validate");
+      }
+    });
+  }
+
+  setTimeout(handleCustomFields, 300);
+  document.addEventListener("zp-event-attribute-selected", () => setTimeout(handleCustomFields, 300));
+});
+</script>

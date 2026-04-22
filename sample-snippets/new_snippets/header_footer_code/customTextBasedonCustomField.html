@@ -1,0 +1,32 @@
+<script data-zs-snippet="add custom text based on custom field">
+  document.addEventListener("DOMContentLoaded", function () {
+  const config = {
+    customFieldId: "2085287000002465002",
+    content: {
+      before: "Please review the",
+      linkText: "attachment here",
+      href: "",
+      after: "for more details."
+    }
+  };
+
+  if (window.zs_view !== "product") return;
+
+  const attachmentEl = document.querySelector(`[data-zs-attachment-upload-custom-field-id="${config.customFieldId}"]`);
+  const containerEl = attachmentEl?.closest('[data-custom-field-main-container]');
+
+  if (!attachmentEl || !containerEl) return;
+
+  const customText = document.createElement("div");
+  customText.innerHTML = `
+    ${config.content.before}
+    <a href="${config.content.href}" target="_blank" rel="noopener">
+      ${config.content.linkText}
+    </a>
+    ${config.content.after}
+  `;
+
+  containerEl.insertAdjacentElement("afterend", customText);
+});
+
+</script>

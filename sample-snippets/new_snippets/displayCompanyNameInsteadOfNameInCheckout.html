@@ -1,0 +1,113 @@
+<script data-zs-snippet>
+  
+function makeElementVisible(){
+    let savedLabels = document.querySelectorAll('.theme-checkout-list-content > .theme-checkout-text-semibold');
+    if (savedLabels) {
+        savedLabels.forEach((el) => {
+          el.style.visibility = 'visible';
+        });
+    }  
+}
+
+function checkUserLoginStatus() {
+   let usernameSpan = document.querySelector('.theme-portal-username[data-portal-user-name]');
+  if (usernameSpan && usernameSpan.textContent.trim() !== "") {
+      fetchAndDisplayCompanyName(); 
+  } else {
+      makeElementVisible();
+  }
+}
+
+let isCompanyNameObtained = false; 
+let companyName = "";
+
+function fetchAndDisplayCompanyName() {
+    if (isCompanyNameObtained) {
+        showCompanyName();
+        return; 
+    }
+
+    $X.get({
+        url: "/portaluser/userProfile",
+        handler: function() {
+            var response = JSON.parse(this.responseText);
+            if (response && response.status_code == "0") {
+                if (response.payload && response.payload.profile && response.payload.profile.address_details && response.payload.profile.address_details.company_name) {
+                    if (response.payload.profile.address_details.company_name != "") {
+                        companyName = response.payload.profile.address_details.company_name;
+                        isCompanyNameObtained = true;
+                        showCompanyName();
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+ function showCompanyName() {
+    let savedLabels = document.querySelectorAll('.theme-checkout-list-content > .theme-checkout-text-semibold');
+    if(savedLabels){
+      savedLabels.forEach((el) => {
+         el.textContent = companyName;
+         el.style.visibility = 'visible';
+      });
+    }
+}
+  
+function showCompanyNameWhenNewAddressAdded() {   // function to add mutation observer to display company name for newly added address
+   let targetNodes = document.querySelectorAll('.theme-checkout-list-content');
+  if (!targetNodes.length) {
+    return;
+  }
+
+  targetNodes.forEach((node) => {
+     let observer = new MutationObserver((mutationsList, observerInstance) => {
+      showCompanyName();
+      observerInstance.disconnect();
+    });
+
+    observer.observe(node, {
+      childList: true,
+      subtree: true
+    });
+  });
+}
+
+
+function observeLoginStateChanges() {			// function to monitor login status
+   let portalContainer = document.querySelector('.theme-portal-login');
+  
+  if (!portalContainer) {
+    return;
+  }
+
+  let observer = new MutationObserver(() => {
+    checkUserLoginStatus();
+  });
+
+  observer.observe(portalContainer, {
+    childList: true, 
+    subtree: true, 
+  });
+}
+
+document.addEventListener("zs-event-checkout-onload", function () {
+ observeLoginStateChanges(); 
+ checkUserLoginStatus(); 
+  });
+
+  
+document.addEventListener("zs-event-add-address-success", function () {
+  showCompanyNameWhenNewAddressAdded(); 
+});  
+</script>
+
+
+<style>
+.theme-checkout-list-content > .theme-checkout-text-semibold
+{
+   visibility: hidden; 
+}
+
+    </style>

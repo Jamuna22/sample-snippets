@@ -1,0 +1,171 @@
+<script>
+    function strikeoutOutOfStockVariants() {
+        let zcs_variantsStock = zs_product.variants
+            .map(option => option.options);
+
+        let zcs_stockMap = {};
+        zcs_variantsStock.forEach(element => {
+            let currentLevel = zcs_stockMap;
+            element.forEach((opt, index) => {
+                let labelText = opt.value.trim();
+                if (!currentLevel[labelText]) {
+                    currentLevel[labelText] = index === element.length - 1 ? "" : {};
+                }
+                currentLevel = currentLevel[labelText];
+            });
+        });
+
+        // let firstAttribute = document.querySelector("[data-zs-attribute-name]");
+        // if (firstAttribute) {
+        //     let firstAttributeVariants = firstAttribute.querySelectorAll(".theme-product-variant");
+        //     firstAttributeVariants.forEach(firstAttributeVariant => {
+        //         firstAttributeVariant.addEventListener("click", function () {
+        //             let selectedLabels =  document.querySelectorAll('.attribute-disabled').forEach(el => {
+        //                 el.classList.remove("attribute-disabled");
+        //                 });
+        //             firstAttributeVariant.querySelector('label').click();
+        //         })
+        //     })
+        // }
+
+        let checkedLabels = document.querySelectorAll(".chekedLabel");
+
+        let getAttributeValue = (element) => {
+            return element ? element.textContent.trim() || element.querySelector('[data-zs-attribute-option]').getAttribute('data-text').trim() : null;
+        };
+
+        if (checkedLabels.length > 0) {
+            let zcs_attribute_1 = getAttributeValue(checkedLabels[0]);
+            let zcs_attribute_2 = getAttributeValue(checkedLabels[1]);
+
+            let attributeElements = document.querySelectorAll('[data-zs-product-primary-details] [data-zs-attribute-name]');
+            let iterationArrays = [];
+
+            attributeElements.forEach(element => {
+                let childrenArray = Array.from(element.children);
+                iterationArrays.push(childrenArray);
+            });
+
+            function applyStyleToKeys(key, iterationArray) {
+                iterationArray.forEach(item => {
+                    let elements = item.querySelectorAll(`[data-zs-attribute-option]`);
+                    elements.forEach(element => {
+                        let dataTextValue = element.getAttribute('data-text').trim();
+                        if (dataTextValue === key.trim()) {
+                            item.classList.add("attribute-disabled");
+                        }
+                    });
+                });
+            }
+
+            function removeAttribute(iterationArray) {
+                iterationArray.forEach(item => {
+                    item.classList.remove("attribute-disabled");
+                });
+            }
+
+            if (zcs_attribute_2 && typeof zcs_stockMap[zcs_attribute_1] === 'object') {
+                let thirdLevelKeys = Object.keys(zcs_stockMap[zcs_attribute_1][zcs_attribute_2] || {});
+
+                if (iterationArrays[2]) {
+                    removeAttribute(iterationArrays[2]);
+
+                    let thirdLevelKeysSet = new Set(thirdLevelKeys);
+                    iterationArrays[2].forEach(item => {
+                        let elements = item.querySelectorAll(`[data-zs-attribute-option]`);
+                        elements.forEach(element => {
+                            let dataTextValue = element.getAttribute('data-text').trim();
+                            if (!thirdLevelKeysSet.has(dataTextValue)) {
+                                item.classList.add("attribute-disabled");
+                            }
+                        });
+                    });
+                }
+
+                if (!zcs_stockMap[zcs_attribute_1][zcs_attribute_2] || typeof zcs_stockMap[zcs_attribute_1][zcs_attribute_2] !== 'object') {
+                    if (iterationArrays[2]) {
+                        removeAttribute(iterationArrays[2]);
+                        iterationArrays[2].forEach(item => {
+                            item.classList.add("attribute-disabled");
+                        });
+                    }
+                }
+            } else {
+                if (iterationArrays[1]) {
+                    removeAttribute(iterationArrays[1]);
+                    iterationArrays[1].forEach(item => {
+                        item.classList.add("attribute-disabled");
+                    });
+                }
+
+                if (iterationArrays[2]) {
+                    removeAttribute(iterationArrays[2]);
+                    iterationArrays[2].forEach(item => {
+                        item.classList.add("attribute-disabled");
+                    });
+                }
+            }
+
+            if (typeof zcs_stockMap[zcs_attribute_1] === 'object') {
+                let secondLevelKeys = Object.keys(zcs_stockMap[zcs_attribute_1]);
+
+                if (iterationArrays[1]) {
+                    removeAttribute(iterationArrays[1]);
+                    let secondLevelKeysSet = new Set(secondLevelKeys);
+                    iterationArrays[1].forEach(item => {
+                        let elements = item.querySelectorAll(`[data-zs-attribute-option]`);
+                        elements.forEach(element => {
+                            let dataTextValue = element.getAttribute('data-text').trim();
+                            if (!secondLevelKeysSet.has(dataTextValue)) {
+                                item.classList.add("attribute-disabled");
+                            }
+                        });
+                    });
+                }
+            } else {
+                if (iterationArrays[1]) {
+                    removeAttribute(iterationArrays[1]);
+                    iterationArrays[1].forEach(item => {
+                        item.classList.add("attribute-disabled");
+                    });
+                }
+            }
+
+            if (typeof zcs_stockMap === 'object') {
+                let topLevelKeys = Object.keys(zcs_stockMap);
+
+                if (iterationArrays[0]) {
+                    removeAttribute(iterationArrays[0]);
+                    let topLevelKeysSet = new Set(topLevelKeys);
+                    iterationArrays[0].forEach(item => {
+                        let elements = item.querySelectorAll(`[data-zs-attribute-option]`);
+                        elements.forEach(element => {
+                            let dataTextValue = element.getAttribute('data-text').trim();
+                            if (!topLevelKeysSet.has(dataTextValue)) {
+                                item.classList.add("attribute-disabled");
+                            }
+                        });
+                    });
+                }
+            } else {
+                if (iterationArrays[0]) {
+                    removeAttribute(iterationArrays[0]);
+                    iterationArrays[0].forEach(item => {
+                        item.classList.add("attribute-disabled");
+                    });
+                }
+            }
+        }
+    }
+
+    document.addEventListener("zp-event-attribute-selected", strikeoutOutOfStockVariants);
+</script>
+<style>
+    .attribute-disabled {
+        opacity: 0.5;
+        color: #645f5f;
+        text-decoration: line-through;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+</style>

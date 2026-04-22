@@ -1,0 +1,51 @@
+<script>
+    //A random number is generated within these specified ranges for both sales views and people currently viewing the product. Kindly update the range below
+let TagsBasedData = {
+    //saleView – Represents the range (min and max) of the number of sales views for products with that tag.
+//peopleView – Represents the range (min and max) of the number of people currently viewing products with that tag.
+//soldInLastHours – Specifies how many units of the product were sold in the last few hours.
+    "New": { saleView: { min: 20, max: 30 }, peopleView: { min: 10, max: 50 }, soldInLastHours: 6 },
+    "Refurbished": { saleView: { min: 30, max: 40 }, peopleView: { min: 15, max: 60 }, soldInLastHours: 5 },
+    "Damaged": { saleView: { min: 80, max: 90 }, peopleView: { min: 40, max: 110 }, soldInLastHours: 11 },
+    "For Parts": { saleView: { min: 90, max: 100 }, peopleView: { min: 45, max: 120 }, soldInLastHours: 12 },
+    //"GIFs" that contains URLs for animated GIFs related to "fire" and "eye." 
+    "GIFs": {
+        "fire": "https://media.giphy.com/media/QXltdM6Md1azK/giphy.gif",
+        "eye": "https://media.giphy.com/media/Ln2nHU1t1DjeZBk3aE/giphy.gif"
+    }
+};
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.zs_view === "product" && zs_product.tags) {
+        let matchedTag = zs_product.tags.find(tag => TagsBasedData[tag.name]);
+
+        if (matchedTag) {
+            let range = TagsBasedData[matchedTag.name];
+
+            let soldCount = Math.floor(Math.random() * (range.saleView.max - range.saleView.min + 1)) + range.saleView.min;
+            let peopleViewing = Math.floor(Math.random() * (range.peopleView.max - range.peopleView.min + 1)) + range.peopleView.min;
+            let soldHours = range.soldInLastHours; 
+
+            let pricingContainer = document.querySelector("[data-zs-pricing-container]");
+            if (pricingContainer) {
+                let infoContainer = document.createElement("div");
+                infoContainer.className = "sales-view-info";
+                infoContainer.innerHTML = `
+                    <div style="color: red; font-weight: bold; display: flex; align-items: center;">
+                        <img src="${TagsBasedData.GIFs.fire}" alt="Fire GIF" width="20" height="20" style="margin-right: 5px;">
+                        ${soldCount} sold in last ${soldHours} hours
+                    </div>
+                    <div style="color: black; font-weight: bold; display: flex; align-items: center;">
+                        <img src="${TagsBasedData.GIFs.eye}" alt="Eye GIF" width="20" height="20" style="margin-right: 5px;">
+                        ${peopleViewing} people are viewing this right now
+                    </div>
+                `;
+                pricingContainer.insertAdjacentElement("afterend", infoContainer);
+            }
+        }
+    }
+});
+
+</script>
+

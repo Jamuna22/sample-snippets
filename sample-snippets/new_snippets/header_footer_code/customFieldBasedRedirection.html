@@ -1,0 +1,61 @@
+<script data-zs-snippet="add-redirection-using-customfield">
+  var customFieldIdForRedirectURL = "your_custom_field_id_here";//Update the customer field ID here where you want to set the redirect link
+  var redirectButtonText = "Find It Elsewhere";// custom button label
+
+  function addRedirectButtonFromCustomField() {
+    if (window.zs_view === "product") {
+      const variantId =
+        window.zs_variant?.variant_id ||
+        window.zs_products?.variants?.[0]?.variant_id;
+
+      if (!variantId) return;
+
+      let urlDisplaySelector = 
+        `[data-custom-field-main-container] [data-variant-id="${variantId}"] [data-zs-custom-field-display-id="${customFieldIdForRedirectURL}"][data-zs-customfield-container="url-display"] [data-zs-customfield-display-value]`;
+
+      let customFieldElement = document.querySelector(urlDisplaySelector);
+
+      if (customFieldElement) {
+        let redirectURL = customFieldElement.textContent.trim();
+
+        if (redirectURL) {
+          let existingButton = document.querySelector(".redirect-button-generated");
+          if (existingButton) return;
+
+          let redirectButton = document.createElement("button");
+          redirectButton.textContent = redirectButtonText;
+          redirectButton.className =
+            "theme-cart-button zpbutton zpbutton-type-primary zpbutton-size-lg redirect-button-generated";
+          redirectButton.type = "button";
+          redirectButton.onclick = function () {
+            window.open(redirectURL, "_blank");
+          };
+
+          let addToCartButton = document.querySelector("[data-zs-add-to-cart]");
+          if (addToCartButton && addToCartButton.parentElement) {
+            addToCartButton.parentElement.insertBefore(
+              redirectButton,
+              addToCartButton.nextSibling
+            );
+          }
+        }
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    addRedirectButtonFromCustomField();
+  });
+
+  document.addEventListener("zp-event-attribute-selected", function () {
+    setTimeout(addRedirectButtonFromCustomField, 400);
+  });
+</script>
+
+<style>
+  [data-custom-field-main-container]
+  [data-zs-custom-field-display-id="your_custom_field_id_here"] {
+    display: none !important;
+  }
+</style>
+

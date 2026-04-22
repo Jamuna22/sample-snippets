@@ -1,0 +1,59 @@
+<script data-zs-snippet="snippet to display whatsapp button for outOfStock products">
+  const whatsappNumber = "0987654321";
+  const customBtnText = "Notify Me";
+
+  function checkAndAppendCustomButton() {
+    if (window.zs_view !== "product") return;
+
+    const outOfStockElem = document.querySelector("[data-zs-product-outofstock]");
+    if (!outOfStockElem) return;
+
+    let existingBtn = outOfStockElem.querySelector(".zs-custom-btn");
+
+    if (window.zs_variant && window.zs_variant.is_out_of_stock) {
+      if (!existingBtn) {
+        const customBtn = document.createElement("button");
+        customBtn.classList.add("zs-custom-btn");
+        customBtn.textContent = customBtnText;
+
+        customBtn.addEventListener("click", function () {
+          window.open(`https://wa.me/${whatsappNumber}`, "_blank");
+        });
+
+        outOfStockElem.appendChild(customBtn);
+      } else {
+        existingBtn.style.display = "inline-block";
+      }
+    } else {
+      if (existingBtn) existingBtn.style.display = "none";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    checkAndAppendCustomButton();
+
+    document.addEventListener("zp-event-attribute-selected", function () {
+      setTimeout(checkAndAppendCustomButton, 300);
+    });
+  });
+</script>
+<style>
+    [data-zs-product-outofstock] {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zs-custom-btn {
+        padding: 4px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background-color: #25D366;
+        border-radius: 4px;
+    }
+
+    .zs-custom-btn:hover {
+        background-color: #1DA851;
+    }
+</style>

@@ -1,0 +1,15 @@
+<script data-zs-snippet="hide the state and country selector if both are set">
+  document.addEventListener('DOMContentLoaded', function() {
+    var stateCode = localStorage.getItem('delivery-availabilitty-state-code');
+    var countryCode = localStorage.getItem('delivery-availabilitty-country-code');
+
+    var container = document.querySelector('.theme-delivery-location-country-state-container');
+    if (container) {
+      if (stateCode && countryCode) {
+        container.style.display = 'none';
+      } else {
+        container.style.display = '';
+      }
+    }
+  });
+</script>
